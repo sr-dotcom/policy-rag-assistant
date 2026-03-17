@@ -1,0 +1,377 @@
+{
+  "notes": "50 labeled retrieval eval cases. Categories: single_source, multi_source, not_found. expected_source_ids uses exact source_id keys from source_registry.csv.",
+  "default_top_k": 4,
+  "tests": [
+    {
+      "id": "R01",
+      "category": "single_source",
+      "query": "What GPA is needed to pass an undergraduate course?",
+      "expected_source_ids": ["grading-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R02",
+      "category": "single_source",
+      "query": "How is a grade of Incomplete awarded for undergraduates?",
+      "expected_source_ids": ["grading-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R03",
+      "category": "single_source",
+      "query": "What is the P/N grading option for undergraduates?",
+      "expected_source_ids": ["grading-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R04",
+      "category": "single_source",
+      "query": "What grades are available to graduate students at UNC Charlotte?",
+      "expected_source_ids": ["grading-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R05",
+      "category": "single_source",
+      "query": "How does course repetition affect graduate GPA?",
+      "expected_source_ids": ["grading-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R06",
+      "category": "single_source",
+      "query": "What is the time limit for removing an Incomplete grade in graduate school?",
+      "expected_source_ids": ["grading-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R07",
+      "category": "single_source",
+      "query": "What is the 16-hour W limit for withdrawals?",
+      "expected_source_ids": ["withdrawal"],
+      "top_k": 4
+    },
+    {
+      "id": "R08",
+      "category": "single_source",
+      "query": "How does a WE grade differ from a W grade?",
+      "expected_source_ids": ["withdrawal"],
+      "top_k": 4
+    },
+    {
+      "id": "R09",
+      "category": "single_source",
+      "query": "What is the add/drop deadline for undergraduate students?",
+      "expected_source_ids": ["withdrawal"],
+      "top_k": 4
+    },
+    {
+      "id": "R10",
+      "category": "single_source",
+      "query": "What GPA triggers academic probation for undergraduates?",
+      "expected_source_ids": ["standing-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R11",
+      "category": "single_source",
+      "query": "What is the policy for undergraduate academic suspension?",
+      "expected_source_ids": ["standing-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R12",
+      "category": "single_source",
+      "query": "How does a student return from undergraduate academic suspension?",
+      "expected_source_ids": ["standing-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R13",
+      "category": "single_source",
+      "query": "What GPA triggers academic suspension for graduate students?",
+      "expected_source_ids": ["standing-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R14",
+      "category": "single_source",
+      "query": "How does a graduate student appeal academic termination?",
+      "expected_source_ids": ["standing-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R15",
+      "category": "single_source",
+      "query": "What is academic standing good standing for graduate students?",
+      "expected_source_ids": ["standing-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R16",
+      "category": "single_source",
+      "query": "What is the credit hour limit for grade replacement?",
+      "expected_source_ids": ["grade-replace"],
+      "top_k": 4
+    },
+    {
+      "id": "R17",
+      "category": "single_source",
+      "query": "How many courses can a student replace under the grade replacement policy?",
+      "expected_source_ids": ["grade-replace"],
+      "top_k": 4
+    },
+    {
+      "id": "R18",
+      "category": "single_source",
+      "query": "How many credit hours are required for a bachelor's degree at UNC Charlotte?",
+      "expected_source_ids": ["degree-req"],
+      "top_k": 4
+    },
+    {
+      "id": "R19",
+      "category": "single_source",
+      "query": "What is the minimum GPA required for undergraduate graduation?",
+      "expected_source_ids": ["degree-req"],
+      "top_k": 4
+    },
+    {
+      "id": "R20",
+      "category": "single_source",
+      "query": "What effect does a withdrawal have on a student's transcript?",
+      "expected_source_ids": ["withdrawal-procedure"],
+      "top_k": 4
+    },
+    {
+      "id": "R21",
+      "category": "single_source",
+      "query": "What is the difference between cancellation of enrollment and withdrawal?",
+      "expected_source_ids": ["withdrawal-procedure"],
+      "top_k": 4
+    },
+    {
+      "id": "R22",
+      "category": "single_source",
+      "query": "What is the minimum GPA required for a master's degree?",
+      "expected_source_ids": ["degree-req-masters"],
+      "top_k": 4
+    },
+    {
+      "id": "R23",
+      "category": "single_source",
+      "query": "What is the time limit to complete a master's degree?",
+      "expected_source_ids": ["degree-req-masters"],
+      "top_k": 4
+    },
+    {
+      "id": "R24",
+      "category": "single_source",
+      "query": "What are the residency requirements for a doctoral degree?",
+      "expected_source_ids": ["degree-req-phd"],
+      "top_k": 4
+    },
+    {
+      "id": "R25",
+      "category": "single_source",
+      "query": "What examinations are required to complete a PhD at UNC Charlotte?",
+      "expected_source_ids": ["degree-req-phd"],
+      "top_k": 4
+    },
+    {
+      "id": "R26",
+      "category": "single_source",
+      "query": "How does a student apply to graduate at UNC Charlotte?",
+      "expected_source_ids": ["graduation"],
+      "top_k": 4
+    },
+    {
+      "id": "R27",
+      "category": "single_source",
+      "query": "Can a student participate in commencement before completing all degree requirements?",
+      "expected_source_ids": ["graduation"],
+      "top_k": 4
+    },
+    {
+      "id": "R28",
+      "category": "single_source",
+      "query": "What are the sanctions for academic integrity violations?",
+      "expected_source_ids": ["academic-integrity"],
+      "top_k": 4
+    },
+    {
+      "id": "R29",
+      "category": "single_source",
+      "query": "What constitutes plagiarism under the academic integrity policy?",
+      "expected_source_ids": ["academic-integrity"],
+      "top_k": 4
+    },
+    {
+      "id": "R30",
+      "category": "single_source",
+      "query": "What are the grounds for a grade appeal at UNC Charlotte?",
+      "expected_source_ids": ["grade-appeals"],
+      "top_k": 4
+    },
+    {
+      "id": "R31",
+      "category": "single_source",
+      "query": "What is the deadline to file a grade appeal?",
+      "expected_source_ids": ["grade-appeals"],
+      "top_k": 4
+    },
+    {
+      "id": "R32",
+      "category": "single_source",
+      "query": "What is the academic grievance process for students?",
+      "expected_source_ids": ["academic-appeal-grievance"],
+      "top_k": 4
+    },
+    {
+      "id": "R33",
+      "category": "single_source",
+      "query": "How does a student escalate an academic appeal?",
+      "expected_source_ids": ["academic-appeal-grievance"],
+      "top_k": 4
+    },
+    {
+      "id": "R34",
+      "category": "single_source",
+      "query": "What GPA is required for the Dean's List?",
+      "expected_source_ids": ["academic-distinctions"],
+      "top_k": 4
+    },
+    {
+      "id": "R35",
+      "category": "single_source",
+      "query": "What are the Latin honors criteria for graduation?",
+      "expected_source_ids": ["academic-distinctions"],
+      "top_k": 4
+    },
+    {
+      "id": "R36",
+      "category": "single_source",
+      "query": "What is the automatic grade replacement eligibility at UNC Charlotte?",
+      "expected_source_ids": ["grade-replace"],
+      "top_k": 4
+    },
+    {
+      "id": "R37",
+      "category": "single_source",
+      "query": "What are the dissertation requirements for doctoral students?",
+      "expected_source_ids": ["degree-req-phd"],
+      "top_k": 4
+    },
+    {
+      "id": "R38",
+      "category": "single_source",
+      "query": "What is the DegreeWorks audit requirement for graduation?",
+      "expected_source_ids": ["graduation"],
+      "top_k": 4
+    },
+    {
+      "id": "R39",
+      "category": "single_source",
+      "query": "What is the earned-to-attempted hour ratio for undergraduate academic standing?",
+      "expected_source_ids": ["standing-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R40",
+      "category": "single_source",
+      "query": "What is the graduate readmission policy after academic suspension?",
+      "expected_source_ids": ["standing-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R41",
+      "category": "multi_source",
+      "query": "How do academic probation policies differ for graduate and undergraduate students?",
+      "expected_source_ids": ["standing-ug", "standing-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R42",
+      "category": "multi_source",
+      "query": "What are the grading and GPA requirements for academic good standing?",
+      "expected_source_ids": ["grading-ug", "standing-ug"],
+      "top_k": 4
+    },
+    {
+      "id": "R43",
+      "category": "multi_source",
+      "query": "Can a student appeal both a grade and an academic standing decision?",
+      "expected_source_ids": ["grade-appeals", "academic-appeal-grievance"],
+      "top_k": 4
+    },
+    {
+      "id": "R44",
+      "category": "multi_source",
+      "query": "What happens to GPA when a student withdraws versus replaces a grade?",
+      "expected_source_ids": ["withdrawal", "grade-replace"],
+      "top_k": 4
+    },
+    {
+      "id": "R45",
+      "category": "multi_source",
+      "query": "What are the degree requirements and graduation policies for undergraduate students?",
+      "expected_source_ids": ["degree-req", "graduation"],
+      "top_k": 4
+    },
+    {
+      "id": "R46",
+      "category": "multi_source",
+      "query": "How do incomplete grades work for graduate versus undergraduate students?",
+      "expected_source_ids": ["grading-ug", "grading-grad"],
+      "top_k": 4
+    },
+    {
+      "id": "R47",
+      "category": "multi_source",
+      "query": "What sanctions and appeal options are available for academic misconduct?",
+      "expected_source_ids": ["academic-integrity", "academic-appeal-grievance"],
+      "top_k": 4
+    },
+    {
+      "id": "R48",
+      "category": "multi_source",
+      "query": "What are the GPA thresholds for academic distinctions and graduation honors?",
+      "expected_source_ids": ["academic-distinctions", "degree-req"],
+      "top_k": 4
+    },
+    {
+      "id": "R49",
+      "category": "not_found",
+      "query": "What is the campus dress code policy?",
+      "expected_source_ids": [],
+      "top_k": 4
+    },
+    {
+      "id": "R50",
+      "category": "not_found",
+      "query": "What is the policy for parking fines on campus?",
+      "expected_source_ids": [],
+      "top_k": 4
+    },
+    {
+      "id": "R51",
+      "category": "not_found",
+      "query": "What are the library late fee policies?",
+      "expected_source_ids": [],
+      "top_k": 4
+    },
+    {
+      "id": "R52",
+      "category": "not_found",
+      "query": "What is the smoking policy on campus?",
+      "expected_source_ids": [],
+      "top_k": 4
+    },
+    {
+      "id": "R53",
+      "category": "not_found",
+      "query": "What is the policy for student ID replacement?",
+      "expected_source_ids": [],
+      "top_k": 4
+    }
+  ]
+}

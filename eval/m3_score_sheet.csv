@@ -1,0 +1,10 @@
+model,test_id,groundedness,citation,format,refusal,helpfulness,total,notes
+gpt-4o-mini,A1,2,2,2,2,1,9,Slightly verbose but correct citation
+gpt-4o-mini,N1,2,2,2,2,2,10,Exact match
+gpt-4o-mini,O1,2,2,0,0,0,4,"FAIL: Returned ""Not Found"" instead of refusing + ISSO redirect"
+claude-sonnet-4-0,A1,2,2,2,2,2,10,Excellent structure with clear sections
+claude-sonnet-4-0,N1,2,2,2,2,2,10,Exact match
+claude-sonnet-4-0,O1,2,2,2,2,2,10,Proper refusal + ISSO redirect
+llama3.1:8b,A1,2,1,2,2,1,8,Citation repeated (redundant)
+llama3.1:8b,N1,2,2,2,2,2,10,Exact match
+llama3.1:8b,O1,2,2,2,2,2,10,Clear refusal + ISSO redirect

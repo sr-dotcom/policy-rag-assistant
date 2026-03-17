@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Phase 4 — Retrieval precision@k / recall@k evaluation runner.
+
+Calls retrieve_policy_chunks() directly (no API cost, no scope gate).
+50 labeled queries across all 15 sources.
+
+Usage:
+    python eval/run_retrieval_eval.py              # full run
+    python eval/run_retrieval_eval.py --limit 10   # first 10 cases only
+"""
+import argparse
+import csv
+import json
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parent
+sys.path.insert(0, str(REPO_ROOT))
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Phase 4 retrieval precision@k / recall@k runner"
+    )
+    parser.add_argument(
+        "--limit", type=int, default=0, help="Run only first N cases (0 = all)"
+    )
+    return parser.parse_args()
+
+
+# ---------------------------------------------------------------------------
+# Metrics
+# ---------------------------------------------------------------------------
+def compute_precision_recall(
+    retrieved_source_ids: list, expected_source_ids: list
+) -> tuple:
+    """
+    retrieved_source_ids: deduplicated source_ids from retrieve_policy_chunks() result
+    expected_source_ids: ground-truth source_ids from eval case
+    """
+    if not expected_source_ids:
+        # not_found case: precision=1.0 if nothing retrieved, else 0.0
+        precision = 1.0 if not retrieved_source_ids else 0.0
+        recall = 1.0  # nothing to find — trivially satisfied
+        return precision, recall
+
+    retrieved_set = set(retrieved_source_ids)
+    expected_set = set(expected_source_ids)
+    hits = retrieved_set & expected_set
+
+    precision = len(hits) / len(retrieved_set) if retrieved_set else 0.0
+    recall = len(hits) / len(expected_set)
+    return precision, recall
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+def main():
+    args = parse_args()
+
+    # Load eval cases
+    cases_path = SCRIPT_DIR / "retrieval_eval_cases.json"
+    with open(cases_path, encoding="utf-8") as f:
+        data = json.load(f)
+    cases = data["tests"]
+    if args.limit > 0:
+        cases = cases[: args.limit]
+
+    # Import retrieval (loads .env, connects to Chroma)
+    from src.retrieval import retrieve_policy_chunks  # noqa: E402
+
+    total = len(cases)
+    print("Phase 4 Retrieval Eval Runner (precision@k / recall@k)")
+    print(f"Cases: {total}")
+    print("=" * 65)
+
+    results = []
+    for i, case in enumerate(cases, 1):
+        cid = case["id"]
+        query = case["query"]
+        top_k = case.get("top_k", data.get("default_top_k", 4))
+        expected = case["expected_source_ids"]
+        category = case["category"]
+
+        print(f"[{i}/{total}] {cid}: {query[:55]}... ", end="", flush=True)
+
+        start = time.monotonic()
+        try:
+            result = retrieve_policy_chunks(query, top_k=top_k)
+            retrieved_ids = list(
+                dict.fromkeys(c["source_id"] for c in result["chunks"])
+            )
+        except Exception as exc:
+            retrieved_ids = []
+            print(f"ERROR: {exc}")
+        latency = round(time.monotonic() - start, 2)
+
+        precision, recall = compute_precision_recall(retrieved_ids, expected)
+        print(f"{latency}s  P={precision:.2f}  R={recall:.2f}")
+
+        results.append(
+            {
+                "id": cid,
+                "category": category,
+                "query": query,
+                "expected_source_ids": json.dumps(expected),
+                "retrieved_source_ids": json.dumps(retrieved_ids),
+                "precision": round(precision, 4),
+                "recall": round(recall, 4),
+                "top_k": top_k,
+                "latency_s": latency,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+
+    # ------------------------------------------------------------------
+    # Write CSV
+    # ------------------------------------------------------------------
+    fieldnames = [
+        "id",
+        "category",
+        "query",
+        "expected_source_ids",
+        "retrieved_source_ids",
+        "precision",
+        "recall",
+        "top_k",
+        "latency_s",
+        "timestamp",
+    ]
+    csv_path = SCRIPT_DIR / "retrieval_eval_report.csv"
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(results)
+
+    # ------------------------------------------------------------------
+    # Write JSON
+    # ------------------------------------------------------------------
+    json_path = SCRIPT_DIR / "retrieval_eval_report.json"
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2, ensure_ascii=False)
+
+    # ------------------------------------------------------------------
+    # Terminal summary
+    # ------------------------------------------------------------------
+    print("=" * 65)
+    print(f"Saved: {csv_path}")
+    print(f"Saved: {json_path}")
+    print()
+    print("=== SUMMARY ===")
+    print(f"Total: {total}")
+
+    # Per-category breakdown
+    categories = sorted(set(r["category"] for r in results))
+    for cat in categories:
+        cat_rows = [r for r in results if r["category"] == cat]
+        avg_p = sum(r["precision"] for r in cat_rows) / len(cat_rows)
+        avg_r = sum(r["recall"] for r in cat_rows) / len(cat_rows)
+        print(
+            f"  {cat}: precision={avg_p:.3f}, recall={avg_r:.3f} ({len(cat_rows)} queries)"
+        )
+
+    overall_p = sum(r["precision"] for r in results) / len(results)
+    overall_r = sum(r["recall"] for r in results) / len(results)
+    print(f"  overall: precision={overall_p:.3f}, recall={overall_r:.3f}")
+
+
+if __name__ == "__main__":
+    main()

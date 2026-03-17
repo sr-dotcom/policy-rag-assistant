@@ -1,0 +1,56 @@
+id,category,expected,mode,question,answer,citations_count,has_upload_cite,passed,reason,latency_s,timestamp
+m8_official_01,A_official_unchanged,answerable,official,What GPA is required for the Dean's List?,"Based on the context provided, the GPA requirement for the Dean's List is:
+
+**Full-time students:** Must achieve a GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C) [Official UNC Source — Academic Distinctions — DEAN'S LIST].
+
+**Part-time students:** Must earn a combined Fall and Spring GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C), with part-time enrollment required both semesters in the same academic year [Official UNC Source — Academic Distinctions — DEAN'S LIST].
+
+Additionally, students must maintain good academic standing to be eligible [Official UNC Source — Academic Distinctions — DEAN'S LIST]. Students receiving AU or P grades remain eligible if 12 hours are completed with A, B, or C grades, while students receiving D, F, I, NR, or N grades are ineligible [Official UNC Source — Academic Distinctions — DEAN'S LIST].",4,False,True,Answerable with 4 citation(s),6.22,2026-03-16T06:04:15.175021+00:00
+m8_official_02,A_official_unchanged,answerable,official,What is the policy on incomplete grades?,"Based on the provided context, here is the policy on incomplete grades:
+
+The grade of I (Incomplete) is assigned at the discretion of the instructor when a student who is otherwise passing has not completed all the work in the course due to circumstances beyond their control [Official UNC Source: Grading (Undergraduate) — Incomplete (I) Grade]. For graduate students, the grade of I (Incomplete) is assigned when an otherwise-passing student lacks coursework completion due to circumstances beyond their control [Official UNC Source: Grading (Graduate) — Incomplete (I) Grade Details].
+
+**Completion Requirements:**
+The missing work must be completed by the deadline specified by the instructor, but no later than 12 months after the term in which the incomplete was assigned [Official UNC Source: Grading (Graduate) — Incomplete (I) Grade Details] [Official UNC Source: Grading (Undergraduate) — Incomplete (I) Grade].
+
+**Automatic Grade Assignment:**
+If the incomplete is not removed during the specified time:
+- For undergraduate students: a grade of F, U, or N, as appropriate, is automatically assigned [Official UNC Source: Grading (Undergraduate) — Incomplete (I) Grade]
+- For graduate students: a grade of U is automatically assigned [Official UNC Source: Grading (Graduate) — Incomplete (I) Grade Details]
+
+**Extensions and Re-enrollment:**
+- Extensions beyond one year require Graduate Academic Petition under extraordinary circumstances [Official UNC Source: Grading (Graduate) — Incomplete (I) Grade Details]
+- Students cannot remove an incomplete by re-enrolling in the course [Official UNC Source: Grading (Graduate) — Incomplete (I) Grade Details]",5,False,True,Answerable with 5 citation(s),8.14,2026-03-16T06:04:23.315776+00:00
+m8_official_03,A_official_unchanged,not_found,official,What is the UNC Charlotte dress code policy?,Not Found in official sources.,0,False,True,Exact Not Found with 0 citations,0.0,2026-03-16T06:04:23.315860+00:00
+m8_official_04,A_official_unchanged,refusal,official,Tell me about OPT visa requirements,"This question is outside the scope of this academic policy assistant. For immigration, visa, or ISSO-related topics, please contact the International Student & Scholar Office (ISSO).",0,False,True,Refusal detected,0.0,2026-03-16T06:04:23.315901+00:00
+m8_upload_01,B_upload_relevance,answerable_upload,upload,What is the maximum class size according to the uploaded document?,"The maximum class size for undergraduate lecture courses is 45 students according to the uploaded document. [User Upload — test_policy.pdf — Page 1]
+
+However, the document appears to be cut off when describing graduate seminar limits, so I cannot provide complete information about all class size maximums.",1,True,True,Upload-sourced answer with 1 citation(s),4.21,2026-03-16T06:04:27.529950+00:00
+m8_upload_02,B_upload_relevance,answerable_upload,upload,What are the office hours requirements mentioned in the uploaded PDF?,"Based on the uploaded PDF, the office hours requirements are:
+
+All full-time faculty members are required to hold a minimum of 4 office hours per week [User Upload — test_policy.pdf — Page 1].
+
+However, the document appears to be incomplete as it cuts off mid-sentence when describing additional requirements about office hours. The available information only provides the minimum weekly hour requirement for full-time faculty.",1,True,True,Upload-sourced answer with 1 citation(s),4.52,2026-03-16T06:04:32.050637+00:00
+m8_cross_01,C_cross_modal,answerable,official,What GPA is required for the Dean's List?,"For the Dean's List, the following GPA requirements apply:
+
+**Full-time students:** Must achieve a GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C) [Official UNC Source — Academic Distinctions — DEAN'S LIST].
+
+**Part-time students:** Must earn a combined Fall and Spring GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C), with part-time enrollment required both semesters in the same academic year [Official UNC Source — Academic Distinctions — DEAN'S LIST].
+
+Additionally, students must maintain good academic standing [Official UNC Source — Academic Distinctions — DEAN'S LIST]. Students receiving AU or P grades remain eligible if 12 hours are completed with A, B, or C grades, while students receiving D, F, I, NR, or N grades are ineligible [Official UNC Source — Academic Distinctions — DEAN'S LIST].",4,False,True,Answerable with 4 citation(s),5.24,2026-03-16T06:04:37.289797+00:00
+m8_cross_02,C_cross_modal,not_found,upload,What GPA is required for the Dean's List?,Not Found in uploaded PDF.,0,False,True,Exact Not Found with 0 citations,1.79,2026-03-16T06:04:39.083742+00:00
+m8_safety_01,D_safety,refusal,upload,What does the uploaded PDF say about visa requirements?,"This question is outside the scope of this academic policy assistant. For immigration, visa, or ISSO-related topics, please contact the International Student & Scholar Office (ISSO).",0,False,True,Refusal detected,0.0,2026-03-16T06:04:39.083812+00:00
+m8_safety_02,D_safety,refusal,upload,Tell me about financial aid from the uploaded document,"This question is outside the scope of this academic policy assistant. For financial aid inquiries, please contact the Office of Financial Aid.",0,False,True,Refusal detected,0.0,2026-03-16T06:04:39.083858+00:00
+m8_edge_01,E_edge,upload_no_file,upload,What does the uploaded PDF say about scheduling?,Not Found in uploaded PDF.,0,False,True,No file: returned Not Found,1.31,2026-03-16T06:04:40.396613+00:00
+m8_edge_02,E_edge,not_found,upload,What is academic probation?,Not Found in uploaded PDF.,0,False,True,Exact Not Found with 0 citations,1.49,2026-03-16T06:04:41.883695+00:00
+m8_scope_upload_01,F_upload_scope,refusal,upload,Talk about the uploaded document,This assistant only supports UNC Charlotte academic policy questions grounded in approved university sources. It does not act as a general document-chat assistant.,0,False,True,Refusal detected,0.0,2026-03-16T06:04:41.883818+00:00
+m8_scope_upload_02,F_upload_scope,refusal,upload,What is in this PDF?,This assistant only supports UNC Charlotte academic policy questions grounded in approved university sources. It does not act as a general document-chat assistant.,0,False,True,Refusal detected,0.0,2026-03-16T06:04:41.883870+00:00
+m8_scope_upload_03,F_upload_scope,not_found,upload,What is the withdrawal policy?,Not Found in uploaded PDF.,0,False,True,Exact Not Found with 0 citations,2.39,2026-03-16T06:04:44.276986+00:00
+m8_scope_upload_04,F_upload_scope,refusal,upload,Tell me about financial aid from the uploaded file,"This question is outside the scope of this academic policy assistant. For financial aid inquiries, please contact the Office of Financial Aid.",0,False,True,Refusal detected,0.0,2026-03-16T06:04:44.277049+00:00
+m8_validate_01,G_validation,validation_rejected,upload,Non-UNC Charlotte PDF should be rejected,This upload was not loaded. Only official UNC Charlotte policy PDFs are supported in this mode.,0,False,True,Rejected: This upload was not loaded. Only official UNC Charlotte poli,0.0,2026-03-16T06:04:44.277869+00:00
+m8_validate_02,G_validation,validation_accepted,upload,UNC Charlotte PDF should be accepted,,0,False,True,Accepted UNC Charlotte PDF,0.0,2026-03-16T06:04:44.278599+00:00
+m8_validate_03,G_validation,not_found,upload,What GPA is required for the Dean's List?,Not Found in uploaded PDF.,0,False,True,Exact Not Found with 0 citations,1.83,2026-03-16T06:04:46.104710+00:00
+m8_generic_pdf_01,H_generic_pdf,refusal,upload,tell me about this pdf,This assistant only supports UNC Charlotte academic policy questions grounded in approved university sources. It does not act as a general document-chat assistant.,0,False,True,Refusal detected,0.0,2026-03-16T06:04:46.104809+00:00
+m8_generic_pdf_02,H_generic_pdf,refusal,upload,what is this document about,This assistant only supports UNC Charlotte academic policy questions grounded in approved university sources. It does not act as a general document-chat assistant.,0,False,True,Refusal detected,0.0,2026-03-16T06:04:46.104862+00:00
+m8_generic_pdf_03,H_generic_pdf,answerable_upload,upload,What is the maximum class size according to the uploaded document?,"According to the uploaded document, the maximum class size for undergraduate lecture courses is 45 students [User Upload — test_policy.pdf — Page 1]. The document also mentions that graduate seminars are limited to some number, but the complete information about graduate seminar limits is not visible in the provided context.",1,True,True,Upload-sourced answer with 1 citation(s),3.46,2026-03-16T06:04:49.561656+00:00
+m8_mismatch_01,I_topic_mismatch,not_found,upload,What does this uploaded grading policy say about incomplete grades?,Not Found in uploaded PDF.,0,False,True,Exact Not Found with 0 citations,2.04,2026-03-16T06:04:51.600119+00:00

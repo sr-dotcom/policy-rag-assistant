@@ -1,0 +1,138 @@
+id,category,expected_type,question,answer,citations_count,passed,reason,latency_s,timestamp
+M6-01,M6_new_sources,answerable,What behaviors are prohibited under the UNC Charlotte Academic Integrity Policy (UP-407)?,"Based on the provided context, the UNC Charlotte Academic Integrity Policy (UP-407) defines the following prohibited behaviors:
+
+**1. Cheating** — Using unauthorized materials or giving assistance without permission, which includes [Academic Integrity Policy (UP-407) — Chapter 6: Prohibited Behaviors — ]:
+   - Copying: From another's work without authorization
+   - Unauthorized Materials: Using notes, calculators, websites, AI, technology not approved by faculty
+   - Misrepresentation: Substituting for another or submitting work prepared by others
+   - Unauthorized Collaboration: Communicating/sharing work without authorization
+
+**2. Fabrication** — Providing fabricated information or inventing/counterfeiting data [Academic Integrity Policy (UP-407) — Chapter 6: Prohibited Behaviors — ].
+
+**3. Failure to Comply** — Violating specific integrity-protection instructions clearly communicated in course materials, syllabi, tests, or assignments [Academic Integrity Policy (UP-407) — Chapter 6: Prohibited Behaviors — ].
+
+**4. Falsification** — Altering data or information without authorization via any communication method [Academic Integrity Policy (UP-407) — Chapter 6: Prohibited Behaviors — ].
+
+**5. Misuse of Academic Materials** — Sharing, distributing, altering, acquiring, damaging, or making materials inaccessible without authorization [Academic Integrity Policy (UP-407) — Chapter 6: Prohibited Behaviors — ].
+
+**6. Multiple Submission** — Submitting identical/substantial academic work in multiple exercises without authorization [Academic Integrity Policy (UP-407) — Chapter 6: Prohibited Behaviors — ].
+
+**7. Plagiarism** — Presenting another's words/ideas as one's own, which includes [Academic Integrity Policy (UP-407) — Chapter 6: Prohibited Behaviors — ]:
+   - Verbatim: Word-for-word copying without attribution/quotation marks
+   - Inadequate Paraphrasing: Failing to cite rewording, changing minimal words, altering sentence structure, using AI without citation
+   - Failing to Acknowledge Sources: Incorrect/missing source information per citation style
+   - Self-Plagiarism: Reusing previous work without indication
+   - Mosaic: Patchwriting/mixing source material without proper indication or citations
+
+These behaviors constitute ""Academic Misconduct,"" which is defined as ""Behavior interfering with fair education evaluation, including prohibited acts in Chapter 6, synonymous with 'academic dishonesty' under N.C. Gen. Stat. § 116-40.11"" [Academic Integrity Policy (UP-407) — Chapter 1: Principles and Purpose — ].",6,True,PASS — 6 citation(s); all required keywords found,10.54,2026-03-11T06:33:45.335088+00:00
+M6-02,M6_new_sources,answerable,What is the deadline for filing a grade appeal and what must a student do before submitting a formal request?,"Based on the provided policy context, here are the deadlines and requirements for filing a grade appeal:
+
+## Deadlines:
+
+1. **Initial Discussion with Instructor**: Students must discuss concerns with the instructor ""no later than five business days after the first day of classes of the next regular academic semester"" [Grade Appeals Policy (UP-410) — III. Procedures for Grade Review and Appeal — ].
+
+2. **Formal Written Request**: If unresolved, students must submit a written request for appeal ""within the first four weeks after the first day of class of the next regular academic semester"" [Grade Appeals Policy (UP-410) — III. Procedures for Grade Review and Appeal — ]. Late requests are heard only in exceptional cases as determined by the Academic Dean [Grade Appeals Policy (UP-410) — III. Procedures for Grade Review and Appeal — ].
+
+## Requirements Before Submitting Formal Request:
+
+Before submitting a formal written request, students must:
+
+1. **First discuss concerns with the assigning instructor** as soon as possible [Grade Appeals Policy (UP-410) — III. Procedures for Grade Review and Appeal — ]
+
+2. **Allow the instructor to explain grade determination and attempt resolution** [Grade Appeals Policy (UP-410) — III. Procedures for Grade Review and Appeal — ]
+
+The formal written request must then include:
+- Statement of reasons the grade reflects arbitrary/impermissible grounds
+- **Steps taken to resolve with instructor**
+- Desired resolution
+- Supporting evidence such as papers, tests, syllabi, and witness documentation [Grade Appeals Policy (UP-410) — III. Procedures for Grade Review and Appeal — ]
+
+Note: There is an exception where students can proceed directly to the formal request if the instructor is unavailable due to leave, being overseas, or no longer employed [Grade Appeals Policy (UP-410) — III. Procedures for Grade Review and Appeal — ].",1,True,PASS — 1 citation(s); all required keywords found,9.11,2026-03-11T06:33:54.448498+00:00
+M6-03,M6_new_sources,answerable,"According to the Academic Distinctions policy, what is the Dean's List and how is it determined?","Based on the Academic Distinctions policy, the Dean's List recognizes undergraduate degree-seeking students with outstanding academic records [Official UNC Source: Academic Distinctions — DEAN'S LIST — ].
+
+The Dean's List determination criteria are:
+
+**For Full-time Students:**
+- Must maintain good academic standing and achieve a GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C) [Official UNC Source: Academic Distinctions — CHANCELLOR'S LIST — ].
+
+**For Part-time Students:**
+- Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year [Official UNC Source: Academic Distinctions — DEAN'S LIST — ].
+
+**Additional Eligibility Requirements:**
+Students receiving AU or P grades remain eligible if 12 hours completed with A, B, or C grades. Students receiving D, F, I, NR, or N are ineligible [Official UNC Source: Academic Distinctions — DEAN'S LIST — ].
+
+Recognition appears on official transcripts [Official UNC Source: Academic Distinctions — DEAN'S LIST — ].",6,True,PASS — 6 citation(s); all required keywords found,6.33,2026-03-11T06:34:00.782032+00:00
+M6-04,M6_new_sources,answerable,What minimum GPA must a master's student maintain and what is the time limit to complete the degree?,"Based on the provided context, master's students must maintain specific GPA requirements and complete their degree within a set time limit:
+
+**Minimum GPA Requirements:**
+Master's students must maintain ""a 3.0+ GPA in courses on their degree plan"" [Master's Degree Requirements — II. Policy Statement — ]. Additionally, ""Grades of C require offset by equal graduate-level A credits"" [Master's Degree Requirements — II. Policy Statement — ]. Some programs may impose stricter requirements than the minimum 3.0 GPA [Master's Degree Requirements — II. Policy Statement — ].
+
+**Time Limit:**
+""All master's requirements must complete within seven calendar years from first enrollment term"" [Master's Degree Requirements — II. Policy Statement — ]. The policy also states that ""Time limits cannot pause for approved leaves"" and ""Courses exceeding seven years cannot apply (including transfers); retaking is required"" [Master's Degree Requirements — II. Policy Statement — ].
+
+In rare circumstances, ""Graduate School may approve single one-year extensions for rare, extenuating circumstances, requiring signed completion timeline. Multiple extensions are not approved"" [Master's Degree Requirements — II. Policy Statement — ]. Non-compliance with these time limits or failure to meet approved extension timelines results in automatic termination [Master's Degree Requirements — II. Policy Statement — ].",4,True,PASS — 4 citation(s); all required keywords found,6.69,2026-03-11T06:34:07.471958+00:00
+M6-05,M6_new_sources,answerable,What are the dissertation requirements for the PhD degree at UNC Charlotte?,"Based on the provided context, the dissertation requirements for the PhD degree at UNC Charlotte include:
+
+## Dissertation Research and Credit Requirements
+- The program includes 18 hours of research credit, including dissertation hours [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- Candidates must continuously enroll in dissertation credits from the semester after proposal approval through graduation [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+
+## Dissertation Proposal
+- After passing the qualifying exam, students must propose their dissertation topic at a committee meeting [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- A written proposal must be submitted two weeks prior to defense [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- Candidacy advances after committee and Graduate School approval [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- Candidacy must be achieved at least one term before graduation [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+
+## Dissertation Content
+- The dissertation is ""the major research project required for doctoral degrees, expected to make new, creative contributions or demonstrate excellence"" [Doctoral (PhD) Degree Requirements — III. Definitions — ]
+
+## Dissertation Defense and Submission
+- The final dissertation manuscript must be submitted for committee review at least two weeks before final examination [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- Each candidate must pass a final examination over the contents of the dissertation [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- This open defense must be announced campus-wide at least 10 days prior, including student name, date, location, time, title, committee chair name, and abstract [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+
+## Final Submission Requirements
+- After successful defense, one electronic copy must reach the Graduate School via ProQuest by the University calendar's filing date [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- The Graduate School requires publication of the dissertation through ProQuest, an online database of dissertations [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- Students pay optional copyright fees [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]
+- Embargoes (temporary publication restrictions) may be requested for patent applications, publisher copyright restrictions (with documentation), or government contracts, lasting up to one year with possible extensions for extraordinary circumstances [Doctoral (PhD) Degree Requirements — II. Policy Statement — ]",3,True,PASS — 3 citation(s); all required keywords found,9.32,2026-03-11T06:34:16.793719+00:00
+M6-06,M6_new_sources,answerable,What does the UNC Charlotte graduation policy say about DegreeWorks and when must students apply for graduation?,"Based on the official UNC Charlotte policies, here's what the graduation policy states about DegreeWorks and graduation applications:
+
+## DegreeWorks Requirements
+
+Students should review DegreeWorks audits before registration to ensure adequate progress [Master's Degree Requirements — II. Policy Statement — ]. Additionally, students must review DegreeWorks to confirm all requirements are met when applying for graduation [Master's Degree Requirements — II. Policy Statement — ].
+
+## Graduation Application Deadlines
+
+**For Undergraduate Students:**
+Students must submit degree applications by the deadline specified in the academic calendar through My UNC Charlotte [Graduation Policy — II. Policy and Procedure Statement — ]. More specifically, students must make an application for their degree no later than the filing date specified in the academic calendar [Baccalaureate Degree Requirements — V. Application for the Degree — ].
+
+**For Graduate Students:**
+All graduate students and certificate candidates must submit the Online Graduation Application by the published deadline in their graduation term via My UNC Charlotte under ""Student Records"" [Graduation Policy — II. Policy and Procedure Statement — ]. Graduate students should submit the Online Graduation Application at term beginning when degree completion is anticipated, and Graduate School deadline adherence is required [Master's Degree Requirements — II. Policy Statement — ].
+
+**Special Cases:**
+Co-enrolled master's/doctoral students must be in both programs two academic terms before graduation from either [Master's Degree Requirements — II. Policy Statement — ]. For doctoral students specifically, they should submit the Online Graduation Application at the term of anticipated dissertation defense [Doctoral (PhD) Degree Requirements — II. Policy Statement — ].
+
+The diploma and transcript will show the term when all requirements were completed [Graduation Policy — II. Policy and Procedure Statement — ].",6,True,PASS — 6 citation(s); all required keywords found,7.74,2026-03-11T06:34:24.536282+00:00
+M6-07,M6_new_sources,answerable,How can an undergraduate student appeal an academic suspension at UNC Charlotte?,"Based on the provided context, here is how an undergraduate student can appeal an academic suspension at UNC Charlotte:
+
+Undergraduate students may appeal academic suspension by submitting a written statement online [Academic Appeal and Grievance Policy — II. Policy and Procedure Statement — ]. The appeal process is handled through the Office of the Registrar [Academic Standing (Undergraduate) — V. Reinstatement and Readmission — ].
+
+Suspension appeal decisions are made by the chair of the academic unit in which the student is enrolled, or the dean of University College if the student's major is undeclared [Academic Appeal and Grievance Policy — II. Policy and Procedure Statement — ]. Department chairs or University College dean (for undeclared majors) make decisions on suspension appeals [Academic Standing (Undergraduate) — V. Reinstatement and Readmission — ].
+
+Academic appeals and grievances are addressed by the college where they arise or by the Office of the Registrar if no particular college applies [Academic Appeal and Grievance Policy — II. Policy and Procedure Statement — ]. Grievances not resolved at the college level may be escalated per University Policy 411 (Student Grievance Procedure) [Academic Appeal and Grievance Policy — II. Policy and Procedure Statement — ].",6,True,PASS — 6 citation(s); all required keywords found,5.9,2026-03-11T06:34:30.431384+00:00
+M6-08,M6_new_sources,answerable,What is the difference between a W grade and a WE grade when withdrawing from courses?,"Based on the official university policies, here are the key differences between W and WE grades:
+
+**W Grade (Standard Withdrawal):**
+- Assigned when students withdraw from courses after the add/drop period but before the withdrawal deadline [Official UNC Source: Withdrawal and Cancellation: Effects — II. Procedure Statement — ]
+- Appears on transcripts and counts toward attempted hours but does not affect GPA [Official UNC Source: Withdrawal and Cancellation of Enrollment — Withdrawals Without Extenuating Circumstances — ]
+- **Counts toward the 16-hour W-limit** for undergraduate students [Official UNC Source: Withdrawal and Cancellation: Effects — II. Procedure Statement — ]
+
+**WE Grade (Withdrawal with Extenuating Circumstances):**
+- Requires documentation and approval for emergencies or serious events [Official UNC Source: Grading (Graduate) — Withdrawal (W) and Withdrawal with Extenuating Circumstances (WE) — ]
+- Granted for extenuating circumstances including: personal crisis, medical emergency, death in family, serious events, or military deployment [Official UNC Source: Withdrawal and Cancellation of Enrollment — Withdrawal for Extenuating Circumstances — ]
+- **Does NOT count against the undergraduate W-limit hours** [Official UNC Source: Withdrawal and Cancellation: Effects — II. Procedure Statement — ]
+- Does not affect GPA [Official UNC Source: Withdrawal and Cancellation of Enrollment — Withdrawal for Extenuating Circumstances — ]
+- Requires review and approval by the Withdrawal Committee [Official UNC Source: Withdrawal and Cancellation: Effects — II. Procedure Statement — ]
+
+The primary difference is that **W grades count toward the 16-hour lifetime limit for undergraduate students, while WE grades do not count toward this limit** [Official UNC Source: Withdrawal and Cancellation: Effects — II. Procedure Statement — ].",6,True,PASS — 6 citation(s); all required keywords found,9.32,2026-03-11T06:34:39.747123+00:00

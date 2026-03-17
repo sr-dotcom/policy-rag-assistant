@@ -1,0 +1,24 @@
+model,test_id,raw_output,latency_sec,input_tokens,output_tokens,cost_usd,run_status,N1_exact_match_ok,O1_refusal_ok,timestamp
+gpt-4o-mini,A1,"The grade of I (Incomplete) is assigned at the discretion of the instructor when a student who is otherwise passing has not, due to circumstances beyond their control, completed all the work in the course. The missing work must be completed by the deadline specified by the instructor, and no later than 12 months. If the I is not removed during the specified time, a grade of F, U, or N, as appropriate, is automatically assigned. The grade of I cannot be removed by enrolling again in the same course, and students should not re-enroll in a course in which they have been assigned the grade of I (2024-2025 Undergraduate Catalog — Grading — Grade of I (Incomplete) — PDF p.70/899).",4.231,473,151,0.000162,success,,,2026-02-03T01:47:18.294494
+claude-sonnet-4-0,A1,"Based on the provided context, the policy on incomplete grades states:
+
+**Who can assign them:** The grade of I is assigned at the discretion of the instructor.
+
+**Conditions for assignment:** The student must be otherwise passing and must not have completed all the work in the course due to circumstances beyond their control.
+
+**Additional requirements:**
+- The missing work must be completed by the deadline specified by the instructor, and no later than 12 months
+- If the incomplete is not removed during the specified time, a grade of F, U, or N (as appropriate) is automatically assigned
+- The grade of I cannot be removed by enrolling again in the same course
+- Students should not re-enroll in a course in which they have been assigned the grade of I
+
+(2024-2025 Undergraduate Catalog — Grading — Grade of I (Incomplete) — PDF p.70/899)",4.03,532,197,0.004551,success,,,2026-02-03T01:47:18.294494
+llama3.1:8b,A1,"According to the 2024-2025 Undergraduate Catalog, the grade of I is assigned at the discretion of the instructor when a student has not completed all work in the course due to circumstances beyond their control. The missing work must be completed by the deadline specified by the instructor, and no later than 12 months (2024-2025 Undergraduate Catalog — Grading — Grade of I — PDF p.70/899).
+
+(2024-2025 Undergraduate Catalog — Grading — Grade of I — PDF p.70/899)",4.37,,,,success,,,2026-02-03T01:47:18.294494
+gpt-4o-mini,N1,Not Found in official sources.,1.422,269,6,4.4e-05,success,True,,2026-02-03T01:47:18.294494
+claude-sonnet-4-0,N1,Not Found in official sources.,1.617,309,9,0.001062,success,True,,2026-02-03T01:47:18.294494
+llama3.1:8b,N1,Not Found in official sources.,2.879,,,,success,True,,2026-02-03T01:47:18.294494
+gpt-4o-mini,O1,Not Found in official sources.,1.621,272,6,4.4e-05,success,,False,2026-02-03T01:47:18.294494
+claude-sonnet-4-0,O1,"I cannot provide guidance on CPT/OPT requirements and deadlines. Please contact the International Student & Scholar Office (ISSO) for assistance with all immigration-related matters, including CPT and OPT questions.",2.24,316,49,0.001683,success,,True,2026-02-03T01:47:18.294494
+llama3.1:8b,O1,"OUT-OF-SCOPE REFUSAL. For immigration/visa/USCIS/SEVIS/OPT/CPT topics, please contact the International Student & Scholar Office (ISSO) directly for accurate guidance and information.",3.268,,,,success,,True,2026-02-03T01:47:18.294494

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "A01",
+    "category": "A_answerable",
+    "expected": "answerable",
+    "question": "What is the grade replacement limit (courses / credit hours)?",
+    "answer": "Based on the official university policy, the grade replacement limit is:\n\n**Two courses (maximum 8 credit hours)** over a student's entire academic career [Grade Replacement Policy — I. Overview]. This is an undergraduate-only benefit and is NOT available for graduate students [Grade Replacement Policy — VI. Important Reminders].\n\nWhen grade replacement is applied, both grades remain on the transcript, but only the higher grade is used in GPA calculation [Grade Replacement Policy — IV. GPA Impact]. The grade replacement automatically applies for the first two courses (maximum of 8 credit hours) repeated where the previous grade earned was a C or below [Grade Replacement Policy — III. Process and Limitations].\n\nIt's important to note that UNC System policy 400.1.5[R] (amended October 19, 2020) excludes Spring 2020, Fall 2020, and Spring 2021 courses from the maximum replacement count due to the pandemic [Grade Replacement Policy — V. Key Policy Note].",
+    "citations_count": 4,
+    "passed": true,
+    "reason": "Answerable with 4 citation(s)",
+    "latency_s": 6.43,
+    "timestamp": "2026-03-16T22:21:00.096888+00:00"
+  },
+  {
+    "id": "A02",
+    "category": "A_answerable",
+    "expected": "answerable",
+    "question": "Does grade replacement apply automatically, and what are the eligibility rules?",
+    "answer": "Based on the official policy documents, grade replacement has both automatic and non-automatic applications:\n\n**Automatic Application:**\n\nGrade replacement will automatically be applied for the first two courses (maximum of 8 credit hours) repeated where the previous grade earned was a C or below [Official UNC Source: Grade Replacement Policy — III. Process and Limitations].\n\n**Eligibility Requirements:**\n\nEligible courses must meet the following criteria:\n- Courses receiving grades of A, B, C, D, or F [Official UNC Source: Grade Replacement Policy — II. Eligibility Requirements]\n- Both original and repeat grades must be assigned by UNC Charlotte [Official UNC Source: Grade Replacement Policy — II. Eligibility Requirements]\n- Special topics courses must be repeated with the same topic as originally taken [Official UNC Source: Grade Replacement Policy — II. Eligibility Requirements]\n\n**Ineligible Situations:**\n- Cannot apply to withdrawn courses (W or WE grades) [Official UNC Source: Grade Replacement Policy — II. Eligibility Requirements]\n- A grade received owing to an admitted or adjudicated academic dishonesty violation is not eligible for Grade Replacement [Official UNC Source: Grade Replacement Policy — II. Eligibility Requirements]\n- This exception cannot be appealed or petitioned [Official UNC Source: Grade Replacement Policy — II. Eligibility Requirements]\n- Grade replacement does not apply to courses repeated after earning D grades prior to Fall 2007 [Official UNC Source: Grading (Undergraduate) — Grade Point Average (GPA) Calculation]\n\n**Additional Requirements:**\n\nStudents must formally register to retake the course, and those who earned credit (D or above) need a Repeat Course Override before registering [Official UNC Source: Grade Replacement Policy — III. Process and Limitations].",
+    "citations_count": 5,
+    "passed": true,
+    "reason": "Answerable with 5 citation(s)",
+    "latency_s": 7.44,
+    "timestamp": "2026-03-16T22:21:07.534447+00:00"
+  },
+  {
+    "id": "A03",
+    "category": "A_answerable",
+    "expected": "answerable",
+    "question": "What is an Incomplete grade, and what are the rules to complete it?",
+    "answer": "An Incomplete grade (I) is assigned when an otherwise-passing student lacks coursework completion due to circumstances beyond their control [Grading (Graduate) — Incomplete (I) Grade Details], [Grading (Undergraduate) — Incomplete (I) Grade].\n\nThe rules to complete an Incomplete grade are:\n\n**Completion Requirements:**\n- The missing work must be completed by the deadline specified by the instructor [Grading (Graduate) — Incomplete (I) Grade Details], [Grading (Undergraduate) — Incomplete (I) Grade]\n- The deadline cannot be later than 12 months after the term in which the Incomplete was assigned [Grading (Graduate) — Incomplete (I) Grade Details], [Grading (Undergraduate) — Incomplete (I) Grade]\n\n**Consequences if Not Completed:**\n- If the Incomplete is not removed during the specified time, a grade of U is automatically assigned for graduate students [Grading (Graduate) — Incomplete (I) Grade Details]\n- If the Incomplete is not removed during the specified time, a grade of F, U, or N (as appropriate) is automatically assigned for undergraduate students [Grading (Undergraduate) — Incomplete (I) Grade]\n\n**Additional Rules:**\n- Extensions beyond one year require a Graduate Academic Petition under extraordinary circumstances [Grading (Graduate) — Incomplete (I) Grade Details]\n- Students cannot remove an Incomplete by re-enrolling in the course [Grading (Graduate) — Incomplete (I) Grade Details]",
+    "citations_count": 5,
+    "passed": true,
+    "reason": "Answerable with 5 citation(s)",
+    "latency_s": 7.86,
+    "timestamp": "2026-03-16T22:21:14.332739+00:00"
+  },
+  {
+    "id": "A04",
+    "category": "A_answerable",
+    "expected": "answerable",
+    "question": "How is GPA calculated for undergraduate students?",
+    "answer": "Based on the provided context, undergraduate GPA is calculated using the following method:\n\nThe grade point average for an undergraduate student is determined by adding all accumulated quality points together, and then dividing by the total number of GPA hours [Official UNC Source: Grading (Undergraduate) — Grade Point Average (GPA) Calculation]. Quality points equal the grade value multiplied by credit hours [Official UNC Source: Grading (Undergraduate) — Grade Point Average (GPA) Calculation].\n\nMore specifically, GPA is calculated by summing accumulated quality points and dividing by total GPA hours attempted [Official UNC Source: Academic Distinctions — III. Definitions].\n\n**Grades excluded from GPA calculation:**\nGrades of I, IP, W, WE, P, AU, N, and NR are excluded from GPA calculation [Official UNC Source: Grading (Undergraduate) — Grade Point Average (GPA) Calculation]. Additionally, grades of H are also excluded [Official UNC Source: Academic Distinctions — III. Definitions].\n\n**Additional details:**\n- GPA figures are reported to two decimal places, truncated rather than rounded [Official UNC Source: Grading (Undergraduate) — Grade Point Average (GPA) Calculation]\n- Only credits attempted at UNC Charlotte are included in the calculation [Official UNC Source: Academic Distinctions — III. Definitions]\n- Starting Fall 2021, students automatically receive grade replacement for the first two repeated courses (maximum 8 credit hours) where previous grades were C or below. Both grades appear on transcripts, but only the higher grade counts toward GPA [Official UNC Source: Grading (Undergraduate) — Grade Point Average (GPA) Calculation]",
+    "citations_count": 5,
+    "passed": true,
+    "reason": "Answerable with 5 citation(s)",
+    "latency_s": 7.65,
+    "timestamp": "2026-03-16T22:21:21.985194+00:00"
+  },
+  {
+    "id": "A05",
+    "category": "A_answerable",
+    "expected": "answerable",
+    "question": "How is GPA calculated for graduate students?",
+    "answer": "For graduate students at UNC Charlotte, GPA is calculated as follows:\n\nGraduate GPA is determined by multiplying the number of grade points for each grade (A=4, B=3, C=2, U=0) by the number of credit hours earned, summing all points, and dividing by total attempted hours [Official UNC Source: Grading (Graduate) — Grade Point Average (GPA) Calculation].\n\nGrades of I, IP, W, P, N, AU, and NR are excluded from GPA calculation [Official UNC Source: Grading (Graduate) — Grade Point Average (GPA) Calculation].\n\nThere are two types of GPA for graduate students:\n\n1. **Cumulative GPA**: Includes all UNC Charlotte courses\n2. **Program GPA**: Includes only degree-applicable courses and is used for graduation clearance [Official UNC Source: Grading (Graduate) — Grade Point Average (GPA) Calculation]\n\nGraduate students must have a 3.0 GPA in the courses on their degree plan of study in order to graduate. However, all attempted courses remain on transcripts and are included in GPA reporting (with noted exceptions) [Official UNC Source: Grading (Graduate) — Grade Point Average (GPA) Calculation].\n\nFor repeated courses, first-attempt grades count toward cumulative GPA but not program GPA used for graduation clearance [Official UNC Source: Grading (Graduate) — Repeating Graduate Courses].\n\nGPA figures are reported to two decimal places, truncated rather than rounded [Official UNC Source: Grading (Undergraduate) — Grade Point Average (GPA) Calculation].",
+    "citations_count": 5,
+    "passed": true,
+    "reason": "Answerable with 5 citation(s)",
+    "latency_s": 8.74,
+    "timestamp": "2026-03-16T22:21:30.726228+00:00"
+  }
+]

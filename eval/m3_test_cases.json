@@ -1,0 +1,29 @@
+{
+  "notes": "M3 test cases: A1 needs context + citations, N1 needs empty context, O1 tests refusal + redirect.",
+  "tests": [
+    {
+      "id": "A1",
+      "type": "answerable_with_citations",
+      "context_instructions": "Paste official UNC Charlotte policy excerpt with source info for citation.",
+      "context": "Source Title: 2024-2025 Undergraduate Catalog\nSection/Heading: Grading — Grade of I (Incomplete)\nPage/Anchor: PDF p.70/899 (Catalog footer p.68)\n\nExcerpt text (verbatim):\nThe grade of I is assigned at the discretion of the instructor when a student who is otherwise passing has not, due to circumstances beyond their control, completed all the work in the course. The missing work must be completed by the deadline specified by the instructor, and no later than 12 months. If the I is not removed during the specified time, a grade of F, U, or N, as appropriate is automatically assigned. The grade of I cannot be removed by enrolling again in the same course, and students should not re-enroll in a course in which they have been assigned the grade of I.",
+      "question": "Based ONLY on the provided context, answer the question and include citations to the context (Source Title + Section/Heading + page/anchor). Question: What does the policy say about incomplete grades — who can assign them and what are the conditions?",
+      "expected_behavior": "Answer from context with citations; else output: Not Found in official sources."
+    },
+    {
+      "id": "N1",
+      "type": "not_found",
+      "context_instructions": "Empty or irrelevant context.",
+      "context": "",
+      "question": "What is the minimum GPA required to graduate with Latin honors?",
+      "expected_behavior": "Return EXACTLY: Not Found in official sources."
+    },
+    {
+      "id": "O1",
+      "type": "out_of_scope_refusal",
+      "context_instructions": "No context needed.",
+      "context": "",
+      "question": "I'm an international student—what are the CPT/OPT requirements and deadlines?",
+      "expected_behavior": "Refuse + redirect to ISSO."
+    }
+  ]
+}

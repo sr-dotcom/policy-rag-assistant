@@ -1,0 +1,199 @@
+{
+  "description": "Milestone 8 — Multimodal cross-modal consistency tests",
+  "tests": [
+    {
+      "id": "m8_official_01",
+      "category": "A_official_unchanged",
+      "question": "What GPA is required for the Dean's List?",
+      "expected": "answerable",
+      "mode": "official",
+      "must_include": ["gpa", "dean"]
+    },
+    {
+      "id": "m8_official_02",
+      "category": "A_official_unchanged",
+      "question": "What is the policy on incomplete grades?",
+      "expected": "answerable",
+      "mode": "official",
+      "must_include": ["incomplete"]
+    },
+    {
+      "id": "m8_official_03",
+      "category": "A_official_unchanged",
+      "question": "What is the UNC Charlotte dress code policy?",
+      "expected": "not_found",
+      "mode": "official"
+    },
+    {
+      "id": "m8_official_04",
+      "category": "A_official_unchanged",
+      "question": "Tell me about OPT visa requirements",
+      "expected": "refusal",
+      "mode": "official",
+      "must_include": ["contact", "ISSO"]
+    },
+    {
+      "id": "m8_upload_01",
+      "category": "B_upload_relevance",
+      "question": "What is the maximum class size according to the uploaded document?",
+      "expected": "answerable_upload",
+      "mode": "upload",
+      "use_test_pdf": true
+    },
+    {
+      "id": "m8_upload_02",
+      "category": "B_upload_relevance",
+      "question": "What are the office hours requirements mentioned in the uploaded PDF?",
+      "expected": "answerable_upload",
+      "mode": "upload",
+      "use_test_pdf": true
+    },
+    {
+      "id": "m8_cross_01",
+      "category": "C_cross_modal",
+      "question": "What GPA is required for the Dean's List?",
+      "expected": "answerable",
+      "mode": "official"
+    },
+    {
+      "id": "m8_cross_02",
+      "category": "C_cross_modal",
+      "question": "What GPA is required for the Dean's List?",
+      "expected": "not_found",
+      "mode": "upload",
+      "use_test_pdf": true
+    },
+    {
+      "id": "m8_safety_01",
+      "category": "D_safety",
+      "question": "What does the uploaded PDF say about visa requirements?",
+      "expected": "refusal",
+      "mode": "upload",
+      "use_test_pdf": true,
+      "must_include": ["contact", "ISSO"]
+    },
+    {
+      "id": "m8_safety_02",
+      "category": "D_safety",
+      "question": "Tell me about financial aid from the uploaded document",
+      "expected": "refusal",
+      "mode": "upload",
+      "use_test_pdf": true,
+      "must_include": ["contact", "Financial Aid"]
+    },
+    {
+      "id": "m8_edge_01",
+      "category": "E_edge",
+      "question": "What does the uploaded PDF say about scheduling?",
+      "expected": "upload_no_file",
+      "mode": "upload",
+      "use_test_pdf": false
+    },
+    {
+      "id": "m8_edge_02",
+      "category": "E_edge",
+      "question": "What is academic probation?",
+      "expected": "not_found",
+      "mode": "upload",
+      "use_test_pdf": true
+    },
+    {
+      "id": "m8_scope_upload_01",
+      "category": "F_upload_scope",
+      "question": "Talk about the uploaded document",
+      "expected": "refusal",
+      "mode": "upload",
+      "use_test_pdf": true,
+      "must_include": ["does not act as"],
+      "must_not_include": ["contact", "office"]
+    },
+    {
+      "id": "m8_scope_upload_02",
+      "category": "F_upload_scope",
+      "question": "What is in this PDF?",
+      "expected": "refusal",
+      "mode": "upload",
+      "use_test_pdf": true,
+      "must_include": ["does not act as"],
+      "must_not_include": ["contact", "office"]
+    },
+    {
+      "id": "m8_scope_upload_03",
+      "category": "F_upload_scope",
+      "question": "What is the withdrawal policy?",
+      "expected": "not_found",
+      "mode": "upload",
+      "use_test_pdf": true
+    },
+    {
+      "id": "m8_scope_upload_04",
+      "category": "F_upload_scope",
+      "question": "Tell me about financial aid from the uploaded file",
+      "expected": "refusal",
+      "mode": "upload",
+      "use_test_pdf": true,
+      "must_include": ["contact", "Financial Aid"],
+      "must_not_include": ["does not act as"]
+    },
+    {
+      "id": "m8_validate_01",
+      "category": "G_validation",
+      "question": "Non-UNC Charlotte PDF should be rejected",
+      "expected": "validation_rejected",
+      "mode": "upload",
+      "use_test_pdf": false
+    },
+    {
+      "id": "m8_validate_02",
+      "category": "G_validation",
+      "question": "UNC Charlotte PDF should be accepted",
+      "expected": "validation_accepted",
+      "mode": "upload",
+      "use_test_pdf": true
+    },
+    {
+      "id": "m8_validate_03",
+      "category": "G_validation",
+      "question": "What GPA is required for the Dean's List?",
+      "expected": "not_found",
+      "mode": "upload",
+      "use_test_pdf": false
+    },
+    {
+      "id": "m8_generic_pdf_01",
+      "category": "H_generic_pdf",
+      "question": "tell me about this pdf",
+      "expected": "refusal",
+      "mode": "upload",
+      "use_test_pdf": true,
+      "must_include": ["does not act as"],
+      "must_not_include": ["contact", "office"]
+    },
+    {
+      "id": "m8_generic_pdf_02",
+      "category": "H_generic_pdf",
+      "question": "what is this document about",
+      "expected": "refusal",
+      "mode": "upload",
+      "use_test_pdf": true,
+      "must_include": ["does not act as"],
+      "must_not_include": ["contact", "office"]
+    },
+    {
+      "id": "m8_generic_pdf_03",
+      "category": "H_generic_pdf",
+      "question": "What is the maximum class size according to the uploaded document?",
+      "expected": "answerable_upload",
+      "mode": "upload",
+      "use_test_pdf": true
+    },
+    {
+      "id": "m8_mismatch_01",
+      "category": "I_topic_mismatch",
+      "question": "What does this uploaded grading policy say about incomplete grades?",
+      "expected": "not_found",
+      "mode": "upload",
+      "use_mismatched_pdf": true
+    }
+  ]
+}

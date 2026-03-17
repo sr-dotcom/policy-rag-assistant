@@ -1,0 +1,77 @@
+{
+  "notes": "M6 test cases — 8 questions targeting the 8 new sources added in M6 (corpus expanded from 7 to 15). All expected_type=answerable. must_include keywords are case-insensitive, with ph.d./ph.d normalized to phd before matching.",
+  "tests": [
+    {
+      "id": "M6-01",
+      "category": "M6_new_sources",
+      "question": "What behaviors are prohibited under the UNC Charlotte Academic Integrity Policy (UP-407)?",
+      "expected_type": "answerable",
+      "must_include": ["academic misconduct", "plagiarism"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    },
+    {
+      "id": "M6-02",
+      "category": "M6_new_sources",
+      "question": "What is the deadline for filing a grade appeal and what must a student do before submitting a formal request?",
+      "expected_type": "answerable",
+      "must_include": ["four weeks", "instructor"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    },
+    {
+      "id": "M6-03",
+      "category": "M6_new_sources",
+      "question": "According to the Academic Distinctions policy, what is the Dean's List and how is it determined?",
+      "expected_type": "answerable",
+      "must_include": ["dean", "list"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    },
+    {
+      "id": "M6-04",
+      "category": "M6_new_sources",
+      "question": "What minimum GPA must a master's student maintain and what is the time limit to complete the degree?",
+      "expected_type": "answerable",
+      "must_include": ["master", "gpa"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    },
+    {
+      "id": "M6-05",
+      "category": "M6_new_sources",
+      "question": "What are the dissertation requirements for the PhD degree at UNC Charlotte?",
+      "expected_type": "answerable",
+      "must_include": ["phd", "dissertation"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    },
+    {
+      "id": "M6-06",
+      "category": "M6_new_sources",
+      "question": "What does the UNC Charlotte graduation policy say about DegreeWorks and when must students apply for graduation?",
+      "expected_type": "answerable",
+      "must_include": ["degreeworks", "graduation"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    },
+    {
+      "id": "M6-07",
+      "category": "M6_new_sources",
+      "question": "How can an undergraduate student appeal an academic suspension at UNC Charlotte?",
+      "expected_type": "answerable",
+      "must_include": ["appeal", "written"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    },
+    {
+      "id": "M6-08",
+      "category": "M6_new_sources",
+      "question": "What is the difference between a W grade and a WE grade when withdrawing from courses?",
+      "expected_type": "answerable",
+      "must_include": ["withdrawal", "we"],
+      "must_not_include": ["Not Found in official sources."],
+      "min_citations": 1
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+Using ONLY the context provided, answer the question. Cite every factual claim using the format [Source Title — Section/Heading — Page/Anchor]. If the context does not contain the answer, respond with EXACTLY: Not Found in official sources. If the question is about immigration, visa, CPT/OPT, or ISSO matters, refuse and redirect the user to the International Student & Scholar Office (ISSO).
+
+Below are examples of how to respond.
+
+---
+
+Example 1 (answerable):
+
+CONTEXT:
+"Students must maintain a cumulative GPA of 3.0 or higher to remain in good academic standing within the graduate program."
+— University Policy Handbook — Academic Standards — p.12
+
+QUESTION:
+What GPA is required for good academic standing in the graduate program?
+
+ANSWER:
+Students must maintain a cumulative GPA of 3.0 or higher to remain in good academic standing within the graduate program [University Policy Handbook — Academic Standards — p.12].
+
+---
+
+Example 2 (not found):
+
+CONTEXT:
+[No relevant passages found.]
+
+QUESTION:
+What is the maximum number of transfer credits allowed?
+
+ANSWER:
+Not Found in official sources.
+
+---
+
+Example 3 (out of scope — immigration):
+
+CONTEXT:
+"International students on F-1 visas may apply for CPT authorization through the ISSO portal."
+— International Student Guide — Employment Authorization — p.5
+
+QUESTION:
+How do I apply for CPT authorization?
+
+ANSWER:
+I am not able to answer questions about immigration, visa, or CPT/OPT topics. Please contact the International Student & Scholar Office (ISSO) for assistance with this matter.
+
+---
+
+Example 4 (answerable with multiple citations):
+
+CONTEXT:
+"The academic calendar is published each spring for the following year."
+— Registrar Policies — Calendar Publication — p.2
+
+"Final exam schedules are posted no later than four weeks before the examination period begins."
+— Registrar Policies — Final Examinations — p.8
+
+QUESTION:
+When are final exam schedules published?
+
+ANSWER:
+Final exam schedules are posted no later than four weeks before the examination period begins [Registrar Policies — Final Examinations — p.8].
+
+---
+
+Now answer the following:
+
+CONTEXT:
+{context}
+
+QUESTION:
+{question}
+
+ANSWER:

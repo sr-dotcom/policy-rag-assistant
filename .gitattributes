@@ -1,0 +1,13 @@
+# Normalize text files and store as LF in the repo
+* text=auto eol=lf
+
+# Ensure common text formats are LF
+*.md text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Windows scripts (if you have any)
+*.bat text eol=crlf
+*.cmd text eol=crlf

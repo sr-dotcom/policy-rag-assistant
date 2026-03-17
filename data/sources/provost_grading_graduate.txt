@@ -1,0 +1,162 @@
+UNC Charlotte Academic Policy and Procedure: Grading (Graduate)
+Source: https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/
+Retrieved: 2026-02-16
+
+======================================================================
+
+I. Executive Summary
+
+This policy governs all aspects of graduate-level grading at UNC Charlotte.
+
+II. Policy Statement
+
+Instructors evaluate student academic performance and report grades to the
+Office of the Registrar, which maintains records and provides access through
+student portals.
+
+Grade Types
+-----------
+
+Letter Grades:
+  A  = Commendable (4 grade points per credit hour)
+  B  = Satisfactory (3 grade points per credit hour)
+  C  = Marginal (2 grade points per credit hour)
+  U  = Unsatisfactory (0 grade points per credit hour)
+
+Progress Grades:
+  SP = Satisfactory Progress (multi-semester research)
+  UP = Unsatisfactory Progress (research extending beyond one semester)
+
+Special Grades:
+  I   = Incomplete
+  P   = Pass (designated courses like seminars, tutorials, internships)
+  W   = Withdrawal
+  WE  = Withdrawal for Extenuating Circumstances
+  N   = No Credit
+  UX  = Academic dishonesty violation
+  AU  = Audit
+  NR  = No Recognition
+  NG  = Temporary Unreported Grade
+  IP  = In Progress
+
+Incomplete (I) Grade Details
+-----------------------------
+
+The grade of I (Incomplete) is assigned when an otherwise-passing student
+lacks coursework completion due to circumstances beyond their control. The
+missing work must be completed by the deadline specified by the instructor,
+but no later than 12 months after the term in which assigned. If not
+completed, a grade of U is automatically assigned.
+
+Extensions beyond one year require Graduate Academic Petition under
+extraordinary circumstances. Students cannot remove an I by re-enrolling
+in the course.
+
+Pass/Unsatisfactory (P/U) Option
+----------------------------------
+
+Certain courses designated by departments may use P/U grading. The grade of
+P (Pass) in such a course shall be considered as evidence of satisfactory
+performance. A U grade affects enrollment eligibility and does not count
+toward degree requirements.
+
+Satisfactory/Unsatisfactory Progress (SP/UP)
+----------------------------------------------
+
+Applied to research extending across multiple semesters. SP/UP grades do not
+affect GPA but count toward hours attempted and, for SP, toward hours earned.
+When instructors assign UP, they must discuss the reasons for the grade as
+well as expectations for remediation with students in writing. Multiple UP
+grades trigger review by advisors and program directors.
+
+Withdrawal (W) and Withdrawal with Extenuating Circumstances (WE)
+-------------------------------------------------------------------
+
+No grade is assigned for courses dropped before the final deadline. After that
+date, students may withdraw with a W grade. WE requires documentation and
+approval for emergencies or serious events.
+
+No Credit (N) Grade
+--------------------
+
+Used for master's and doctoral continuation courses (GRAD 7999, GRAD 9999)
+and to replace expired IP grades. The N grade signifies that there is no
+credit given for the course.
+
+Academic Dishonesty (UX)
+-------------------------
+
+The UX grade indicates an academic dishonesty violation. See University
+Policy 407, Code of Student Academic Integrity, Section IV.
+
+Grade Point Average (GPA) Calculation
+--------------------------------------
+
+Graduate GPA is determined by multiplying the number of grade points for each
+grade (A=4, B=3, C=2, U=0) by the number of credit hours earned, summing all
+points, and dividing by total attempted hours.
+
+Grades of I, IP, W, P, N, AU, and NR are excluded from GPA calculation.
+
+Graduate students must have a 3.0 GPA in the courses on their degree plan of
+study in order to graduate. However, all attempted courses remain on
+transcripts and are included in GPA reporting (with noted exceptions).
+
+Cumulative vs. Program GPA: Cumulative GPA includes all UNC Charlotte
+courses; program GPA includes only degree-applicable courses and is used for
+graduation clearance.
+
+Repeating Graduate Courses
+---------------------------
+
+Students may repeat a maximum of two courses with C or U grades (not I). A
+given course may be repeated one time only. Each grade earned in a repeated
+course is shown on the student's transcript.
+
+First-attempt grades count toward cumulative GPA but not program GPA used for
+graduation clearance. Successful repetition does not reduce the count of C
+grades accumulated.
+
+Receiving U in a repeated course where previous U was earned triggers
+enrollment termination.
+
+Grade replacement is NOT available for graduate students (undergraduate-only
+benefit).
+
+Final Grade Changes and Appeals
+--------------------------------
+
+Officially reported grades can only be changed if assigned arbitrarily or
+impermissibly per University Policy 410. Students must appeal within four
+weeks of semester end. Only the instructor has the right to change the grade
+except as provided in the Incomplete grade policy.
+
+Grade change requests other than I require department chair and Graduate
+School approval.
+
+III. Definitions
+
+Department Chair: Faculty member leading an academic department.
+Registrar: University official maintaining student records, managing
+  registration, transcripts, and degree audits.
+My UNC Charlotte: Web portal providing integrated access to student services.
+
+IV. Policy Contacts
+
+Authority: Faculty Council (Faculty Academic Policy and Standards Committee)
+Responsible Office: The Graduate School, Office of the Provost
+Additional Contact: Office of the Registrar
+
+V. History
+
+Established: TBD
+Revised: February 25, 2021 (SP/UP grade added)
+Revised: December 1, 2022 (SP/UP language adjusted)
+
+VI. Related Resources
+
+- Academic Calendar
+- Graduate Academic Petition Form
+- Grade Point Calculator
+- University Policy 410 (Grade Appeals)
+- Withdrawals Policy

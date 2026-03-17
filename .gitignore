@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# AI Development Tools — keep locally, exclude from repository
+CLAUDE.md
+.claude/
+.codegraph/
+.planning/
+.playwright-mcp/
+UPGRADE_PROMPT.md
+UPGRADE_PROMPT_FINAL.md
+TESTING_CHECKLIST.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Chroma index (rebuilt via python -m src.ingest)
+index/chroma/
+
+# Generated chunk metadata (rebuilt at ingest time)
+data/chunks_metadata_build.json
+
+# M4 eval outputs (generated at runtime, not committed)
+eval/m4_raw_outputs.csv
+eval/m4_raw_outputs.json
+
+# Logs
+*.log
+
+# Note: eval/m5_streamlit_test_report.* are tracked intentionally (regression baselines)
+QA_TEST_PROMPT.md

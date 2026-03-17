@@ -1,0 +1,118 @@
+UNC Charlotte Academic Policy and Procedure: Grading (Undergraduate)
+Source: https://provost.charlotte.edu/policies/grading-undergraduate/
+Retrieved: 2026-02-16
+
+======================================================================
+
+I. Executive Summary
+
+This policy governs the evaluation and reporting of undergraduate student
+academic performance through letter grades and related grading mechanisms.
+
+II. Policy Statement
+
+Instructors evaluate student academic performance and report grades to the
+Office of the Registrar, which maintains records and provides access through
+student portals.
+
+Grade Types and Scale
+---------------------
+
+Standard undergraduate grades range from A (Excellent, 4.0 quality points per
+credit hour) through F (Failing, 0 quality points per credit hour).
+
+Letter Grades:
+  A  = Excellent (4 quality points per credit hour)
+  B  = Good (3 quality points per credit hour)
+  C  = Satisfactory (2 quality points per credit hour)
+  D  = Passing (1 quality point per credit hour)
+  F  = Failing (0 quality points per credit hour)
+
+Special Grades:
+  I   = Incomplete
+  IP  = In Progress (multi-semester courses)
+  W   = Withdrawal
+  WE  = Withdrawal for Extenuating Circumstances
+  FX  = Failing due to academic dishonesty violation
+  P   = Pass
+  N   = No Credit
+  AU  = Audit
+  NR  = No Recognition
+  NG  = Temporary Unreported Grade
+
+Incomplete (I) Grade
+--------------------
+
+The grade of I (Incomplete) is assigned at the discretion of the instructor
+when a student who is otherwise passing has not, due to circumstances beyond
+their control, completed all the work in the course. The missing work must be
+completed by the deadline specified by the instructor, and no later than 12
+months. If the I is not removed during the specified time, a grade of F, U,
+or N, as appropriate is automatically assigned.
+
+In Progress (IP) Grade
+----------------------
+
+For multi-semester courses. Expires after six years, defaulting to N if
+unresolved.
+
+Withdrawal (W/WE) Grades
+-------------------------
+
+Standard withdrawal receives W; extenuating circumstances receive WE.
+Students are limited to 16 W-grade credit hours over their academic career.
+WE grades do not count against this limit.
+
+FX Grade (Academic Dishonesty)
+------------------------------
+
+The FX grade indicates academic dishonesty violations. Details are found in
+University Policy 407, Code of Student Academic Integrity, Section IV -
+Penalties.
+
+Pass/No Credit (P/N) Option
+----------------------------
+
+The P/N option is available for up to four courses (maximum one annually).
+The grade of P is assigned when a student earns a C or above. P and N grades
+do not affect GPA.
+
+Grade Point Average (GPA) Calculation
+--------------------------------------
+
+The grade point average for an undergraduate student is determined by adding
+all accumulated quality points together, and then dividing by the total number
+of GPA hours. Quality points equal the grade value multiplied by credit hours.
+
+GPA figures are reported to two decimal places, truncated rather than rounded.
+
+Grades of I, IP, W, WE, P, AU, N, and NR are excluded from GPA calculation.
+
+Grade Replacement Policy
+------------------------
+
+Starting Fall 2021, students automatically receive grade replacement for the
+first two repeated courses (maximum 8 credit hours) where previous grades were
+C or below. Both grades appear on transcripts, but only the higher grade
+counts toward GPA. Grade replacement does not apply to courses repeated after
+earning D grades prior to Fall 2007.
+
+A grade received owing to an admitted or adjudicated academic dishonesty
+violation is not eligible for Grade Replacement.
+
+Grade Appeals
+-------------
+
+Students must discuss concerns with instructors promptly. Formal appeals
+require filing with department chairs within four weeks of semester end if
+students believe grades were assigned arbitrarily or impermissibly. Only the
+instructor has the right to change the grade except as provided in the
+Incomplete grade policy.
+
+III. Related Resources
+
+- Academic Calendar
+- Grade Point Calculator
+- University Policy 407 (Code of Student Academic Integrity)
+- University Policy 410 (Grade Appeals)
+- Withdrawal and Cancellation of Enrollment Policy

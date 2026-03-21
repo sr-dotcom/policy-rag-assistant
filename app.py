@@ -128,6 +128,8 @@ def _render_assistant_msg(msg: dict, *, expanded_sources: bool = False):
         redirect = meta.get("redirect")
         if redirect:
             st.link_button(f"Visit {redirect['office']}", redirect["url"])
+    elif msg_type == "clarification":
+        st.markdown(f"**?** {content}")
     else:
         st.markdown(content)
         st.markdown('<div class="answer-separator"></div>', unsafe_allow_html=True)
@@ -391,6 +393,7 @@ if _has_messages or _has_upload:
     with cols[0]:
         if _has_messages and st.button("Clear chat", use_container_width=True):
             st.session_state["messages"] = []
+            st.session_state.conversation_history = []
             st.session_state.pop("_pending_suggestions", None)
             st.rerun()
     with cols[1]:

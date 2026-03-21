@@ -944,6 +944,7 @@ def run_pipeline_streaming(
                     upload_collection=upload_collection,
                     upload_filename=upload_filename,
                     mode=mode,
+                    conversation_history=conversation_history,
                 )
                 yield {"type": "complete", **_fallback}
             except Exception:

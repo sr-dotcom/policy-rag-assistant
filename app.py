@@ -534,7 +534,7 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
         with st.chat_message("assistant"):
             _spinner_text = (
                 "Searching uploaded PDF\u2026" if _pipeline_mode == "upload"
-                else "Searching official policies\u2026"
+                else "Searching policies\u2026"
             )
             _t_start = time.perf_counter()
             _gen = run_pipeline_streaming(

@@ -678,7 +678,7 @@ def generate_follow_up_suggestions(
                 "role": "user",
                 "content": f"Question: {question}\n\nAnswer: {answer}{source_ctx}",
             }],
-            max_tokens=200,
+            max_tokens=120,
             timeout=10.0,
         )
         raw = response.content[0].text.strip()

@@ -84,6 +84,8 @@ if "embedding_cache" not in st.session_state:
     st.session_state["embedding_cache"] = {}
 if "messages" not in st.session_state:
     st.session_state["messages"] = []
+if "conversation_history" not in st.session_state:
+    st.session_state.conversation_history = []
 
 
 # ---------------------------------------------------------------------------
@@ -367,6 +369,10 @@ selected_mode = st.segmented_control(
 if selected_mode is None:
     selected_mode = "Official Policies"
 _pipeline_mode = "upload" if selected_mode == "Uploaded PDF" else "official"
+# Reset conversation history when mode changes
+if st.session_state.get("_prev_mode") != _pipeline_mode:
+    st.session_state.conversation_history = []
+    st.session_state["_prev_mode"] = _pipeline_mode
 _mode_desc = (
     "Answers drawn from official UNC Charlotte policy documents."
     if _pipeline_mode == "official"
@@ -535,6 +541,7 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                 upload_collection=st.session_state.get("upload_collection") if _pipeline_mode == "upload" else None,
                 upload_filename=st.session_state.get("upload_filename", "") if _pipeline_mode == "upload" else "",
                 mode=_pipeline_mode,
+                conversation_history=st.session_state.conversation_history,
             )
             try:
                 with st.spinner(_spinner_text):
@@ -578,6 +585,9 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                         st.link_button(f"Visit {redirect['office']}", redirect["url"])
                     meta["type"] = "refusal"
                     meta["redirect"] = redirect
+                elif rtype == "clarification":
+                    st.markdown(f"**?** {answer}")
+                    meta["type"] = "clarification"
                 else:  # "answer"
                     st.markdown(answer)
                     meta["type"] = "answer"
@@ -674,6 +684,14 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                 "content": answer,
                 "meta": meta,
             })
+
+            # Append both turns to conversation history for multi-turn context
+            st.session_state.conversation_history.append(
+                {"role": "user", "content": question}
+            )
+            st.session_state.conversation_history.append(
+                {"role": "assistant", "content": answer}
+            )
         # Trigger a settled rerun so _pending_suggestions renders after chat history (BUG-C1)
         if st.session_state.get("_pending_suggestions"):
             st.rerun()

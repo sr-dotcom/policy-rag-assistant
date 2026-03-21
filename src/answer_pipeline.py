@@ -322,6 +322,9 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
 _UPLOAD_DISTANCE_THRESHOLD = 1.5   # Chroma L2 distance; lower = more similar
 _UPLOAD_DISTANCE_GAP = 0.20       # max gap: upload best − official best; larger = drop uploads
 
+# second retrieval fires when first result confidence is low
+_WEAK_RETRIEVAL_THRESHOLD = 1.05
+
 def _retrieve_upload_chunks(
     query: str, upload_collection, upload_filename: str, embedding_cache=None,
 ) -> list[dict]:
@@ -386,6 +389,7 @@ def run_pipeline(
     upload_collection=None,  # ephemeral Chroma collection for uploaded PDF
     upload_filename: str = "",  # original filename for citation labeling
     mode: str = "official",  # "official" or "upload"
+    conversation_history: list[dict] | None = None,
 ) -> dict:
     """Run the full RAG answer pipeline for a given question.
 
@@ -415,11 +419,13 @@ def run_pipeline(
     client = anthropic.Anthropic()
 
     # 3. Send initial message — force tool use
+    history = (conversation_history or [])[-10:]
+    messages = [*history, {"role": "user", "content": question}]
     try:
         response = client.messages.create(
             model=_GENERATION_MODEL,
             system=system_prompt,
-            messages=[{"role": "user", "content": question}],
+            messages=messages,
             tools=TOOLS,
             tool_choice={"type": "any"},
             max_tokens=1024,
@@ -445,7 +451,18 @@ def run_pipeline(
         "id": tool_use_block.id,
     }
 
-    # 5. Validate tool name
+    # 5. Handle clarify_question — return clarification without retrieval
+    if tool_use_block.name == "clarify_question":
+        clarification = tool_use_block.input.get("clarification", "")
+        return {
+            "answer": clarification,
+            "citations": [],
+            "tool_calls": [tool_call_info],
+            "redirect": None,
+            "response_type": "clarification",
+        }
+
+    # 5b. Validate tool name
     if tool_use_block.name != "retrieve_policy_chunks":
         logger.warning("Unexpected tool name: %s", tool_use_block.name)
         return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "response_type": "not_found"}
@@ -503,6 +520,55 @@ def run_pipeline(
         }
         if not chunks:
             return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
+
+        # Two-round retrieval: reformulate query when best distance is weak
+        best_distance = min(
+            (c.get("distance", 999) for c in chunks), default=999
+        )
+
+        if (
+            best_distance > _WEAK_RETRIEVAL_THRESHOLD
+            and mode == "official"
+            and len(chunks) > 0
+        ):
+            refinement = client.messages.create(
+                model=_GENERATION_MODEL,
+                max_tokens=60,
+                messages=[{
+                    "role": "user",
+                    "content": (
+                        f"Rewrite this search query to better find "
+                        f"UNC Charlotte academic policy information. "
+                        f"Return only the rewritten query.\n\n"
+                        f"Original: {retrieval_query}"
+                    )
+                }]
+            )
+            refined_query = refinement.content[0].text.strip()
+            fallback_result = retrieve_policy_chunks(
+                query=refined_query,
+                top_k=4,
+                collection=collection,
+                embedding_cache=embedding_cache,
+            )
+            fallback_chunks = fallback_result.get("chunks", [])
+            fallback_best = min(
+                (c.get("distance", 999) for c in fallback_chunks),
+                default=999
+            )
+            if fallback_best < best_distance:
+                chunks = fallback_chunks
+                for chunk in chunks:
+                    chunk["source_type"] = "official"
+                retrieval_query = refined_query
+                retrieval_meta["retrieval_query"] = refined_query
+                retrieval_meta["chunk_count"] = len(chunks)
+                retrieval_meta["chunk_distances"] = [round(c.get("distance", 0.0), 4) for c in chunks]
+                retrieval_meta["sources_used"] = list(dict.fromkeys(c.get("source_title", "") for c in chunks))
+                logger.info(
+                    "retrieval: round 2 used (%.3f < %.3f)",
+                    fallback_best, best_distance
+                )
 
         # Group official chunks by source (preserves relevance order)
         _first_pos: dict[str, int] = {}
@@ -631,6 +697,7 @@ def run_pipeline_streaming(
     upload_collection=None,
     upload_filename: str = "",
     mode: str = "official",
+    conversation_history: list[dict] | None = None,
 ) -> Generator[dict, None, None]:
     """Streaming variant of run_pipeline(). A generator that yields dicts.
 
@@ -668,11 +735,13 @@ def run_pipeline_streaming(
     client = anthropic.Anthropic()
 
     # 3. First API call (tool selection) — non-streaming, same as run_pipeline()
+    history = (conversation_history or [])[-10:]
+    messages = [*history, {"role": "user", "content": question}]
     try:
         response = client.messages.create(
             model=_GENERATION_MODEL,
             system=system_prompt,
-            messages=[{"role": "user", "content": question}],
+            messages=messages,
             tools=TOOLS,
             tool_choice={"type": "any"},
             max_tokens=1024,
@@ -695,6 +764,19 @@ def run_pipeline_streaming(
         return
 
     tool_call_info = {"name": tool_use_block.name, "input": tool_use_block.input, "id": tool_use_block.id}
+
+    # Handle clarify_question — return clarification without retrieval
+    if tool_use_block.name == "clarify_question":
+        clarification = tool_use_block.input.get("clarification", "")
+        yield {
+            "type": "complete",
+            "answer": clarification,
+            "citations": [],
+            "tool_calls": [tool_call_info],
+            "redirect": None,
+            "response_type": "clarification",
+        }
+        return
 
     if tool_use_block.name != "retrieve_policy_chunks":
         logger.warning("Unexpected tool name: %s", tool_use_block.name)
@@ -742,6 +824,56 @@ def run_pipeline_streaming(
         if not chunks:
             yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
             return
+
+        # Two-round retrieval: reformulate query when best distance is weak
+        best_distance = min(
+            (c.get("distance", 999) for c in chunks), default=999
+        )
+
+        if (
+            best_distance > _WEAK_RETRIEVAL_THRESHOLD
+            and mode == "official"
+            and len(chunks) > 0
+        ):
+            refinement = client.messages.create(
+                model=_GENERATION_MODEL,
+                max_tokens=60,
+                messages=[{
+                    "role": "user",
+                    "content": (
+                        f"Rewrite this search query to better find "
+                        f"UNC Charlotte academic policy information. "
+                        f"Return only the rewritten query.\n\n"
+                        f"Original: {retrieval_query}"
+                    )
+                }]
+            )
+            refined_query = refinement.content[0].text.strip()
+            fallback_result = retrieve_policy_chunks(
+                query=refined_query,
+                top_k=4,
+                collection=collection,
+                embedding_cache=embedding_cache,
+            )
+            fallback_chunks = fallback_result.get("chunks", [])
+            fallback_best = min(
+                (c.get("distance", 999) for c in fallback_chunks),
+                default=999
+            )
+            if fallback_best < best_distance:
+                chunks = fallback_chunks
+                for chunk in chunks:
+                    chunk["source_type"] = "official"
+                retrieval_query = refined_query
+                retrieval_meta["retrieval_query"] = refined_query
+                retrieval_meta["chunk_count"] = len(chunks)
+                retrieval_meta["chunk_distances"] = [round(c.get("distance", 0.0), 4) for c in chunks]
+                retrieval_meta["sources_used"] = list(dict.fromkeys(c.get("source_title", "") for c in chunks))
+                logger.info(
+                    "retrieval: round 2 used (%.3f < %.3f)",
+                    fallback_best, best_distance
+                )
+
         _first_pos: dict[str, int] = {}
         _groups: dict[str, list[tuple[int, dict]]] = {}
         for _idx, _chunk in enumerate(chunks):

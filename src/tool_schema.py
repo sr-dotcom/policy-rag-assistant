@@ -1,4 +1,4 @@
-"""Tool schema definition for retrieve_policy_chunks."""
+"""Anthropic tool schema definition for retrieve_policy_chunks."""
 
 TOOLS = [
     {
@@ -23,5 +23,25 @@ TOOLS = [
             },
             "required": ["query"]
         }
-    }
+    },
+    {
+        "name": "clarify_question",
+        "description": (
+            "Use when the question is too vague to retrieve accurate "
+            "policy information. Returns a focused clarifying question "
+            "to ask the user before attempting retrieval."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "clarification": {
+                    "type": "string",
+                    "description": (
+                        "The specific clarifying question to ask the user."
+                    )
+                }
+            },
+            "required": ["clarification"]
+        }
+    },
 ]

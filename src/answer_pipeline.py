@@ -589,11 +589,13 @@ def run_pipeline(
     context_string = _format_context(all_chunks)
 
     # 10. Send follow-up message with tool result
+    history = (conversation_history or [])[-6:]
     try:
         follow_up = client.messages.create(
             model=_GENERATION_MODEL,
             system=active_prompt,
             messages=[
+                *history,
                 {"role": "user", "content": question},
                 {"role": "assistant", "content": response.content},
                 {
@@ -893,7 +895,9 @@ def run_pipeline_streaming(
     citations = _build_citations(all_chunks)
 
     # 7. Stream the follow-up generation
+    history = (conversation_history or [])[-6:]
     _messages_payload = [
+        *history,
         {"role": "user", "content": question},
         {"role": "assistant", "content": response.content},
         {

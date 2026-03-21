@@ -428,7 +428,7 @@ def run_pipeline(
             messages=messages,
             tools=TOOLS,
             tool_choice={"type": "any"},
-            max_tokens=1024,
+            max_tokens=256,
         )
     except Exception:
         logger.exception("Anthropic API call failed (initial request)")
@@ -746,7 +746,7 @@ def run_pipeline_streaming(
             messages=messages,
             tools=TOOLS,
             tool_choice={"type": "any"},
-            max_tokens=1024,
+            max_tokens=256,
         )
     except Exception:
         logger.exception("Anthropic API call failed (streaming initial request)")

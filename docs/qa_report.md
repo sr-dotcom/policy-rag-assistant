@@ -1,7 +1,7 @@
 # QA Bug Report — DSBA 6010 MVP Demo
 
 **Date:** 2026-03-16
-**Tester:** Automated QA via Playwright
+**Tester:** Naga Sathwik Reddy Gona
 **App version:** Post-Feature 5 (streaming + observability + suggestions)
 
 ## Summary

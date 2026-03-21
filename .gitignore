@@ -9,24 +9,26 @@ venv/
 
 # Environment
 .env
+*.env.*
 
 # IDE
 .vscode/
 .idea/
-
-# AI Development Tools — keep locally, exclude from repository
-CLAUDE.md
 .claude/
 .codegraph/
-.planning/
-.playwright-mcp/
-UPGRADE_PROMPT.md
-UPGRADE_PROMPT_FINAL.md
-TESTING_CHECKLIST.md
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Build artifacts
+.planning/
+.playwright-mcp/
+
+# Project local files
+CLAUDE.md
+UPGRADE_PROMPT*.md
+QA_TEST_PROMPT.md
 
 # Chroma index (rebuilt via python -m src.ingest)
 index/chroma/
@@ -42,4 +44,3 @@ eval/m4_raw_outputs.json
 *.log
 
 # Note: eval/m5_streamlit_test_report.* are tracked intentionally (regression baselines)
-QA_TEST_PROMPT.md

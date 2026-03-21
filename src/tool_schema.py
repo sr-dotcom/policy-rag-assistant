@@ -1,4 +1,4 @@
-"""Anthropic tool schema definition for retrieve_policy_chunks."""
+"""Tool schema definition for retrieve_policy_chunks."""
 
 TOOLS = [
     {

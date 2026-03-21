@@ -30,9 +30,9 @@ def retrieve_policy_chunks(
 
     Optional *collection* accepts a pre-loaded chromadb Collection (e.g. from
     ``@st.cache_resource``); when provided the client-creation block is skipped
-    entirely (PERF-01).  Optional *embedding_cache* accepts a dict mapping
+    entirely (performance optimization).  Optional *embedding_cache* accepts a dict mapping
     ``query.strip().lower()`` to a pre-computed embedding vector; cache HIT
-    skips the OpenAI API call (PERF-02).
+    skips the OpenAI API call (performance: skips the OpenAI call on cache hit).
     """
     logger.info("Retrieval query: %s", query)
 
@@ -101,10 +101,10 @@ def retrieve_policy_chunks(
     for idx, (text, meta) in enumerate(zip(documents, metadatas)):
         chunk = {
             "text": text,
-            "source_id": meta.get("source_id", ""),                    # CITE-06
+            "source_id": meta.get("source_id", ""),                    # used for citation source tracking
             "source_title": meta.get("title", ""),
-            "official_url": meta.get("official_url", ""),              # CITE-03
-            "section": meta.get("section", "(Section not labeled)"),   # CITE-04
+            "official_url": meta.get("official_url", ""),              # used for citation link
+            "section": meta.get("section", "(Section not labeled)"),   # fallback when section heading is absent
             "page_or_anchor": meta.get("page_or_anchor", ""),
         }
         # Forward distance for relevance gating

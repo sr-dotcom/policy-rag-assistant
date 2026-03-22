@@ -19,8 +19,6 @@ from src.constants import (
     LOG_TRUNCATION_LEN,
     REFINEMENT_MAX_TOKENS,
     TOOL_SELECTION_MAX_TOKENS,
-    UPLOAD_DISTANCE_THRESHOLD,
-    UPLOAD_TOP_K,
     WEAK_RETRIEVAL_THRESHOLD,
 )
 from src.exceptions import APIAuthenticationError, APIServiceError

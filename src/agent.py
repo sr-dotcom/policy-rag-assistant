@@ -12,6 +12,7 @@ from src.answer_pipeline import (
     run_pipeline,
     run_pipeline_streaming,
 )
+from src.constants import LOG_TRUNCATION_LEN
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +37,7 @@ class PolicyAgent:
         conversation_history: list[dict] | None = None,
     ) -> dict:
         """Run the full pipeline and return a response dict."""
-        logger.info("PolicyAgent.run: question=%s mode=%s", question[:80], mode)
+        logger.info("PolicyAgent.run: question=%s mode=%s", question[:LOG_TRUNCATION_LEN], mode)
         try:
             return run_pipeline(
                 question,
@@ -47,7 +48,7 @@ class PolicyAgent:
                 mode=mode,
                 conversation_history=conversation_history,
             )
-        except Exception:
+        except Exception:  # Intentional broad catch: centralized error boundary — log and re-raise
             logger.exception("PolicyAgent.run failed")
             raise
 
@@ -62,7 +63,7 @@ class PolicyAgent:
         conversation_history: list[dict] | None = None,
     ) -> Generator[dict, None, None]:
         """Stream the pipeline response. Yields dicts with type key."""
-        logger.info("PolicyAgent.stream: question=%s mode=%s", question[:80], mode)
+        logger.info("PolicyAgent.stream: question=%s mode=%s", question[:LOG_TRUNCATION_LEN], mode)
         try:
             yield from run_pipeline_streaming(
                 question,
@@ -73,6 +74,6 @@ class PolicyAgent:
                 mode=mode,
                 conversation_history=conversation_history,
             )
-        except Exception:
+        except Exception:  # Intentional broad catch: centralized error boundary — log and re-raise
             logger.exception("PolicyAgent.stream failed")
             raise

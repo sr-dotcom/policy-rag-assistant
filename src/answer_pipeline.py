@@ -341,7 +341,7 @@ def _context_scope_check(
         for m in history
     )
     safe_question = (
-        question[:500]
+        question[:MAX_QUESTION_CHARS]
         .replace("\n", " ").replace("\r", "")
         .replace("\u2028", " ").replace("\u2029", " ").replace("\x00", "")
         .strip()
@@ -667,7 +667,7 @@ def generate_follow_up_suggestions(
                 "academic standing follow-ups. "
                 "(3) Do NOT suggest questions about specific courses, specific departments, "
                 "prerequisites, financial aid, housing, immigration, or anything outside academic policies. "
-                "(4) Keep each suggestion under 80 characters. "
+                "(4) Keep each suggestion under 100 characters. "
                 "Return ONLY a JSON array of 2 strings."
             ),
             messages=[{

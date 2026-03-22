@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 
 from src.clients import get_openai_client
 from src.constants import (
+    CHROMA_PERSIST_DIR,
     CHUNK_OVERLAP_CHARS,
     EMBED_BATCH_SIZE,
     MAX_PARA_CHARS,
@@ -303,7 +304,7 @@ def generate_embeddings(texts: list[str]) -> list[list[float]]:
 
 
 def build_chroma_index(
-    chunks: list[dict], persist_directory: str = "index/chroma/"
+    chunks: list[dict], persist_directory: str = CHROMA_PERSIST_DIR
 ) -> None:
     """Create (or recreate) a Chroma collection with chunk embeddings."""
     full_path = str(REPO_ROOT / persist_directory)

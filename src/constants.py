@@ -97,3 +97,19 @@ MAX_EMBEDDING_CACHE_SIZE: int = 500
 
 MIN_QUERY_INTERVAL_SECONDS: float = 2.0
 # per-session rate limit — blocks rapid-fire automated queries
+
+# ---------------------------------------------------------------------------
+# Sentinel and default values
+# ---------------------------------------------------------------------------
+
+DISTANCE_SENTINEL: float = float("inf")
+# used in min() calls when a chunk has no distance — ensures it never wins
+
+DEFAULT_TOP_K: int = 6
+# default number of chunks when the model doesn't specify top_k in tool input
+
+MAX_SUGGESTION_CHARS: int = 100
+# follow-up suggestions longer than this are filtered out
+
+LOG_TRUNCATION_LEN: int = 80
+# max chars of question text included in log messages

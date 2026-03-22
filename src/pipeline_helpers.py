@@ -12,9 +12,11 @@ import anthropic
 
 from src.clients import get_anthropic_client
 from src.constants import (
+    DISTANCE_SENTINEL,
     FALLBACK_TOP_K,
     HISTORY_ANSWER_GENERATION,
     HISTORY_TOOL_SELECTION,
+    LOG_TRUNCATION_LEN,
     REFINEMENT_MAX_TOKENS,
     TOOL_SELECTION_MAX_TOKENS,
     UPLOAD_DISTANCE_THRESHOLD,
@@ -67,21 +69,21 @@ def check_scope_gate(
         question, conversation_history=conversation_history,
     )
     if scope == "greeting":
-        logger.info("Scope gate: greeting for question: %s", question[:80])
+        logger.info("Scope gate: greeting for question: %s", question[:LOG_TRUNCATION_LEN])
         return {
             "answer": greeting_response,
             "citations": [], "tool_calls": [], "redirect": None,
             "response_type": "greeting",
         }
     if scope == "not_found_topic":
-        logger.info("Scope gate: not_found_topic for question: %s", question[:80])
+        logger.info("Scope gate: not_found_topic for question: %s", question[:LOG_TRUNCATION_LEN])
         return {
             "answer": not_found_str,
             "citations": [], "tool_calls": [], "redirect": None,
             "response_type": "not_found",
         }
     if scope == "out_of_scope_refusal":
-        logger.info("Scope gate: out_of_scope_refusal for question: %s", question[:80])
+        logger.info("Scope gate: out_of_scope_refusal for question: %s", question[:LOG_TRUNCATION_LEN])
         redirect = redirect_catalog.get(catalog_key) if catalog_key else None
         return {
             "answer": refusal_msg,
@@ -116,6 +118,7 @@ def make_tool_selection_call(
             tools=TOOLS,
             tool_choice={"type": "any"},
             max_tokens=TOOL_SELECTION_MAX_TOKENS,
+            temperature=0,
         )
     except anthropic.AuthenticationError as e:
         logger.error("Anthropic authentication failed: %s", e)
@@ -259,13 +262,14 @@ def retrieve_chunks_for_query(
 
         # Two-round retrieval: reformulate query when best distance is weak
         best_distance = min(
-            (c.get("distance", 999) for c in chunks), default=999
+            (c.get("distance", DISTANCE_SENTINEL) for c in chunks), default=DISTANCE_SENTINEL
         )
         if best_distance > WEAK_RETRIEVAL_THRESHOLD and len(chunks) > 0:
             client = get_anthropic_client()
             refinement = client.messages.create(
                 model=_GENERATION_MODEL,
                 max_tokens=REFINEMENT_MAX_TOKENS,
+                temperature=0,
                 messages=[{
                     "role": "user",
                     "content": (
@@ -285,8 +289,8 @@ def retrieve_chunks_for_query(
             )
             fallback_chunks = fallback_result.get("chunks", [])
             fallback_best = min(
-                (c.get("distance", 999) for c in fallback_chunks),
-                default=999
+                (c.get("distance", DISTANCE_SENTINEL) for c in fallback_chunks),
+                default=DISTANCE_SENTINEL
             )
             if fallback_best < best_distance:
                 chunks = fallback_chunks

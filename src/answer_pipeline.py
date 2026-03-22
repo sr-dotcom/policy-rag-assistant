@@ -11,7 +11,7 @@ import anthropic
 import openai
 from dotenv import load_dotenv
 
-from src.clients import get_anthropic_client, get_openai_client
+from src.clients import get_anthropic_client
 from src.exceptions import APIAuthenticationError, APIServiceError
 from src.pipeline_helpers import (
     check_scope_gate,
@@ -23,23 +23,19 @@ from src.pipeline_helpers import (
 )
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
-    FALLBACK_TOP_K,
-    HISTORY_ANSWER_GENERATION,
+    DEFAULT_TOP_K,
+    DISTANCE_SENTINEL,
     HISTORY_SCOPE_CHECK,
-    HISTORY_TOOL_SELECTION,
     MAX_QUESTION_CHARS,
-    REFINEMENT_MAX_TOKENS,
+    MAX_SUGGESTION_CHARS,
     SCOPE_CHECK_MAX_TOKENS,
     SCOPE_CONTENT_TRUNCATION,
     SUGGESTION_MAX_TOKENS,
     SUGGESTION_TIMEOUT,
-    TOOL_SELECTION_MAX_TOKENS,
     UPLOAD_DISTANCE_THRESHOLD,
     UPLOAD_TOP_K,
-    WEAK_RETRIEVAL_THRESHOLD,
 )
 from src.retrieval import retrieve_policy_chunks
-from src.tool_schema import TOOLS
 
 load_dotenv()
 
@@ -335,6 +331,7 @@ def _context_scope_check(
         response = client.messages.create(
             model=_SCOPE_MODEL,
             max_tokens=SCOPE_CHECK_MAX_TOKENS,
+            temperature=0,
             messages=[{"role": "user", "content": prompt}]
         )
         answer = response.content[0].text.strip().lower()
@@ -464,7 +461,7 @@ def _retrieve_upload_chunks(
         pre_filter_count = len(upload_chunks)
         upload_chunks = [
             uc for uc in upload_chunks
-            if uc.get("distance", 999) <= UPLOAD_DISTANCE_THRESHOLD
+            if uc.get("distance", DISTANCE_SENTINEL) <= UPLOAD_DISTANCE_THRESHOLD
         ]
         if logger.isEnabledFor(logging.DEBUG):
             logger.debug(
@@ -538,7 +535,7 @@ def run_pipeline(
         retrieval_query=retrieval_query,
         mode=mode,
         top_k_override=top_k_override,
-        tool_input_top_k=tool_use_block.input.get("top_k", 6),
+        tool_input_top_k=tool_use_block.input.get("top_k", DEFAULT_TOP_K),
         collection=collection,
         embedding_cache=embedding_cache,
         upload_collection=upload_collection,
@@ -564,6 +561,7 @@ def run_pipeline(
             system=active_prompt,
             messages=answer_messages,
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
+            temperature=0,
         )
     except anthropic.AuthenticationError as e:
         logger.error("Anthropic authentication failed (follow-up): %s", e)
@@ -609,8 +607,9 @@ def generate_follow_up_suggestions(
 ) -> list[str]:
     """Generate follow-up question suggestions for a given Q&A pair.
 
-    Makes a lightweight API call with max_tokens=200 and a 10-second timeout.
-    Returns up to 2 short suggestion strings (each ≤ 80 characters), or []
+    Makes a lightweight API call with max_tokens=SUGGESTION_MAX_TOKENS (120)
+    and a SUGGESTION_TIMEOUT (10s) deadline.
+    Returns up to 2 short suggestion strings (each ≤ 100 characters), or []
     on any failure — never raises.
     """
     try:
@@ -643,12 +642,13 @@ def generate_follow_up_suggestions(
             }],
             max_tokens=SUGGESTION_MAX_TOKENS,
             timeout=SUGGESTION_TIMEOUT,
+            temperature=0,
         )
         raw = response.content[0].text.strip()
         suggestions = json.loads(raw)
         if not isinstance(suggestions, list):
             return []
-        return [s for s in suggestions if isinstance(s, str) and s.strip() and len(s.strip()) <= 100][:2]
+        return [s for s in suggestions if isinstance(s, str) and s.strip() and len(s.strip()) <= MAX_SUGGESTION_CHARS][:2]
     except Exception as e:  # Intentional broad catch: never-raise contract, suggestions are best-effort
         logger.debug("Failed to generate follow-up suggestions: %s", e)
         return []
@@ -715,7 +715,7 @@ def run_pipeline_streaming(
         retrieval_query=retrieval_query,
         mode=mode,
         top_k_override=top_k_override,
-        tool_input_top_k=tool_use_block.input.get("top_k", 6),
+        tool_input_top_k=tool_use_block.input.get("top_k", DEFAULT_TOP_K),
         collection=collection,
         embedding_cache=embedding_cache,
         upload_collection=upload_collection,
@@ -745,6 +745,7 @@ def run_pipeline_streaming(
             system=active_prompt,
             messages=answer_messages,
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
+            temperature=0,
         ) as stream:
             yield {
                 "type": "meta",

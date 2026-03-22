@@ -23,7 +23,7 @@ from pathlib import Path  # noqa: E402
 import chromadb  # noqa: E402
 from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 
-from src.answer_pipeline import run_pipeline, run_pipeline_streaming, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
+from src.answer_pipeline import run_pipeline, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
 from src.agent import PolicyAgent  # noqa: E402
 from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
 from src.constants import MAX_UPLOAD_SIZE_MB, MIN_QUERY_INTERVAL_SECONDS  # noqa: E402

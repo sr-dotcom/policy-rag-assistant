@@ -152,3 +152,120 @@ class TestRetrieveUploadChunks:
         """Passing None as upload_collection returns [] immediately."""
         result = _retrieve_upload_chunks("query", None, "file.pdf")
         assert result == []
+
+
+# ---------------------------------------------------------------------------
+# Exception hierarchy tests
+# ---------------------------------------------------------------------------
+
+
+class TestExceptionHierarchy:
+
+    def test_embedding_error_is_subclass(self):
+        """EmbeddingError must be a subclass of PolicyAssistantError."""
+        from src.exceptions import EmbeddingError, PolicyAssistantError
+
+        assert issubclass(EmbeddingError, PolicyAssistantError) is True
+
+
+# ---------------------------------------------------------------------------
+# Embedding error propagation from retrieval.py
+# ---------------------------------------------------------------------------
+
+import openai
+from src.exceptions import EmbeddingError
+
+
+class TestEmbeddingErrorInRetrieval:
+
+    def _make_collection_mock(self):
+        """Return a MagicMock collection whose count() returns 5."""
+        col = MagicMock()
+        col.count.return_value = 5
+        return col
+
+    def test_embedding_error_in_retrieval_auth(self):
+        """AuthenticationError from OpenAI is wrapped in EmbeddingError."""
+        from src.retrieval import retrieve_policy_chunks
+
+        mock_client = MagicMock()
+        mock_client.embeddings.create.side_effect = openai.AuthenticationError(
+            message="bad key",
+            response=MagicMock(status_code=401),
+            body={},
+        )
+
+        with patch("src.retrieval.get_openai_client", return_value=mock_client):
+            with pytest.raises(EmbeddingError) as exc:
+                retrieve_policy_chunks(
+                    "test query",
+                    collection=self._make_collection_mock(),
+                    embedding_cache=None,
+                )
+        assert "authentication" in str(exc.value).lower()
+
+    def test_embedding_error_in_retrieval_connection(self):
+        """APIConnectionError from OpenAI is wrapped in EmbeddingError."""
+        from src.retrieval import retrieve_policy_chunks
+
+        mock_client = MagicMock()
+        mock_client.embeddings.create.side_effect = openai.APIConnectionError(
+            request=MagicMock(),
+        )
+
+        with patch("src.retrieval.get_openai_client", return_value=mock_client):
+            with pytest.raises(EmbeddingError) as exc:
+                retrieve_policy_chunks(
+                    "test query",
+                    collection=self._make_collection_mock(),
+                    embedding_cache=None,
+                )
+        assert "connection" in str(exc.value).lower()
+
+    def test_embedding_error_in_retrieval_status(self):
+        """APIStatusError from OpenAI is wrapped in EmbeddingError."""
+        from src.retrieval import retrieve_policy_chunks
+
+        mock_client = MagicMock()
+        mock_client.embeddings.create.side_effect = openai.APIStatusError(
+            message="err",
+            response=MagicMock(status_code=500),
+            body={},
+        )
+
+        with patch("src.retrieval.get_openai_client", return_value=mock_client):
+            with pytest.raises(EmbeddingError) as exc:
+                retrieve_policy_chunks(
+                    "test query",
+                    collection=self._make_collection_mock(),
+                    embedding_cache=None,
+                )
+        assert "500" in str(exc.value)
+
+
+# ---------------------------------------------------------------------------
+# _retrieve_upload_chunks distance filtering
+# ---------------------------------------------------------------------------
+
+
+class TestRetrieveUploadChunksDistanceFilter:
+
+    def test_retrieve_upload_chunks_filters_by_distance(self):
+        """All returned chunks have distance <= UPLOAD_DISTANCE_THRESHOLD and source_type set."""
+        chunks_from_retrieval = [
+            {"text": "close", "distance": 0.3, "section": "s1", "page_or_anchor": "p1"},
+            {"text": "medium", "distance": 0.5, "section": "s2", "page_or_anchor": "p2"},
+            {"text": "near threshold", "distance": 0.95, "section": "s3", "page_or_anchor": "p3"},
+        ]
+        mock_collection = MagicMock()
+        mock_collection.count.return_value = 3
+
+        with patch(
+            "src.answer_pipeline.retrieve_policy_chunks",
+            return_value={"chunks": chunks_from_retrieval},
+        ):
+            result = _retrieve_upload_chunks("query", mock_collection, "file.pdf")
+
+        assert len(result) > 0
+        assert all(c["distance"] <= UPLOAD_DISTANCE_THRESHOLD for c in result)
+        assert all(c["source_type"] == "user_upload" for c in result)

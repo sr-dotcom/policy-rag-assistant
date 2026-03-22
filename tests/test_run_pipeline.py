@@ -266,3 +266,135 @@ def test_conversation_history_truncation(
     assert len(history_portion) <= HISTORY_ANSWER_GENERATION
     # The 20-message history should have been truncated
     assert len(history_portion) < 20
+
+
+# ---------------------------------------------------------------------------
+# 9. test_embedding_error_returns_friendly_message
+# ---------------------------------------------------------------------------
+
+@patch("src.answer_pipeline.retrieve_chunks_for_query")
+@patch("src.answer_pipeline.parse_tool_response")
+@patch("src.answer_pipeline.make_tool_selection_call")
+@patch("src.answer_pipeline.check_scope_gate", return_value=None)
+def test_embedding_error_returns_friendly_message(
+    mock_scope_gate,
+    mock_tool_sel,
+    mock_parse,
+    mock_retrieve,
+):
+    """When retrieve_chunks_for_query raises EmbeddingError, pipeline returns
+    a user-friendly not_found response mentioning the embedding service."""
+    from src.exceptions import EmbeddingError
+
+    tool_response = _make_tool_use_response()
+    mock_tool_sel.return_value = tool_response
+
+    tool_block = tool_response.content[0]
+    tool_call_info = {"name": tool_block.name, "input": tool_block.input, "id": tool_block.id}
+    mock_parse.return_value = (tool_block, tool_call_info)
+
+    mock_retrieve.side_effect = EmbeddingError("Embedding API connection failed")
+
+    result = run_pipeline("What is academic probation?")
+
+    assert result["response_type"] == "not_found"
+    assert "embedding service" in result["answer"].lower()
+
+
+# ---------------------------------------------------------------------------
+# 10. test_context_scope_check_returns_true_on_yes
+# ---------------------------------------------------------------------------
+
+@patch("src.answer_pipeline.get_anthropic_client")
+def test_context_scope_check_returns_true_on_yes(mock_get_client):
+    """_context_scope_check returns True when the model answers 'yes'."""
+    yes_response = SimpleNamespace(
+        content=[SimpleNamespace(type="text", text="yes")]
+    )
+    mock_client = MagicMock()
+    mock_client.messages.create.return_value = yes_response
+    mock_get_client.return_value = mock_client
+
+    result = _context_scope_check(
+        "Is this about grades?",
+        [{"role": "user", "content": "prev"}],
+    )
+
+    assert result is True
+
+
+# ---------------------------------------------------------------------------
+# 11. test_context_scope_check_returns_false_on_no
+# ---------------------------------------------------------------------------
+
+@patch("src.answer_pipeline.get_anthropic_client")
+def test_context_scope_check_returns_false_on_no(mock_get_client):
+    """_context_scope_check returns False when the model answers 'no'."""
+    no_response = SimpleNamespace(
+        content=[SimpleNamespace(type="text", text="no")]
+    )
+    mock_client = MagicMock()
+    mock_client.messages.create.return_value = no_response
+    mock_get_client.return_value = mock_client
+
+    result = _context_scope_check(
+        "What is the weather?",
+        [{"role": "user", "content": "prev"}],
+    )
+
+    assert result is False
+
+
+# ---------------------------------------------------------------------------
+# 12. test_context_scope_check_api_failure_returns_true
+# ---------------------------------------------------------------------------
+
+@patch("src.answer_pipeline.get_anthropic_client")
+def test_context_scope_check_api_failure_returns_true(mock_get_client):
+    """When the scope-check API call fails, _context_scope_check fails open (True)."""
+    import httpx
+    import anthropic
+
+    mock_client = MagicMock()
+    mock_client.messages.create.side_effect = anthropic.APIError(
+        message="server error",
+        request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"),
+        body=None,
+    )
+    mock_get_client.return_value = mock_client
+
+    result = _context_scope_check(
+        "follow up question",
+        [{"role": "user", "content": "prev"}],
+    )
+
+    assert result is True
+
+
+# ---------------------------------------------------------------------------
+# 13. test_unicode_sanitization_in_scope_check
+# ---------------------------------------------------------------------------
+
+@patch("src.answer_pipeline.get_anthropic_client")
+def test_unicode_sanitization_in_scope_check(mock_get_client):
+    """_context_scope_check strips dangerous Unicode (line/para separators, null)."""
+    yes_response = SimpleNamespace(
+        content=[SimpleNamespace(type="text", text="yes")]
+    )
+    mock_client = MagicMock()
+    mock_client.messages.create.return_value = yes_response
+    mock_get_client.return_value = mock_client
+
+    _context_scope_check(
+        "test\u2028question\u2029here\x00end",
+        [{"role": "user", "content": "prev"}],
+    )
+
+    # Inspect the prompt passed to the API
+    create_call = mock_client.messages.create.call_args
+    messages = create_call.kwargs.get("messages") or create_call[1].get("messages")
+    prompt_content = messages[0]["content"]
+
+    assert "\u2028" not in prompt_content
+    assert "\u2029" not in prompt_content
+    assert "\x00" not in prompt_content

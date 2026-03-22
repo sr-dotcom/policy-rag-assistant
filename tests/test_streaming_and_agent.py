@@ -8,6 +8,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from src.exceptions import EmbeddingError
+
 
 # ---------------------------------------------------------------------------
 # Helpers — reusable mock factories
@@ -254,3 +256,59 @@ def test_policy_agent_stream(_run_streaming):
     assert len(results) == 1
     assert results[0]["type"] == "complete"
     assert results[0]["response_type"] == "greeting"
+
+
+# ---------------------------------------------------------------------------
+# 6. Streaming — EmbeddingError during retrieval
+# ---------------------------------------------------------------------------
+
+@patch(f"{_STREAM_PATCHES}.retrieve_chunks_for_query", side_effect=EmbeddingError("fail"))
+@patch(f"{_STREAM_PATCHES}.parse_tool_response")
+@patch(f"{_STREAM_PATCHES}.make_tool_selection_call")
+@patch(f"{_STREAM_PATCHES}.check_scope_gate", return_value=None)
+def test_streaming_embedding_error(_scope, _tool_sel, _parse, _retrieve):
+    """EmbeddingError during retrieval yields a single 'complete' not_found with embedding message."""
+    from src.answer_pipeline import run_pipeline_streaming
+
+    block = _make_tool_use_block()
+    info = _make_tool_call_info(block)
+
+    _tool_sel.return_value = MagicMock()
+    _parse.return_value = (block, info)
+
+    results = list(run_pipeline_streaming("What is GPA?"))
+
+    assert len(results) == 1
+    assert results[0]["type"] == "complete"
+    assert results[0]["response_type"] == "not_found"
+    assert "embedding service" in results[0]["answer"].lower()
+
+
+# ---------------------------------------------------------------------------
+# 7. Streaming — scope gate refusal (financial aid, deterministic)
+# ---------------------------------------------------------------------------
+
+def test_streaming_scope_gate_refusal():
+    """Financial aid question triggers scope gate refusal — no mocking needed."""
+    from src.answer_pipeline import run_pipeline_streaming
+
+    results = list(run_pipeline_streaming("How do I apply for financial aid?"))
+
+    assert len(results) == 1
+    assert results[0]["type"] == "complete"
+    assert results[0]["response_type"] == "refusal"
+
+
+# ---------------------------------------------------------------------------
+# 8. Streaming — scope gate input_invalid (over 500 chars)
+# ---------------------------------------------------------------------------
+
+def test_streaming_scope_gate_input_invalid():
+    """Question exceeding MAX_QUESTION_CHARS triggers input_invalid."""
+    from src.answer_pipeline import run_pipeline_streaming
+
+    results = list(run_pipeline_streaming("x" * 600))
+
+    assert len(results) == 1
+    assert results[0]["type"] == "complete"
+    assert results[0]["response_type"] == "input_invalid"

@@ -269,3 +269,16 @@ class TestRetrieveUploadChunksDistanceFilter:
         assert len(result) > 0
         assert all(c["distance"] <= UPLOAD_DISTANCE_THRESHOLD for c in result)
         assert all(c["source_type"] == "user_upload" for c in result)
+
+
+# ---------------------------------------------------------------------------
+# Chroma path constant
+# ---------------------------------------------------------------------------
+
+class TestChromaPersistDir:
+
+    def test_chroma_persist_dir_default(self):
+        """CHROMA_PERSIST_DIR defaults to 'index/chroma/' when env var is not set."""
+        from src.constants import CHROMA_PERSIST_DIR
+        assert isinstance(CHROMA_PERSIST_DIR, str)
+        assert CHROMA_PERSIST_DIR == "index/chroma/"

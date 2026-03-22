@@ -1,5 +1,7 @@
 """Shared constants for the UNC Charlotte Academic Policy Assistant pipeline."""
 
+import os
+
 # ---------------------------------------------------------------------------
 # Chunking — controls paragraph splitting and overlap in ingest + upload
 # ---------------------------------------------------------------------------
@@ -113,3 +115,10 @@ MAX_SUGGESTION_CHARS: int = 100
 
 LOG_TRUNCATION_LEN: int = 80
 # max chars of question text included in log messages
+
+# ---------------------------------------------------------------------------
+# Paths — configurable via environment variables
+# ---------------------------------------------------------------------------
+
+CHROMA_PERSIST_DIR: str = os.getenv("CHROMA_PERSIST_DIR", "index/chroma/")
+# Chroma vector store directory; override via CHROMA_PERSIST_DIR env var

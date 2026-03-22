@@ -12,6 +12,7 @@ import openai
 from dotenv import load_dotenv
 
 from src.clients import get_openai_client
+from src.constants import CHROMA_PERSIST_DIR
 from src.exceptions import EmbeddingError, RetrievalError
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 def retrieve_policy_chunks(
     query: str,
     top_k: int = 4,
-    persist_directory: str = "index/chroma/",
+    persist_directory: str = CHROMA_PERSIST_DIR,
     collection: _chromadb.Collection | None = None,
     embedding_cache: dict[str, list[float]] | None = None,
 ) -> dict:

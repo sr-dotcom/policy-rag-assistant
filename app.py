@@ -26,7 +26,7 @@ from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 from src.answer_pipeline import run_pipeline, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
 from src.agent import PolicyAgent  # noqa: E402
 from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
-from src.constants import MAX_UPLOAD_SIZE_MB, MIN_QUERY_INTERVAL_SECONDS  # noqa: E402
+from src.constants import CHROMA_PERSIST_DIR, MAX_UPLOAD_SIZE_MB, MIN_QUERY_INTERVAL_SECONDS  # noqa: E402
 from src.exceptions import APIAuthenticationError, APIServiceError  # noqa: E402
 from src.pdf_utils import (  # noqa: E402
     extract_text_by_page,
@@ -35,8 +35,8 @@ from src.pdf_utils import (  # noqa: E402
     validate_uncc_upload,
 )
 
-# OPS-01: Index directory path — mirrors REPO_ROOT convention from src/ modules
-_INDEX_DIR = Path(__file__).resolve().parent / "index" / "chroma"
+# Index directory path — configurable via CHROMA_PERSIST_DIR env var
+_INDEX_DIR = Path(__file__).resolve().parent / CHROMA_PERSIST_DIR
 
 # Startup API key validation
 if not os.getenv("ANTHROPIC_API_KEY"):

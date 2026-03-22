@@ -261,6 +261,9 @@ def classify_query_scope(
         - ``"out_of_scope_refusal"`` — outside policy domain
         - ``"input_invalid"`` — too long or empty input
     """
+    # Sanitize unicode line separators and null bytes before any processing
+    question = question.replace("\u2028", " ").replace("\u2029", " ").replace("\x00", "")
+
     # Input length guard — reject excessively long inputs
     if len(question) > MAX_QUESTION_CHARS:
         return (

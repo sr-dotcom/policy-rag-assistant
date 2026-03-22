@@ -312,3 +312,46 @@ def test_streaming_scope_gate_input_invalid():
     assert len(results) == 1
     assert results[0]["type"] == "complete"
     assert results[0]["response_type"] == "input_invalid"
+
+
+# ---------------------------------------------------------------------------
+# PolicyAgent logging and error boundary tests
+# ---------------------------------------------------------------------------
+
+@patch("src.agent.run_pipeline")
+def test_policy_agent_run_logs(mock_rp):
+    """Verify PolicyAgent.run() logs the question before delegating."""
+    from src.agent import PolicyAgent
+    mock_rp.return_value = {"answer": "test", "response_type": "answer", "citations": []}
+    agent = PolicyAgent()
+    with patch("src.agent.logger") as mock_logger:
+        agent.run("What is GPA?")
+        mock_logger.info.assert_called()
+        log_msg = mock_logger.info.call_args[0][0]
+        assert "PolicyAgent.run" in log_msg
+
+
+@patch("src.agent.run_pipeline")
+def test_policy_agent_run_reraises(mock_rp):
+    """Verify PolicyAgent.run() re-raises exceptions after logging them."""
+    from src.agent import PolicyAgent
+    mock_rp.side_effect = ValueError("boom")
+    agent = PolicyAgent()
+    with patch("src.agent.logger") as mock_logger:
+        with pytest.raises(ValueError, match="boom"):
+            agent.run("test")
+        mock_logger.exception.assert_called_once()
+        assert "PolicyAgent.run failed" in mock_logger.exception.call_args[0][0]
+
+
+@patch("src.agent.run_pipeline_streaming")
+def test_policy_agent_stream_logs(mock_rps):
+    """Verify PolicyAgent.stream() logs the question before streaming."""
+    from src.agent import PolicyAgent
+    mock_rps.return_value = iter([{"type": "complete", "answer": "hi", "response_type": "greeting", "citations": [], "tool_calls": [], "redirect": None}])
+    agent = PolicyAgent()
+    with patch("src.agent.logger") as mock_logger:
+        list(agent.stream("Hello"))
+        mock_logger.info.assert_called()
+        log_msg = mock_logger.info.call_args[0][0]
+        assert "PolicyAgent.stream" in log_msg

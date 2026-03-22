@@ -13,6 +13,14 @@ from dotenv import load_dotenv
 
 from src.clients import get_anthropic_client, get_openai_client
 from src.exceptions import APIAuthenticationError, APIServiceError
+from src.pipeline_helpers import (
+    check_scope_gate,
+    make_tool_selection_call,
+    parse_tool_response,
+    handle_clarification_tool,
+    retrieve_chunks_for_query,
+    build_answer_messages,
+)
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
     FALLBACK_TOP_K,
@@ -479,243 +487,81 @@ def _retrieve_upload_chunks(
 def run_pipeline(
     question: str,
     top_k_override: int | None = None,
-    collection=None,         # forwarded to retrieve_policy_chunks (PERF-01)
-    embedding_cache=None,    # forwarded to retrieve_policy_chunks (PERF-02)
-    upload_collection=None,  # ephemeral Chroma collection for uploaded PDF
-    upload_filename: str = "",  # original filename for citation labeling
-    mode: str = "official",  # "official" or "upload"
+    collection=None,
+    embedding_cache=None,
+    upload_collection=None,
+    upload_filename: str = "",
+    mode: str = "official",
     conversation_history: list[dict] | None = None,
 ) -> dict:
     """Run the full RAG answer pipeline for a given question.
 
     Returns a dict with keys ``answer``, ``citations``, ``tool_calls``,
     ``redirect``, and ``response_type``.  ``response_type`` is one of
-    ``"greeting"``, ``"not_found"``, ``"refusal"``, or ``"answer"``.
+    ``"greeting"``, ``"not_found"``, ``"refusal"``, ``"clarification"``,
+    or ``"answer"``.
     """
-    # 0. Scope gate — short-circuit before ANY retrieval (official or upload)
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
-    scope, refusal_msg, catalog_key = classify_query_scope(
-        question, conversation_history=conversation_history,
+
+    # 1. Scope gate
+    scope_result = check_scope_gate(
+        question, mode, conversation_history,
+        classify_fn=classify_query_scope,
+        greeting_response=GREETING_RESPONSE,
+        redirect_catalog=REDIRECT_CATALOG,
     )
-    if scope == "greeting":
-        logger.info("Scope gate: greeting for question: %s", question[:80])
-        return {"answer": GREETING_RESPONSE, "citations": [], "tool_calls": [], "redirect": None, "response_type": "greeting"}
-    if scope == "not_found_topic":
-        logger.info("Scope gate: not_found_topic for question: %s", question[:80])
-        return {"answer": not_found_str, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
-    if scope == "out_of_scope_refusal":
-        logger.info("Scope gate: out_of_scope_refusal for question: %s", question[:80])
-        redirect = REDIRECT_CATALOG.get(catalog_key) if catalog_key else None
-        return {"answer": refusal_msg, "citations": [], "tool_calls": [], "redirect": redirect, "response_type": "refusal"}
+    if scope_result is not None:
+        return scope_result
 
-    # 1. Load system prompt
+    # 2. Tool selection
     system_prompt = _load_system_prompt()
+    response = make_tool_selection_call(question, system_prompt, conversation_history)
 
-    # 2. Create Anthropic client
-    client = get_anthropic_client()
-
-    # 3. Send initial message — force tool use
-    history = (conversation_history or [])[-HISTORY_TOOL_SELECTION:]
-    messages = [*history, {"role": "user", "content": question}]
-    try:
-        response = client.messages.create(
-            model=_GENERATION_MODEL,
-            system=system_prompt,
-            messages=messages,
-            tools=TOOLS,
-            tool_choice={"type": "any"},
-            max_tokens=TOOL_SELECTION_MAX_TOKENS,
-        )
-    except anthropic.AuthenticationError as e:
-        logger.error("Anthropic authentication failed: %s", e)
-        raise APIAuthenticationError(
-            "Service configuration error — API key may be missing or invalid."
-        ) from e
-    except anthropic.RateLimitError as e:
-        logger.warning("Anthropic rate limit: %s", e)
-        raise APIServiceError("Service busy. Please try again in a moment.") from e
-    except anthropic.APIStatusError as e:
-        logger.error("Anthropic API status %s: %s", e.status_code, e)
-        raise APIServiceError("Service temporarily unavailable.") from e
-    except anthropic.APIConnectionError as e:
-        logger.error("Cannot reach Anthropic API: %s", e)
-        raise APIServiceError("Cannot reach the AI service.") from e
-
-    # 4. Parse response for tool_use block
-    tool_use_block = None
-    for block in response.content:
-        if block.type == "tool_use":
-            tool_use_block = block
-            break
-
+    # 3. Parse tool response
+    tool_use_block, tool_call_info = parse_tool_response(response)
     if tool_use_block is None:
-        logger.warning("No tool_use block in response")
         return {"answer": not_found_str, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
 
-    tool_call_info = {
-        "name": tool_use_block.name,
-        "input": tool_use_block.input,
-        "id": tool_use_block.id,
-    }
-
-    # 5. Handle clarify_question — return clarification without retrieval
+    # 4. Clarification
     if tool_use_block.name == "clarify_question":
-        clarification = tool_use_block.input.get("clarification", "")
-        return {
-            "answer": clarification,
-            "citations": [],
-            "tool_calls": [tool_call_info],
-            "redirect": None,
-            "response_type": "clarification",
-        }
+        return handle_clarification_tool(tool_use_block.input, tool_call_info)
 
-    # 5b. Validate tool name
+    # 5. Unknown tool
     if tool_use_block.name != "retrieve_policy_chunks":
         logger.warning("Unexpected tool name: %s", tool_use_block.name)
         return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "response_type": "not_found"}
 
-    # 6. Retrieval — branched by mode
+    # 6. Retrieve chunks
     retrieval_query = tool_use_block.input["query"]
+    all_chunks, retrieval_meta, prompt_addendum = retrieve_chunks_for_query(
+        retrieval_query=retrieval_query,
+        mode=mode,
+        top_k_override=top_k_override,
+        tool_input_top_k=tool_use_block.input.get("top_k", 6),
+        collection=collection,
+        embedding_cache=embedding_cache,
+        upload_collection=upload_collection,
+        upload_filename=upload_filename,
+        retrieve_upload_fn=_retrieve_upload_chunks,
+    )
 
-    if mode == "upload":
-        # Upload-only mode: retrieve ONLY from uploaded PDF, no official sources
-        upload_chunks = _retrieve_upload_chunks(
-            retrieval_query, upload_collection, upload_filename, embedding_cache,
-        )
-        retrieval_meta = {
-            "retrieval_query": retrieval_query,
-            "chunk_count": len(upload_chunks),
-            "chunk_distances": [round(uc.get("distance", 0.0), 4) for uc in upload_chunks],
-            "sources_used": [upload_filename] if upload_chunks else [],
-            "model": _GENERATION_MODEL,
-            "embedding_model": _EMBEDDING_MODEL,
-        }
-        if not upload_chunks:
-            return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
-        all_chunks = upload_chunks
-        active_prompt = system_prompt + _UPLOAD_ONLY_PROMPT_ADDENDUM
-    else:
-        # Official mode: retrieve from indexed official sources only
-        retrieval_result = retrieve_policy_chunks(
-            query=retrieval_query,
-            top_k=top_k_override if top_k_override is not None else tool_use_block.input.get("top_k", 6),
-            collection=collection,
-            embedding_cache=embedding_cache,
-        )
-        chunks = retrieval_result.get("chunks", [])
-        for chunk in chunks:
-            chunk["source_type"] = "official"
-        if logger.isEnabledFor(logging.DEBUG):
-            _top_k_used = top_k_override if top_k_override is not None else tool_use_block.input.get("top_k", 6)
-            logger.debug("Official retrieval | query=%r top_k=%d chunks=%d", retrieval_query, _top_k_used, len(chunks))
-            for _i, _c in enumerate(chunks):
-                logger.debug(
-                    "  chunk[%d] dist=%.4f | %s / %s / %s",
-                    _i,
-                    _c.get("distance", float("nan")),
-                    _c.get("source_title", ""),
-                    _c.get("section", ""),
-                    _c.get("page_or_anchor", ""),
-                )
-        retrieval_meta = {
-            "retrieval_query": retrieval_query,
-            "chunk_count": len(chunks),
-            "chunk_distances": [round(c.get("distance", 0.0), 4) for c in chunks],
-            "sources_used": list(dict.fromkeys(c.get("source_title", "") for c in chunks)),
-            "model": _GENERATION_MODEL,
-            "embedding_model": _EMBEDDING_MODEL,
-        }
-        if not chunks:
-            return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
+    if not all_chunks:
+        return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
 
-        # Two-round retrieval: reformulate query when best distance is weak
-        best_distance = min(
-            (c.get("distance", 999) for c in chunks), default=999
-        )
-
-        if (
-            best_distance > _WEAK_RETRIEVAL_THRESHOLD
-            and mode == "official"
-            and len(chunks) > 0
-        ):
-            refinement = client.messages.create(
-                model=_GENERATION_MODEL,
-                max_tokens=REFINEMENT_MAX_TOKENS,
-                messages=[{
-                    "role": "user",
-                    "content": (
-                        f"Rewrite this search query to better find "
-                        f"UNC Charlotte academic policy information. "
-                        f"Return only the rewritten query.\n\n"
-                        f"Original: {retrieval_query}"
-                    )
-                }]
-            )
-            refined_query = refinement.content[0].text.strip()
-            fallback_result = retrieve_policy_chunks(
-                query=refined_query,
-                top_k=FALLBACK_TOP_K,
-                collection=collection,
-                embedding_cache=embedding_cache,
-            )
-            fallback_chunks = fallback_result.get("chunks", [])
-            fallback_best = min(
-                (c.get("distance", 999) for c in fallback_chunks),
-                default=999
-            )
-            if fallback_best < best_distance:
-                chunks = fallback_chunks
-                for chunk in chunks:
-                    chunk["source_type"] = "official"
-                retrieval_query = refined_query
-                retrieval_meta["retrieval_query"] = refined_query
-                retrieval_meta["chunk_count"] = len(chunks)
-                retrieval_meta["chunk_distances"] = [round(c.get("distance", 0.0), 4) for c in chunks]
-                retrieval_meta["sources_used"] = list(dict.fromkeys(c.get("source_title", "") for c in chunks))
-                logger.info(
-                    "retrieval: round 2 used (%.3f < %.3f)",
-                    fallback_best, best_distance
-                )
-
-        # Group official chunks by source (preserves relevance order)
-        _first_pos: dict[str, int] = {}
-        _groups: dict[str, list[tuple[int, dict]]] = {}
-        for _idx, _chunk in enumerate(chunks):
-            _sid = _chunk["source_id"]
-            if _sid not in _first_pos:
-                _first_pos[_sid] = _idx
-                _groups[_sid] = []
-            _groups[_sid].append((_idx, _chunk))
-        for _sid in _groups:
-            _groups[_sid].sort(key=lambda t: (t[1]["section"], t[0]))
-        _source_order = sorted(_first_pos, key=lambda s: _first_pos[s])
-        all_chunks = [_chunk for _sid in _source_order for _, _chunk in _groups[_sid]]
-        active_prompt = system_prompt
-
-    # 9. Format context with source-type labels
+    # 7. Build context and answer messages
+    active_prompt = system_prompt + prompt_addendum
     context_string = _format_context(all_chunks)
+    answer_messages = build_answer_messages(
+        question, response, tool_use_block, context_string, conversation_history,
+    )
 
-    # 10. Send follow-up message with tool result
-    history = (conversation_history or [])[-HISTORY_ANSWER_GENERATION:]
+    # 8. Generate answer (non-streaming)
+    client = get_anthropic_client()
     try:
         follow_up = client.messages.create(
             model=_GENERATION_MODEL,
             system=active_prompt,
-            messages=[
-                *history,
-                {"role": "user", "content": question},
-                {"role": "assistant", "content": response.content},
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "tool_result",
-                            "tool_use_id": tool_use_block.id,
-                            "content": context_string,
-                        }
-                    ],
-                },
-            ],
+            messages=answer_messages,
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         )
     except anthropic.AuthenticationError as e:
@@ -733,21 +579,19 @@ def run_pipeline(
         logger.error("Cannot reach Anthropic API (follow-up): %s", e)
         raise APIServiceError("Cannot reach the AI service.") from e
 
-    # 11. Extract final text answer
+    # 9. Extract text answer
     answer_text = ""
     for block in follow_up.content:
         if block.type == "text":
             answer_text = block.text
             break
 
-    # 12. Response-state contract: NOT_FOUND variants or empty → no citations
+    # 10. Not-found contract
     if answer_text.strip() in (NOT_FOUND, NOT_FOUND_UPLOAD) or not answer_text.strip():
         return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
 
-    # 13. Build deduplicated citations via helper
+    # 11. Citations and suggestions
     citations = _build_citations(all_chunks)
-
-    # 14. Generate follow-up suggestions (best-effort; skipped silently on failure)
     _source_titles = list(dict.fromkeys(c["source_title"] for c in citations))
     suggestions = generate_follow_up_suggestions(question, answer_text, source_titles=_source_titles)
 
@@ -821,226 +665,84 @@ def run_pipeline_streaming(
 ) -> Generator[dict, None, None]:
     """Streaming variant of run_pipeline(). A generator that yields dicts.
 
-    Early-exit paths (greeting, refusal, not_found without retrieval, and any
-    stream-error fallback) yield a single ``{"type": "complete", ...}`` with
+    Early-exit paths yield a single ``{"type": "complete", ...}`` with
     the same keys as run_pipeline().
 
     Retrieval paths yield in order:
-        ``{"type": "meta", "citations": ..., "retrieval_meta": ...,
-           "tool_calls": ..., "response_type": "answer", "redirect": None}``
-        ``{"type": "token", "text": str}``  — one per streaming text delta
-        ``{"type": "done", "full_answer": str, "response_type": str,
-           "citations": list}``             — stream complete or failed mid-way
+        ``{"type": "meta", ...}``  — citations, retrieval_meta, tool_calls
+        ``{"type": "token", "text": str}``  — one per streaming delta
+        ``{"type": "done", ...}``  — stream complete or failed mid-way
     """
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
 
-    # 0. Scope gate — identical to run_pipeline()
-    scope, refusal_msg, catalog_key = classify_query_scope(
-        question, conversation_history=conversation_history,
+    # 1. Scope gate — same helper as run_pipeline()
+    scope_result = check_scope_gate(
+        question, mode, conversation_history,
+        classify_fn=classify_query_scope,
+        greeting_response=GREETING_RESPONSE,
+        redirect_catalog=REDIRECT_CATALOG,
     )
-    if scope == "greeting":
-        yield {"type": "complete", "answer": GREETING_RESPONSE, "citations": [], "tool_calls": [], "redirect": None, "response_type": "greeting"}
-        return
-    if scope == "not_found_topic":
-        yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
-        return
-    if scope == "out_of_scope_refusal":
-        redirect = REDIRECT_CATALOG.get(catalog_key) if catalog_key else None
-        yield {"type": "complete", "answer": refusal_msg, "citations": [], "tool_calls": [], "redirect": redirect, "response_type": "refusal"}
+    if scope_result is not None:
+        yield {"type": "complete", **scope_result}
         return
 
-    # 1. Load system prompt
+    # 2. Tool selection — same helper as run_pipeline()
     system_prompt = _load_system_prompt()
+    response = make_tool_selection_call(question, system_prompt, conversation_history)
 
-    # 2. Create client
-    client = get_anthropic_client()
-
-    # 3. First API call (tool selection) — non-streaming, same as run_pipeline()
-    history = (conversation_history or [])[-HISTORY_TOOL_SELECTION:]
-    messages = [*history, {"role": "user", "content": question}]
-    try:
-        response = client.messages.create(
-            model=_GENERATION_MODEL,
-            system=system_prompt,
-            messages=messages,
-            tools=TOOLS,
-            tool_choice={"type": "any"},
-            max_tokens=TOOL_SELECTION_MAX_TOKENS,
-        )
-    except anthropic.AuthenticationError as e:
-        logger.error("Anthropic authentication failed (streaming): %s", e)
-        raise APIAuthenticationError(
-            "Service configuration error — API key may be missing or invalid."
-        ) from e
-    except anthropic.RateLimitError as e:
-        logger.warning("Anthropic rate limit (streaming): %s", e)
-        raise APIServiceError("Service busy. Please try again in a moment.") from e
-    except anthropic.APIStatusError as e:
-        logger.error("Anthropic API status %s (streaming): %s", e.status_code, e)
-        raise APIServiceError("Service temporarily unavailable.") from e
-    except anthropic.APIConnectionError as e:
-        logger.error("Cannot reach Anthropic API (streaming): %s", e)
-        raise APIServiceError("Cannot reach the AI service.") from e
-
-    # 4. Parse tool_use block
-    tool_use_block = None
-    for block in response.content:
-        if block.type == "tool_use":
-            tool_use_block = block
-            break
-
+    # 3. Parse tool response
+    tool_use_block, tool_call_info = parse_tool_response(response)
     if tool_use_block is None:
-        logger.warning("No tool_use block in streaming response")
         yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
         return
 
-    tool_call_info = {"name": tool_use_block.name, "input": tool_use_block.input, "id": tool_use_block.id}
-
-    # Handle clarify_question — return clarification without retrieval
+    # 4. Clarification
     if tool_use_block.name == "clarify_question":
-        clarification = tool_use_block.input.get("clarification", "")
-        yield {
-            "type": "complete",
-            "answer": clarification,
-            "citations": [],
-            "tool_calls": [tool_call_info],
-            "redirect": None,
-            "response_type": "clarification",
-        }
+        result = handle_clarification_tool(tool_use_block.input, tool_call_info)
+        yield {"type": "complete", **result}
         return
 
+    # 5. Unknown tool
     if tool_use_block.name != "retrieve_policy_chunks":
         logger.warning("Unexpected tool name: %s", tool_use_block.name)
         yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "response_type": "not_found"}
         return
 
-    # 5. Retrieval — same branching logic as run_pipeline()
+    # 6. Retrieve chunks — same helper as run_pipeline()
     retrieval_query = tool_use_block.input["query"]
+    all_chunks, retrieval_meta, prompt_addendum = retrieve_chunks_for_query(
+        retrieval_query=retrieval_query,
+        mode=mode,
+        top_k_override=top_k_override,
+        tool_input_top_k=tool_use_block.input.get("top_k", 6),
+        collection=collection,
+        embedding_cache=embedding_cache,
+        upload_collection=upload_collection,
+        upload_filename=upload_filename,
+        retrieve_upload_fn=_retrieve_upload_chunks,
+    )
 
-    if mode == "upload":
-        upload_chunks = _retrieve_upload_chunks(
-            retrieval_query, upload_collection, upload_filename, embedding_cache,
-        )
-        retrieval_meta = {
-            "retrieval_query": retrieval_query,
-            "chunk_count": len(upload_chunks),
-            "chunk_distances": [round(uc.get("distance", 0.0), 4) for uc in upload_chunks],
-            "sources_used": [upload_filename] if upload_chunks else [],
-            "model": _GENERATION_MODEL,
-            "embedding_model": _EMBEDDING_MODEL,
-        }
-        if not upload_chunks:
-            yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
-            return
-        all_chunks = upload_chunks
-        active_prompt = system_prompt + _UPLOAD_ONLY_PROMPT_ADDENDUM
-    else:
-        retrieval_result = retrieve_policy_chunks(
-            query=retrieval_query,
-            top_k=top_k_override if top_k_override is not None else tool_use_block.input.get("top_k", 6),
-            collection=collection,
-            embedding_cache=embedding_cache,
-        )
-        chunks = retrieval_result.get("chunks", [])
-        for chunk in chunks:
-            chunk["source_type"] = "official"
-        retrieval_meta = {
-            "retrieval_query": retrieval_query,
-            "chunk_count": len(chunks),
-            "chunk_distances": [round(c.get("distance", 0.0), 4) for c in chunks],
-            "sources_used": list(dict.fromkeys(c.get("source_title", "") for c in chunks)),
-            "model": _GENERATION_MODEL,
-            "embedding_model": _EMBEDDING_MODEL,
-        }
-        if not chunks:
-            yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
-            return
+    if not all_chunks:
+        yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
+        return
 
-        # Two-round retrieval: reformulate query when best distance is weak
-        best_distance = min(
-            (c.get("distance", 999) for c in chunks), default=999
-        )
-
-        if (
-            best_distance > _WEAK_RETRIEVAL_THRESHOLD
-            and mode == "official"
-            and len(chunks) > 0
-        ):
-            refinement = client.messages.create(
-                model=_GENERATION_MODEL,
-                max_tokens=REFINEMENT_MAX_TOKENS,
-                messages=[{
-                    "role": "user",
-                    "content": (
-                        f"Rewrite this search query to better find "
-                        f"UNC Charlotte academic policy information. "
-                        f"Return only the rewritten query.\n\n"
-                        f"Original: {retrieval_query}"
-                    )
-                }]
-            )
-            refined_query = refinement.content[0].text.strip()
-            fallback_result = retrieve_policy_chunks(
-                query=refined_query,
-                top_k=FALLBACK_TOP_K,
-                collection=collection,
-                embedding_cache=embedding_cache,
-            )
-            fallback_chunks = fallback_result.get("chunks", [])
-            fallback_best = min(
-                (c.get("distance", 999) for c in fallback_chunks),
-                default=999
-            )
-            if fallback_best < best_distance:
-                chunks = fallback_chunks
-                for chunk in chunks:
-                    chunk["source_type"] = "official"
-                retrieval_query = refined_query
-                retrieval_meta["retrieval_query"] = refined_query
-                retrieval_meta["chunk_count"] = len(chunks)
-                retrieval_meta["chunk_distances"] = [round(c.get("distance", 0.0), 4) for c in chunks]
-                retrieval_meta["sources_used"] = list(dict.fromkeys(c.get("source_title", "") for c in chunks))
-                logger.info(
-                    "retrieval: round 2 used (%.3f < %.3f)",
-                    fallback_best, best_distance
-                )
-
-        _first_pos: dict[str, int] = {}
-        _groups: dict[str, list[tuple[int, dict]]] = {}
-        for _idx, _chunk in enumerate(chunks):
-            _sid = _chunk["source_id"]
-            if _sid not in _first_pos:
-                _first_pos[_sid] = _idx
-                _groups[_sid] = []
-            _groups[_sid].append((_idx, _chunk))
-        for _sid in _groups:
-            _groups[_sid].sort(key=lambda t: (t[1]["section"], t[0]))
-        _source_order = sorted(_first_pos, key=lambda s: _first_pos[s])
-        all_chunks = [_chunk for _sid in _source_order for _, _chunk in _groups[_sid]]
-        active_prompt = system_prompt
-
-    # 6. Format context and pre-build citations
+    # 7. Build context, citations, and answer messages
+    active_prompt = system_prompt + prompt_addendum
     context_string = _format_context(all_chunks)
     citations = _build_citations(all_chunks)
+    answer_messages = build_answer_messages(
+        question, response, tool_use_block, context_string, conversation_history,
+    )
 
-    # 7. Stream the follow-up generation
-    history = (conversation_history or [])[-HISTORY_ANSWER_GENERATION:]
-    _messages_payload = [
-        *history,
-        {"role": "user", "content": question},
-        {"role": "assistant", "content": response.content},
-        {
-            "role": "user",
-            "content": [{"type": "tool_result", "tool_use_id": tool_use_block.id, "content": context_string}],
-        },
-    ]
+    # 8. Stream the answer generation (this part differs from run_pipeline)
+    client = get_anthropic_client()
     _meta_yielded = False
     _full_answer = ""
     try:
         with client.messages.stream(
             model=_GENERATION_MODEL,
             system=active_prompt,
-            messages=_messages_payload,
+            messages=answer_messages,
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         ) as stream:
             yield {
@@ -1067,7 +769,6 @@ def run_pipeline_streaming(
     except Exception as e:  # Intentional broad catch: streaming fallback must not crash the UI
         logger.exception("Streaming generation failed: %s", e)
         if not _meta_yielded:
-            # Stream setup failed before any UI was shown — safe to fall back
             try:
                 _fallback = run_pipeline(
                     question,
@@ -1084,7 +785,6 @@ def run_pipeline_streaming(
                 logger.exception("Fallback run_pipeline also failed: %s", e2)
                 yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
         else:
-            # Mid-stream failure — emit done with whatever was accumulated
             _stripped = _full_answer.strip()
             _ok = _stripped and _stripped not in (NOT_FOUND, NOT_FOUND_UPLOAD)
             yield {

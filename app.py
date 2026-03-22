@@ -137,6 +137,29 @@ def _render_citations(citations: list, *, expanded: bool = False):
                 st.write(f"{i}. {fn} \u2014 {page}")
 
 
+def _render_citation_bar(citations: list):
+    """Render a compact inline citation summary above the expander."""
+    if not citations:
+        return
+    seen = set()
+    sources = []
+    for c in citations:
+        title = c.get("source_title", "")
+        if title and title not in seen:
+            seen.add(title)
+            page = c.get("page_or_anchor", "")
+            sources.append(f"{title} ({page})" if page else title)
+    if not sources:
+        return
+    pills_html = " ".join(
+        f'<span class="citation-pill">{s}</span>' for s in sources[:4]
+    )
+    st.markdown(
+        f'<div class="citation-bar">Based on: {pills_html}</div>',
+        unsafe_allow_html=True,
+    )
+
+
 def _render_assistant_msg(msg: dict, *, expanded_sources: bool = False):
     """Render an assistant message (answer, refusal, or not-found)."""
     content = msg["content"]
@@ -158,6 +181,7 @@ def _render_assistant_msg(msg: dict, *, expanded_sources: bool = False):
         st.warning(content)
     else:
         st.markdown(content)
+        _render_citation_bar(meta.get("citations", []))
         st.markdown('<div class="answer-separator"></div>', unsafe_allow_html=True)
         _render_citations(meta.get("citations", []), expanded=expanded_sources)
         _rmeta = meta.get("retrieval_meta")
@@ -209,14 +233,14 @@ st.markdown(
 # Sidebar — system health
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("### System Status")
-    _checks = {
-        "Anthropic API": bool(os.getenv("ANTHROPIC_API_KEY")),
-        "OpenAI API": bool(os.getenv("OPENAI_API_KEY")),
-        "Policy Index": _index_is_ready(),
-    }
-    for _name, _ok in _checks.items():
-        st.markdown(f"{'✅' if _ok else '❌'} {_name}")
+    with st.expander("System Status", expanded=False):
+        _checks = {
+            "Anthropic API": bool(os.getenv("ANTHROPIC_API_KEY")),
+            "OpenAI API": bool(os.getenv("OPENAI_API_KEY")),
+            "Policy Index": _index_is_ready(),
+        }
+        for _name, _ok in _checks.items():
+            st.markdown(f"{'✅' if _ok else '❌'} {_name}")
 
 # ---------------------------------------------------------------------------
 # Mode selector
@@ -236,6 +260,8 @@ _pipeline_mode = "upload" if selected_mode == "Uploaded PDF" else "official"
 # Reset conversation history when mode changes
 if st.session_state.get("_prev_mode") != _pipeline_mode:
     st.session_state.conversation_history = []
+    if st.session_state.get("_prev_mode") is not None:
+        st.toast("Conversation cleared \u2014 switched mode", icon="\U0001f504")
     st.session_state["_prev_mode"] = _pipeline_mode
 _mode_desc = (
     "Answers drawn from official UNC Charlotte policy documents."
@@ -278,6 +304,10 @@ for msg in st.session_state["messages"]:
         else:
             st.markdown(msg["content"])
 
+_turn_count = len(st.session_state.conversation_history) // 2
+if _turn_count > 0:
+    st.caption(f"\u2713 Conversation context active \u2014 {_turn_count} turn{'s' if _turn_count != 1 else ''}")
+
 # ---------------------------------------------------------------------------
 # Follow-up suggestions — rendered in the settled rerun after streaming (BUG-C1 fix)
 # _pending_suggestions is set during the streaming run; on Streamlit's final
@@ -298,13 +328,21 @@ if _pending_sugg:
 # Empty chat state — show example questions when no messages yet
 # ---------------------------------------------------------------------------
 _EXAMPLE_QUESTIONS = [
-    "What GPA is needed for the Dean\u2019s List?",
-    "How is GPA calculated?",
-    "What are the requirements for Latin honors?",
-    "What is the policy for incomplete grades?",
+    "What GPA do I need for the Dean\u2019s List?",
+    "Can I replace a grade I got in a previous semester?",
+    "What happens if I\u2019m on academic probation?",
+    "What are the rules for incomplete grades?",
 ]
 if not st.session_state["messages"]:
-    st.markdown('<div class="empty-state-label">Try asking</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="welcome-heading">What can I help you find?</p>'
+        '<p class="welcome-description">'
+        "I have access to 15 official UNC Charlotte policy documents \u2014 "
+        "from grade appeals to graduation requirements. "
+        "Every answer includes the exact source."
+        "</p>",
+        unsafe_allow_html=True,
+    )
     _ecols = st.columns(2)
     _clicked_example = None
     for _i, _eq in enumerate(_EXAMPLE_QUESTIONS):
@@ -373,7 +411,12 @@ if _pipeline_mode == "upload":
 _upload_mode_no_file = _pipeline_mode == "upload" and not _has_upload
 
 _clicked_suggestion = st.session_state.pop("_clicked_suggestion", None)
-if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026") or _clicked_example or _clicked_suggestion):
+_input_placeholder = (
+    "Ask about your uploaded document\u2026"
+    if _pipeline_mode == "upload"
+    else "Ask about UNC Charlotte academic policies\u2026"
+)
+if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicked_suggestion):
     # Guard: whitespace-only input
     if not question.strip():
         st.stop()
@@ -426,8 +469,12 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                 conversation_history=st.session_state.conversation_history,
             )
             try:
-                with st.spinner(_spinner_text):
+                with st.status("Thinking...", expanded=True) as _status:
+                    _status.update(label="Understanding your question...", state="running")
                     _first = next(_gen)
+                    if _first["type"] == "meta":
+                        _status.update(label="Searching policy documents...", state="running")
+                    _status.update(label="Done", state="complete", expanded=False)
             except StopIteration:
                 _first = {"type": "complete", "answer": NOT_FOUND, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
             except APIAuthenticationError:
@@ -481,6 +528,7 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                     meta["type"] = "input_invalid"
                 else:  # "answer"
                     st.markdown(answer)
+                    _render_citation_bar(citations)
                     meta["type"] = "answer"
                     meta["citations"] = citations
                     meta["evidence_path"] = (
@@ -556,6 +604,7 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                         "Uploaded PDF only" if _pipeline_mode == "upload"
                         else "Official sources only"
                     )
+                    _render_citation_bar(citations)
                     _render_citations(citations, expanded=True)
 
             # Pipeline details expander — shown for any path that went through retrieval

@@ -175,3 +175,43 @@ div[data-testid="stChatMessage"] {
     line-height: 1.55;
     margin: 0;
 }
+/* ── Welcome card ─────────────────────────────── */
+.welcome-heading {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #e2edf7;
+    margin: 1.5rem 0 0.5rem 0;
+    line-height: 1.3;
+}
+.welcome-description {
+    font-size: 0.84rem;
+    color: #9ca3af;
+    line-height: 1.55;
+    margin: 0 0 1.2rem 0;
+    max-width: 580px;
+}
+/* ── Citation summary bar ─────────────────────── */
+.citation-bar {
+    font-size: 0.78rem;
+    color: #9ca3af;
+    margin: 0.8rem 0 0.3rem 0;
+    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+}
+.citation-pill {
+    display: inline-block;
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 12px;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.72rem;
+    color: #10b981;
+    white-space: nowrap;
+}
+/* ── Context badge ────────────────────────────── */
+div[data-testid="stCaptionContainer"] p {
+    font-size: 0.72rem;
+}

@@ -90,6 +90,13 @@ def check_scope_gate(
             "citations": [], "tool_calls": [], "redirect": redirect,
             "response_type": "refusal",
         }
+    if scope == "input_invalid":
+        logger.info("Scope gate: input_invalid for question: %s", question[:LOG_TRUNCATION_LEN])
+        return {
+            "answer": refusal_msg,
+            "citations": [], "tool_calls": [], "redirect": None,
+            "response_type": "input_invalid",
+        }
     return None
 
 

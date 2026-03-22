@@ -322,9 +322,10 @@ def _context_scope_check(
         f"{m['role'].upper()}: {m['content'][:SCOPE_CONTENT_TRUNCATION]}"
         for m in history
     )
+    safe_question = question[:500].replace("\n", " ").replace("\r", "").strip()
     prompt = (
         f"Conversation so far:\n{context_str}\n\n"
-        f"New question: {question}\n\n"
+        f"New question: {safe_question}\n\n"
         f"Is this question about UNC Charlotte academic policies "
         f"(grading, GPA, academic standing, graduation, grade appeals)? "
         f"Reply with only: yes or no"

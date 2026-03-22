@@ -84,3 +84,16 @@ SUGGESTION_TIMEOUT: float = 10.0
 
 MAX_QUESTION_CHARS: int = 500
 # questions over this length are rejected before any API call
+
+# ---------------------------------------------------------------------------
+# Security — upload, cache, and rate limits
+# ---------------------------------------------------------------------------
+
+MAX_UPLOAD_SIZE_MB: int = 20
+# 20MB covers any reasonable policy PDF; blocks memory-bomb uploads
+
+MAX_EMBEDDING_CACHE_SIZE: int = 500
+# evict oldest entries after 500 unique queries (~3MB at 1536-dim float32)
+
+MIN_QUERY_INTERVAL_SECONDS: float = 2.0
+# per-session rate limit — blocks rapid-fire automated queries

@@ -25,6 +25,8 @@ from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 
 from src.answer_pipeline import run_pipeline, run_pipeline_streaming, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
 from src.agent import PolicyAgent  # noqa: E402
+from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
+from src.constants import MAX_UPLOAD_SIZE_MB, MIN_QUERY_INTERVAL_SECONDS  # noqa: E402
 from src.exceptions import APIAuthenticationError, APIServiceError  # noqa: E402
 from src.pdf_utils import (  # noqa: E402
     extract_text_by_page,
@@ -103,7 +105,7 @@ if not _index_is_ready():
 # Session state
 # ---------------------------------------------------------------------------
 if "embedding_cache" not in st.session_state:
-    st.session_state["embedding_cache"] = {}
+    st.session_state["embedding_cache"] = BoundedEmbeddingCache()
 if "messages" not in st.session_state:
     st.session_state["messages"] = []
 if "conversation_history" not in st.session_state:
@@ -324,6 +326,12 @@ if _pipeline_mode == "upload":
         if uploaded_file is not None:
             with st.spinner("Processing PDF\u2026"):
                 pdf_bytes = uploaded_file.read()
+                if len(pdf_bytes) > MAX_UPLOAD_SIZE_MB * 1024 * 1024:
+                    st.error(
+                        f"File too large ({len(pdf_bytes) / 1024 / 1024:.1f}MB). "
+                        f"Maximum is {MAX_UPLOAD_SIZE_MB}MB."
+                    )
+                    st.stop()
                 accepted, reject_reason = validate_uncc_upload(pdf_bytes)
                 if not accepted:
                     st.session_state["upload_reject_msg"] = reject_reason
@@ -356,6 +364,16 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
     # Guard: whitespace-only input
     if not question.strip():
         st.stop()
+
+    # Rate limit — prevent rapid-fire queries
+    if "last_query_time" not in st.session_state:
+        st.session_state["last_query_time"] = 0.0
+    _elapsed = time.time() - st.session_state["last_query_time"]
+    if _elapsed < MIN_QUERY_INTERVAL_SECONDS:
+        st.toast("Please wait a moment between questions.", icon="\u23f3")
+        st.stop()
+    st.session_state["last_query_time"] = time.time()
+
     # Clear any pending suggestions — user started a new question
     st.session_state.pop("_pending_suggestions", None)
 

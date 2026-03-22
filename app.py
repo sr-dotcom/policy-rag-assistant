@@ -131,6 +131,8 @@ def _render_assistant_msg(msg: dict, *, expanded_sources: bool = False):
             st.link_button(f"Visit {redirect['office']}", redirect["url"])
     elif msg_type == "clarification":
         st.info(f"Could you clarify your question? {content}")
+    elif msg_type == "input_invalid":
+        st.warning(content)
     else:
         st.markdown(content)
         st.markdown('<div class="answer-separator"></div>', unsafe_allow_html=True)
@@ -593,6 +595,9 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                 elif rtype == "clarification":
                     st.info(f"Could you clarify your question? {answer}")
                     meta["type"] = "clarification"
+                elif rtype == "input_invalid":
+                    st.warning(answer)
+                    meta["type"] = "input_invalid"
                 else:  # "answer"
                     st.markdown(answer)
                     meta["type"] = "answer"

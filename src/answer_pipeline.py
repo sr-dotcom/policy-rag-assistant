@@ -26,6 +26,9 @@ _GENERATION_MODEL = "claude-sonnet-4-20250514"
 _EMBEDDING_MODEL = "text-embedding-3-small"
 _SCOPE_MODEL = _GENERATION_MODEL
 
+_MAX_QUESTION_CHARS = 500
+# questions over this length are rejected before any API call
+
 # ---------------------------------------------------------------------------
 # Greeting / help intent — deterministic, no retrieval
 # ---------------------------------------------------------------------------
@@ -203,6 +206,15 @@ def classify_query_scope(
     ``"out_of_scope_refusal"``.  *catalog_key* is a REDIRECT_CATALOG key (or
     None) for out_of_scope_refusal; None for all other labels.
     """
+    # Input length guard — reject excessively long inputs
+    if len(question) > _MAX_QUESTION_CHARS:
+        return (
+            "input_invalid",
+            "Your question is too long. Please keep questions under "
+            "500 characters for accurate policy answers.",
+            None,
+        )
+
     stripped = question.strip()
     lower = stripped.lower()
 

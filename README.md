@@ -51,16 +51,21 @@ source .venv/bin/activate      # Windows: .venv\Scripts\activate
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Set API keys — create .env in the repo root
-echo "ANTHROPIC_API_KEY=sk-ant-..." >> .env
-echo "OPENAI_API_KEY=sk-..."        >> .env
+# 3. Set API keys — copy the example and fill in your keys
+cp .env.example .env
+# Edit .env with your ANTHROPIC_API_KEY and OPENAI_API_KEY
 
 # 4. Ingest documents (builds index/chroma/ from data/sources/)
 python -m src.ingest
 
 # 5. Run the app
 streamlit run app.py
+
+# 6. Run unit tests (no API keys needed)
+python -m pytest tests/ -v
 ```
+
+For detailed architecture documentation, see [docs/architecture.md](docs/architecture.md).
 
 ## Project Structure
 

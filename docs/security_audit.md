@@ -127,3 +127,27 @@ deterministic scope gating, citation enforcement from metadata,
 and explicit system prompt rules provides defence in depth.
 
 Primary gap is the absence of rate limiting — planned for M13.
+
+---
+
+## 7. Remediation Status (Phase 12 Audit Fixes)
+
+All findings from the engineering audit have been addressed:
+
+| Category | Status | Commit | Details |
+|----------|--------|--------|---------|
+| Error handling | FIXED | `f2030bf` | 3 HIGH-severity bare catches replaced with specific exception types; auth errors now surface to user instead of silently returning Not Found |
+| Architecture | FIXED | `0e6b39f`, `52c6c61` | 155 lines of duplication eliminated via shared helpers; dead agent classes (ScopeAgent, RetrievalAgent, AnswerAgent) removed |
+| Constants | FIXED | `768b954` | All magic numbers extracted to `src/constants.py` with type annotations |
+| Performance | FIXED | `c190419` | Singleton API clients via `lru_cache`; system prompt cached; PolicyAgent cached via `@st.cache_resource` |
+| Security | FIXED | `cde22c8` | Upload size limit (20MB), bounded embedding cache (500 entries), input sanitization in scope check, rate limiting (2s interval) |
+| Dependencies | FIXED | `51b0b59` | Pinned with upper bounds, lockfile generated, `.env.example` added |
+| Testing | FIXED | `112913d` | 62 unit tests with mocked API clients, zero live API calls |
+| Code quality | FIXED | `8045904` | Centralized logging (removed 3 duplicate `basicConfig` calls), dead code removed, CSS extracted to `static/styles.css` |
+| Rate limiting (Section 4.1) | FIXED | `cde22c8` | Session-level rate limit of 2 seconds between queries |
+
+### Remaining known limitations (unchanged)
+
+- PDF upload validation still checks page 1 only (Section 4.2 — low impact)
+- Context-aware scope override for word-boundary matches (Section 4.3 — low impact)
+- Non-deterministic model output (Section 4.4 — inherent to LLMs)

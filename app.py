@@ -26,7 +26,14 @@ from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 from src.answer_pipeline import run_pipeline, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
 from src.agent import PolicyAgent  # noqa: E402
 from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
-from src.constants import CHROMA_PERSIST_DIR, MAX_UPLOAD_SIZE_MB, MIN_QUERY_INTERVAL_SECONDS  # noqa: E402
+from src.constants import (  # noqa: E402
+    CHROMA_PERSIST_DIR,
+    CONFIDENCE_GOOD_THRESHOLD,
+    CONFIDENCE_HIGH_THRESHOLD,
+    MAX_UPLOAD_SIZE_MB,
+    MIN_QUERY_INTERVAL_SECONDS,
+    SOURCE_TEXT_PREVIEW_LEN,
+)
 from src.exceptions import APIAuthenticationError, APIServiceError  # noqa: E402
 from src.pdf_utils import (  # noqa: E402
     extract_text_by_page,
@@ -130,11 +137,25 @@ def _render_citations(citations: list, *, expanded: bool = False):
                     st.link_button(label, url)
                 else:
                     st.write(label)
+                _src_text = c.get("source_text", "")
+                if _src_text:
+                    with st.expander("View source passage", expanded=False):
+                        st.markdown(
+                            f'<div class="source-text-viewer">{_src_text[:SOURCE_TEXT_PREVIEW_LEN]}</div>',
+                            unsafe_allow_html=True,
+                        )
         if uploaded:
             for i, c in enumerate(uploaded, 1):
                 fn = c.get("filename") or c.get("section", "uploaded.pdf")
                 page = c.get("page_or_anchor", "")
                 st.write(f"{i}. {fn} \u2014 {page}")
+                _src_text = c.get("source_text", "")
+                if _src_text:
+                    with st.expander("View source passage", expanded=False):
+                        st.markdown(
+                            f'<div class="source-text-viewer">{_src_text[:SOURCE_TEXT_PREVIEW_LEN]}</div>',
+                            unsafe_allow_html=True,
+                        )
 
 
 def _render_citation_bar(citations: list):
@@ -160,6 +181,26 @@ def _render_citation_bar(citations: list):
     )
 
 
+def _render_confidence_badge(retrieval_meta: dict | None) -> None:
+    """Show a confidence badge based on best L2 distance from retrieval."""
+    if not retrieval_meta:
+        return
+    distances: list = retrieval_meta.get("chunk_distances", [])
+    if not distances:
+        return
+    best: float = min(distances)
+    if best <= CONFIDENCE_HIGH_THRESHOLD:
+        label, css_class = "High confidence", "confidence-high"
+    elif best <= CONFIDENCE_GOOD_THRESHOLD:
+        label, css_class = "Good confidence", "confidence-good"
+    else:
+        label, css_class = "Moderate confidence", "confidence-moderate"
+    st.markdown(
+        f'<span class="confidence-badge {css_class}">{label}</span>',
+        unsafe_allow_html=True,
+    )
+
+
 def _render_assistant_msg(msg: dict, *, expanded_sources: bool = False):
     """Render an assistant message (answer, refusal, or not-found)."""
     content = msg["content"]
@@ -181,6 +222,7 @@ def _render_assistant_msg(msg: dict, *, expanded_sources: bool = False):
         st.warning(content)
     else:
         st.markdown(content)
+        _render_confidence_badge(meta.get("retrieval_meta"))
         _render_citation_bar(meta.get("citations", []))
         st.markdown('<div class="answer-separator"></div>', unsafe_allow_html=True)
         _render_citations(meta.get("citations", []), expanded=expanded_sources)
@@ -360,7 +402,7 @@ if _pipeline_mode == "upload":
         fname = st.session_state.get("upload_filename", "")
         pg = st.session_state.get("upload_page_count", 0)
         ch = st.session_state.get("upload_chunk_count", 0)
-        st.success(f"\U0001f4c4 **{fname}** attached \u2014 {pg} pages, {ch} chunks")
+        st.success(f"\U0001f4c4 **{fname}** attached \u2014 {pg} pages indexed, ready to query")
     else:
         with st.container(border=True):
             st.markdown('<p class="upload-panel-label">Upload a UNC Charlotte PDF</p>', unsafe_allow_html=True)
@@ -528,6 +570,7 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                     meta["type"] = "input_invalid"
                 else:  # "answer"
                     st.markdown(answer)
+                    _render_confidence_badge(retrieval_meta)
                     _render_citation_bar(citations)
                     meta["type"] = "answer"
                     meta["citations"] = citations
@@ -604,6 +647,7 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                         "Uploaded PDF only" if _pipeline_mode == "upload"
                         else "Official sources only"
                     )
+                    _render_confidence_badge(retrieval_meta)
                     _render_citation_bar(citations)
                     _render_citations(citations, expanded=True)
 

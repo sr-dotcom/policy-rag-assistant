@@ -24,6 +24,7 @@ NOT_FOUND_UPLOAD = "Not Found in uploaded PDF."
 
 _GENERATION_MODEL = "claude-sonnet-4-20250514"
 _EMBEDDING_MODEL = "text-embedding-3-small"
+_SCOPE_MODEL = _GENERATION_MODEL
 
 # ---------------------------------------------------------------------------
 # Greeting / help intent — deterministic, no retrieval
@@ -190,7 +191,10 @@ _GENERIC_UPLOAD_PHRASES = [
 ]
 
 
-def classify_query_scope(question: str) -> tuple[str, str, str | None]:
+def classify_query_scope(
+    question: str,
+    conversation_history: list[dict] | None = None,
+) -> tuple[str, str, str | None]:
     """Classify a question before retrieval.
 
     Returns ``(label, refusal_message, catalog_key)`` where *label* is one of
@@ -217,23 +221,73 @@ def classify_query_scope(question: str) -> tuple[str, str, str | None]:
             if phrase in lower:
                 return "out_of_scope_refusal", msg, catalog_key
 
-    # A-cont.) Out-of-scope refusal — word-boundary tokens
+    # A-cont.) Out-of-scope refusal — word-boundary tokens (context-overridable)
     if _OOS_WORDS_ISSO_RE.search(question):
-        return (
-            "out_of_scope_refusal",
-            _oos_refusal("isso", "immigration, visa, or ISSO-related topics"),
-            "isso",
-        )
+        if not conversation_history or not _context_scope_check(
+            question, conversation_history
+        ):
+            return (
+                "out_of_scope_refusal",
+                _oos_refusal("isso", "immigration, visa, or ISSO-related topics"),
+                "isso",
+            )
+        # context overrides — fall through to allowed
     if _OOS_WORDS_GENERIC_RE.search(question):
-        return "out_of_scope_refusal", _OOS_REDIRECT_REFUSAL, None
+        if not conversation_history or not _context_scope_check(
+            question, conversation_history
+        ):
+            return "out_of_scope_refusal", _OOS_REDIRECT_REFUSAL, None
+        # context overrides — fall through to allowed
 
     # A-cont.) Generic upload-about queries — not an academic policy topic
     for phrase in _GENERIC_UPLOAD_PHRASES:
         if phrase in lower:
             return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
 
+    # Layer 2: context-aware check when history exists
+    if conversation_history:
+        if not _context_scope_check(question, conversation_history):
+            return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
+
     # C) Allowed
     return "allowed", "", None
+
+
+def _context_scope_check(
+    question: str,
+    conversation_history: list[dict] | None = None,
+) -> bool:
+    """Returns True if question is in scope given conversation context.
+
+    Only called when keyword gate passes but context may change meaning.
+    Uses a minimal API call — max_tokens=10, no tools.
+    """
+    if not conversation_history:
+        return True  # no history, trust keyword gate result
+
+    history = conversation_history[-4:]  # last 2 turns only
+    context_str = "\n".join(
+        f"{m['role'].upper()}: {m['content'][:100]}"
+        for m in history
+    )
+    prompt = (
+        f"Conversation so far:\n{context_str}\n\n"
+        f"New question: {question}\n\n"
+        f"Is this question about UNC Charlotte academic policies "
+        f"(grading, GPA, academic standing, graduation, grade appeals)? "
+        f"Reply with only: yes or no"
+    )
+    try:
+        client = anthropic.Anthropic()
+        response = client.messages.create(
+            model=_SCOPE_MODEL,
+            max_tokens=10,
+            messages=[{"role": "user", "content": prompt}]
+        )
+        answer = response.content[0].text.strip().lower()
+        return answer.startswith("yes")
+    except Exception:
+        return True  # fail open — don't block on error
 
 
 # ---------------------------------------------------------------------------
@@ -399,7 +453,9 @@ def run_pipeline(
     """
     # 0. Scope gate — short-circuit before ANY retrieval (official or upload)
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
-    scope, refusal_msg, catalog_key = classify_query_scope(question)
+    scope, refusal_msg, catalog_key = classify_query_scope(
+        question, conversation_history=conversation_history,
+    )
     if scope == "greeting":
         logger.info("Scope gate: greeting for question: %s", question[:80])
         return {"answer": GREETING_RESPONSE, "citations": [], "tool_calls": [], "redirect": None, "response_type": "greeting"}
@@ -717,7 +773,9 @@ def run_pipeline_streaming(
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
 
     # 0. Scope gate — identical to run_pipeline()
-    scope, refusal_msg, catalog_key = classify_query_scope(question)
+    scope, refusal_msg, catalog_key = classify_query_scope(
+        question, conversation_history=conversation_history,
+    )
     if scope == "greeting":
         yield {"type": "complete", "answer": GREETING_RESPONSE, "citations": [], "tool_calls": [], "redirect": None, "response_type": "greeting"}
         return

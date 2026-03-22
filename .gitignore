@@ -40,6 +40,9 @@ data/chunks_metadata_build.json
 eval/m4_raw_outputs.csv
 eval/m4_raw_outputs.json
 
+# RAGAS eval outputs (generated at runtime)
+eval/ragas_results.json
+
 # Logs
 *.log
 

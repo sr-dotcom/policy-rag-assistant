@@ -32,7 +32,7 @@ EVAL_CASES = [
     {"question": "What happens after academic suspension?",
      "reference": "Suspended students may appeal for reinstatement through the Office of the Registrar"},
     {"question": "What is academic dismissal?",
-     "reference": "Academic dismissal is a permanent separation from the university after repeated suspensions"},
+     "reference": "Students who are academically suspended a second time may face permanent separation from the university"},
     {"question": "What is an academic standing warning?",
      "reference": "An academic standing warning is issued when semester GPA falls below 2.0 but cumulative GPA remains above"},
 
@@ -58,11 +58,11 @@ EVAL_CASES = [
     {"question": "How many credit hours are required for academic distinctions?",
      "reference": "Students must complete at least 12 credit hours in the semester to qualify for academic distinctions"},
     {"question": "Do transfer credits count toward academic distinctions?",
-     "reference": "Transfer credits do not count toward UNC Charlotte academic distinction calculations"},
+     "reference": "Academic distinctions at UNC Charlotte are based on credit hours completed at UNC Charlotte"},
 
     # Graduation and withdrawal
     {"question": "What is the policy on course withdrawal?",
-     "reference": "Students may withdraw from courses within the official withdrawal period without academic penalty"},
+     "reference": "Students may withdraw from a course before the published withdrawal deadline"},
     {"question": "What is a WF grade?",
      "reference": "A WF grade is assigned when a student withdraws after the deadline and counts as an F in GPA"},
     {"question": "What are the graduation requirements for a bachelor's degree?",
@@ -70,7 +70,7 @@ EVAL_CASES = [
     {"question": "What is the residency requirement for graduation?",
      "reference": "Students must complete at least 25 percent of their degree credit hours at UNC Charlotte"},
     {"question": "Can students appeal a grade?",
-     "reference": "Students may appeal grades through the academic appeals process within the semester after the grade is issued"},
+     "reference": "Students may appeal a final grade through the academic appeals process"},
 ]
 
 

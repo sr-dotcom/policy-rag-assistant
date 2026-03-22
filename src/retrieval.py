@@ -1,15 +1,21 @@
 """Retrieval module: embed query -> Chroma search -> return ranked chunks."""
 
+from __future__ import annotations
+
 import logging
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import chromadb
 import openai
 from dotenv import load_dotenv
 
 from src.clients import get_openai_client
-from src.exceptions import RetrievalError
+from src.exceptions import EmbeddingError, RetrievalError
+
+if TYPE_CHECKING:
+    import chromadb as _chromadb
 
 load_dotenv()
 
@@ -22,8 +28,8 @@ def retrieve_policy_chunks(
     query: str,
     top_k: int = 4,
     persist_directory: str = "index/chroma/",
-    collection=None,         # accepts chromadb Collection; None = create own client
-    embedding_cache=None,    # accepts dict; None = no cache
+    collection: _chromadb.Collection | None = None,
+    embedding_cache: dict[str, list[float]] | None = None,
 ) -> dict:
     """Embed *query* and retrieve the closest chunks from the Chroma index.
 
@@ -87,6 +93,15 @@ def retrieve_policy_chunks(
                     backoff *= 2
                 else:
                     raise
+            except openai.AuthenticationError as e:
+                logger.error("Embedding API authentication failed: %s", e)
+                raise EmbeddingError("Embedding API authentication failed") from e
+            except openai.APIConnectionError as e:
+                logger.error("Embedding API connection failed: %s", e)
+                raise EmbeddingError("Embedding API connection failed") from e
+            except openai.APIStatusError as e:
+                logger.error("Embedding API error %s: %s", e.status_code, e)
+                raise EmbeddingError(f"Embedding API error: {e.status_code}") from e
         if embedding_cache is not None:
             embedding_cache[cache_key] = query_embedding
 

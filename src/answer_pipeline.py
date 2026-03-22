@@ -1,4 +1,19 @@
-"""Answer pipeline: tool-calling RAG with citation enforcement."""
+"""Answer pipeline: tool-calling RAG with citation enforcement.
+
+API calls per answerable question (worst case):
+1. Tool selection          — Anthropic (choose retrieve tool + formulate query)
+2. Context scope check     — Anthropic (10-token yes/no, only if ambiguous + history)
+3. Query refinement        — Anthropic (60-token rewrite, only if weak retrieval distance)
+4. Answer generation       — Anthropic (main response with citations)
+5. Follow-up suggestions   — Anthropic (120-token suggestion list)
+6. Embedding               — OpenAI (query embedding for retrieval)
+7. Embedding (round 2)     — OpenAI (only if query refinement triggered)
+
+Worst case: 5 Anthropic + 2 OpenAI = 7 API calls per question.
+Typical case: 3 Anthropic + 1 OpenAI = 4 API calls.
+"""
+
+from __future__ import annotations
 
 import functools
 import json
@@ -6,21 +21,16 @@ import logging
 import re
 from collections.abc import Generator
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import anthropic
 import openai
 from dotenv import load_dotenv
 
+if TYPE_CHECKING:
+    import chromadb
+
 from src.clients import get_anthropic_client
-from src.exceptions import APIAuthenticationError, APIServiceError
-from src.pipeline_helpers import (
-    check_scope_gate,
-    make_tool_selection_call,
-    parse_tool_response,
-    handle_clarification_tool,
-    retrieve_chunks_for_query,
-    build_answer_messages,
-)
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
     DEFAULT_TOP_K,
@@ -34,6 +44,15 @@ from src.constants import (
     SUGGESTION_TIMEOUT,
     UPLOAD_DISTANCE_THRESHOLD,
     UPLOAD_TOP_K,
+)
+from src.exceptions import APIAuthenticationError, APIServiceError, EmbeddingError
+from src.pipeline_helpers import (
+    build_answer_messages,
+    check_scope_gate,
+    handle_clarification_tool,
+    make_tool_selection_call,
+    parse_tool_response,
+    retrieve_chunks_for_query,
 )
 from src.retrieval import retrieve_policy_chunks
 
@@ -318,7 +337,12 @@ def _context_scope_check(
         f"{m['role'].upper()}: {m['content'][:SCOPE_CONTENT_TRUNCATION]}"
         for m in history
     )
-    safe_question = question[:500].replace("\n", " ").replace("\r", "").strip()
+    safe_question = (
+        question[:500]
+        .replace("\n", " ").replace("\r", "")
+        .replace("\u2028", " ").replace("\u2029", " ").replace("\x00", "")
+        .strip()
+    )
     prompt = (
         f"Conversation so far:\n{context_str}\n\n"
         f"New question: {safe_question}\n\n"
@@ -425,7 +449,10 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
 
 
 def _retrieve_upload_chunks(
-    query: str, upload_collection, upload_filename: str, embedding_cache=None,
+    query: str,
+    upload_collection: chromadb.Collection | None,
+    upload_filename: str,
+    embedding_cache: dict[str, list[float]] | None = None,
 ) -> list[dict]:
     """Retrieve chunks from an upload collection, tag them, and filter by relevance."""
     if upload_collection is None:
@@ -484,9 +511,9 @@ def _retrieve_upload_chunks(
 def run_pipeline(
     question: str,
     top_k_override: int | None = None,
-    collection=None,
-    embedding_cache=None,
-    upload_collection=None,
+    collection: chromadb.Collection | None = None,
+    embedding_cache: dict[str, list[float]] | None = None,
+    upload_collection: chromadb.Collection | None = None,
     upload_filename: str = "",
     mode: str = "official",
     conversation_history: list[dict] | None = None,
@@ -531,17 +558,21 @@ def run_pipeline(
 
     # 6. Retrieve chunks
     retrieval_query = tool_use_block.input["query"]
-    all_chunks, retrieval_meta, prompt_addendum = retrieve_chunks_for_query(
-        retrieval_query=retrieval_query,
-        mode=mode,
-        top_k_override=top_k_override,
-        tool_input_top_k=tool_use_block.input.get("top_k", DEFAULT_TOP_K),
-        collection=collection,
-        embedding_cache=embedding_cache,
-        upload_collection=upload_collection,
-        upload_filename=upload_filename,
-        retrieve_upload_fn=_retrieve_upload_chunks,
-    )
+    try:
+        all_chunks, retrieval_meta, prompt_addendum = retrieve_chunks_for_query(
+            retrieval_query=retrieval_query,
+            mode=mode,
+            top_k_override=top_k_override,
+            tool_input_top_k=tool_use_block.input.get("top_k", DEFAULT_TOP_K),
+            collection=collection,
+            embedding_cache=embedding_cache,
+            upload_collection=upload_collection,
+            upload_filename=upload_filename,
+            retrieve_upload_fn=_retrieve_upload_chunks,
+        )
+    except EmbeddingError as e:
+        logger.error("Embedding service unavailable: %s", e)
+        return {"answer": "The embedding service is temporarily unavailable. Please try again shortly.", "citations": [], "tool_calls": [tool_call_info], "redirect": None, "response_type": "not_found"}
 
     if not all_chunks:
         return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
@@ -657,9 +688,9 @@ def generate_follow_up_suggestions(
 def run_pipeline_streaming(
     question: str,
     top_k_override: int | None = None,
-    collection=None,
-    embedding_cache=None,
-    upload_collection=None,
+    collection: chromadb.Collection | None = None,
+    embedding_cache: dict[str, list[float]] | None = None,
+    upload_collection: chromadb.Collection | None = None,
     upload_filename: str = "",
     mode: str = "official",
     conversation_history: list[dict] | None = None,
@@ -711,17 +742,22 @@ def run_pipeline_streaming(
 
     # 6. Retrieve chunks — same helper as run_pipeline()
     retrieval_query = tool_use_block.input["query"]
-    all_chunks, retrieval_meta, prompt_addendum = retrieve_chunks_for_query(
-        retrieval_query=retrieval_query,
-        mode=mode,
-        top_k_override=top_k_override,
-        tool_input_top_k=tool_use_block.input.get("top_k", DEFAULT_TOP_K),
-        collection=collection,
-        embedding_cache=embedding_cache,
-        upload_collection=upload_collection,
-        upload_filename=upload_filename,
-        retrieve_upload_fn=_retrieve_upload_chunks,
-    )
+    try:
+        all_chunks, retrieval_meta, prompt_addendum = retrieve_chunks_for_query(
+            retrieval_query=retrieval_query,
+            mode=mode,
+            top_k_override=top_k_override,
+            tool_input_top_k=tool_use_block.input.get("top_k", DEFAULT_TOP_K),
+            collection=collection,
+            embedding_cache=embedding_cache,
+            upload_collection=upload_collection,
+            upload_filename=upload_filename,
+            retrieve_upload_fn=_retrieve_upload_chunks,
+        )
+    except EmbeddingError as e:
+        logger.error("Embedding service unavailable (streaming): %s", e)
+        yield {"type": "complete", "answer": "The embedding service is temporarily unavailable. Please try again shortly.", "citations": [], "tool_calls": [tool_call_info], "redirect": None, "response_type": "not_found"}
+        return
 
     if not all_chunks:
         yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}

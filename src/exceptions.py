@@ -13,6 +13,10 @@ class APIServiceError(PolicyAssistantError):
     """Transient API error — rate limit, timeout, server error."""
 
 
+class EmbeddingError(PolicyAssistantError):
+    """Raised when the embedding API call fails."""
+
+
 class RetrievalError(PolicyAssistantError):
     """Vector store query failed."""
 

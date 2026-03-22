@@ -31,8 +31,8 @@ EVAL_CASES = [
      "reference": "Students must maintain a cumulative GPA of 2.0 or higher"},
     {"question": "What happens after academic suspension?",
      "reference": "Suspended students may appeal for reinstatement through the Office of the Registrar"},
-    {"question": "What is academic dismissal?",
-     "reference": "Students who are academically suspended a second time may face permanent separation from the university"},
+    {"question": "What is academic termination for graduate students?",
+     "reference": "Graduate students who fail to meet academic standing requirements after suspension may face termination from the program"},
     {"question": "What is an academic standing warning?",
      "reference": "An academic standing warning is issued when semester GPA falls below 2.0 but cumulative GPA remains above"},
 
@@ -46,7 +46,7 @@ EVAL_CASES = [
     {"question": "What is an incomplete grade?",
      "reference": "An incomplete grade is assigned when a student cannot finish coursework due to documented circumstances"},
     {"question": "How long does a student have to complete an incomplete grade?",
-     "reference": "Students have until the end of the following semester to complete work for an incomplete grade"},
+     "reference": "Students have 12 months from the end of the term to complete work for an incomplete grade"},
 
     # Academic distinctions
     {"question": "What GPA is needed for the Dean's List?",
@@ -63,8 +63,8 @@ EVAL_CASES = [
     # Graduation and withdrawal
     {"question": "What is the policy on course withdrawal?",
      "reference": "Students may withdraw from a course before the published withdrawal deadline"},
-    {"question": "What is a WF grade?",
-     "reference": "A WF grade is assigned when a student withdraws after the deadline and counts as an F in GPA"},
+    {"question": "What is a WE grade?",
+     "reference": "A WE grade is assigned when a student withdraws for extenuating circumstances after the withdrawal deadline"},
     {"question": "What are the graduation requirements for a bachelor's degree?",
      "reference": "Students must complete a minimum of 120 credit hours with a cumulative GPA of 2.0"},
     {"question": "What is the residency requirement for graduation?",

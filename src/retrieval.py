@@ -8,6 +8,8 @@ import chromadb
 import openai
 from dotenv import load_dotenv
 
+from src.exceptions import RetrievalError
+
 load_dotenv()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -47,9 +49,12 @@ def retrieve_policy_chunks(
 
         try:
             collection = chroma_client.get_collection(name="policy_chunks")
-        except Exception:
-            logger.warning("Collection 'policy_chunks' not found; returning empty chunks.")
-            return {"chunks": []}
+        except Exception as e:
+            if "does not exist" in str(e).lower() or "not found" in str(e).lower():
+                logger.warning("Collection 'policy_chunks' not found: %s", e)
+                return {"chunks": []}
+            logger.error("Unexpected Chroma error: %s", e)
+            raise RetrievalError(f"Vector store error: {e}") from e
 
         if collection.count() == 0:
             logger.info("Collection 'policy_chunks' is empty; returning empty chunks.")

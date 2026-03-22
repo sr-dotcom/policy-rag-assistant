@@ -36,7 +36,8 @@ def validate_uncc_upload(pdf_bytes: bytes) -> tuple[bool, str]:
             return False, "PDF has no pages."
         first_page_text = doc[0].get_text("text").strip().lower()
         doc.close()
-    except Exception:
+    except Exception as e:  # Intentional broad catch: PyMuPDF raises various internal errors for corrupt PDFs
+        logger.debug("PDF validation failed: %s", e)
         return False, "Could not read the PDF."
 
     if not first_page_text:
@@ -67,8 +68,8 @@ def extract_text_by_page(pdf_bytes: bytes) -> list[dict]:
             if text:
                 pages.append({"page": page_num + 1, "text": text})
         doc.close()
-    except Exception:
-        logger.exception("Failed to extract text from PDF")
+    except Exception as e:  # Intentional broad catch: PyMuPDF raises various errors for malformed pages
+        logger.exception("Failed to extract text from PDF: %s", e)
     return pages
 
 
@@ -165,8 +166,8 @@ def build_upload_collection(chunks: list[dict], collection_name: str = "user_upl
                 input=batch,
             )
             embeddings.extend(item.embedding for item in response.data)
-        except Exception:
-            logger.exception("Failed to generate embeddings for upload chunks")
+        except openai.OpenAIError as e:
+            logger.error("Embedding generation failed for upload chunks: %s", e)
             return None
 
     # Ephemeral Chroma — no persistence

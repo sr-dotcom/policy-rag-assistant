@@ -7,8 +7,10 @@ from collections.abc import Generator
 from pathlib import Path
 
 import anthropic
+import openai
 from dotenv import load_dotenv
 
+from src.exceptions import APIAuthenticationError, APIServiceError
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
     FALLBACK_TOP_K,
@@ -315,8 +317,9 @@ def _context_scope_check(
         )
         answer = response.content[0].text.strip().lower()
         return answer.startswith("yes")
-    except Exception:
-        return True  # fail open — don't block on error
+    except (anthropic.APIError, anthropic.APIConnectionError) as e:
+        logger.warning("Context scope check failed, allowing by default: %s", e)
+        return True  # Fail open: if scope check breaks, allow the query through
 
 
 # ---------------------------------------------------------------------------
@@ -415,7 +418,8 @@ def _retrieve_upload_chunks(
     try:
         if upload_collection.count() == 0:
             return []
-    except Exception:
+    except Exception as e:  # Intentional broad catch: Chroma has no clean base exception
+        logger.debug("Upload collection count check failed: %s", e)
         return []
     try:
         result = retrieve_policy_chunks(
@@ -457,8 +461,8 @@ def _retrieve_upload_chunks(
         if not upload_chunks:
             logger.info("Upload chunks dropped: all below relevance threshold.")
         return upload_chunks
-    except Exception:
-        logger.warning("Upload collection retrieval failed; continuing with official only.")
+    except (openai.OpenAIError, Exception) as e:  # Broad catch includes Chroma errors
+        logger.warning("Upload chunk retrieval failed: %s", e)
         return []
 
 
@@ -513,9 +517,20 @@ def run_pipeline(
             tool_choice={"type": "any"},
             max_tokens=TOOL_SELECTION_MAX_TOKENS,
         )
-    except Exception:
-        logger.exception("Anthropic API call failed (initial request)")
-        return {"answer": not_found_str, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
+    except anthropic.AuthenticationError as e:
+        logger.error("Anthropic authentication failed: %s", e)
+        raise APIAuthenticationError(
+            "Service configuration error — API key may be missing or invalid."
+        ) from e
+    except anthropic.RateLimitError as e:
+        logger.warning("Anthropic rate limit: %s", e)
+        raise APIServiceError("Service busy. Please try again in a moment.") from e
+    except anthropic.APIStatusError as e:
+        logger.error("Anthropic API status %s: %s", e.status_code, e)
+        raise APIServiceError("Service temporarily unavailable.") from e
+    except anthropic.APIConnectionError as e:
+        logger.error("Cannot reach Anthropic API: %s", e)
+        raise APIServiceError("Cannot reach the AI service.") from e
 
     # 4. Parse response for tool_use block
     tool_use_block = None
@@ -694,9 +709,20 @@ def run_pipeline(
             ],
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         )
-    except Exception:
-        logger.exception("Anthropic API call failed (follow-up request)")
-        return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "response_type": "not_found"}
+    except anthropic.AuthenticationError as e:
+        logger.error("Anthropic authentication failed (follow-up): %s", e)
+        raise APIAuthenticationError(
+            "Service configuration error — API key may be missing or invalid."
+        ) from e
+    except anthropic.RateLimitError as e:
+        logger.warning("Anthropic rate limit (follow-up): %s", e)
+        raise APIServiceError("Service busy. Please try again in a moment.") from e
+    except anthropic.APIStatusError as e:
+        logger.error("Anthropic API status %s (follow-up): %s", e.status_code, e)
+        raise APIServiceError("Service temporarily unavailable.") from e
+    except anthropic.APIConnectionError as e:
+        logger.error("Cannot reach Anthropic API (follow-up): %s", e)
+        raise APIServiceError("Cannot reach the AI service.") from e
 
     # 11. Extract final text answer
     answer_text = ""
@@ -769,8 +795,8 @@ def generate_follow_up_suggestions(
         if not isinstance(suggestions, list):
             return []
         return [s for s in suggestions if isinstance(s, str) and s.strip() and len(s.strip()) <= 100][:2]
-    except Exception:
-        logger.debug("Failed to generate follow-up suggestions; skipping")
+    except Exception as e:  # Intentional broad catch: never-raise contract, suggestions are best-effort
+        logger.debug("Failed to generate follow-up suggestions: %s", e)
         return []
 
 
@@ -833,10 +859,20 @@ def run_pipeline_streaming(
             tool_choice={"type": "any"},
             max_tokens=TOOL_SELECTION_MAX_TOKENS,
         )
-    except Exception:
-        logger.exception("Anthropic API call failed (streaming initial request)")
-        yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
-        return
+    except anthropic.AuthenticationError as e:
+        logger.error("Anthropic authentication failed (streaming): %s", e)
+        raise APIAuthenticationError(
+            "Service configuration error — API key may be missing or invalid."
+        ) from e
+    except anthropic.RateLimitError as e:
+        logger.warning("Anthropic rate limit (streaming): %s", e)
+        raise APIServiceError("Service busy. Please try again in a moment.") from e
+    except anthropic.APIStatusError as e:
+        logger.error("Anthropic API status %s (streaming): %s", e.status_code, e)
+        raise APIServiceError("Service temporarily unavailable.") from e
+    except anthropic.APIConnectionError as e:
+        logger.error("Cannot reach Anthropic API (streaming): %s", e)
+        raise APIServiceError("Cannot reach the AI service.") from e
 
     # 4. Parse tool_use block
     tool_use_block = None
@@ -1020,8 +1056,8 @@ def run_pipeline_streaming(
             _suggestions = generate_follow_up_suggestions(question, _full_answer, source_titles=_source_titles)
             yield {"type": "done", "full_answer": _full_answer, "response_type": "answer", "citations": citations, "suggestions": _suggestions}
 
-    except Exception:
-        logger.exception("Streaming generation failed")
+    except Exception as e:  # Intentional broad catch: streaming fallback must not crash the UI
+        logger.exception("Streaming generation failed: %s", e)
         if not _meta_yielded:
             # Stream setup failed before any UI was shown — safe to fall back
             try:
@@ -1036,8 +1072,8 @@ def run_pipeline_streaming(
                     conversation_history=conversation_history,
                 )
                 yield {"type": "complete", **_fallback}
-            except Exception:
-                logger.exception("Fallback run_pipeline also failed")
+            except Exception as e2:  # Intentional broad catch: last-resort fallback
+                logger.exception("Fallback run_pipeline also failed: %s", e2)
                 yield {"type": "complete", "answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
         else:
             # Mid-stream failure — emit done with whatever was accumulated

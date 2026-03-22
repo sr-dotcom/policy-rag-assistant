@@ -15,12 +15,14 @@ st.set_page_config(
 load_dotenv()
 
 # OPS-01: import for index check — keep after load_dotenv, before UI elements
+import os  # noqa: E402
 from pathlib import Path  # noqa: E402
 import chromadb  # noqa: E402
 from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 
 from src.answer_pipeline import run_pipeline, run_pipeline_streaming, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
 from src.agent import PolicyAgent  # noqa: E402
+from src.exceptions import APIAuthenticationError, APIServiceError  # noqa: E402
 from src.pdf_utils import (  # noqa: E402
     extract_text_by_page,
     chunk_pdf_pages,
@@ -30,6 +32,14 @@ from src.pdf_utils import (  # noqa: E402
 
 # OPS-01: Index directory path — mirrors REPO_ROOT convention from src/ modules
 _INDEX_DIR = Path(__file__).resolve().parent / "index" / "chroma"
+
+# Startup API key validation
+if not os.getenv("ANTHROPIC_API_KEY"):
+    st.error("ANTHROPIC_API_KEY is not set. The assistant cannot function without it.")
+    st.stop()
+if not os.getenv("OPENAI_API_KEY"):
+    st.error("OPENAI_API_KEY is not set. Retrieval will not work.")
+    st.stop()
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +60,8 @@ def _load_chroma_collection():
         return col
     except ChromaNotFoundError:
         return None
-    except Exception:
+    except Exception as e:  # Intentional broad catch: startup Chroma load must not crash app
+        logger.warning("Chroma collection load error: %s", e)
         return None
 
 
@@ -64,7 +75,8 @@ def _index_is_ready() -> bool:
         return col.count() > 0
     except ChromaNotFoundError:
         return False
-    except Exception:
+    except Exception as e:  # Intentional broad catch: index check must not crash app
+        logger.warning("Index ready check error: %s", e)
         return False
 
 
@@ -555,8 +567,14 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                     _first = next(_gen)
             except StopIteration:
                 _first = {"type": "complete", "answer": NOT_FOUND, "citations": [], "tool_calls": [], "redirect": None, "response_type": "not_found"}
-            except Exception:
-                logger.exception("Pipeline error during demo")
+            except APIAuthenticationError:
+                st.error("Service configuration error. The API key may be missing or expired. Please contact the administrator.")
+                st.stop()
+            except APIServiceError as e:
+                st.warning(f"{e}")
+                st.stop()
+            except Exception as e:  # Intentional broad catch: last-resort UI safety net
+                logger.exception("Unexpected pipeline error: %s", e)
                 _err_msg = "Something went wrong. Please try again or rephrase your question."
                 st.error(_err_msg)
                 st.session_state["messages"].append({
@@ -647,8 +665,14 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                         citations = _fb.get("citations", [])
                         retrieval_meta = _fb.get("retrieval_meta", retrieval_meta)
                         suggestions = _fb.get("suggestions", [])
-                    except Exception:
-                        logger.exception("Fallback pipeline also failed")
+                    except APIAuthenticationError:
+                        st.error("Service configuration error. The API key may be missing or expired.")
+                        st.stop()
+                    except APIServiceError as svc_e:
+                        st.warning(f"{svc_e}")
+                        st.stop()
+                    except Exception as e:  # Intentional broad catch: last-resort fallback
+                        logger.exception("Fallback pipeline also failed: %s", e)
                         answer = NOT_FOUND if _pipeline_mode == "official" else NOT_FOUND_UPLOAD
                         rtype = "not_found"
                     # Display the answer that streaming missed

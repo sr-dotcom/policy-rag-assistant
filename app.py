@@ -206,6 +206,19 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
+# Sidebar — system health
+# ---------------------------------------------------------------------------
+with st.sidebar:
+    st.markdown("### System Status")
+    _checks = {
+        "Anthropic API": bool(os.getenv("ANTHROPIC_API_KEY")),
+        "OpenAI API": bool(os.getenv("OPENAI_API_KEY")),
+        "Policy Index": _index_is_ready(),
+    }
+    for _name, _ok in _checks.items():
+        st.markdown(f"{'✅' if _ok else '❌'} {_name}")
+
+# ---------------------------------------------------------------------------
 # Mode selector
 # ---------------------------------------------------------------------------
 _MODE_OPTIONS = ["Official Policies", "Uploaded PDF"]

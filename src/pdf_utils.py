@@ -8,13 +8,11 @@ import fitz  # PyMuPDF
 import openai
 from dotenv import load_dotenv
 
+from src.constants import EMBED_BATCH_SIZE, MAX_PARA_CHARS, MIN_PARA_CHARS
+
 load_dotenv()
 
 logger = logging.getLogger(__name__)
-
-MAX_PARA_CHARS = 600
-MIN_PARA_CHARS = 200
-_EMBED_BATCH_SIZE = 100  # Max texts per OpenAI embeddings request
 
 # Allowlist markers — at least one must appear on page 1 text (case-insensitive)
 _UNCC_MARKERS = [
@@ -159,8 +157,8 @@ def build_upload_collection(chunks: list[dict], collection_name: str = "user_upl
     # Generate embeddings
     client = openai.OpenAI()
     embeddings: list[list[float]] = []
-    for batch_start in range(0, len(texts), _EMBED_BATCH_SIZE):
-        batch = texts[batch_start : batch_start + _EMBED_BATCH_SIZE]
+    for batch_start in range(0, len(texts), EMBED_BATCH_SIZE):
+        batch = texts[batch_start : batch_start + EMBED_BATCH_SIZE]
         try:
             response = client.embeddings.create(
                 model="text-embedding-3-small",

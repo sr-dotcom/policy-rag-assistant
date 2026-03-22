@@ -25,6 +25,7 @@ from src.answer_pipeline import (
     _GENERATION_MODEL,
     generate_follow_up_suggestions,
 )
+from src.constants import WEAK_RETRIEVAL_THRESHOLD
 from src.retrieval import retrieve_policy_chunks
 
 logger = logging.getLogger(__name__)
@@ -93,7 +94,7 @@ class RetrievalAgent:
             "chunks": chunks,
             "best_distance": best_distance,
             "chunk_count": len(chunks),
-            "confidence": "high" if best_distance < 1.05 else "low",
+            "confidence": "high" if best_distance < WEAK_RETRIEVAL_THRESHOLD else "low",
         }
 
 

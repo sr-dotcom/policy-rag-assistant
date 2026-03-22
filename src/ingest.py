@@ -11,6 +11,13 @@ import chromadb
 import openai
 from dotenv import load_dotenv
 
+from src.constants import (
+    CHUNK_OVERLAP_CHARS,
+    EMBED_EMBED_BATCH_SIZE,
+    MAX_PARA_CHARS,
+    MIN_PARA_CHARS,
+)
+
 load_dotenv()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -19,11 +26,6 @@ logger = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 HEADER_SEP = "=" * 70
-
-MAX_PARA_CHARS = 600  # verified safe: longest observed paragraph is 572 chars
-MIN_PARA_CHARS = 200  # merge chunks shorter than this with the following paragraph
-CHUNK_OVERLAP_CHARS = 120
-# characters of overlap appended from prior chunk to current chunk
 
 # Pattern 1: Roman numeral / Chapter N / Section N headings
 ROMAN_HEADING_RE = re.compile(
@@ -269,12 +271,11 @@ def generate_embeddings(texts: list[str]) -> list[list[float]]:
     Sends texts in batches of up to 100 items to stay within the API's
     per-request token limit (8192 tokens per batch).
     """
-    BATCH_SIZE = 100
     client = openai.OpenAI()
     all_embeddings: list[list[float]] = []
 
-    for batch_start in range(0, len(texts), BATCH_SIZE):
-        batch = texts[batch_start: batch_start + BATCH_SIZE]
+    for batch_start in range(0, len(texts), EMBED_BATCH_SIZE):
+        batch = texts[batch_start: batch_start + EMBED_BATCH_SIZE]
         backoff = 1
         for attempt in range(3):
             try:

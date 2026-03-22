@@ -9,6 +9,24 @@ from pathlib import Path
 import anthropic
 from dotenv import load_dotenv
 
+from src.constants import (
+    ANSWER_GENERATION_MAX_TOKENS,
+    FALLBACK_TOP_K,
+    HISTORY_ANSWER_GENERATION,
+    HISTORY_SCOPE_CHECK,
+    HISTORY_TOOL_SELECTION,
+    MAX_QUESTION_CHARS,
+    REFINEMENT_MAX_TOKENS,
+    SCOPE_CHECK_MAX_TOKENS,
+    SCOPE_CONTENT_TRUNCATION,
+    SUGGESTION_MAX_TOKENS,
+    SUGGESTION_TIMEOUT,
+    TOOL_SELECTION_MAX_TOKENS,
+    UPLOAD_DISTANCE_GAP,
+    UPLOAD_DISTANCE_THRESHOLD,
+    UPLOAD_TOP_K,
+    WEAK_RETRIEVAL_THRESHOLD,
+)
 from src.retrieval import retrieve_policy_chunks
 from src.tool_schema import TOOLS
 
@@ -26,8 +44,7 @@ _GENERATION_MODEL = "claude-sonnet-4-20250514"
 _EMBEDDING_MODEL = "text-embedding-3-small"
 _SCOPE_MODEL = _GENERATION_MODEL
 
-_MAX_QUESTION_CHARS = 500
-# questions over this length are rejected before any API call
+_MAX_QUESTION_CHARS = MAX_QUESTION_CHARS
 
 # ---------------------------------------------------------------------------
 # Greeting / help intent — deterministic, no retrieval
@@ -277,9 +294,9 @@ def _context_scope_check(
     if not conversation_history:
         return True  # no history, trust keyword gate result
 
-    history = conversation_history[-4:]  # last 2 turns only
+    history = conversation_history[-HISTORY_SCOPE_CHECK:]
     context_str = "\n".join(
-        f"{m['role'].upper()}: {m['content'][:100]}"
+        f"{m['role'].upper()}: {m['content'][:SCOPE_CONTENT_TRUNCATION]}"
         for m in history
     )
     prompt = (
@@ -293,7 +310,7 @@ def _context_scope_check(
         client = anthropic.Anthropic()
         response = client.messages.create(
             model=_SCOPE_MODEL,
-            max_tokens=10,
+            max_tokens=SCOPE_CHECK_MAX_TOKENS,
             messages=[{"role": "user", "content": prompt}]
         )
         answer = response.content[0].text.strip().lower()
@@ -385,11 +402,9 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
     return citations
 
 
-_UPLOAD_DISTANCE_THRESHOLD = 1.5   # Chroma L2 distance; lower = more similar
-_UPLOAD_DISTANCE_GAP = 0.20       # max gap: upload best − official best; larger = drop uploads
-
-# second retrieval fires when first result confidence is low
-_WEAK_RETRIEVAL_THRESHOLD = 1.05
+_UPLOAD_DISTANCE_THRESHOLD = UPLOAD_DISTANCE_THRESHOLD
+_UPLOAD_DISTANCE_GAP = UPLOAD_DISTANCE_GAP
+_WEAK_RETRIEVAL_THRESHOLD = WEAK_RETRIEVAL_THRESHOLD
 
 def _retrieve_upload_chunks(
     query: str, upload_collection, upload_filename: str, embedding_cache=None,
@@ -404,7 +419,7 @@ def _retrieve_upload_chunks(
         return []
     try:
         result = retrieve_policy_chunks(
-            query=query, top_k=5,
+            query=query, top_k=UPLOAD_TOP_K,
             collection=upload_collection,
             embedding_cache=embedding_cache,
         )
@@ -487,7 +502,7 @@ def run_pipeline(
     client = anthropic.Anthropic()
 
     # 3. Send initial message — force tool use
-    history = (conversation_history or [])[-10:]
+    history = (conversation_history or [])[-HISTORY_TOOL_SELECTION:]
     messages = [*history, {"role": "user", "content": question}]
     try:
         response = client.messages.create(
@@ -496,7 +511,7 @@ def run_pipeline(
             messages=messages,
             tools=TOOLS,
             tool_choice={"type": "any"},
-            max_tokens=256,
+            max_tokens=TOOL_SELECTION_MAX_TOKENS,
         )
     except Exception:
         logger.exception("Anthropic API call failed (initial request)")
@@ -601,7 +616,7 @@ def run_pipeline(
         ):
             refinement = client.messages.create(
                 model=_GENERATION_MODEL,
-                max_tokens=60,
+                max_tokens=REFINEMENT_MAX_TOKENS,
                 messages=[{
                     "role": "user",
                     "content": (
@@ -615,7 +630,7 @@ def run_pipeline(
             refined_query = refinement.content[0].text.strip()
             fallback_result = retrieve_policy_chunks(
                 query=refined_query,
-                top_k=4,
+                top_k=FALLBACK_TOP_K,
                 collection=collection,
                 embedding_cache=embedding_cache,
             )
@@ -657,7 +672,7 @@ def run_pipeline(
     context_string = _format_context(all_chunks)
 
     # 10. Send follow-up message with tool result
-    history = (conversation_history or [])[-6:]
+    history = (conversation_history or [])[-HISTORY_ANSWER_GENERATION:]
     try:
         follow_up = client.messages.create(
             model=_GENERATION_MODEL,
@@ -677,7 +692,7 @@ def run_pipeline(
                     ],
                 },
             ],
-            max_tokens=2048,
+            max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         )
     except Exception:
         logger.exception("Anthropic API call failed (follow-up request)")
@@ -746,8 +761,8 @@ def generate_follow_up_suggestions(
                 "role": "user",
                 "content": f"Question: {question}\n\nAnswer: {answer}{source_ctx}",
             }],
-            max_tokens=120,
-            timeout=10.0,
+            max_tokens=SUGGESTION_MAX_TOKENS,
+            timeout=SUGGESTION_TIMEOUT,
         )
         raw = response.content[0].text.strip()
         suggestions = json.loads(raw)
@@ -807,7 +822,7 @@ def run_pipeline_streaming(
     client = anthropic.Anthropic()
 
     # 3. First API call (tool selection) — non-streaming, same as run_pipeline()
-    history = (conversation_history or [])[-10:]
+    history = (conversation_history or [])[-HISTORY_TOOL_SELECTION:]
     messages = [*history, {"role": "user", "content": question}]
     try:
         response = client.messages.create(
@@ -816,7 +831,7 @@ def run_pipeline_streaming(
             messages=messages,
             tools=TOOLS,
             tool_choice={"type": "any"},
-            max_tokens=256,
+            max_tokens=TOOL_SELECTION_MAX_TOKENS,
         )
     except Exception:
         logger.exception("Anthropic API call failed (streaming initial request)")
@@ -909,7 +924,7 @@ def run_pipeline_streaming(
         ):
             refinement = client.messages.create(
                 model=_GENERATION_MODEL,
-                max_tokens=60,
+                max_tokens=REFINEMENT_MAX_TOKENS,
                 messages=[{
                     "role": "user",
                     "content": (
@@ -923,7 +938,7 @@ def run_pipeline_streaming(
             refined_query = refinement.content[0].text.strip()
             fallback_result = retrieve_policy_chunks(
                 query=refined_query,
-                top_k=4,
+                top_k=FALLBACK_TOP_K,
                 collection=collection,
                 embedding_cache=embedding_cache,
             )
@@ -965,7 +980,7 @@ def run_pipeline_streaming(
     citations = _build_citations(all_chunks)
 
     # 7. Stream the follow-up generation
-    history = (conversation_history or [])[-6:]
+    history = (conversation_history or [])[-HISTORY_ANSWER_GENERATION:]
     _messages_payload = [
         *history,
         {"role": "user", "content": question},
@@ -982,7 +997,7 @@ def run_pipeline_streaming(
             model=_GENERATION_MODEL,
             system=active_prompt,
             messages=_messages_payload,
-            max_tokens=2048,
+            max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         ) as stream:
             yield {
                 "type": "meta",

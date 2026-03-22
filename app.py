@@ -20,6 +20,7 @@ import chromadb  # noqa: E402
 from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 
 from src.answer_pipeline import run_pipeline, run_pipeline_streaming, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
+from src.agent import PolicyAgent  # noqa: E402
 from src.pdf_utils import (  # noqa: E402
     extract_text_by_page,
     chunk_pdf_pages,
@@ -537,7 +538,8 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                 else "Searching policies\u2026"
             )
             _t_start = time.perf_counter()
-            _gen = run_pipeline_streaming(
+            _agent = PolicyAgent()
+            _gen = _agent.stream(
                 question,
                 collection=_load_chroma_collection(),
                 embedding_cache=st.session_state["embedding_cache"],

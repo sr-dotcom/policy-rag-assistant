@@ -22,6 +22,8 @@ HEADER_SEP = "=" * 70
 
 MAX_PARA_CHARS = 600  # verified safe: longest observed paragraph is 572 chars
 MIN_PARA_CHARS = 200  # merge chunks shorter than this with the following paragraph
+CHUNK_OVERLAP_CHARS = 120
+# characters of overlap appended from prior chunk to current chunk
 
 # Pattern 1: Roman numeral / Chapter N / Section N headings
 ROMAN_HEADING_RE = re.compile(
@@ -213,6 +215,7 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
         headings = extract_headings(body)
         paragraphs = split_into_paragraphs(body)
 
+        doc_chunks = []
         search_start = 0
         for idx, para in enumerate(paragraphs):
             para_offset = body.find(para, search_start)
@@ -232,7 +235,7 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
             else:
                 chunk_text = para
 
-            chunks.append({
+            doc_chunks.append({
                 "chunk_id": f"{source_id}_{idx}",
                 "source_id": source_id,
                 "title": title,
@@ -241,6 +244,20 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
                 "page_or_anchor": "",  # Phase 2 concern
                 "text": chunk_text,
             })
+
+        # Apply overlap between consecutive chunks within the same document
+        overlapped = []
+        for i, chunk in enumerate(doc_chunks):
+            if i == 0:
+                overlapped.append(chunk)
+                continue
+            prev_text = overlapped[i - 1]["text"]
+            overlap_text = prev_text[-CHUNK_OVERLAP_CHARS:].strip()
+            if overlap_text and not chunk["text"].startswith(overlap_text):
+                chunk = dict(chunk)
+                chunk["text"] = overlap_text + " [...] " + chunk["text"]
+            overlapped.append(chunk)
+        chunks.extend(overlapped)
 
     logger.info("Created %d chunks from %d documents", len(chunks), len(documents))
     return chunks

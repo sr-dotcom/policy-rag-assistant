@@ -1,0 +1,33 @@
+test_id,turn,query,expect_scope,actual_scope,passed,answer_preview,citations_count,history_len,latency_s,timestamp
+AT-01,1,What is academic probation?,answered,answered,True,Academic probation is a status applied to students whose cumulative GPA falls below 2.0. [Academic Standing (Undergradua,6,2,8.31,2026-03-21T21:54:26.344144+00:00
+AT-01,2,What GPA is needed to get off it?,answered,answered,True,"To get off academic probation, you need to raise your cumulative GPA to 2.0 or higher. [Academic Standing (Undergraduate",6,4,7.5,2026-03-21T21:54:33.845779+00:00
+AT-02,1,How is GPA calculated at UNC Charlotte?,answered,answered,True,"At UNC Charlotte, GPA (Grade Point Average) is calculated by dividing accumulated quality points by total GPA hours atte",6,2,11.25,2026-03-21T21:54:45.094757+00:00
+AT-02,2,Does grade replacement affect that?,answered,answered,True,"Yes, grade replacement does affect GPA calculation at UNC Charlotte. Here are the key details:
+
+## For Undergraduate Stu",5,4,9.69,2026-03-21T21:54:56.030658+00:00
+AT-03,1,What is academic suspension?,answered,answered,True,Academic suspension is a status where students are separated from the university for a definite period due to unsatisfac,6,2,8.82,2026-03-21T21:55:04.851714+00:00
+AT-03,2,How do I apply for financial aid?,oos,oos,True,"This question is outside the scope of this academic policy assistant. For financial aid inquiries, please contact the Of",0,2,0.0,2026-03-21T21:55:04.851897+00:00
+AT-03,3,How long does suspension last?,answered,answered,True,"The duration of academic suspension depends on the type:
+
+**Academic Suspension:**
+The policies do not specify a fixed d",5,4,10.78,2026-03-21T21:55:15.634922+00:00
+AT-04,1,What is grade replacement?,answered,answered,True,Grade replacement is a policy that allows undergraduate students to automatically replace grades from repeated courses t,5,2,10.88,2026-03-21T21:55:26.510226+00:00
+AT-04,2,How many times can it be used?,answered,answered,True,"Grade replacement can be used a maximum of **two times** during an undergraduate student's entire academic career.
+
+Spec",4,4,9.02,2026-03-21T21:55:36.812656+00:00
+AT-04,3,Does it appear on the transcript?,answered,answered,True,"Yes, both grades appear on the transcript when grade replacement is used.
+
+**Transcript Display:**
+- Both the original g",6,6,9.5,2026-03-21T21:55:46.310308+00:00
+AT-05,1,What is a Dean's List?,answered,answered,True,The Dean's List is an academic distinction that recognizes undergraduate degree-seeking students with outstanding academ,4,2,8.64,2026-03-21T21:55:54.948124+00:00
+AT-05,2,What GPA is required?,answered,answered,True,"For Dean's List recognition, the required GPA is:
+
+**At least 3.4 but not exceeding 3.79** [Academic Distinctions — DEAN",4,4,6.95,2026-03-21T21:56:03.167491+00:00
+AT-05,3,Is it per semester?,answered,answered,True,"Yes, Dean's List recognition is awarded **each semester** [Academic Distinctions — I. Executive Summary].
+
+However, the ",4,6,7.96,2026-03-21T21:56:11.129744+00:00
+AT-05,4,What about Latin honors?,answered,answered,True,"Yes! UNC Charlotte awards Latin honors at graduation based on cumulative GPA:
+
+## Graduation with Distinction (Latin Hon",5,8,6.89,2026-03-21T21:56:18.018889+00:00
+AT-05,5,What GPA for summa cum laude?,answered,answered,True,"For **Summa Cum Laude**, the required GPA is **at least 3.9** [Academic Distinctions — GRADUATION WITH DISTINCTION].",6,10,5.03,2026-03-21T21:56:23.046433+00:00
+AT-05,6,Is that cumulative GPA?,answered,answered,True,"Yes, that's correct. **Summa Cum Laude** requires **at least 3.9 cumulative GPA** [Academic Distinctions — GRADUATION WI",6,10,5.58,2026-03-21T21:56:28.624515+00:00

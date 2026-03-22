@@ -34,7 +34,6 @@ from src.constants import (
     SUGGESTION_MAX_TOKENS,
     SUGGESTION_TIMEOUT,
     TOOL_SELECTION_MAX_TOKENS,
-    UPLOAD_DISTANCE_GAP,
     UPLOAD_DISTANCE_THRESHOLD,
     UPLOAD_TOP_K,
     WEAK_RETRIEVAL_THRESHOLD,
@@ -44,7 +43,6 @@ from src.tool_schema import TOOLS
 
 load_dotenv()
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -63,8 +61,6 @@ NOT_FOUND_UPLOAD = "Not Found in uploaded PDF."
 _GENERATION_MODEL = "claude-sonnet-4-20250514"
 _EMBEDDING_MODEL = "text-embedding-3-small"
 _SCOPE_MODEL = _GENERATION_MODEL
-
-_MAX_QUESTION_CHARS = MAX_QUESTION_CHARS
 
 # ---------------------------------------------------------------------------
 # Greeting / help intent — deterministic, no retrieval
@@ -237,14 +233,21 @@ def classify_query_scope(
 ) -> tuple[str, str, str | None]:
     """Classify a question before retrieval.
 
-    Returns ``(label, refusal_message, catalog_key)`` where *label* is one of
-    ``"allowed"``, ``"out_of_scope_refusal"``, or ``"not_found_topic"``.
-    *refusal_message* is only meaningful when label is
-    ``"out_of_scope_refusal"``.  *catalog_key* is a REDIRECT_CATALOG key (or
-    None) for out_of_scope_refusal; None for all other labels.
+    Two-layer gate: deterministic keyword/regex matching (layer 1) followed
+    by a lightweight LLM check when conversation history makes the intent
+    ambiguous (layer 2). Layer 2 only fires for word-boundary OOS matches
+    that conversation context might override.
+
+    Returns:
+        (label, refusal_message, catalog_key) where label is one of:
+        - ``"allowed"`` — proceed to retrieval
+        - ``"greeting"`` — user sent hello/help
+        - ``"not_found_topic"`` — topic known absent from corpus
+        - ``"out_of_scope_refusal"`` — outside policy domain
+        - ``"input_invalid"`` — too long or empty input
     """
     # Input length guard — reject excessively long inputs
-    if len(question) > _MAX_QUESTION_CHARS:
+    if len(question) > MAX_QUESTION_CHARS:
         return (
             "input_invalid",
             "Your question is too long. Please keep questions under "
@@ -423,10 +426,6 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
     return citations
 
 
-_UPLOAD_DISTANCE_THRESHOLD = UPLOAD_DISTANCE_THRESHOLD
-_UPLOAD_DISTANCE_GAP = UPLOAD_DISTANCE_GAP
-_WEAK_RETRIEVAL_THRESHOLD = WEAK_RETRIEVAL_THRESHOLD
-
 def _retrieve_upload_chunks(
     query: str, upload_collection, upload_filename: str, embedding_cache=None,
 ) -> list[dict]:
@@ -450,7 +449,7 @@ def _retrieve_upload_chunks(
         if logger.isEnabledFor(logging.DEBUG):
             logger.debug(
                 "Upload retrieval | query=%r top_k=5 raw_chunks=%d threshold=%.2f",
-                query, len(upload_chunks), _UPLOAD_DISTANCE_THRESHOLD,
+                query, len(upload_chunks), UPLOAD_DISTANCE_THRESHOLD,
             )
             for _i, _uc in enumerate(upload_chunks):
                 logger.debug(
@@ -464,7 +463,7 @@ def _retrieve_upload_chunks(
         pre_filter_count = len(upload_chunks)
         upload_chunks = [
             uc for uc in upload_chunks
-            if uc.get("distance", 999) <= _UPLOAD_DISTANCE_THRESHOLD
+            if uc.get("distance", 999) <= UPLOAD_DISTANCE_THRESHOLD
         ]
         if logger.isEnabledFor(logging.DEBUG):
             logger.debug(
@@ -494,12 +493,13 @@ def run_pipeline(
     mode: str = "official",
     conversation_history: list[dict] | None = None,
 ) -> dict:
-    """Run the full RAG answer pipeline for a given question.
+    """Run the full RAG answer pipeline: scope gate, tool selection,
+    retrieval (with optional two-round refinement), and answer generation.
 
-    Returns a dict with keys ``answer``, ``citations``, ``tool_calls``,
-    ``redirect``, and ``response_type``.  ``response_type`` is one of
-    ``"greeting"``, ``"not_found"``, ``"refusal"``, ``"clarification"``,
-    or ``"answer"``.
+    Returns a dict with keys: answer, citations, tool_calls, redirect,
+    response_type, and optionally retrieval_meta and suggestions.
+    response_type is one of: greeting, not_found, refusal, clarification,
+    input_invalid, or answer.
     """
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
 

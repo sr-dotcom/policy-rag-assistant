@@ -21,7 +21,6 @@ from src.constants import (
 
 load_dotenv()
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -249,6 +248,7 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
             })
 
         # Apply overlap between consecutive chunks within the same document
+        max_overlapped_len = int(MAX_PARA_CHARS * 1.2)
         overlapped = []
         for i, chunk in enumerate(doc_chunks):
             if i == 0:
@@ -257,8 +257,11 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
             prev_text = overlapped[i - 1]["text"]
             overlap_text = prev_text[-CHUNK_OVERLAP_CHARS:].strip()
             if overlap_text and not chunk["text"].startswith(overlap_text):
+                combined = overlap_text + "\n\n" + chunk["text"]
+                if len(combined) > max_overlapped_len:
+                    combined = chunk["text"]  # drop overlap if combined is too long
                 chunk = dict(chunk)
-                chunk["text"] = overlap_text + " [...] " + chunk["text"]
+                chunk["text"] = combined
             overlapped.append(chunk)
         chunks.extend(overlapped)
 

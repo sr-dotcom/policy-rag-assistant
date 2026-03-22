@@ -1,5 +1,6 @@
 """Answer pipeline: tool-calling RAG with citation enforcement."""
 
+import functools
 import json
 import logging
 import re
@@ -10,6 +11,7 @@ import anthropic
 import openai
 from dotenv import load_dotenv
 
+from src.clients import get_anthropic_client, get_openai_client
 from src.exceptions import APIAuthenticationError, APIServiceError
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
@@ -38,6 +40,14 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+@functools.lru_cache(maxsize=1)
+def _load_system_prompt() -> str:
+    """Load and cache the system policy prompt from disk (read once per process)."""
+    path = REPO_ROOT / "prompts" / "system_policy.txt"
+    return path.read_text(encoding="utf-8").strip()
+
 
 NOT_FOUND = "Not Found in official sources."
 NOT_FOUND_UPLOAD = "Not Found in uploaded PDF."
@@ -309,7 +319,7 @@ def _context_scope_check(
         f"Reply with only: yes or no"
     )
     try:
-        client = anthropic.Anthropic()
+        client = get_anthropic_client()
         response = client.messages.create(
             model=_SCOPE_MODEL,
             max_tokens=SCOPE_CHECK_MAX_TOKENS,
@@ -499,11 +509,10 @@ def run_pipeline(
         return {"answer": refusal_msg, "citations": [], "tool_calls": [], "redirect": redirect, "response_type": "refusal"}
 
     # 1. Load system prompt
-    system_prompt_path = REPO_ROOT / "prompts" / "system_policy.txt"
-    system_prompt = system_prompt_path.read_text(encoding="utf-8").strip()
+    system_prompt = _load_system_prompt()
 
     # 2. Create Anthropic client
-    client = anthropic.Anthropic()
+    client = get_anthropic_client()
 
     # 3. Send initial message — force tool use
     history = (conversation_history or [])[-HISTORY_TOOL_SELECTION:]
@@ -766,7 +775,7 @@ def generate_follow_up_suggestions(
                 f"\n\nThe answer was sourced from: {', '.join(source_titles)}. "
                 "Stay within these topic areas."
             )
-        client = anthropic.Anthropic()
+        client = get_anthropic_client()
         response = client.messages.create(
             model=_GENERATION_MODEL,
             system=(
@@ -841,11 +850,10 @@ def run_pipeline_streaming(
         return
 
     # 1. Load system prompt
-    system_prompt_path = REPO_ROOT / "prompts" / "system_policy.txt"
-    system_prompt = system_prompt_path.read_text(encoding="utf-8").strip()
+    system_prompt = _load_system_prompt()
 
     # 2. Create client
-    client = anthropic.Anthropic()
+    client = get_anthropic_client()
 
     # 3. First API call (tool selection) — non-streaming, same as run_pipeline()
     history = (conversation_history or [])[-HISTORY_TOOL_SELECTION:]

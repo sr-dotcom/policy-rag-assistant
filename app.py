@@ -48,6 +48,12 @@ logger = logging.getLogger(__name__)
 # Chroma collection (cached)
 # ---------------------------------------------------------------------------
 @st.cache_resource
+def _get_agent():
+    """Cache PolicyAgent across Streamlit reruns."""
+    return PolicyAgent()
+
+
+@st.cache_resource
 def _load_chroma_collection():
     """Load the Chroma collection once per process — cached across all reruns (PERF-01)."""
     logger.info("Chroma collection: first load from disk (cache miss)")
@@ -552,7 +558,7 @@ if question := (st.chat_input("Ask about UNC Charlotte academic policies\u2026")
                 else "Searching policies\u2026"
             )
             _t_start = time.perf_counter()
-            _agent = PolicyAgent()
+            _agent = _get_agent()
             _gen = _agent.stream(
                 question,
                 collection=_load_chroma_collection(),

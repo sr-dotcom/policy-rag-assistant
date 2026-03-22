@@ -11,9 +11,10 @@ import chromadb
 import openai
 from dotenv import load_dotenv
 
+from src.clients import get_openai_client
 from src.constants import (
     CHUNK_OVERLAP_CHARS,
-    EMBED_EMBED_BATCH_SIZE,
+    EMBED_BATCH_SIZE,
     MAX_PARA_CHARS,
     MIN_PARA_CHARS,
 )
@@ -271,7 +272,7 @@ def generate_embeddings(texts: list[str]) -> list[list[float]]:
     Sends texts in batches of up to 100 items to stay within the API's
     per-request token limit (8192 tokens per batch).
     """
-    client = openai.OpenAI()
+    client = get_openai_client()
     all_embeddings: list[list[float]] = []
 
     for batch_start in range(0, len(texts), EMBED_BATCH_SIZE):

@@ -8,6 +8,7 @@ import chromadb
 import openai
 from dotenv import load_dotenv
 
+from src.clients import get_openai_client
 from src.exceptions import RetrievalError
 
 load_dotenv()
@@ -67,7 +68,7 @@ def retrieve_policy_chunks(
         query_embedding = embedding_cache[cache_key]
     else:
         logger.info("Embedding cache MISS — calling OpenAI embeddings API.")
-        client = openai.OpenAI()
+        client = get_openai_client()
         backoff = 1
         query_embedding = None
         for attempt in range(3):

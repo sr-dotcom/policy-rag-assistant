@@ -8,6 +8,7 @@ import fitz  # PyMuPDF
 import openai
 from dotenv import load_dotenv
 
+from src.clients import get_openai_client
 from src.constants import EMBED_BATCH_SIZE, MAX_PARA_CHARS, MIN_PARA_CHARS
 
 load_dotenv()
@@ -156,7 +157,7 @@ def build_upload_collection(chunks: list[dict], collection_name: str = "user_upl
     texts = [c["text"] for c in chunks]
 
     # Generate embeddings
-    client = openai.OpenAI()
+    client = get_openai_client()
     embeddings: list[list[float]] = []
     for batch_start in range(0, len(texts), EMBED_BATCH_SIZE):
         batch = texts[batch_start : batch_start + EMBED_BATCH_SIZE]

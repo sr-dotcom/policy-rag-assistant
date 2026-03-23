@@ -56,7 +56,7 @@ def parse_source_url(text: str) -> str:
 
 
 def resolve_official_url(registry_entry: dict, file_text: str) -> str:
-    """Resolve official_url per CITE-00 precedence. Raises ValueError if none found.
+    """Resolve official_url with precedence. Raises ValueError if none found.
 
     Priority 1: 'official_url' column in source_registry.csv (entry.get — safe if column absent)
     Priority 2: 'Source: <url>' header line in the .txt file
@@ -99,7 +99,7 @@ def load_documents(registry: list[dict]) -> list[dict]:
             continue
         text = file_path.read_text(encoding="utf-8")
 
-        # CITE-00: resolve official_url with precedence (CSV column > Source: header > ValueError)
+        # Resolve official_url with precedence (CSV column > Source: header > ValueError)
         official_url = resolve_official_url(entry, text)
 
         documents.append(
@@ -335,7 +335,7 @@ def build_chroma_index(
         {
             "source_id": c["source_id"],
             "title": c["title"],
-            "official_url": c["official_url"],   # CITE-01: stored in Chroma for every chunk
+            "official_url": c["official_url"],
             "section": c["section"],
             "page_or_anchor": c["page_or_anchor"],
         }

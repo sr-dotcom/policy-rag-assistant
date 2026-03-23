@@ -17,7 +17,7 @@ load_dotenv()
 from src.logging_config import configure_logging  # noqa: E402
 configure_logging()
 
-# OPS-01: import for index check — keep after load_dotenv, before UI elements
+# Import for index check — keep after load_dotenv, before UI elements
 import os  # noqa: E402
 from pathlib import Path  # noqa: E402
 import chromadb  # noqa: E402
@@ -67,7 +67,7 @@ def _get_agent():
 
 @st.cache_resource
 def _load_chroma_collection():
-    """Load the Chroma collection once per process — cached across all reruns (PERF-01)."""
+    """Load the Chroma collection once per process — cached across all reruns."""
     logger.info("Chroma collection: first load from disk (cache miss)")
     if not _INDEX_DIR.exists():
         return None
@@ -98,7 +98,7 @@ def _index_is_ready() -> bool:
         return False
 
 
-# OPS-01: Show banner and halt if index is missing or empty
+# Show banner and halt if index is missing or empty
 if not _index_is_ready():
     st.error(
         "**Index not found or empty.**  \n"
@@ -351,7 +351,7 @@ if _turn_count > 0:
     st.caption(f"\u2713 Conversation context active \u2014 {_turn_count} turn{'s' if _turn_count != 1 else ''}")
 
 # ---------------------------------------------------------------------------
-# Follow-up suggestions — rendered in the settled rerun after streaming (BUG-C1 fix)
+# Follow-up suggestions — rendered in the settled rerun after streaming
 # _pending_suggestions is set during the streaming run; on Streamlit's final
 # rerun (when if question: is False), we pop and render the buttons here.
 # ---------------------------------------------------------------------------
@@ -682,7 +682,7 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
             st.session_state.conversation_history.append(
                 {"role": "assistant", "content": answer}
             )
-        # Trigger a settled rerun so _pending_suggestions renders after chat history (BUG-C1)
+        # Trigger a settled rerun so _pending_suggestions renders after chat history
         if st.session_state.get("_pending_suggestions"):
             st.rerun()
 

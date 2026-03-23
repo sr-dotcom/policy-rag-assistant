@@ -179,13 +179,20 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
         "student_accounts",
     ),
     (
-        ["housing", "dorm", "residence hall", "meal plan"],
+        ["housing", "dorm", "residence hall", "meal plan", "dining"],
         _oos_refusal("housing", "housing or dining questions"),
         "housing",
     ),
     (
         ["medical advice", "health care", "healthcare", "medical treatment",
-         "mental health counseling"],
+         "mental health counseling", "counseling", "mental health"],
+        _OOS_REDIRECT_REFUSAL,
+        None,
+    ),
+    (
+        ["parking", "transportation", "shuttle", "bus",
+         "student clubs", "student organizations",
+         "recreation", "gym", "intramural"],
         _OOS_REDIRECT_REFUSAL,
         None,
     ),
@@ -193,7 +200,7 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
 
 # Short tokens that need word-boundary matching to avoid false positives
 # (e.g. "opt" must not match "option", "grant" must not match "granted")
-# opt/cpt/visa get a dedicated ISSO redirect (REDIR-03); grant/loan are generic
+# opt/cpt/visa get a dedicated ISSO redirect; grant/loan are generic OOS
 _OOS_WORDS_ISSO_RE = re.compile(r"\b(?:opt|cpt|visa)\b", re.IGNORECASE)
 _OOS_WORDS_GENERIC_RE = re.compile(r"\b(?:grants?|loans?)\b", re.IGNORECASE)
 

@@ -47,6 +47,7 @@ from src.constants import (
 )
 from src.exceptions import APIAuthenticationError, APIServiceError, EmbeddingError
 from src.pipeline_helpers import (
+    _UPLOAD_ONLY_PROMPT_ADDENDUM,
     build_answer_messages,
     check_scope_gate,
     handle_clarification_tool,
@@ -378,15 +379,6 @@ def _context_scope_check(
 # ---------------------------------------------------------------------------
 # Multimodal helpers — keep run_pipeline as orchestrator
 # ---------------------------------------------------------------------------
-
-_UPLOAD_ONLY_PROMPT_ADDENDUM = (
-    "\n\nYou are answering from a user-uploaded UNC Charlotte PDF only. "
-    "The context passages below come from this uploaded document. "
-    "When citing, use the format: [User Upload \u2014 <filename> \u2014 Page N]. "
-    "If the uploaded document does not contain sufficient information to answer, "
-    "respond with exactly: Not Found in uploaded PDF."
-)
-
 
 def _format_context(chunks: list[dict]) -> str:
     """Format chunks into a labeled context string for the model."""

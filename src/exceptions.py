@@ -19,7 +19,3 @@ class EmbeddingError(PolicyAssistantError):
 
 class RetrievalError(PolicyAssistantError):
     """Vector store query failed."""
-
-
-class IndexNotFoundError(RetrievalError):
-    """Chroma collection does not exist."""

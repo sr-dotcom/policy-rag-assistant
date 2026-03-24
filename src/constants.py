@@ -29,9 +29,6 @@ WEAK_RETRIEVAL_THRESHOLD: float = 1.05
 UPLOAD_DISTANCE_THRESHOLD: float = 1.5
 # upload chunks with L2 distance above this are dropped as irrelevant
 
-UPLOAD_DISTANCE_GAP: float = 0.20
-# max gap between upload best and official best before dropping uploads
-
 UPLOAD_TOP_K: int = 5
 # number of chunks retrieved from uploaded PDF collections
 

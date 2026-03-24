@@ -1,0 +1,16 @@
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    network_mode: host
+
+  policy-assistant:
+    image: policy-assistant:latest
+    container_name: policy-assistant
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env

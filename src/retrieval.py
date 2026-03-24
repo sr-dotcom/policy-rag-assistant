@@ -31,6 +31,7 @@ def retrieve_policy_chunks(
     persist_directory: str = CHROMA_PERSIST_DIR,
     collection: _chromadb.Collection | None = None,
     embedding_cache: dict[str, list[float]] | None = None,
+    where: dict | None = None,
 ) -> dict:
     """Embed *query* and retrieve the closest chunks from the Chroma index.
 
@@ -107,11 +108,14 @@ def retrieve_policy_chunks(
             embedding_cache[cache_key] = query_embedding
 
     # --- 3. Query ---
-    results = collection.query(
-        query_embeddings=[query_embedding],
-        n_results=top_k,
-        include=["documents", "metadatas", "distances"],
-    )
+    query_kwargs: dict = {
+        "query_embeddings": [query_embedding],
+        "n_results": top_k,
+        "include": ["documents", "metadatas", "distances"],
+    }
+    if where is not None:
+        query_kwargs["where"] = where
+    results = collection.query(**query_kwargs)
 
     # --- 4. Build response ---
     chunks = []

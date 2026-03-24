@@ -151,3 +151,21 @@ SOURCE_TEXT_PREVIEW_LEN: int = 500
 
 CHROMA_PERSIST_DIR: str = os.getenv("CHROMA_PERSIST_DIR", "index/chroma/")
 # Chroma vector store directory; override via CHROMA_PERSIST_DIR env var
+
+# ---------------------------------------------------------------------------
+# Retrieval — source-title keyword boosting
+# ---------------------------------------------------------------------------
+
+SOURCE_TITLE_BOOST: float = 0.30
+# L2 distance bonus subtracted from chunks whose source title keywords match the query
+
+BOOSTED_TOP_K: int = 10
+# when source-title boosting is active, return this many chunks instead of effective_top_k
+
+SOURCE_TITLE_STOP_WORDS: frozenset[str] = frozenset({
+    "academic", "policy", "policies", "university", "unc", "charlotte",
+    "student", "students", "undergraduate", "graduate", "program",
+    "programs", "general", "regulation", "regulations", "information",
+    "and", "of", "the", "for", "in", "at", "to", "a", "an",
+})
+# Words excluded when extracting distinctive keywords from source titles

@@ -6,6 +6,7 @@ handles one stage of the pipeline and is testable in isolation.
 """
 
 import logging
+import re
 from typing import Any
 
 import anthropic
@@ -22,6 +23,9 @@ from src.constants import (
     NOT_FOUND_RESPONSE,
     NOT_FOUND_UPLOAD_RESPONSE,
     REFINEMENT_MAX_TOKENS,
+    BOOSTED_TOP_K,
+    SOURCE_TITLE_BOOST,
+    SOURCE_TITLE_STOP_WORDS,
     TOOL_SELECTION_MAX_TOKENS,
     WEAK_RETRIEVAL_THRESHOLD,
 )
@@ -193,6 +197,49 @@ def handle_clarification_tool(
 
 
 # ---------------------------------------------------------------------------
+# 2e-pre. Source-title keyword boosting
+# ---------------------------------------------------------------------------
+
+_TITLE_WORD_RE = re.compile(r"[a-z]+")
+
+
+def _detect_boosted_titles(
+    chunks: list[dict], query: str,
+) -> set[str]:
+    """Identify source titles whose distinctive keywords appear in the query."""
+    query_words = set(_TITLE_WORD_RE.findall(query.lower()))
+    boosted: set[str] = set()
+    for chunk in chunks:
+        title = chunk.get("source_title", "")
+        title_words = set(_TITLE_WORD_RE.findall(title.lower()))
+        distinctive = title_words - SOURCE_TITLE_STOP_WORDS
+        if distinctive & query_words:
+            boosted.add(title)
+    return boosted
+
+
+def _boost_by_source_title(
+    chunks: list[dict], boosted_titles: set[str],
+) -> list[dict]:
+    """Re-rank chunks by applying a distance bonus to chunks from boosted sources.
+
+    Original distance values are preserved — only the sort order changes.
+    """
+    if not chunks or not boosted_titles:
+        return chunks
+
+    logger.debug("Source-title boost applied to: %s", boosted_titles)
+
+    def _sort_key(chunk: dict) -> float:
+        dist = chunk.get("distance", DISTANCE_SENTINEL)
+        if chunk.get("source_title", "") in boosted_titles:
+            return dist - SOURCE_TITLE_BOOST
+        return dist
+
+    return sorted(chunks, key=_sort_key)
+
+
+# ---------------------------------------------------------------------------
 # 2e. Retrieve chunks (upload or official, with two-round fallback)
 # ---------------------------------------------------------------------------
 
@@ -255,6 +302,34 @@ def retrieve_chunks_for_query(
                     _c.get("section", ""),
                     _c.get("page_or_anchor", ""),
                 )
+
+        # Source-title keyword boosting: when the query mentions a source
+        # by name (e.g. "integrity"), do a targeted secondary retrieval
+        # filtered to that source, merge with general results, then re-rank.
+        boosted_titles = _detect_boosted_titles(chunks, retrieval_query)
+        if boosted_titles:
+            existing_ids = {c.get("text", "")[:80] for c in chunks}
+            for title in boosted_titles:
+                targeted = retrieve_policy_chunks(
+                    query=retrieval_query,
+                    top_k=effective_top_k * 2,
+                    collection=collection,
+                    embedding_cache=embedding_cache,
+                    where={"title": title},
+                )
+                for tc in targeted.get("chunks", []):
+                    if tc.get("text", "")[:80] not in existing_ids:
+                        tc["source_type"] = "official"
+                        chunks.append(tc)
+                        existing_ids.add(tc.get("text", "")[:80])
+            logger.debug(
+                "Targeted retrieval for %s added %d chunks (total=%d)",
+                boosted_titles, len(chunks) - effective_top_k, len(chunks),
+            )
+
+        chunks = _boost_by_source_title(chunks, boosted_titles)
+        result_top_k = BOOSTED_TOP_K if boosted_titles else effective_top_k
+        chunks = chunks[:result_top_k]
 
         retrieval_meta = {
             "retrieval_query": retrieval_query,

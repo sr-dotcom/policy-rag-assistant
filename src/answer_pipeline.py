@@ -33,11 +33,16 @@ if TYPE_CHECKING:
 from src.clients import get_anthropic_client
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
+    COLLECTION_NAME,
     DEFAULT_TOP_K,
     DISTANCE_SENTINEL,
+    EMBEDDING_MODEL,
+    GENERATION_MODEL,
     HISTORY_SCOPE_CHECK,
     MAX_QUESTION_CHARS,
     MAX_SUGGESTION_CHARS,
+    NOT_FOUND_RESPONSE,
+    NOT_FOUND_UPLOAD_RESPONSE,
     SCOPE_CHECK_MAX_TOKENS,
     SCOPE_CONTENT_TRUNCATION,
     SUGGESTION_MAX_TOKENS,
@@ -71,12 +76,13 @@ def _load_system_prompt() -> str:
     return path.read_text(encoding="utf-8").strip()
 
 
-NOT_FOUND = "Not Found in official sources."
-NOT_FOUND_UPLOAD = "Not Found in uploaded PDF."
+# Public aliases — app.py and eval scripts import these names
+NOT_FOUND = NOT_FOUND_RESPONSE
+NOT_FOUND_UPLOAD = NOT_FOUND_UPLOAD_RESPONSE
 
-_GENERATION_MODEL = "claude-sonnet-4-20250514"
-_EMBEDDING_MODEL = "text-embedding-3-small"
-_SCOPE_MODEL = _GENERATION_MODEL
+_GENERATION_MODEL = GENERATION_MODEL
+_EMBEDDING_MODEL = EMBEDDING_MODEL
+_SCOPE_MODEL = GENERATION_MODEL
 
 # ---------------------------------------------------------------------------
 # Greeting / help intent — deterministic, no retrieval

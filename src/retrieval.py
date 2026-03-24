@@ -12,7 +12,7 @@ import openai
 from dotenv import load_dotenv
 
 from src.clients import get_openai_client
-from src.constants import CHROMA_PERSIST_DIR
+from src.constants import CHROMA_PERSIST_DIR, COLLECTION_NAME, EMBEDDING_MODEL
 from src.exceptions import EmbeddingError, RetrievalError
 
 if TYPE_CHECKING:
@@ -55,16 +55,16 @@ def retrieve_policy_chunks(
         chroma_client = chromadb.PersistentClient(path=str(full_path))
 
         try:
-            collection = chroma_client.get_collection(name="policy_chunks")
+            collection = chroma_client.get_collection(name=COLLECTION_NAME)
         except Exception as e:
             if "does not exist" in str(e).lower() or "not found" in str(e).lower():
-                logger.warning("Collection 'policy_chunks' not found: %s", e)
+                logger.warning("Collection '%s' not found: %s", COLLECTION_NAME, e)
                 return {"chunks": []}
             logger.error("Unexpected Chroma error: %s", e)
             raise RetrievalError(f"Vector store error: {e}") from e
 
         if collection.count() == 0:
-            logger.info("Collection 'policy_chunks' is empty; returning empty chunks.")
+            logger.info("Collection '%s' is empty; returning empty chunks.", COLLECTION_NAME)
             return {"chunks": []}
 
     # --- 2. Embed the query with retry on rate-limit ---
@@ -80,7 +80,7 @@ def retrieve_policy_chunks(
         for attempt in range(3):
             try:
                 response = client.embeddings.create(
-                    model="text-embedding-3-small",
+                    model=EMBEDDING_MODEL,
                     input=[query],
                 )
                 query_embedding = response.data[0].embedding

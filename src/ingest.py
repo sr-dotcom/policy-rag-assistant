@@ -15,7 +15,9 @@ from src.clients import get_openai_client
 from src.constants import (
     CHROMA_PERSIST_DIR,
     CHUNK_OVERLAP_CHARS,
+    COLLECTION_NAME,
     EMBED_BATCH_SIZE,
+    EMBEDDING_MODEL,
     MAX_PARA_CHARS,
     MIN_PARA_CHARS,
 )
@@ -285,7 +287,7 @@ def generate_embeddings(texts: list[str]) -> list[list[float]]:
         for attempt in range(3):
             try:
                 response = client.embeddings.create(
-                    model="text-embedding-3-small",
+                    model=EMBEDDING_MODEL,
                     input=batch,
                 )
                 all_embeddings.extend(item.embedding for item in response.data)
@@ -314,11 +316,11 @@ def build_chroma_index(
 
     # Delete existing collection if present, then recreate
     existing = [c.name for c in client.list_collections()]
-    if "policy_chunks" in existing:
-        client.delete_collection("policy_chunks")
-        logger.info("Deleted existing policy_chunks collection")
+    if COLLECTION_NAME in existing:
+        client.delete_collection(COLLECTION_NAME)
+        logger.info("Deleted existing %s collection", COLLECTION_NAME)
 
-    collection = client.create_collection(name="policy_chunks")
+    collection = client.create_collection(name=COLLECTION_NAME)
 
     if not chunks:
         logger.info("No chunks to index; created empty collection.")

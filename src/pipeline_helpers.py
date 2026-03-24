@@ -13,10 +13,14 @@ import anthropic
 from src.clients import get_anthropic_client
 from src.constants import (
     DISTANCE_SENTINEL,
+    EMBEDDING_MODEL,
     FALLBACK_TOP_K,
+    GENERATION_MODEL,
     HISTORY_ANSWER_GENERATION,
     HISTORY_TOOL_SELECTION,
     LOG_TRUNCATION_LEN,
+    NOT_FOUND_RESPONSE,
+    NOT_FOUND_UPLOAD_RESPONSE,
     REFINEMENT_MAX_TOKENS,
     TOOL_SELECTION_MAX_TOKENS,
     WEAK_RETRIEVAL_THRESHOLD,
@@ -27,12 +31,11 @@ from src.tool_schema import TOOLS
 
 logger = logging.getLogger(__name__)
 
-# Model constants — sourced from answer_pipeline.py
-_GENERATION_MODEL: str = "claude-sonnet-4-20250514"
-_EMBEDDING_MODEL: str = "text-embedding-3-small"
+_GENERATION_MODEL = GENERATION_MODEL
+_EMBEDDING_MODEL = EMBEDDING_MODEL
 
-NOT_FOUND: str = "Not Found in official sources."
-NOT_FOUND_UPLOAD: str = "Not Found in uploaded PDF."
+NOT_FOUND = NOT_FOUND_RESPONSE
+NOT_FOUND_UPLOAD = NOT_FOUND_UPLOAD_RESPONSE
 
 _UPLOAD_ONLY_PROMPT_ADDENDUM: str = (
     "\n\nYou are answering from a user-uploaded UNC Charlotte PDF only. "

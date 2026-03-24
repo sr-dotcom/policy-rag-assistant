@@ -28,6 +28,7 @@ from src.agent import PolicyAgent  # noqa: E402
 from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
 from src.constants import (  # noqa: E402
     CHROMA_PERSIST_DIR,
+    COLLECTION_NAME,
     CONFIDENCE_GOOD_THRESHOLD,
     CONFIDENCE_HIGH_THRESHOLD,
     MAX_UPLOAD_SIZE_MB,
@@ -73,7 +74,7 @@ def _load_chroma_collection():
         return None
     client = chromadb.PersistentClient(path=str(_INDEX_DIR))
     try:
-        col = client.get_collection(name="policy_chunks")
+        col = client.get_collection(name=COLLECTION_NAME)
         logger.info("Chroma collection loaded: %d chunks", col.count())
         return col
     except ChromaNotFoundError:
@@ -89,7 +90,7 @@ def _index_is_ready() -> bool:
         return False
     try:
         client = chromadb.PersistentClient(path=str(_INDEX_DIR))
-        col = client.get_collection("policy_chunks")
+        col = client.get_collection(COLLECTION_NAME)
         return col.count() > 0
     except ChromaNotFoundError:
         return False

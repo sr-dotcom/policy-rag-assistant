@@ -9,7 +9,7 @@ import openai
 from dotenv import load_dotenv
 
 from src.clients import get_openai_client
-from src.constants import EMBED_BATCH_SIZE, MAX_PARA_CHARS, MIN_PARA_CHARS
+from src.constants import EMBED_BATCH_SIZE, EMBEDDING_MODEL, MAX_PARA_CHARS, MIN_PARA_CHARS
 
 load_dotenv()
 
@@ -163,7 +163,7 @@ def build_upload_collection(chunks: list[dict], collection_name: str = "user_upl
         batch = texts[batch_start : batch_start + EMBED_BATCH_SIZE]
         try:
             response = client.embeddings.create(
-                model="text-embedding-3-small",
+                model=EMBEDDING_MODEL,
                 input=batch,
             )
             embeddings.extend(item.embedding for item in response.data)

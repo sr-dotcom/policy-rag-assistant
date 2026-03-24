@@ -3,6 +3,29 @@
 import os
 
 # ---------------------------------------------------------------------------
+# Model identifiers — single source of truth for all API calls
+# ---------------------------------------------------------------------------
+
+GENERATION_MODEL: str = "claude-sonnet-4-20250514"
+# Anthropic model used for tool selection, answer generation, scope check, suggestions
+
+EMBEDDING_MODEL: str = "text-embedding-3-small"
+# OpenAI model used for query and chunk embeddings
+
+# ---------------------------------------------------------------------------
+# Vector store — collection and contract strings
+# ---------------------------------------------------------------------------
+
+COLLECTION_NAME: str = "policy_chunks"
+# Chroma collection name for the official policy index
+
+NOT_FOUND_RESPONSE: str = "Not Found in official sources."
+# Exact string returned when the corpus lacks sufficient information
+
+NOT_FOUND_UPLOAD_RESPONSE: str = "Not Found in uploaded PDF."
+# Exact string returned when the uploaded PDF lacks sufficient information
+
+# ---------------------------------------------------------------------------
 # Chunking — controls paragraph splitting and overlap in ingest + upload
 # ---------------------------------------------------------------------------
 

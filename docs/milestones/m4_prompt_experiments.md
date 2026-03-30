@@ -6,7 +6,7 @@ Prerequisites: Python 3.9+, `pip install anthropic python-dotenv`
 
 1. Create `.env` in repo root:
    ```
-   ANTHROPIC_API_KEY=sk-ant-...
+   ANTHROPIC_API_KEY=<your-anthropic-key-here>
    ```
 2. Run the evaluation:
    ```bash

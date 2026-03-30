@@ -34,7 +34,6 @@ if TYPE_CHECKING:
 from src.clients import get_anthropic_client
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
-    COLLECTION_NAME,
     DEFAULT_TOP_K,
     DISTANCE_SENTINEL,
     EMBEDDING_MODEL,
@@ -53,7 +52,6 @@ from src.constants import (
 )
 from src.exceptions import APIAuthenticationError, APIServiceError, EmbeddingError
 from src.pipeline_helpers import (
-    _UPLOAD_ONLY_PROMPT_ADDENDUM,
     build_answer_messages,
     check_scope_gate,
     handle_clarification_tool,

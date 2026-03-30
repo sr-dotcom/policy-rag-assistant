@@ -10,6 +10,29 @@ A citation-first RAG question-answering system for UNC Charlotte academic polici
 Course: DSBA 6010 / ITIS 6010, Spring 2026
 Instructor: Dr. Archit Parnami
 
+> **Live demo:** [https://policy.gnsr.dev](https://policy.gnsr.dev)
+
+## Quick Start
+
+```bash
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Configure API keys
+cp .env.example .env
+# Edit .env and add your ANTHROPIC_API_KEY and OPENAI_API_KEY
+
+# Build the vector index (first time only)
+python -m src.ingest
+
+# Run the application
+streamlit run app.py
+```
+
 ## Architecture
 
 User questions pass through a deterministic **scope gate** before any API call. Excluded topics (immigration, financial aid, housing, billing) receive immediate refusals with redirect links; known not-found topics return a fixed string — both without touching the LLM or vector store. Allowed questions trigger a **forced tool call** to Claude Sonnet 4, which formulates a retrieval query; that query is embedded via OpenAI and searched against a Chroma vector store of 177 paragraph-level chunks from 15 official policy documents. Retrieved chunks are re-ranked by source grouping and passed back to Claude as tool results, which generates a cited answer streamed token-by-token. Citations are built from chunk metadata (not parsed from model output), guaranteeing non-empty citation lists for every answered question. After the answer, a lightweight follow-up call generates 2 clickable suggested questions.
@@ -244,16 +267,20 @@ See `Dockerfile` and `docker-compose.yml` for the full deployment configuration.
 - Additional document formats (HTML catalog pages)
 - Fine-tuned embedding model for academic policy domain
 
-## Course Milestones
+## Milestone Reports
 
-| Milestone | Deliverable |
-|-----------|-------------|
-| M1 | Project proposal — problem statement, dataset plan, team roles |
-| M2 | Literature review and dataset collection plan |
-| M3 | LLM selection — 20-case comparison of GPT-4o, Claude 3.5, Gemini 1.5 |
-| M4 | Prompt engineering — 3-variant experiment (direct, few-shot, chain-of-thought) |
-| M5 | Tool-calling RAG pipeline — scope gate, retrieval, citation enforcement, eval suite |
-| M6 | Corpus expansion — 8 additional sources, 24/24 regression tests |
-| M7 | Retrieval quality — 53-query precision/recall eval, faithfulness spot-check |
-| M8 | Dual-mode assistant — uploaded PDF support, validation, ephemeral collections |
-| M9 | Stabilization — streaming, observability panel, follow-up suggestions, demo hardening |
+| Milestone | Document |
+|-----------|----------|
+| M2 — Project Proposal | [docs/milestones/Milestone_2_Project_Proposal_UNCC_Academic_Policy_Assistant.pdf](docs/milestones/Milestone_2_Project_Proposal_UNCC_Academic_Policy_Assistant.pdf) |
+| M3 — LLM Experiments | [docs/milestones/m3_llm_experiments.md](docs/milestones/m3_llm_experiments.md) |
+| M4 — Prompt Engineering | [docs/milestones/m4_prompt_experiments.md](docs/milestones/m4_prompt_experiments.md) |
+| M6 — Source Expansion | [docs/milestones/m6_report.md](docs/milestones/m6_report.md) |
+| M8 — Multimodal | [docs/milestones/milestone8_multimodal.md](docs/milestones/milestone8_multimodal.md) |
+| M11 — Performance Measurement | [docs/milestones/m11_performance_measurement.md](docs/milestones/m11_performance_measurement.md) |
+| M12 — Security Audit | [docs/milestones/m12_security_audit.md](docs/milestones/m12_security_audit.md) |
+| M13 — Deploy & Test | [docs/milestones/m13_deploy_and_test.md](docs/milestones/m13_deploy_and_test.md) |
+| M14 — Scale & Costs | [docs/milestones/m14_scale_and_costs.md](docs/milestones/m14_scale_and_costs.md) |
+
+## License
+
+This project was developed as a course project for DSBA 6010 / ITIS 6010 (Spring 2026) at UNC Charlotte and is not licensed for redistribution.

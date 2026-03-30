@@ -10,8 +10,8 @@ Prerequisites:
 Running the evaluation:
 1. (Optional) Create `.env` in repo root with API keys:
    ```
-   OPENAI_API_KEY=sk-...
-   ANTHROPIC_API_KEY=sk-ant-...
+   OPENAI_API_KEY=<your-openai-key-here>
+   ANTHROPIC_API_KEY=<your-anthropic-key-here>
    ```
 2. Start Ollama if using local model: `ollama serve`
 3. Run notebook: `jupyter notebook eval/m3_llm_eval_runner.ipynb`

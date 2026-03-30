@@ -233,7 +233,7 @@ Five automated test suites cover regression, new sources, retrieval quality, and
 | M8 dual-mode | `eval/run_m8_tests.py` | 23 | Official + upload mode correctness |
 | M8 real-world | `eval/run_m8_realworld_tests.py` | 37 | Reliability across realistic question patterns |
 
-**Current results:** M5 24/24 · M6 8/8 · M8 23/23 · Retrieval recall@4 0.953 · RAGAS faithfulness 0.874
+**Current results:** M5 24/24 · M6 8/8 · M8 23/23 · Retrieval recall@4 0.962 · RAGAS faithfulness 0.874
 
 ```bash
 python eval/run_m5_streamlit_tests.py       # full suite; --limit N for a subset

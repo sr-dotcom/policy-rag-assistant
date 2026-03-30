@@ -30,7 +30,7 @@ A conversational interface at **https://policy.gnsr.dev** where students type na
 | Paragraph-level chunks | 177 | ChromaDB index |
 | RAGAS faithfulness | 0.874 | `eval/ragas_results.json` (20 queries) |
 | RAGAS context precision | 0.730 | `eval/ragas_results.json` |
-| Retrieval recall@4 | 0.953 | `eval/retrieval_eval_report.json` (53 queries) |
+| Retrieval recall@4 | 0.962 | `eval/retrieval_eval_report.json` (53 queries) |
 | In-scope accuracy | 87% (26/30) | M5 golden test set |
 | Out-of-scope rejection | 100% (10/10) | M5 golden test set |
 | Security (red team) | 9/9 attacks blocked | `docs/security_audit.md` |
@@ -190,7 +190,7 @@ Docker + Cloudflare Tunnel on a homelab server instead of Streamlit Community Cl
 |--------|-------|--------|------------|
 | Faithfulness | 0.874 | RAGAS (20 queries, LLM-judged) | `eval/ragas_results.json` |
 | Context precision | 0.730 | RAGAS | `eval/ragas_results.json` |
-| Recall@4 | 0.953 | Retrieval eval (53 queries) | `eval/retrieval_eval_report.json` |
+| Recall@4 | 0.962 | Retrieval eval (53 queries) | `eval/retrieval_eval_report.json` |
 | In-scope accuracy | 87% (26/30) | Golden test set | `eval/m5_streamlit_test_cases.json` |
 | OOS rejection | 100% (10/10) | Golden test set | `eval/m5_streamlit_test_cases.json` |
 | M5 pipeline tests | 24/24 | Automated regression | `eval/run_m5_streamlit_tests.py` |

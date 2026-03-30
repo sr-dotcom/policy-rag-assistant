@@ -19,6 +19,7 @@ import functools
 import json
 import logging
 import re
+import time
 from collections.abc import Generator
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -536,6 +537,7 @@ def run_pipeline(
     response_type is one of: greeting, not_found, refusal, clarification,
     input_invalid, or answer.
     """
+    _t0 = time.perf_counter()
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
 
     # 1. Scope gate
@@ -546,6 +548,7 @@ def run_pipeline(
         redirect_catalog=REDIRECT_CATALOG,
     )
     if scope_result is not None:
+        logger.info("Pipeline scope=%s latency=%.3fs q=%s", scope_result.get("response_type", "unknown"), time.perf_counter() - _t0, question[:60])
         return scope_result
 
     # 2. Tool selection
@@ -583,6 +586,8 @@ def run_pipeline(
     except EmbeddingError as e:
         logger.error("Embedding service unavailable: %s", e)
         return {"answer": "The embedding service is temporarily unavailable. Please try again shortly.", "citations": [], "tool_calls": [tool_call_info], "redirect": None, "response_type": "not_found"}
+
+    logger.info("Pipeline retrieval chunks=%d best_dist=%.3f latency=%.3fs", len(all_chunks), all_chunks[0]["distance"] if all_chunks else -1, time.perf_counter() - _t0)
 
     if not all_chunks:
         return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
@@ -628,6 +633,7 @@ def run_pipeline(
 
     # 10. Not-found contract
     if answer_text.strip() in (NOT_FOUND, NOT_FOUND_UPLOAD) or not answer_text.strip():
+        logger.info("Pipeline complete type=not_found latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
         return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
 
     # 11. Citations and suggestions
@@ -635,6 +641,7 @@ def run_pipeline(
     _source_titles = list(dict.fromkeys(c["source_title"] for c in citations))
     suggestions = generate_follow_up_suggestions(question, answer_text, source_titles=_source_titles)
 
+    logger.info("Pipeline complete type=answer latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
     return {"answer": answer_text, "citations": citations, "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "answer", "suggestions": suggestions}
 
 
@@ -715,6 +722,7 @@ def run_pipeline_streaming(
         ``{"type": "token", "text": str}``  — one per streaming delta
         ``{"type": "done", ...}``  — stream complete or failed mid-way
     """
+    _t0 = time.perf_counter()
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
 
     # 1. Scope gate — same helper as run_pipeline()
@@ -725,6 +733,7 @@ def run_pipeline_streaming(
         redirect_catalog=REDIRECT_CATALOG,
     )
     if scope_result is not None:
+        logger.info("Pipeline scope=%s latency=%.3fs q=%s", scope_result.get("response_type", "unknown"), time.perf_counter() - _t0, question[:60])
         yield {"type": "complete", **scope_result}
         return
 
@@ -808,10 +817,12 @@ def run_pipeline_streaming(
 
         _stripped = _full_answer.strip()
         if _stripped in (NOT_FOUND, NOT_FOUND_UPLOAD) or not _stripped:
+            logger.info("Pipeline complete type=not_found latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
             yield {"type": "done", "full_answer": not_found_str, "response_type": "not_found", "citations": []}
         else:
             _source_titles = list(dict.fromkeys(c["source_title"] for c in citations))
             _suggestions = generate_follow_up_suggestions(question, _full_answer, source_titles=_source_titles)
+            logger.info("Pipeline complete type=answer latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
             yield {"type": "done", "full_answer": _full_answer, "response_type": "answer", "citations": citations, "suggestions": _suggestions}
 
     except Exception as e:  # Intentional broad catch: streaming fallback must not crash the UI

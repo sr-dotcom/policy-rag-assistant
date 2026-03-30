@@ -5,6 +5,7 @@ logging and an error boundary around the RAG pipeline functions.
 """
 
 import logging
+import time
 from collections.abc import Generator
 from typing import Any
 
@@ -37,9 +38,10 @@ class PolicyAgent:
         conversation_history: list[dict] | None = None,
     ) -> dict:
         """Run the full pipeline and return a response dict."""
+        _t0 = time.perf_counter()
         logger.info("PolicyAgent.run: question=%s mode=%s", question[:LOG_TRUNCATION_LEN], mode)
         try:
-            return run_pipeline(
+            result = run_pipeline(
                 question,
                 collection=collection,
                 embedding_cache=embedding_cache,
@@ -48,6 +50,8 @@ class PolicyAgent:
                 mode=mode,
                 conversation_history=conversation_history,
             )
+            logger.info("Agent complete latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
+            return result
         except Exception:  # Intentional broad catch: centralized error boundary — log and re-raise
             logger.exception("PolicyAgent.run failed")
             raise

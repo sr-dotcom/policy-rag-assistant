@@ -327,7 +327,7 @@ def test_policy_agent_run_logs(mock_rp):
     with patch("src.agent.logger") as mock_logger:
         agent.run("What is GPA?")
         mock_logger.info.assert_called()
-        log_msg = mock_logger.info.call_args[0][0]
+        log_msg = mock_logger.info.call_args_list[0][0][0]
         assert "PolicyAgent.run" in log_msg
 
 

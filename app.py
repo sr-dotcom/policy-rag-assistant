@@ -271,6 +271,11 @@ st.markdown(
     '</div>',
     unsafe_allow_html=True,
 )
+st.caption(
+    "\u26a0\ufe0f Course project for DSBA 6010 \u2014 not an official university "
+    "service. Source policies are publicly available. Verify with "
+    "[official sources](https://www.charlotte.edu) before making academic decisions."
+)
 
 # ---------------------------------------------------------------------------
 # Sidebar — system health

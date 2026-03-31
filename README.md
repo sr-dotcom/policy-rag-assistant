@@ -82,53 +82,53 @@ docker-compose up -d
 
 ```mermaid
 graph TD
-    subgraph INPUT["🔵 Input Layer"]
-        A[/"💬 User Question"/] --> B["PolicyAgent<br/><small>src/agent.py — logging + error boundary</small>"]
-        B --> C["run_pipeline()<br/><small>src/answer_pipeline.py</small>"]
+    subgraph INPUT["Input Layer"]
+        A[/"User Question"/] --> B["PolicyAgent"]
+        B --> C["run_pipeline()"]
     end
 
-    subgraph SCOPE["🟢 Scope Gate — Zero API Cost"]
-        C --> D{"Layer 1: Deterministic<br/><small>Keyword + Regex Matching</small>"}
-        D -->|"greeting"| E["🟢 Static Greeting Response"]
-        D -->|"input_invalid"| F["🔴 Validation Error<br/><small>Too long / empty / unicode</small>"]
-        D -->|"out_of_scope"| G["🟡 Refusal + Redirect Link<br/><small>ISSO · Financial Aid · Housing</small>"]
-        D -->|"not_found_topic"| H["🟠 Not Found<br/><small>Known absent topic</small>"]
-        D -->|"allowed"| I{"Layer 2: LLM Context Check<br/><small>10 tokens · only if ambiguous + history</small>"}
-        I -->|"confirmed OOS"| G
-        I -->|"allowed / no history"| J["✅ Proceed to Retrieval"]
+    subgraph SCOPE["Scope Gate · Zero API Cost"]
+        C --> D{"Layer 1<br/>Keyword + Regex"}
+        D -->|greeting| E["Static Greeting"]
+        D -->|invalid| F["Validation Error"]
+        D -->|out of scope| G["Refusal + Redirect"]
+        D -->|not found topic| H["Not Found"]
+        D -->|allowed| I{"Layer 2<br/>LLM Context Check"}
+        I -->|OOS confirmed| G
+        I -->|allowed| J["Proceed"]
     end
 
-    subgraph TOOLS["🔵 Tool Selection — API Call #1"]
-        J --> K["Claude API<br/><small>tool_choice = any<br/>max_tokens = 256</small>"]
-        K -->|"retrieve_policy_chunks"| L{"Mode?"}
-        K -->|"clarify_question"| M["🔵 Clarification Response"]
+    subgraph TOOLS["Tool Selection · API Call 1"]
+        J --> K["Claude API<br/>tool_choice = any"]
+        K -->|retrieve_policy_chunks| L{"Mode?"}
+        K -->|clarify_question| M["Clarification"]
     end
 
-    subgraph RETRIEVAL["🟤 Retrieval Engine"]
-        L -->|"Official"| N[("ChromaDB<br/>Official Index<br/><small>177 chunks · 15 sources</small>")]
-        L -->|"Upload"| O[("ChromaDB<br/>Upload Index<br/><small>Ephemeral · user PDF</small>")]
-        N --> P["OpenAI Embedding<br/><small>text-embedding-3-small</small>"]
+    subgraph RETRIEVAL["Retrieval Engine"]
+        L -->|Official| N[("Official Index<br/>177 chunks")]
+        L -->|Upload| O[("Upload Index<br/>User PDF")]
+        N --> P["Embed Query<br/>text-embedding-3-small"]
         O --> P
-        P --> Q["Vector Search<br/><small>top_k = 6</small>"]
-        Q --> R["Source-Title Keyword Boost<br/><small>−0.30 L2 bonus</small>"]
-        R --> S{"Best Distance > 1.05?"}
-        S -->|"Yes: Weak"| T["Two-Round Refinement<br/><small>API Call #2: reformulate query<br/>max_tokens = 60</small>"]
+        P --> Q["Vector Search<br/>top_k = 6"]
+        Q --> R["Source-Title Boost<br/>−0.30 L2"]
+        R --> S{"Distance > 1.05?"}
+        S -->|Weak| T["Two-Round Refinement<br/>API Call 2"]
         T --> U["Re-embed + Re-search"]
-        U --> V["Select Better Result Set"]
-        S -->|"No: Strong"| V
+        U --> V["Best Result Set"]
+        S -->|Strong| V
     end
 
-    subgraph GENERATION["🔵 Answer Generation — API Call #3"]
-        V --> W["Claude Sonnet 4<br/><small>temperature = 0<br/>max_tokens = 2048</small>"]
-        W --> X["Build Citations<br/><small>From chunk metadata<br/>source_title · section · page</small>"]
+    subgraph GENERATION["Answer Generation · API Call 3"]
+        V --> W["Claude Sonnet 4<br/>temperature = 0"]
+        W --> X["Build Citations<br/>From Chunk Metadata"]
     end
 
-    subgraph OUTPUT["🟣 Output Layer"]
-        X --> Y["Generate Follow-up Suggestions<br/><small>API Call #4 · max_tokens = 120</small>"]
-        Y --> Z[/"📤 Stream Response to User<br/><small>Answer + Citations + Confidence Badge + Suggestions</small>"/]
+    subgraph OUTPUT["Output Layer"]
+        X --> Y["Follow-up Suggestions<br/>API Call 4"]
+        Y --> Z[/"Stream to User"/]
     end
 
-    E --> DONE["✅ Done"]
+    E --> DONE["Done"]
     F --> DONE
     G --> DONE
     H --> DONE
@@ -136,20 +136,24 @@ graph TD
     Z --> DONE
 
     classDef inputNode fill:#1a3a5c,stroke:#2e75b6,color:#fff,stroke-width:2px
-    classDef scopePass fill:#2d5016,stroke:#4a8c2a,color:#fff,stroke-width:2px
-    classDef scopeFail fill:#5c1a1a,stroke:#b62e2e,color:#fff,stroke-width:1px
+    classDef scopeGate fill:#2d5016,stroke:#4a8c2a,color:#fff,stroke-width:2px
+    classDef exitNode fill:#5c1a1a,stroke:#b62e2e,color:#fff,stroke-width:1px
     classDef apiCall fill:#1a3a5c,stroke:#4a9eff,color:#fff,stroke-width:2px
-    classDef retrieval fill:#4a3728,stroke:#8b6914,color:#fff,stroke-width:1px
-    classDef output fill:#3a1a5c,stroke:#8b2eb6,color:#fff,stroke-width:2px
-    classDef done fill:#333,stroke:#666,color:#aaa
+    classDef dbNode fill:#4a3728,stroke:#8b6914,color:#fff,stroke-width:1px
+    classDef outputNode fill:#3a1a5c,stroke:#8b2eb6,color:#fff,stroke-width:2px
+    classDef doneNode fill:#333,stroke:#666,color:#aaa
 
     class A,B,C inputNode
-    class D,I scopePass
-    class E,F,G,H scopeFail
+    class D,I scopeGate
+    class E,F,G,H exitNode
     class K,W apiCall
-    class N,O,P,Q,R,S,T,U,V retrieval
-    class Y,Z output
-    class DONE done
+    class N,O,P,Q,R,S,T,U,V dbNode
+    class Y,Z outputNode
+    class DONE doneNode
+    class J scopeGate
+    class M exitNode
+    class X apiCall
+    class L apiCall
 ```
 
 ### Pipeline Design

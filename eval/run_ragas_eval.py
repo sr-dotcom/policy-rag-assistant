@@ -140,7 +140,16 @@ def main():
 
     from ragas import evaluate  # noqa: E402
     from ragas.dataset_schema import SingleTurnSample, EvaluationDataset  # noqa: E402
-    from ragas.metrics import faithfulness, context_precision  # noqa: E402
+    from ragas.metrics._faithfulness import Faithfulness  # noqa: E402
+    from ragas.metrics._context_precision import LLMContextPrecisionWithoutReference  # noqa: E402
+    from ragas.llms import LangchainLLMWrapper  # noqa: E402
+    from langchain_anthropic import ChatAnthropic  # noqa: E402
+
+    evaluator_llm = LangchainLLMWrapper(
+        ChatAnthropic(model="claude-sonnet-4-20250514", max_tokens=8192)
+    )
+    faithfulness = Faithfulness(llm=evaluator_llm)
+    context_precision = LLMContextPrecisionWithoutReference(llm=evaluator_llm)
 
     samples = [
         SingleTurnSample(

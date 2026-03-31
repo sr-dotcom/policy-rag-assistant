@@ -57,7 +57,7 @@ def retrieve_policy_chunks(
 
         try:
             collection = chroma_client.get_collection(name=COLLECTION_NAME)
-        except Exception as e:
+        except Exception as e:  # Intentional broad catch: Chroma query exceptions are not typed
             if "does not exist" in str(e).lower() or "not found" in str(e).lower():
                 logger.warning("Collection '%s' not found: %s", COLLECTION_NAME, e)
                 return {"chunks": []}

@@ -24,20 +24,20 @@ scope gate.
 
 | Module | Lines | Responsibility |
 |--------|------:|---------------|
-| `app.py` | 606 | Streamlit UI, session state, CSS loading, health check sidebar |
-| `src/agent.py` | 68 | Public interface — `PolicyAgent` with `run()` and `stream()` |
-| `src/answer_pipeline.py` | 796 | Scope classification, pipeline orchestration, answer generation |
-| `src/pipeline_helpers.py` | 366 | Shared helpers: scope gate, tool parsing, retrieval, message building |
-| `src/retrieval.py` | 126 | Vector search via ChromaDB + OpenAI embeddings |
-| `src/ingest.py` | 387 | Source text → paragraph chunks → embeddings → ChromaDB index |
+| `app.py` | 705 | Streamlit UI, session state, CSS loading, health check sidebar |
+| `src/agent.py` | 83 | Public interface — `PolicyAgent` with `run()` and `stream()` |
+| `src/answer_pipeline.py` | 852 | Scope classification, pipeline orchestration, answer generation |
+| `src/pipeline_helpers.py` | 453 | Shared helpers: scope gate, tool parsing, retrieval, message building |
+| `src/retrieval.py` | 146 | Vector search via ChromaDB + OpenAI embeddings |
+| `src/ingest.py` | 390 | Source text → paragraph chunks → embeddings → ChromaDB index |
 | `src/pdf_utils.py` | 199 | Upload PDF validation, text extraction, ephemeral collection |
-| `src/constants.py` | 99 | All named constants and thresholds |
+| `src/constants.py` | 171 | All named constants and thresholds |
 | `src/exceptions.py` | 21 | Custom exception hierarchy (auth, service, retrieval errors) |
 | `src/clients.py` | 26 | Singleton API clients via `lru_cache` |
 | `src/bounded_cache.py` | 24 | LRU-bounded embedding cache (evicts after 500 entries) |
-| `src/logging_config.py` | 15 | Centralized logging setup (called once from app.py) |
+| `src/logging_config.py` | 42 | Centralized logging setup (called once from app.py) |
 | `src/tool_schema.py` | 47 | Anthropic tool definitions: `retrieve_policy_chunks`, `clarify_question` |
-| **Total** | **2780** | |
+| **Total** | **3159** | |
 
 ## Key Design Decisions
 
@@ -105,9 +105,9 @@ Key safeguards:
 
 ## Testing
 
-62 unit tests in `tests/` with fully mocked API clients — no live calls.
-5 integration test suites in `eval/` covering regression, multi-turn,
-retrieval quality, and RAGAS faithfulness/context precision.
+100 unit tests in `tests/` with fully mocked API clients — no live calls.
+7 integration test suites in `eval/` covering regression, multi-turn,
+retrieval quality, RAGAS faithfulness/context precision, and load testing.
 
 Run unit tests:
 ```bash

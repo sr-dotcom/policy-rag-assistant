@@ -81,80 +81,103 @@ docker-compose up -d
 ### System Diagram
 
 ```mermaid
-flowchart TD
-    User([User Query]) --> App[app.py — Streamlit UI]
-    App --> Agent[PolicyAgent — src/agent.py]
-    Agent --> SG{Scope Gate}
-
-    subgraph ScopeGate["Scope Gate — classify_query_scope()"]
-        SG -->|Layer 1| KW[Deterministic Keyword / Regex]
-        KW -->|Match: OOS topic| Refusal[Refusal + Redirect Link]
-        KW -->|Match: Not-found topic| NF1[Exact Not Found String]
-        KW -->|Match: Greeting| Greeting[Static Greeting Response]
-        KW -->|No match| L2{Layer 2: Context-Aware LLM Check}
-        L2 -->|"Ambiguous + history"| ScopeAPI[Anthropic API — 10-token yes/no]
-        ScopeAPI -->|Out of scope| Refusal
-        L2 -->|In scope| Pass[Pass Through]
-        KW -->|No match, no ambiguity| Pass
+graph TD
+    subgraph INPUT["🔵 Input Layer"]
+        A[/"💬 User Question"/] --> B["PolicyAgent<br/><small>src/agent.py — logging + error boundary</small>"]
+        B --> C["run_pipeline()<br/><small>src/answer_pipeline.py</small>"]
     end
 
-    Pass --> TS[Tool Selection — Anthropic API]
-    TS -->|"forced tool_choice: any"| ToolParse{Parse Tool Response}
-    ToolParse -->|clarify_question| Clarify[Return Clarification]
-    ToolParse -->|retrieve_policy_chunks| Mode{Mode?}
-
-    Mode -->|Official| R1[Chroma Query — index/chroma/]
-    Mode -->|Upload| R2[Chroma Query — ephemeral collection]
-
-    R1 --> Weak{"Best L2 > 1.05?"}
-    Weak -->|Yes| Refine[Reformulate Query — Anthropic API]
-    Refine --> R1b[Retry Chroma Query]
-    R1b --> Merge[Merge Chunks]
-    Weak -->|No| Merge
-    R2 --> Merge
-
-    Merge --> Answer[Answer Generation — Anthropic API]
-    Answer --> Cite[Build Citations from Chunk Metadata]
-    Cite --> Suggest[Follow-Up Suggestions — Anthropic API]
-    Suggest --> Stream[Stream Response to UI]
-
-    Refusal --> App
-    NF1 --> App
-    Greeting --> App
-    Clarify --> App
-    Stream --> App
-
-    subgraph Upload["Upload Path — app.py"]
-        PDF[User Uploads PDF] --> Val[Validate UNC Charlotte Branding]
-        Val -->|Accepted| Extract[Extract Text — PyMuPDF]
-        Extract --> Chunk[Chunk Pages]
-        Chunk --> Embed[Embed Chunks — OpenAI]
-        Embed --> Ephemeral[Ephemeral Chroma Collection]
-        Val -->|Rejected| Reject[Show Rejection Message]
+    subgraph SCOPE["🟢 Scope Gate — Zero API Cost"]
+        C --> D{"Layer 1: Deterministic<br/><small>Keyword + Regex Matching</small>"}
+        D -->|"greeting"| E["🟢 Static Greeting Response"]
+        D -->|"input_invalid"| F["🔴 Validation Error<br/><small>Too long / empty / unicode</small>"]
+        D -->|"out_of_scope"| G["🟡 Refusal + Redirect Link<br/><small>ISSO · Financial Aid · Housing</small>"]
+        D -->|"not_found_topic"| H["🟠 Not Found<br/><small>Known absent topic</small>"]
+        D -->|"allowed"| I{"Layer 2: LLM Context Check<br/><small>10 tokens · only if ambiguous + history</small>"}
+        I -->|"confirmed OOS"| G
+        I -->|"allowed / no history"| J["✅ Proceed to Retrieval"]
     end
+
+    subgraph TOOLS["🔵 Tool Selection — API Call #1"]
+        J --> K["Claude API<br/><small>tool_choice = any<br/>max_tokens = 256</small>"]
+        K -->|"retrieve_policy_chunks"| L{"Mode?"}
+        K -->|"clarify_question"| M["🔵 Clarification Response"]
+    end
+
+    subgraph RETRIEVAL["🟤 Retrieval Engine"]
+        L -->|"Official"| N[("ChromaDB<br/>Official Index<br/><small>177 chunks · 15 sources</small>")]
+        L -->|"Upload"| O[("ChromaDB<br/>Upload Index<br/><small>Ephemeral · user PDF</small>")]
+        N --> P["OpenAI Embedding<br/><small>text-embedding-3-small</small>"]
+        O --> P
+        P --> Q["Vector Search<br/><small>top_k = 6</small>"]
+        Q --> R["Source-Title Keyword Boost<br/><small>−0.30 L2 bonus</small>"]
+        R --> S{"Best Distance > 1.05?"}
+        S -->|"Yes: Weak"| T["Two-Round Refinement<br/><small>API Call #2: reformulate query<br/>max_tokens = 60</small>"]
+        T --> U["Re-embed + Re-search"]
+        U --> V["Select Better Result Set"]
+        S -->|"No: Strong"| V
+    end
+
+    subgraph GENERATION["🔵 Answer Generation — API Call #3"]
+        V --> W["Claude Sonnet 4<br/><small>temperature = 0<br/>max_tokens = 2048</small>"]
+        W --> X["Build Citations<br/><small>From chunk metadata<br/>source_title · section · page</small>"]
+    end
+
+    subgraph OUTPUT["🟣 Output Layer"]
+        X --> Y["Generate Follow-up Suggestions<br/><small>API Call #4 · max_tokens = 120</small>"]
+        Y --> Z[/"📤 Stream Response to User<br/><small>Answer + Citations + Confidence Badge + Suggestions</small>"/]
+    end
+
+    E --> DONE["✅ Done"]
+    F --> DONE
+    G --> DONE
+    H --> DONE
+    M --> DONE
+    Z --> DONE
+
+    classDef inputNode fill:#1a3a5c,stroke:#2e75b6,color:#fff,stroke-width:2px
+    classDef scopePass fill:#2d5016,stroke:#4a8c2a,color:#fff,stroke-width:2px
+    classDef scopeFail fill:#5c1a1a,stroke:#b62e2e,color:#fff,stroke-width:1px
+    classDef apiCall fill:#1a3a5c,stroke:#4a9eff,color:#fff,stroke-width:2px
+    classDef retrieval fill:#4a3728,stroke:#8b6914,color:#fff,stroke-width:1px
+    classDef output fill:#3a1a5c,stroke:#8b2eb6,color:#fff,stroke-width:2px
+    classDef done fill:#333,stroke:#666,color:#aaa
+
+    class A,B,C inputNode
+    class D,I scopePass
+    class E,F,G,H scopeFail
+    class K,W apiCall
+    class N,O,P,Q,R,S,T,U,V retrieval
+    class Y,Z output
+    class DONE done
 ```
 
 ### Pipeline Design
 
-**PolicyAgent** is the single entry point, delegating to pipeline functions through forced tool calling (`tool_choice=any`):
+**PolicyAgent** (`src/agent.py`) is the single entry point — a thin logging and error-boundary wrapper that delegates to `run_pipeline()`.
 
-**Scope Gate** — Two-layer filter. Layer 1: deterministic keyword/regex matching (zero API cost). Layer 2: 10-token LLM context check for ambiguous cases.
+**Scope Gate** (`classify_query_scope()` in `src/answer_pipeline.py`) — Two-layer filter that runs before any API call:
+- **Layer 1** (deterministic): Keyword substring matching and word-boundary regex. Catches greetings, known OOS topics (immigration, financial aid, housing, dining, parking), known absent topics, and invalid input. Zero API cost. Handles ~80% of non-answerable queries.
+- **Layer 2** (LLM-assisted): Fires only when Layer 1 produces an ambiguous match AND conversation history exists. Uses a 10-token yes/no API call. Fails open — if the check errors, the question proceeds to retrieval.
 
-**Tool Selection** — Claude selects `retrieve_policy_chunks`, `retrieve_upload_chunks`, or `clarify_question`.
+**Tool Selection** (API Call #1) — Claude API with `tool_choice={"type": "any"}` and `max_tokens=256`. Forces the model to select a tool rather than answering from training data. Two tools available: `retrieve_policy_chunks` (search the corpus) and `clarify_question` (ask for clarification). In upload mode, the same `retrieve_policy_chunks` tool queries the user's uploaded PDF index instead of the official corpus.
 
-**Retrieval** — ChromaDB vector search with two-round L2 distance fallback (threshold: 1.05). Source-title keyword boosting (0.30 L2 bonus).
+**Retrieval** (`retrieve_chunks_for_query()` in `src/pipeline_helpers.py`) — OpenAI `text-embedding-3-small` embeds the query, ChromaDB returns the top 6 chunks. Source-title keyword boosting subtracts 0.30 from L2 distances when chunk source titles match query keywords. If the best chunk distance exceeds 1.05 (`WEAK_RETRIEVAL_THRESHOLD`), a two-round refinement triggers: a lightweight API call (60 max_tokens) reformulates the search query, which is re-embedded and re-searched. The result set with the better best-chunk distance is used.
 
-**Answer Generation** — Claude Sonnet 4 at `temperature=0`. Citations built from chunk metadata — structurally guaranteed accurate.
+**Answer Generation** (API Call #3) — Claude Sonnet 4 at `temperature=0` with `max_tokens=2048`. The retrieved chunks are provided as context. Citations are built from chunk metadata fields (`source_title`, `section`, `page_or_anchor`) by `_build_citations()` — structurally guaranteed accurate, never parsed from model output.
+
+**Follow-up Suggestions** (API Call #4) — A lightweight call (`max_tokens=120`) generates 2-3 context-aware follow-up question chips displayed below the answer.
 
 ### Tech Stack
 
 | Component | Technology | Rationale |
 |-----------|-----------|-----------|
-| LLM | Claude Sonnet 4 | Best citation accuracy at temperature=0 |
-| Embeddings | OpenAI text-embedding-3-small | Cost-effective 1536-dim vectors |
-| Vector Store | ChromaDB | Lightweight, in-process, ships with Docker |
+| LLM | Claude Sonnet 4 (`claude-sonnet-4-20250514`) | Best citation accuracy at temperature=0 |
+| Embeddings | OpenAI `text-embedding-3-small` (1536-dim) | Cost-effective, strong semantic quality |
+| Vector Store | ChromaDB (in-process) | Lightweight, no server needed, ships with Docker |
 | UI | Streamlit | Rapid prototyping, built-in streaming |
 | Deployment | Docker + Cloudflare Tunnel | Reproducible, HTTPS, custom domain |
+| Domain | [policy.gnsr.dev](https://policy.gnsr.dev) | Cloudflare Registrar (~$12/year) |
 
 ---
 
@@ -234,27 +257,6 @@ flowchart TD
 3. Session-level rate limiting only — no per-IP throttling
 4. One uploaded PDF at a time — no cross-reference with official corpus
 5. Campus network blocks `.dev` domains via SSL inspection proxy
-
----
-
-## Milestone Reports
-
-| Milestone | Document |
-|-----------|----------|
-| M2 — Project Proposal | [docs/milestones/Milestone_2_Project_Proposal_UNCC_Academic_Policy_Assistant.pdf](docs/milestones/Milestone_2_Project_Proposal_UNCC_Academic_Policy_Assistant.pdf) |
-| M3 — LLM Experiments | [docs/milestones/m3_llm_experiments.md](docs/milestones/m3_llm_experiments.md) |
-| M4 — Prompt Engineering | [docs/milestones/m4_prompt_experiments.md](docs/milestones/m4_prompt_experiments.md) |
-| M5 — Tool-Calling RAG | *Documented in eval suite (24/24 tests)* |
-| M6 — Source Expansion | [docs/milestones/m6_report.md](docs/milestones/m6_report.md) |
-| M7 — Product Foundation | [docs/milestones/m7-product-foundation/](docs/milestones/m7-product-foundation/) |
-| M8 — Multimodal | [docs/milestones/m8_multimodal.md](docs/milestones/m8_multimodal.md) |
-| M9 — Stabilization | *6 accepted fixes, M5 24/24, M8 23/23* |
-| M10 — Agent Architecture | *PolicyAgent redesign, 100 unit tests* |
-| M11 — Performance | [docs/milestones/m11_performance_measurement.md](docs/milestones/m11_performance_measurement.md) |
-| M12 — Security Audit | [docs/milestones/m12_security_audit.md](docs/milestones/m12_security_audit.md) |
-| M13 — Deploy & Test | [docs/milestones/m13_deploy_and_test.md](docs/milestones/m13_deploy_and_test.md) |
-| M14 — Scale & Costs | [docs/milestones/m14_scale_and_costs.md](docs/milestones/m14_scale_and_costs.md) |
-| M15 — Final Submission | [docs/milestones/m15_final_submission.md](docs/milestones/m15_final_submission.md) |
 
 ---
 

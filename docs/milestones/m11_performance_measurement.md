@@ -17,18 +17,18 @@ We use the [RAGAS](https://docs.ragas.io/) framework to measure the quality of o
 **Evaluation setup:**
 
 - **Runner:** `eval/run_ragas_eval.py`
-- **Judge LLM:** The RAGAS library defaults to its internal LLM evaluator (OpenAI GPT-4-based) for scoring faithfulness and context precision. Our pipeline uses Claude Sonnet 4 (`claude-sonnet-4-20250514`) for answer generation and OpenAI `text-embedding-3-small` for embeddings.
+- **Judge LLM:** Claude Sonnet 4 (`claude-sonnet-4-20250514`) via `langchain-anthropic`. The RAGAS judge was switched from gpt-4o-mini to Claude Sonnet 4 for stricter, more accurate faithfulness verdicts. Claude applies higher evidentiary standards when evaluating claims against retrieved context, resulting in lower but more reliable scores. Our pipeline also uses Claude Sonnet 4 for answer generation and OpenAI `text-embedding-3-small` for embeddings.
 - **Test cases:** 20 representative queries across 4 policy topic areas
 - **Metrics measured:**
   - **Faithfulness** — measures whether every claim in the generated answer can be traced back to the retrieved context. A score of 1.0 means every factual statement is supported; lower scores indicate the model introduced information not present in the retrieved chunks.
   - **Context Precision** — measures whether the retrieved chunks that are relevant to the reference answer are ranked higher than irrelevant ones. A score of 1.0 means all relevant chunks appear at the top of the retrieval results.
 
-**Aggregate scores (from `eval/ragas_results.json`, evaluated 2026-03-22):**
+**Aggregate scores (from `eval/ragas_results.json`, evaluated 2026-03-31, Claude Sonnet 4 judge):**
 
 | Metric | Score |
 |--------|-------|
-| **Faithfulness** | **0.8741** |
-| **Context Precision** | **0.7299** |
+| **Faithfulness** | **0.7136** |
+| **Context Precision** | **0.6994** |
 | Cases evaluated | 20 |
 
 **Per-question scores:**
@@ -570,7 +570,7 @@ Full per-question results from `eval/ragas_results.json` (evaluated 2026-03-22T0
 | 19 | Residency requirement for graduation? | Grad / Withdrawal | 0.8462 | 0.4167 | "Graduates must earn at least 25 percent of degree credit hours at UNC Charlotte..." |
 | 20 | Can students appeal a grade? | Grad / Withdrawal | 1.0000 | 1.0000 | "Students can appeal grades...only when a grade was assigned incorrectly..." |
 
-**Aggregate:** Faithfulness = 0.8741 (mean of 18 non-NaN values), Context Precision = 0.7299 (mean of 20 values)
+**Aggregate:** Faithfulness = 0.7136 (mean of 20 values), Context Precision = 0.6994 (mean of 20 values)
 
 ---
 

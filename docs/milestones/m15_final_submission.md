@@ -28,8 +28,8 @@ A conversational interface at **https://policy.gnsr.dev** where students type na
 |--------|-------|--------|
 | Source documents | 15 | `data/source_registry.csv` |
 | Paragraph-level chunks | 177 | ChromaDB index |
-| RAGAS faithfulness | 0.874 | `eval/ragas_results.json` (20 queries) |
-| RAGAS context precision | 0.730 | `eval/ragas_results.json` |
+| RAGAS faithfulness | 0.7136 | `eval/ragas_results.json` (20 queries) |
+| RAGAS context precision | 0.6994 | `eval/ragas_results.json` |
 | Retrieval recall@4 | 0.962 | `eval/retrieval_eval_report.json` (53 queries) |
 | In-scope accuracy | 87% (26/30) | M5 golden test set |
 | Out-of-scope rejection | 100% (10/10) | M5 golden test set |
@@ -188,8 +188,8 @@ Docker + Cloudflare Tunnel on a homelab server instead of Streamlit Community Cl
 
 | Metric | Value | Method | Source File |
 |--------|-------|--------|------------|
-| Faithfulness | 0.874 | RAGAS (20 queries, LLM-judged) | `eval/ragas_results.json` |
-| Context precision | 0.730 | RAGAS | `eval/ragas_results.json` |
+| Faithfulness | 0.7136 | RAGAS (20 queries, LLM-judged) | `eval/ragas_results.json` |
+| Context precision | 0.6994 | RAGAS | `eval/ragas_results.json` |
 | Recall@4 | 0.962 | Retrieval eval (53 queries) | `eval/retrieval_eval_report.json` |
 | In-scope accuracy | 87% (26/30) | Golden test set | `eval/m5_streamlit_test_cases.json` |
 | OOS rejection | 100% (10/10) | Golden test set | `eval/m5_streamlit_test_cases.json` |

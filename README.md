@@ -19,8 +19,8 @@
 
 | Metric | Score | Method |
 |--------|:-----:|--------|
-| Faithfulness | **0.874** | RAGAS (20 queries, LLM-judged) |
-| Context Precision | **0.730** | RAGAS |
+| Faithfulness | **0.7136** | RAGAS (20 queries, LLM-judged) |
+| Context Precision | **0.6994** | RAGAS |
 | Recall@4 | **0.962** | Retrieval eval (53 queries) |
 | In-Scope Accuracy | **87%** (26/30) | Golden test set |
 | OOS Rejection | **100%** (10/10) | Golden test set |

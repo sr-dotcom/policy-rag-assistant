@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - "Dockerfile"
+      - "Dockerfile.api"
       - "requirements.txt"
       - "requirements.lock"
       - ".dockerignore"
@@ -49,3 +50,59 @@ jobs:
             echo "FAIL: running as '$user', expected appuser"
             exit 1
           fi
+
+  docker-build-api:
+    name: "Docker Build API + Health Check"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API Docker image
+        run: docker build -f Dockerfile.api -t policy-api:ci .
+
+      - name: Verify .env NOT baked into API image
+        run: |
+          result=$(docker run --rm policy-api:ci ls /app/.env 2>&1 || true)
+          if echo "$result" | grep -q "No such file"; then
+            echo "PASS: .env correctly excluded from API image"
+          else
+            echo "FAIL: .env found in API image — check .dockerignore"
+            exit 1
+          fi
+
+      - name: Verify API app runs as non-root user
+        run: |
+          user=$(docker run --rm --entrypoint whoami policy-api:ci)
+          if [ "$user" = "appuser" ]; then
+            echo "PASS: API running as appuser (uid 1000, non-root)"
+          else
+            echo "FAIL: API running as '$user', expected appuser"
+            exit 1
+          fi
+
+      - name: Start API container and verify /api/health
+        run: |
+          # Start container in background with dummy env vars (no real keys needed for /api/health)
+          docker run -d --name api-ci \
+            -p 8000:8000 \
+            -e ANTHROPIC_API_KEY=dummy \
+            -e OPENAI_API_KEY=dummy \
+            policy-api:ci
+
+          # Wait up to 30 s for the health endpoint to respond
+          for i in $(seq 1 30); do
+            status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/health || true)
+            if [ "$status" = "200" ]; then
+              echo "PASS: /api/health returned 200 after ${i}s"
+              docker stop api-ci
+              exit 0
+            fi
+            echo "  attempt $i: status=$status — waiting..."
+            sleep 1
+          done
+
+          echo "FAIL: /api/health did not return 200 within 30 s"
+          docker logs api-ci
+          docker stop api-ci
+          exit 1

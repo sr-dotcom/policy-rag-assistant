@@ -15,7 +15,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -178,7 +178,7 @@ def main():
     from src.answer_pipeline import run_pipeline  # noqa: E402
 
     total = len(tests)
-    print(f"M5 Streamlit Batch Test Runner")
+    print("M5 Streamlit Batch Test Runner")
     print(f"Tests: {total}")
     print("=" * 65)
 
@@ -209,7 +209,7 @@ def main():
             "passed": passed,
             "reason": reason,
             "latency_s": latency,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     # ------------------------------------------------------------------

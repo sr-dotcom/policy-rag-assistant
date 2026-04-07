@@ -16,7 +16,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import fitz  # PyMuPDF — for generating test PDFs at runtime
@@ -284,8 +284,8 @@ def main():
     if args.limit > 0:
         tests = tests[: args.limit]
 
-    from src.answer_pipeline import run_pipeline, GREETING_RESPONSE
-    from src.pdf_utils import extract_text_by_page, chunk_pdf_pages, build_upload_collection
+    from src.answer_pipeline import GREETING_RESPONSE, run_pipeline
+    from src.pdf_utils import build_upload_collection, chunk_pdf_pages, extract_text_by_page
 
     # Generate synthetic PDF fixtures
     uncc_pdf_bytes = generate_uncc_pdf()
@@ -366,7 +366,7 @@ def main():
             "passed": passed,
             "reason": reason,
             "latency_s": latency,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     # Write CSV

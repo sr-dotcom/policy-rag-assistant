@@ -16,7 +16,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -212,7 +212,7 @@ def main():
                 "citations_count": count_citations_pipeline(res),
                 "history_len": len(conversation_history),
                 "latency_s": latency,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             })
 
     # ------------------------------------------------------------------

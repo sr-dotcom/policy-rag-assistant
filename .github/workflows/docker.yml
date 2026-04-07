@@ -1,0 +1,51 @@
+name: "Docker Build Validation"
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "Dockerfile"
+      - "requirements.txt"
+      - "requirements.lock"
+      - ".dockerignore"
+
+jobs:
+  docker-build:
+    name: "Docker Build + Security Checks"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t policy-assistant:ci .
+
+      - name: Verify .env NOT baked into image
+        run: |
+          result=$(docker run --rm policy-assistant:ci ls /app/.env 2>&1 || true)
+          if echo "$result" | grep -q "No such file"; then
+            echo "PASS: .env correctly excluded from image"
+          else
+            echo "FAIL: .env found in image — check .dockerignore"
+            exit 1
+          fi
+
+      - name: Verify .venv NOT in image
+        run: |
+          result=$(docker run --rm policy-assistant:ci ls /app/.venv 2>&1 || true)
+          if echo "$result" | grep -q "No such file"; then
+            echo "PASS: .venv correctly excluded (saves ~1.5GB build context)"
+          else
+            echo "FAIL: .venv found in image — add to .dockerignore"
+            exit 1
+          fi
+
+      - name: Verify app runs as non-root user
+        run: |
+          user=$(docker run --rm policy-assistant:ci whoami)
+          if [ "$user" = "appuser" ]; then
+            echo "PASS: running as appuser (uid 1000, non-root)"
+          else
+            echo "FAIL: running as '$user', expected appuser"
+            exit 1
+          fi

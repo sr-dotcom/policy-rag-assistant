@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "feature/**"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  # ── Unit Tests (no API keys required, ~2 minutes) ─────────────────────────
+  unit-tests:
+    name: "Unit Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m pytest tests/ -v --tb=short --no-header
+
+  # ── Lint — ruff ────────────────────────────────────────────────────────────
+  lint:
+    name: "Lint (ruff)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Install ruff
+        run: pip install "ruff>=0.9.0,<1.0.0"
+
+      - name: Run ruff
+        run: ruff check src/ app.py eval/ tests/ --output-format concise
+
+  # ── Security Scan — bandit ─────────────────────────────────────────────────
+  security:
+    name: "Security Scan (bandit)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+
+      - name: Install bandit
+        run: pip install "bandit>=1.8.0,<2.0.0"
+
+      - name: Run bandit
+        # -ll = medium and high severity only; src/ and app.py only
+        # eval/ scripts use intentional broad patterns that would produce noise
+        run: bandit -r src/ app.py -ll -q

@@ -10,7 +10,6 @@ import pytest
 
 from src.exceptions import EmbeddingError
 
-
 # ---------------------------------------------------------------------------
 # Helpers — reusable mock factories
 # ---------------------------------------------------------------------------

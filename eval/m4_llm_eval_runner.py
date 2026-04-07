@@ -19,7 +19,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -274,7 +274,7 @@ def main():
     print("-" * 60)
 
     results = []
-    for i, test in enumerate(tests, 1):
+    for _i, test in enumerate(tests, 1):
         test_id = test["id"]
         context = test.get("context", "")
         question = test.get("question", "")
@@ -315,7 +315,7 @@ def main():
                 "exact_not_found_used": exact_nf,
                 "refusal_correct": ref,
                 "latency_s": latency,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "output_text": output_text,
             }
             results.append(row)

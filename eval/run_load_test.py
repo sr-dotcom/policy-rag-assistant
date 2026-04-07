@@ -7,11 +7,11 @@ Usage:
 """
 
 import json
+import statistics
 import sys
 import time
-import statistics
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -19,9 +19,11 @@ REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from dotenv import load_dotenv
+
 load_dotenv()
 
 import chromadb
+
 from src.answer_pipeline import run_pipeline
 from src.constants import CHROMA_PERSIST_DIR, COLLECTION_NAME
 
@@ -116,7 +118,7 @@ def run_concurrency_level(n_users: int, collection) -> dict:
             "latency_p95_s": round(sorted_lat[min(p95_idx, len(sorted_lat)-1)], 3),
         })
 
-    print(f"\n  Summary:")
+    print("\n  Summary:")
     print(f"    Total time:   {summary['total_time_s']}s")
     print(f"    Throughput:   {summary['throughput_qps']} req/s")
     print(f"    Mean latency: {summary.get('latency_mean_s', 'N/A')}s")
@@ -138,7 +140,7 @@ def main():
 
     # Final comparison table
     print(f"\n{'='*60}")
-    print(f"  LOAD TEST SUMMARY")
+    print("  LOAD TEST SUMMARY")
     print(f"{'='*60}")
     print(f"  {'Users':>5} | {'Time':>7} | {'Mean':>7} | {'P95':>7} | {'QPS':>6} | {'Errors':>6}")
     print(f"  {'-'*5} | {'-'*7} | {'-'*7} | {'-'*7} | {'-'*6} | {'-'*6}")
@@ -148,14 +150,14 @@ def main():
 
     # Save report
     report = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "test_questions": len(TEST_QUESTIONS),
         "concurrency_levels": CONCURRENCY_LEVELS,
         "levels": all_results,
     }
     with open(SCRIPT_DIR / "load_test_report.json", "w") as f:
         json.dump(report, f, indent=2)
-    print(f"\nReport saved to eval/load_test_report.json")
+    print("\nReport saved to eval/load_test_report.json")
 
 
 if __name__ == "__main__":

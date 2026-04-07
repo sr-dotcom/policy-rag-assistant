@@ -1,19 +1,15 @@
 """Tests for pipeline_helpers.py — shared helper functions."""
 
-from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from src.pipeline_helpers import (
-    check_scope_gate,
-    parse_tool_response,
-    handle_clarification_tool,
     build_answer_messages,
-    retrieve_chunks_for_query,
+    check_scope_gate,
     group_chunks_by_source,
+    handle_clarification_tool,
+    parse_tool_response,
+    retrieve_chunks_for_query,
 )
-
 
 # ---------------------------------------------------------------------------
 # check_scope_gate

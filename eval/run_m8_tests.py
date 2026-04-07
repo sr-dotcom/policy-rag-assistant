@@ -14,7 +14,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import fitz  # PyMuPDF — for generating test PDF at runtime
@@ -244,7 +244,12 @@ def main():
         tests = tests[: args.limit]
 
     from src.answer_pipeline import run_pipeline
-    from src.pdf_utils import extract_text_by_page, chunk_pdf_pages, build_upload_collection, validate_uncc_upload
+    from src.pdf_utils import (
+        build_upload_collection,
+        chunk_pdf_pages,
+        extract_text_by_page,
+        validate_uncc_upload,
+    )
 
     # Generate UNC Charlotte test PDF (accepted)
     uncc_pdf_bytes = generate_uncc_pdf()
@@ -293,7 +298,7 @@ def main():
                 "mode": test_mode, "question": question, "answer": reason if not accepted else "",
                 "citations_count": 0, "has_upload_cite": False, "passed": passed,
                 "reason": eval_reason, "latency_s": latency,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             })
             continue
 
@@ -313,7 +318,7 @@ def main():
                 "mode": test_mode, "question": question, "answer": "",
                 "citations_count": 0, "has_upload_cite": False, "passed": passed,
                 "reason": eval_reason, "latency_s": latency,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             })
             continue
 
@@ -355,7 +360,7 @@ def main():
             "passed": passed,
             "reason": reason,
             "latency_s": latency,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     # Write CSV

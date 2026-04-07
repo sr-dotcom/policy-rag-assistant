@@ -123,7 +123,7 @@ def retrieve_policy_chunks(
     metadatas = results.get("metadatas", [[]])[0]
     distances = results.get("distances", [[]])[0]
 
-    for idx, (text, meta) in enumerate(zip(documents, metadatas)):
+    for idx, (text, meta) in enumerate(zip(documents, metadatas, strict=False)):
         chunk = {
             "text": text,
             "source_id": meta.get("source_id", ""),                    # used for citation source tracking

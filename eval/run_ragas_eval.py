@@ -13,7 +13,7 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -138,12 +138,12 @@ def main():
     print("\n" + "=" * 65)
     print("Running RAGAS evaluation...")
 
-    from ragas import evaluate  # noqa: E402
-    from ragas.dataset_schema import SingleTurnSample, EvaluationDataset  # noqa: E402
-    from ragas.metrics._faithfulness import Faithfulness  # noqa: E402
-    from ragas.metrics._context_precision import LLMContextPrecisionWithoutReference  # noqa: E402
-    from ragas.llms import LangchainLLMWrapper  # noqa: E402
     from langchain_anthropic import ChatAnthropic  # noqa: E402
+    from ragas import evaluate  # noqa: E402
+    from ragas.dataset_schema import EvaluationDataset, SingleTurnSample  # noqa: E402
+    from ragas.llms import LangchainLLMWrapper  # noqa: E402
+    from ragas.metrics._context_precision import LLMContextPrecisionWithoutReference  # noqa: E402
+    from ragas.metrics._faithfulness import Faithfulness  # noqa: E402
 
     evaluator_llm = LangchainLLMWrapper(
         ChatAnthropic(model="claude-sonnet-4-20250514", max_tokens=8192)
@@ -188,7 +188,7 @@ def main():
     # Save to JSON
     # ------------------------------------------------------------------
     output = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "cases_evaluated": total,
         "scores": scores,
         "per_case": [

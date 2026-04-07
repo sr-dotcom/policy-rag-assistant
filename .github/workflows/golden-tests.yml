@@ -1,0 +1,86 @@
+name: "Golden Tests (M5)"
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "src/**"
+      - "prompts/**"
+      - "data/source_registry.csv"
+
+jobs:
+  golden-tests:
+    name: "M5 Golden Test Suite (24 cases)"
+    runs-on: ubuntu-latest
+
+    # Skip on forks — they don't have access to org secrets.
+    # The job still shows as "skipped" (not failed) for external PRs.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Cache the Chroma index keyed on corpus content.
+      # Cache hit: skip ingest (~3 min saved). Cache miss: build and save.
+      - name: Cache Chroma index
+        uses: actions/cache@v4
+        with:
+          path: index/chroma/
+          key: chroma-index-${{ hashFiles('data/source_registry.csv', 'data/sources/**') }}
+          restore-keys: chroma-index-
+
+      - name: Build Chroma index if missing
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ ! -f "index/chroma/chroma.sqlite3" ]; then
+            echo "Cache miss — building Chroma index..."
+            python -m src.ingest
+          else
+            echo "Cache hit — skipping ingest"
+          fi
+
+      - name: Run M5 golden test suite
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python eval/run_m5_streamlit_tests.py
+
+      - name: Assert all 24 tests pass
+        run: |
+          python -c "
+          import json, sys
+          try:
+              r = json.load(open('eval/m5_streamlit_test_report.json'))
+          except FileNotFoundError:
+              print('ERROR: test report not found')
+              sys.exit(1)
+          total = len(r)
+          if total != 24:
+              print(f'ERROR: expected 24 results, got {total} — was --limit used?')
+              sys.exit(1)
+          fails = [x for x in r if not x['passed']]
+          if fails:
+              print(f'FAILED ({len(fails)}/24):')
+              for f in fails:
+                  print(f'  {f[\"id\"]}: {f[\"reason\"]}')
+              sys.exit(1)
+          print(f'PASSED: {total}/24')
+          "
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m5-golden-report-${{ github.run_id }}
+          path: eval/m5_streamlit_test_report.json
+          retention-days: 30

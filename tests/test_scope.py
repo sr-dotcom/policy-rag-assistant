@@ -1,7 +1,9 @@
 """Tests for classify_query_scope — deterministic keyword/regex, no API calls."""
 
-import pytest
 from unittest.mock import patch
+
+import pytest
+
 from src.answer_pipeline import classify_query_scope
 
 

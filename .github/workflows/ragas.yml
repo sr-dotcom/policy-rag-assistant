@@ -1,0 +1,68 @@
+name: "RAGAS Quality Gate (Weekly)"
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC — runs against main after the week's merges
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    # Manual trigger for prompt or corpus changes that warrant immediate re-eval
+
+jobs:
+  ragas-eval:
+    name: "RAGAS Faithfulness ≥ 0.65"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache Chroma index
+        uses: actions/cache@v4
+        with:
+          path: index/chroma/
+          key: chroma-index-${{ hashFiles('data/source_registry.csv', 'data/sources/**') }}
+          restore-keys: chroma-index-
+
+      - name: Build Chroma index if missing
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          [ -f "index/chroma/chroma.sqlite3" ] && echo "Cache hit" || python -m src.ingest
+
+      - name: Run RAGAS evaluation
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python eval/run_ragas_eval.py
+
+      - name: Assert faithfulness threshold
+        run: |
+          python -c "
+          import json, sys
+          r = json.load(open('eval/ragas_results.json'))
+          scores = r.get('scores', {})
+          faith = scores.get('faithfulness', 0)
+          cp = scores.get('llm_context_precision_without_reference', scores.get('context_precision', 0))
+          print(f'Faithfulness:      {faith:.4f}  (threshold: >= 0.65)')
+          print(f'Context Precision: {cp:.4f}')
+          if faith < 0.65:
+              print('FAIL: faithfulness dropped below 0.65 threshold')
+              sys.exit(1)
+          print('PASS')
+          "
+
+      - name: Upload RAGAS results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ragas-results-${{ github.run_id }}
+          path: eval/ragas_results.json
+          retention-days: 90

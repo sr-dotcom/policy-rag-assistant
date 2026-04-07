@@ -1,13 +1,13 @@
 """Tests for BoundedEmbeddingCache, generate_follow_up_suggestions, and _retrieve_upload_chunks."""
 
-import pytest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from src.bounded_cache import BoundedEmbeddingCache
-from src.answer_pipeline import generate_follow_up_suggestions, _retrieve_upload_chunks
-from src.constants import UPLOAD_DISTANCE_THRESHOLD, MAX_SUGGESTION_CHARS
+import pytest
 
+from src.answer_pipeline import _retrieve_upload_chunks, generate_follow_up_suggestions
+from src.bounded_cache import BoundedEmbeddingCache
+from src.constants import MAX_SUGGESTION_CHARS, UPLOAD_DISTANCE_THRESHOLD
 
 # ---------------------------------------------------------------------------
 # BoundedEmbeddingCache tests
@@ -173,6 +173,7 @@ class TestExceptionHierarchy:
 # ---------------------------------------------------------------------------
 
 import openai
+
 from src.exceptions import EmbeddingError
 
 

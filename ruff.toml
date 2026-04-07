@@ -1,0 +1,18 @@
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = [
+    "E501",  # line length — 100 char limit set above
+    "B008",  # function calls in default arguments (false positive for st.* calls)
+    "UP007", # X | Y union syntax — keep for older type checker compat
+]
+
+[lint.per-file-ignores]
+# eval scripts manipulate sys.path before imports — intentional pattern
+"eval/*.py" = ["E402"]
+# test fixtures use late imports for isolation after sys.path setup
+"tests/*.py" = ["E402"]
+# app.py calls load_dotenv() before src imports — necessary ordering
+"app.py" = ["E402"]

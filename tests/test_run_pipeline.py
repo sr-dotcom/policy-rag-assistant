@@ -4,17 +4,14 @@ Every Anthropic and OpenAI API call is mocked — no live network calls.
 """
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch, call
-
-import pytest
+from unittest.mock import MagicMock, patch
 
 from src.answer_pipeline import (
-    run_pipeline,
     _context_scope_check,
     _load_system_prompt,
+    run_pipeline,
 )
 from src.constants import HISTORY_ANSWER_GENERATION
-
 
 # ---------------------------------------------------------------------------
 # Helpers — reusable mock factories
@@ -352,8 +349,8 @@ def test_context_scope_check_returns_false_on_no(mock_get_client):
 @patch("src.answer_pipeline.get_anthropic_client")
 def test_context_scope_check_api_failure_returns_true(mock_get_client):
     """When the scope-check API call fails, _context_scope_check fails open (True)."""
-    import httpx
     import anthropic
+    import httpx
 
     mock_client = MagicMock()
     mock_client.messages.create.side_effect = anthropic.APIError(

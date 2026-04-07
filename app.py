@@ -18,14 +18,15 @@ st.set_page_config(
 load_dotenv()
 
 from src.logging_config import configure_logging  # noqa: E402
+
 configure_logging(level=os.getenv("LOG_LEVEL", "INFO"))
 
 # Third-party imports that must follow load_dotenv() so env vars are available
 import chromadb  # noqa: E402
 from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 
-from src.answer_pipeline import run_pipeline, NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
 from src.agent import PolicyAgent  # noqa: E402
+from src.answer_pipeline import NOT_FOUND, NOT_FOUND_UPLOAD, run_pipeline  # noqa: E402
 from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
 from src.constants import (  # noqa: E402
     CHROMA_PERSIST_DIR,
@@ -38,9 +39,9 @@ from src.constants import (  # noqa: E402
 )
 from src.exceptions import APIAuthenticationError, APIServiceError  # noqa: E402
 from src.pdf_utils import (  # noqa: E402
-    extract_text_by_page,
-    chunk_pdf_pages,
     build_upload_collection,
+    chunk_pdf_pages,
+    extract_text_by_page,
     validate_uncc_upload,
 )
 

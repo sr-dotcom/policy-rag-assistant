@@ -1,6 +1,6 @@
 """Tests for error handling — verify custom exceptions are raised on API failures."""
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 import anthropic
 import pytest

@@ -13,6 +13,7 @@ import anthropic
 
 from src.clients import get_anthropic_client
 from src.constants import (
+    BOOSTED_TOP_K,
     DISTANCE_SENTINEL,
     EMBEDDING_MODEL,
     FALLBACK_TOP_K,
@@ -23,7 +24,6 @@ from src.constants import (
     NOT_FOUND_RESPONSE,
     NOT_FOUND_UPLOAD_RESPONSE,
     REFINEMENT_MAX_TOKENS,
-    BOOSTED_TOP_K,
     SOURCE_TITLE_BOOST,
     SOURCE_TITLE_STOP_WORDS,
     TOOL_SELECTION_MAX_TOKENS,

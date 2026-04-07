@@ -1,8 +1,9 @@
 """Shared test fixtures — all API clients are mocked, no live calls."""
 
-import pytest
-from unittest.mock import MagicMock
 from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
 
 
 @pytest.fixture

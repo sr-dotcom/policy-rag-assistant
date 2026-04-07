@@ -13,7 +13,7 @@ import csv
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -116,7 +116,7 @@ def main():
                 "recall": round(recall, 4),
                 "top_k": top_k,
                 "latency_s": latency,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             }
         )
 

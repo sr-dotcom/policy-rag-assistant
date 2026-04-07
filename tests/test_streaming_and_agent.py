@@ -187,36 +187,54 @@ def test_streaming_error_fallback(
 
 
 # ---------------------------------------------------------------------------
-# 4. PolicyAgent.run()
+# 4. PolicyAgent.run() — Assess-Decide-Act loop
 # ---------------------------------------------------------------------------
 
-@patch("src.agent.run_pipeline")
-def test_policy_agent_run(_run_pipeline):
-    """PolicyAgent.run() delegates to run_pipeline and returns its result."""
+@patch("src.agent.check_scope_gate", return_value=None)
+@patch("src.agent.make_tool_selection_call")
+@patch("src.agent.parse_tool_response")
+@patch("src.agent.retrieve_chunks_for_query")
+@patch("src.agent._generate_answer", return_value="Test answer from policy.")
+@patch("src.agent.generate_follow_up_suggestions", return_value=[])
+def test_policy_agent_run(
+    _sugg, _gen, _retrieve, _parse, _tool_sel, _scope
+):
+    """PolicyAgent.run() runs the Assess-Decide-Act loop and returns a valid dict."""
     from src.agent import PolicyAgent
+    from types import SimpleNamespace
 
-    expected = {
-        "answer": "Test answer",
-        "citations": [],
-        "tool_calls": [],
-        "redirect": None,
-        "response_type": "answer",
+    # High-confidence chunks (best distance < 0.85)
+    chunks = [
+        {
+            "text": "Test policy text.",
+            "source_title": "Academic Policy",
+            "source_id": "ap",
+            "source_type": "official",
+            "official_url": "https://provost.charlotte.edu/test",
+            "section": "Section 1",
+            "page_or_anchor": "1",
+            "distance": 0.45,
+        }
+    ]
+    meta = {
+        "retrieval_query": "test", "chunk_count": 1,
+        "chunk_distances": [0.45], "sources_used": ["Academic Policy"],
+        "model": "claude-sonnet-4-20250514", "embedding_model": "text-embedding-3-small",
     }
-    _run_pipeline.return_value = expected
+    block = SimpleNamespace(
+        type="tool_use", name="retrieve_policy_chunks",
+        id="t1", input={"query": "test question", "top_k": 4},
+    )
+    _tool_sel.return_value = MagicMock()
+    _parse.return_value = (block, {"name": block.name, "input": block.input, "id": block.id})
+    _retrieve.return_value = (chunks, meta, "")
 
     agent = PolicyAgent()
     result = agent.run("test question")
 
-    _run_pipeline.assert_called_once_with(
-        "test question",
-        collection=None,
-        embedding_cache=None,
-        upload_collection=None,
-        upload_filename="",
-        mode="official",
-        conversation_history=None,
-    )
-    assert result == expected
+    assert result["response_type"] == "answer"
+    assert result["answer"] == "Test answer from policy."
+    assert result["confidence"] == "high"
 
 
 # ---------------------------------------------------------------------------
@@ -317,11 +335,14 @@ def test_streaming_scope_gate_input_invalid():
 # PolicyAgent logging and error boundary tests
 # ---------------------------------------------------------------------------
 
-@patch("src.agent.run_pipeline")
-def test_policy_agent_run_logs(mock_rp):
-    """Verify PolicyAgent.run() logs the question before delegating."""
+@patch("src.agent.check_scope_gate")
+def test_policy_agent_run_logs(mock_scope):
+    """Verify PolicyAgent.run() logs the question (scope gate short-circuit path)."""
     from src.agent import PolicyAgent
-    mock_rp.return_value = {"answer": "test", "response_type": "answer", "citations": []}
+    mock_scope.return_value = {
+        "answer": "Hello!", "citations": [], "tool_calls": [],
+        "redirect": None, "response_type": "greeting",
+    }
     agent = PolicyAgent()
     with patch("src.agent.logger") as mock_logger:
         agent.run("What is GPA?")
@@ -330,11 +351,11 @@ def test_policy_agent_run_logs(mock_rp):
         assert "PolicyAgent.run" in log_msg
 
 
-@patch("src.agent.run_pipeline")
-def test_policy_agent_run_reraises(mock_rp):
+@patch("src.agent.check_scope_gate")
+def test_policy_agent_run_reraises(mock_scope):
     """Verify PolicyAgent.run() re-raises exceptions after logging them."""
     from src.agent import PolicyAgent
-    mock_rp.side_effect = ValueError("boom")
+    mock_scope.side_effect = ValueError("boom")
     agent = PolicyAgent()
     with patch("src.agent.logger") as mock_logger:
         with pytest.raises(ValueError, match="boom"):

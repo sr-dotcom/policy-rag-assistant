@@ -7,6 +7,7 @@ handles one stage of the pipeline and is testable in isolation.
 
 import hashlib
 import logging
+import math
 import re
 from typing import Any
 
@@ -43,6 +44,17 @@ _EMBEDDING_MODEL = EMBEDDING_MODEL
 
 NOT_FOUND = NOT_FOUND_RESPONSE
 NOT_FOUND_UPLOAD = NOT_FOUND_UPLOAD_RESPONSE
+
+# JSON does not support Infinity — clamp sentinel distances to a large finite value.
+_DISTANCE_JSON_MAX: float = 9999.0
+
+
+def _safe_distance(d: float) -> float:
+    """Return d clamped to _DISTANCE_JSON_MAX when infinite or NaN."""
+    if math.isinf(d) or math.isnan(d):
+        return _DISTANCE_JSON_MAX
+    return d
+
 
 _UPLOAD_ONLY_PROMPT_ADDENDUM: str = (
     "\n\nYou are answering from a user-uploaded UNC Charlotte PDF only. "
@@ -277,7 +289,7 @@ def retrieve_chunks_for_query(
         retrieval_meta = {
             "retrieval_query": retrieval_query,
             "chunk_count": len(upload_chunks),
-            "chunk_distances": [round(uc.get("distance", 0.0), 4) for uc in upload_chunks],
+            "chunk_distances": [round(_safe_distance(uc.get("distance", 0.0)), 4) for uc in upload_chunks],
             "sources_used": [upload_filename] if upload_chunks else [],
             "model": _GENERATION_MODEL,
             "embedding_model": _EMBEDDING_MODEL,
@@ -346,7 +358,7 @@ def retrieve_chunks_for_query(
         retrieval_meta = {
             "retrieval_query": retrieval_query,
             "chunk_count": len(chunks),
-            "chunk_distances": [round(c.get("distance", 0.0), 4) for c in chunks],
+            "chunk_distances": [round(_safe_distance(c.get("distance", 0.0)), 4) for c in chunks],
             "sources_used": list(dict.fromkeys(c.get("source_title", "") for c in chunks)),
             "model": _GENERATION_MODEL,
             "embedding_model": _EMBEDDING_MODEL,
@@ -395,7 +407,7 @@ def retrieve_chunks_for_query(
                 retrieval_meta["retrieval_query"] = refined_query
                 retrieval_meta["chunk_count"] = len(chunks)
                 retrieval_meta["chunk_distances"] = [
-                    round(c.get("distance", 0.0), 4) for c in chunks
+                    round(_safe_distance(c.get("distance", 0.0)), 4) for c in chunks
                 ]
                 retrieval_meta["sources_used"] = list(
                     dict.fromkeys(c.get("source_title", "") for c in chunks)

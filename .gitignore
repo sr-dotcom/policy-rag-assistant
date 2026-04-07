@@ -10,47 +10,35 @@ venv/
 # Environment
 .env
 *.env.*
-
 # IDE
 .vscode/
 .idea/
 .claude/
 .codegraph/
-
 # OS
 .DS_Store
 Thumbs.db
-
 # Build artifacts
 .planning/
 .playwright-mcp/
-
 # Project local files
 CLAUDE.md
 UPGRADE_PROMPT*.md
 QA_TEST_PROMPT.md
-
 # Chroma index — committed for deployment; rebuild with: python -m src.ingest
-
 # Generated chunk metadata (rebuilt at ingest time)
 data/chunks_metadata_build.json
-
 # BM25 text cache (rebuilt at ingest time, not committed)
 data/chunks_text_cache.json
-
 # M4 eval outputs (generated at runtime, not committed)
 eval/m4_raw_outputs.csv
 eval/m4_raw_outputs.json
-
 # RAGAS eval outputs (generated at runtime)
 eval/ragas_results.json
-
 # Logs
 *.log
 logs/
-
 # Note: eval/m5_streamlit_test_report.* are tracked intentionally (regression baselines)
-
 # ── GSD baseline (auto-generated) ──
 .gsd
 .gsd-id
@@ -69,3 +57,6 @@ vendor/
 coverage/
 .cache/
 tmp/
+.agents/
+.bg-shell/
+skills-lock.json

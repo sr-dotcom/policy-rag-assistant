@@ -101,11 +101,32 @@ class FeedbackRequest(BaseModel):
 
 
 class CitationItem(BaseModel):
-    """A single citation produced by the answer pipeline."""
+    """A single citation produced by the answer pipeline.
+
+    All fields are present for both the sync /api/query endpoint and the SSE
+    streaming /api/query/stream endpoint so both surfaces return identical
+    citation shapes.
+    """
 
     source_title: str = Field(..., description="Policy document title.")
     section: str = Field(..., description="Section or heading within the document.")
     page_or_anchor: str = Field(..., description="Page number or anchor reference.")
+    official_url: str = Field(
+        default="",
+        description="URL to the official policy page (empty for user-upload citations).",
+    )
+    source_text: str = Field(
+        default="",
+        description="Short excerpt from the retrieved chunk (up to ~300 chars).",
+    )
+    source_type: str = Field(
+        default="official",
+        description="Source classification: 'official' or 'user_upload'.",
+    )
+    citation: str = Field(
+        default="",
+        description="Formatted citation string: 'Source Title — Section — Anchor'.",
+    )
 
 
 class RetrievalMeta(BaseModel):

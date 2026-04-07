@@ -53,7 +53,9 @@ node_modules/
 dist/
 build/
 target/
-vendor/
+# vendor/ at root (Node modules etc) — but NOT frontend/vendor/ which holds bundled JS
+/vendor/
+node_modules/
 coverage/
 .cache/
 tmp/

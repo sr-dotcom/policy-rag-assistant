@@ -33,7 +33,7 @@ import chromadb  # noqa: E402
 from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 
 from src.agent import PolicyAgent  # noqa: E402
-from src.answer_pipeline import NOT_FOUND, NOT_FOUND_UPLOAD, run_pipeline  # noqa: E402
+from src.answer_pipeline import NOT_FOUND, NOT_FOUND_UPLOAD  # noqa: E402
 from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
 from src.constants import (  # noqa: E402
     CHROMA_PERSIST_DIR,
@@ -524,10 +524,11 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                 suggestions = _done_data.get("suggestions", [])
                 answer = _done_data.get("full_answer", full_answer or "")
 
-                # Fallback: if streaming produced empty visible output, try non-streaming
+                # Fallback: if streaming produced empty visible output, use the agent's
+                # synchronous run() path so the Assess-Decide-Act loop is exercised.
                 if not full_answer or not full_answer.strip():
                     try:
-                        _fb = run_pipeline(
+                        _fb = _get_agent().run(
                             question,
                             collection=_load_chroma_collection(),
                             embedding_cache=st.session_state["embedding_cache"],

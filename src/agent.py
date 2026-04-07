@@ -12,7 +12,6 @@ retrieval-quality reasoning lives here.
 """
 
 import logging
-import time
 from collections.abc import Generator
 from typing import Any
 
@@ -40,6 +39,7 @@ from src.constants import (
 )
 from src.logging_utils import get_elapsed_ms, log_api_usage, new_request_id
 from src.pipeline_helpers import (
+    _build_refinement_prompt,
     build_answer_messages,
     check_scope_gate,
     make_tool_selection_call,
@@ -119,30 +119,6 @@ def _assess_retrieval(
     return label
 
 
-def _build_context_aware_refinement_prompt(
-    original_query: str,
-    chunks: list[dict],
-) -> str:
-    """Build a context-aware query refinement prompt.
-
-    Includes the top chunk's section/source and actual distance so the model
-    can diagnose the vocabulary gap rather than blindly paraphrasing.
-    """
-    best_chunk = min(chunks, key=lambda c: c.get("distance", float("inf")))
-    best_dist = best_chunk.get("distance", float("inf"))
-    section = best_chunk.get("section", "(unknown section)")
-    source = best_chunk.get("source_title", "(unknown source)")
-
-    return (
-        f"The search query '{original_query}' retrieved content about "
-        f"'{section}' from '{source}' with a distance of {best_dist:.3f}. "
-        f"This suggests a vocabulary mismatch between the query and the "
-        f"UNC Charlotte policy document terminology. "
-        f"Rewrite the query using precise terminology that would appear in "
-        f"official UNC Charlotte academic policy documents. "
-        f"Return only the rewritten query, no explanation."
-    )
-
 
 def _generate_answer(
     question: str,
@@ -209,7 +185,6 @@ class PolicyAgent:
         conversation_history: list[dict] | None = None,
     ) -> dict:
         """Run the Assess-Decide-Act loop and return a response dict."""
-        _t0 = time.perf_counter()
         _rid = new_request_id()
         logger.info(
             "PolicyAgent.run | rid=%s question=%s mode=%s",
@@ -293,12 +268,14 @@ class PolicyAgent:
             # ── Step 5: DECIDE and ACT ────────────────────────────────────
             if confidence == "low":
                 # Context-aware refinement: tell the model WHAT was retrieved and HOW weak
-                refinement_prompt = _build_context_aware_refinement_prompt(
-                    retrieval_query, chunks,
+                # Uses _build_refinement_prompt from pipeline_helpers (single implementation)
+                best_dist_for_log = _best_real_distance(chunks)
+                refinement_prompt = _build_refinement_prompt(
+                    retrieval_query, chunks, best_dist_for_log,
                 )
                 logger.info(
                     "Agent | rid=%s action=refine dist=%.3f prompt_len=%d",
-                    _rid, _best_real_distance(chunks), len(refinement_prompt),
+                    _rid, best_dist_for_log, len(refinement_prompt),
                 )
                 client = get_anthropic_client()
                 refinement_resp = client.messages.create(

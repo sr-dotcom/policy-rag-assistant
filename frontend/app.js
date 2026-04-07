@@ -192,7 +192,7 @@ function createAssistantBubble() {
     renderTimer = setTimeout(() => {
       renderTimer = null;
       if (answerContentEl && rawTokens) {
-        answerContentEl.innerHTML = marked.parse(rawTokens);
+        answerContentEl.innerHTML = DOMPurify.sanitize(marked.parse(rawTokens));
         scrollToBottom();
       }
     }, 200);
@@ -213,7 +213,7 @@ function createAssistantBubble() {
     const content = fullText || rawTokens;
     if (answerContentEl) {
       answerContentEl.classList.remove('streaming-cursor');
-      answerContentEl.innerHTML = content ? marked.parse(content) : '';
+      answerContentEl.innerHTML = content ? DOMPurify.sanitize(marked.parse(content)) : '';
     }
     scrollToBottom();
   }
@@ -438,11 +438,17 @@ async function streamQuestion(question) {
     upload_session_id: state.mode === 'upload' ? state.uploadSessionId : undefined,
   };
 
+  // Abort the SSE stream after 60 s of no terminal event — prevents zombie connections
+  // when the server stops responding mid-stream without closing the connection.
+  const _ssAbortController = new AbortController();
+  const _ssAbortTimer = setTimeout(() => _ssAbortController.abort(), 60_000);
+
   try {
     const resp = await fetch('/api/query/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: _ssAbortController.signal,
     });
 
     if (!resp.ok) {
@@ -512,9 +518,15 @@ async function streamQuestion(question) {
     }
 
   } catch (err) {
-    console.error('[ssa] stream error:', err);
-    bubble.showError('error', 'Something went wrong. Please try again.');
+    if (err.name === 'AbortError') {
+      console.warn('[ssa] stream timed out after 60 s');
+      bubble.showError('error', 'Request timed out. Please try again.');
+    } else {
+      console.error('[ssa] stream error:', err);
+      bubble.showError('error', 'Something went wrong. Please try again.');
+    }
   } finally {
+    clearTimeout(_ssAbortTimer);
     state.isStreaming = false;
     syncSendButton();
     scrollToBottom();

@@ -12,9 +12,12 @@ import pytest
 from src.agent import (
     _assess_retrieval,
     _best_real_distance,
-    _build_context_aware_refinement_prompt,
     _count_unique_sources,
 )
+
+# _build_refinement_prompt lives in pipeline_helpers (consolidated); see
+# test_context_aware_refinement.py for its full test suite.
+from src.pipeline_helpers import _build_refinement_prompt as _build_context_aware_refinement_prompt
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -152,27 +155,27 @@ class TestAssessRetrieval:
 class TestBuildContextAwareRefinementPrompt:
     def test_includes_original_query(self):
         chunks = [_chunk(1.2, section="Academic Probation")]
-        prompt = _build_context_aware_refinement_prompt("probation rules", chunks)
+        prompt = _build_context_aware_refinement_prompt("probation rules", chunks, 1.2)
         assert "probation rules" in prompt
 
     def test_includes_section_name(self):
         chunks = [_chunk(1.15, section="Dean's List Requirements")]
-        prompt = _build_context_aware_refinement_prompt("honors list", chunks)
+        prompt = _build_context_aware_refinement_prompt("honors list", chunks, 1.15)
         assert "Dean's List Requirements" in prompt
 
     def test_includes_distance(self):
         chunks = [_chunk(1.18)]
-        prompt = _build_context_aware_refinement_prompt("test", chunks)
+        prompt = _build_context_aware_refinement_prompt("test", chunks, 1.18)
         assert "1.1" in prompt  # distance rounded to 3 decimal places
 
     def test_picks_best_chunk_by_distance(self):
         chunks = [_chunk(1.3, section="Far Section"), _chunk(1.1, section="Near Section")]
-        prompt = _build_context_aware_refinement_prompt("query", chunks)
+        prompt = _build_context_aware_refinement_prompt("query", chunks, 1.1)
         assert "Near Section" in prompt
 
     def test_includes_terminology_instruction(self):
         chunks = [_chunk(1.2)]
-        prompt = _build_context_aware_refinement_prompt("q", chunks)
+        prompt = _build_context_aware_refinement_prompt("q", chunks, 1.2)
         assert "terminology" in prompt.lower() or "UNC Charlotte" in prompt
 
 

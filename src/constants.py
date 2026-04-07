@@ -140,11 +140,12 @@ MAX_SUGGESTION_CHARS: int = 100
 LOG_TRUNCATION_LEN: int = 80
 # max chars of question text included in log messages
 
-CONFIDENCE_HIGH_THRESHOLD: float = 0.75
-# L2 distance at or below this indicates high-confidence retrieval
+CONFIDENCE_HIGH_THRESHOLD: float = 0.85
+# L2 distance below this indicates high-confidence retrieval (hybrid BM25+dense calibrated)
 
-CONFIDENCE_GOOD_THRESHOLD: float = 1.0
-# L2 distance at or below this (above high) indicates good-confidence retrieval
+CONFIDENCE_GOOD_THRESHOLD: float = 1.05
+# L2 distance below this (above high) indicates good-confidence retrieval
+# Matches WEAK_RETRIEVAL_THRESHOLD and the agent Assess-Decide-Act loop boundaries
 
 SOURCE_TEXT_PREVIEW_LEN: int = 500
 # max characters shown in the source text viewer to avoid UI overflow

@@ -67,13 +67,6 @@ def _sse_dumps(obj: Any) -> bytes:
     ``Infinity`` literals emitted by Python's stdlib ``json.dumps``.
     """
 
-    class _FiniteEncoder(json.JSONEncoder):
-        def iterencode(self, o: Any, _one_shot: bool = False):  # type: ignore[override]
-            return super().iterencode(o, _one_shot)
-
-        def default(self, o: Any) -> Any:  # noqa: ANN401
-            return super().default(o)
-
     def _sanitize(val: Any) -> Any:
         if isinstance(val, float) and (math.isinf(val) or math.isnan(val)):
             return 9999.0
@@ -91,6 +84,11 @@ def _sse_dumps(obj: Any) -> bytes:
 # ---------------------------------------------------------------------------
 
 _CORS_ORIGINS_DEFAULT = "http://localhost:3000,http://localhost:8000"
+# PRODUCTION NOTE: Set the CORS_ORIGINS environment variable in .env before deployment.
+# Example for policy.gnsr.dev:
+#   CORS_ORIGINS=https://policy.gnsr.dev,http://localhost:8000
+# The default value (localhost only) will reject cross-origin requests from the
+# production domain, causing all API calls from the deployed frontend to fail.
 _CORS_ORIGINS: list[str] = [
     o.strip()
     for o in os.getenv("CORS_ORIGINS", _CORS_ORIGINS_DEFAULT).split(",")
@@ -272,9 +270,24 @@ def _build_query_response(pipeline_result: dict) -> QueryResponse:
     """
     raw_type = pipeline_result.get("response_type", "not_found")
     response_type = _RESPONSE_TYPE_MAP.get(raw_type, raw_type)
+    # Normalise each citation dict to include all CitationItem fields so the sync
+    # endpoint returns identical citation shapes to the streaming SSE payload.
+    raw_citations = pipeline_result.get("citations", [])
+    citations = [
+        {
+            "source_title": c.get("source_title", ""),
+            "section": c.get("section", ""),
+            "page_or_anchor": c.get("page_or_anchor", ""),
+            "official_url": c.get("official_url", ""),
+            "source_text": c.get("source_text", ""),
+            "source_type": c.get("source_type", "official"),
+            "citation": c.get("citation", ""),
+        }
+        for c in raw_citations
+    ]
     return QueryResponse(
         answer=pipeline_result.get("answer", ""),
-        citations=pipeline_result.get("citations", []),
+        citations=citations,
         response_type=response_type,
         redirect=pipeline_result.get("redirect"),
         retrieval_meta=pipeline_result.get("retrieval_meta"),
@@ -381,7 +394,7 @@ async def upload(
         )
 
     # ---- Extract, chunk, embed (blocking I/O — run in thread pool) ---------
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
 
     def _process() -> tuple[list[dict], list[dict], Any]:
         pages = extract_text_by_page(pdf_bytes)
@@ -567,7 +580,7 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
     # Bridge: synchronous generator → asyncio.Queue
     queue: asyncio.Queue[dict | object] = asyncio.Queue()
     stop_event = threading.Event()
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
 
     def _producer() -> None:
         """Run the synchronous stream generator in a daemon thread.
@@ -675,7 +688,7 @@ async def feedback(body: FeedbackRequest, request: Request) -> JSONResponse:
             with _FEEDBACK_FILE.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(record) + "\n")
 
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     await loop.run_in_executor(None, _write)
 
     logger.info(
@@ -750,7 +763,7 @@ async def analytics() -> JSONResponse:
             "positive_rate": round(positive / total, 4) if total > 0 else None,
         }
 
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     result = await loop.run_in_executor(None, _read)
 
     logger.info(

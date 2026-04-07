@@ -180,7 +180,9 @@
 
   <!-- ── Scripts ──────────────────────────────────────────────── -->
   <!-- marked.js — Markdown → HTML renderer (local CDN copy in vendor/) -->
-  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/marked.min.js?v=s05"></script>
+  <!-- DOMPurify — sanitize marked.parse() output before innerHTML injection -->
+  <script src="vendor/purify.min.js?v=s05"></script>
   <!-- App logic: streaming SSE, message rendering, mode switching, citations -->
   <script src="app.js?v=s05"></script>
 

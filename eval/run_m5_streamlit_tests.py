@@ -4,6 +4,15 @@
 Runs a fixed set of questions through the same pipeline Streamlit uses
 (src.answer_pipeline.run_pipeline) and writes PASS/FAIL reports.
 
+# NOTE: This runner tests run_pipeline() directly via the answer_question()
+# convenience wrapper — it does NOT exercise the PolicyAgent Assess-Decide-Act
+# loop introduced in v3.0.0. The agent loop (confidence assessment, context-aware
+# refinement, graduated partial answers) is tested in:
+#   tests/test_agent_decision_loop.py
+# These golden tests serve as regression checks for the core pipeline behaviour
+# (scope gate, retrieval, citation grounding, NOT_FOUND contract) independent of
+# the agent orchestration layer.
+
 Usage:
     python eval/run_m5_streamlit_tests.py              # full run
     python eval/run_m5_streamlit_tests.py --limit 5    # first 5 tests only

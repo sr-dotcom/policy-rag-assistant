@@ -1,0 +1,253 @@
+# FastAPI Backend — API Reference
+
+**Base URL:** `http://localhost:8000` (dev) · `https://policy.gnsr.dev` (production)
+
+All endpoints accept and return `application/json` unless noted otherwise.
+
+---
+
+## System
+
+### `GET /api/health`
+
+Returns service status, index size, model identifier, and server uptime.
+
+**Response `200 OK`:**
+```json
+{
+  "status": "ok",
+  "index_chunks": 177,
+  "model": "claude-sonnet-4-20250514",
+  "uptime_s": 42.3
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `status` | `"ok" \| "degraded"` | `"degraded"` when Chroma index is absent |
+| `index_chunks` | `int` | Number of chunks in the official policy index |
+| `model` | `str` | Active Anthropic generation model |
+| `uptime_s` | `float` | Seconds since server startup |
+
+---
+
+## Query Endpoints
+
+### `POST /api/query`
+
+Synchronous RAG pipeline — returns the complete answer in one response.
+Exercises the full PolicyAgent Assess-Decide-Act loop including graduated
+confidence and context-aware query refinement.
+
+**Request body:**
+```json
+{
+  "question": "What GPA is required for the Dean's List?",
+  "mode": "official",
+  "conversation_history": [],
+  "upload_session_id": null
+}
+```
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `question` | `str` | ✅ | 1–500 characters |
+| `mode` | `"official" \| "upload"` | — | Default: `"official"` |
+| `conversation_history` | `ConversationTurn[]` | — | Prior turns for multi-turn context |
+| `upload_session_id` | `str \| null` | Required when `mode="upload"` | ID from `POST /api/upload` |
+
+**Response `200 OK`:**
+```json
+{
+  "answer": "For the Dean's List, students need a GPA of at least 3.4...",
+  "citations": [
+    {
+      "source_title": "Academic Distinctions",
+      "section": "DEAN'S LIST",
+      "page_or_anchor": "#dean-s-list",
+      "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+      "source_text": "Full-time students: Must maintain good academic standing...",
+      "source_type": "official",
+      "citation": "Academic Distinctions — DEAN'S LIST — #dean-s-list"
+    }
+  ],
+  "response_type": "answer",
+  "redirect": null,
+  "retrieval_meta": {
+    "retrieval_query": "Dean's List GPA requirement",
+    "chunk_count": 6,
+    "chunk_distances": [0.73, 0.81, 9999.0, 0.84, 9999.0, 9999.0],
+    "sources_used": ["Academic Distinctions"],
+    "model": "claude-sonnet-4-20250514",
+    "embedding_model": "text-embedding-3-small"
+  },
+  "suggestions": [
+    "What GPA qualifies for the Chancellor's List?",
+    "Can part-time students qualify for the Dean's List?"
+  ],
+  "confidence": "high"
+}
+```
+
+`response_type` values:
+
+| Value | Meaning | `citations` | `retrieval_meta` |
+|---|---|---|---|
+| `"answer"` | Policy answer with citations | non-empty | present |
+| `"not_found"` | No relevant corpus content | `[]` | present (if retrieval ran) |
+| `"refusal"` | Out-of-scope topic | `[]` | absent |
+| `"greeting"` | Hello / help intent | `[]` | absent |
+
+`confidence` values (present only for `response_type="answer"`):
+
+| Value | Condition |
+|---|---|
+| `"high"` | Best real L2 distance < 0.85 |
+| `"good"` | Best real L2 distance < 1.05 (hedging addendum applied) |
+| `"low"` | Refinement did not improve retrieval; graduated partial answer returned |
+
+**Error responses:**
+
+| Status | Cause |
+|---|---|
+| `400` | `mode="upload"` without `upload_session_id` |
+| `404` | `upload_session_id` not found or expired |
+| `422` | Request body validation failure (question too long, invalid mode, etc.) |
+| `429` | Rate limit exceeded (30 req/min per IP) |
+| `503` | Anthropic API unavailable or authentication error |
+
+---
+
+### `POST /api/query/stream`
+
+SSE streaming variant. Sends Server-Sent Events as the answer generates.
+Uses `run_pipeline_streaming()` directly (optimised for first-token latency).
+
+**Request body:** Same as `POST /api/query`.
+
+**Response:** `Content-Type: text/event-stream`
+
+SSE event sequence for a policy answer:
+
+```
+data: {"type": "meta", "citations": [...], "retrieval_meta": {...}, "tool_calls": [...], "response_type": "answer", "redirect": null}
+
+data: {"type": "token", "text": "For the Dean"}
+
+data: {"type": "token", "text": "'s List, students need"}
+
+...
+
+data: {"type": "done", "full_answer": "...", "response_type": "answer", "citations": [...], "suggestions": [...]}
+```
+
+SSE event types:
+
+| Type | Payload fields | Meaning |
+|---|---|---|
+| `meta` | `citations`, `retrieval_meta`, `tool_calls`, `response_type`, `redirect` | First event; citations ready |
+| `token` | `text: str` | One streaming text delta |
+| `done` | `full_answer`, `response_type`, `citations`, `suggestions` | Stream complete |
+| `complete` | Same as `done` + all `meta` fields | Early-exit (scope gate / not_found) |
+| `heartbeat` | `type: "heartbeat"` | Keepalive every 15 s; ignore |
+
+**Note on `chunk_distances`:** BM25-only chunks carry a sentinel distance of `9999.0` (clamped from Python `float('inf')` which is invalid JSON). Client-side confidence calculation must filter out values `>= 100` before averaging.
+
+---
+
+## Upload
+
+### `POST /api/upload`
+
+Upload a UNC Charlotte PDF, validate it, embed it, and receive a session ID for use in subsequent queries.
+
+**Request:** `multipart/form-data`
+
+| Field | Type | Description |
+|---|---|---|
+| `file` | `File` | PDF file, max 20 MB, must contain UNC Charlotte content markers |
+
+**Response `200 OK`:**
+```json
+{
+  "upload_session_id": "a1b2c3d4",
+  "page_count": 3,
+  "chunk_count": 14,
+  "filename": "academic_integrity_policy.pdf"
+}
+```
+
+**Error responses:**
+
+| Status | Cause |
+|---|---|
+| `400` | PDF rejected (not a UNC Charlotte document) |
+| `413` | File exceeds 20 MB limit |
+| `422` | No file provided |
+
+---
+
+## Feedback & Analytics
+
+### `POST /api/feedback`
+
+Record a thumbs-up or thumbs-down signal for a completed query turn.
+
+**Request body:**
+```json
+{
+  "request_id": "abc12345",
+  "signal": "positive",
+  "session_id": null
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `request_id` | `str` | Opaque ID from the frontend (e.g. `newRequestId()` return value) |
+| `signal` | `"positive" \| "negative"` | |
+| `session_id` | `str \| null` | Optional client session identifier |
+
+**Response `200 OK`:**
+```json
+{"status": "recorded"}
+```
+
+---
+
+### `GET /api/analytics`
+
+Returns aggregated feedback statistics for the trailing 7-day window.
+
+**Response `200 OK`:**
+```json
+{
+  "period_days": 7,
+  "total_feedback": 47,
+  "positive": 38,
+  "negative": 9,
+  "positive_rate": 0.8085
+}
+```
+
+`positive_rate` is `null` when `total_feedback` is 0.
+
+---
+
+## Rate Limiting
+
+All endpoints share a per-IP sliding-window rate limit:
+- **30 requests per 60-second window**
+- IP is read from `X-Forwarded-For` (for proxy deployments) then falls back to `request.client.host`
+- Exceeded limit returns `HTTP 429` with `retry_after_s: 60.0`
+
+---
+
+## CORS
+
+CORS is configured via the `CORS_ORIGINS` environment variable.
+
+**Default (development):** `http://localhost:3000,http://localhost:8000`
+
+**Production:** Set `CORS_ORIGINS=https://policy.gnsr.dev` in `.env` before deployment.
+`allow_credentials=True` is safe when paired with an explicit (non-wildcard) origins list.

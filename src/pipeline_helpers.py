@@ -30,6 +30,7 @@ from src.constants import (
     WEAK_RETRIEVAL_THRESHOLD,
 )
 from src.exceptions import APIAuthenticationError, APIServiceError
+from src.logging_utils import log_api_usage
 from src.retrieval import retrieve_policy_chunks
 from src.tool_schema import TOOLS
 
@@ -123,7 +124,7 @@ def make_tool_selection_call(
     history = (conversation_history or [])[-HISTORY_TOOL_SELECTION:]
     messages = [*history, {"role": "user", "content": question}]
     try:
-        return client.messages.create(
+        response = client.messages.create(
             model=_GENERATION_MODEL,
             system=system_prompt,
             messages=messages,
@@ -132,6 +133,8 @@ def make_tool_selection_call(
             max_tokens=TOOL_SELECTION_MAX_TOKENS,
             temperature=0,
         )
+        log_api_usage(response, call_type="tool_selection")
+        return response
     except anthropic.AuthenticationError as e:
         logger.error("Anthropic authentication failed: %s", e)
         raise APIAuthenticationError(
@@ -363,6 +366,7 @@ def retrieve_chunks_for_query(
                     )
                 }]
             )
+            log_api_usage(refinement, call_type="query_refinement")
             refined_query = refinement.content[0].text.strip()
             fallback_result = retrieve_policy_chunks(
                 query=refined_query,

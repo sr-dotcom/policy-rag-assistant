@@ -51,6 +51,7 @@ from src.constants import (
     UPLOAD_TOP_K,
 )
 from src.exceptions import APIAuthenticationError, APIServiceError, EmbeddingError
+from src.logging_utils import get_elapsed_ms, log_api_usage, new_request_id
 from src.pipeline_helpers import (
     build_answer_messages,
     check_scope_gate,
@@ -369,6 +370,7 @@ def _context_scope_check(
             temperature=0,
             messages=[{"role": "user", "content": prompt}]
         )
+        log_api_usage(response, call_type="scope_check")
         answer = response.content[0].text.strip().lower()
         return answer.startswith("yes")
     except (anthropic.APIError, anthropic.APIConnectionError) as e:
@@ -531,6 +533,7 @@ def run_pipeline(
     input_invalid, or answer.
     """
     _t0 = time.perf_counter()
+    _rid = new_request_id()
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
 
     # 1. Scope gate
@@ -541,7 +544,11 @@ def run_pipeline(
         redirect_catalog=REDIRECT_CATALOG,
     )
     if scope_result is not None:
-        logger.info("Pipeline scope=%s latency=%.3fs q=%s", scope_result.get("response_type", "unknown"), time.perf_counter() - _t0, question[:60])
+        logger.info(
+            "pipeline | rid=%s scope=%s latency_ms=%d q=%s",
+            _rid, scope_result.get("response_type", "unknown"),
+            get_elapsed_ms(), question[:60],
+        )
         return scope_result
 
     # 2. Tool selection
@@ -614,8 +621,10 @@ def run_pipeline(
         logger.error("Anthropic API status %s (follow-up): %s", e.status_code, e)
         raise APIServiceError("Service temporarily unavailable.") from e
     except anthropic.APIConnectionError as e:
-        logger.error("Cannot reach Anthropic API (follow-up): %s", e)
+        logger.error("Anthropic authentication failed (follow-up): %s", e)
         raise APIServiceError("Cannot reach the AI service.") from e
+
+    log_api_usage(follow_up, call_type="answer")
 
     # 9. Extract text answer
     answer_text = ""
@@ -626,7 +635,10 @@ def run_pipeline(
 
     # 10. Not-found contract
     if answer_text.strip() in (NOT_FOUND, NOT_FOUND_UPLOAD) or not answer_text.strip():
-        logger.info("Pipeline complete type=not_found latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
+        logger.info(
+            "pipeline | rid=%s type=not_found latency_ms=%d q=%s",
+            _rid, get_elapsed_ms(), question[:60],
+        )
         return {"answer": not_found_str, "citations": [], "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "not_found"}
 
     # 11. Citations and suggestions
@@ -634,7 +646,10 @@ def run_pipeline(
     _source_titles = list(dict.fromkeys(c["source_title"] for c in citations))
     suggestions = generate_follow_up_suggestions(question, answer_text, source_titles=_source_titles)
 
-    logger.info("Pipeline complete type=answer latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
+    logger.info(
+        "pipeline | rid=%s type=answer latency_ms=%d chunks=%d q=%s",
+        _rid, get_elapsed_ms(), len(all_chunks), question[:60],
+    )
     return {"answer": answer_text, "citations": citations, "tool_calls": [tool_call_info], "redirect": None, "retrieval_meta": retrieval_meta, "response_type": "answer", "suggestions": suggestions}
 
 
@@ -685,6 +700,7 @@ def generate_follow_up_suggestions(
             timeout=SUGGESTION_TIMEOUT,
             temperature=0,
         )
+        log_api_usage(response, call_type="suggestion")
         raw = response.content[0].text.strip()
         suggestions = json.loads(raw)
         if not isinstance(suggestions, list):
@@ -716,6 +732,7 @@ def run_pipeline_streaming(
         ``{"type": "done", ...}``  — stream complete or failed mid-way
     """
     _t0 = time.perf_counter()
+    _rid = new_request_id()
     not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
 
     # 1. Scope gate — same helper as run_pipeline()
@@ -726,7 +743,11 @@ def run_pipeline_streaming(
         redirect_catalog=REDIRECT_CATALOG,
     )
     if scope_result is not None:
-        logger.info("Pipeline scope=%s latency=%.3fs q=%s", scope_result.get("response_type", "unknown"), time.perf_counter() - _t0, question[:60])
+        logger.info(
+            "pipeline | rid=%s scope=%s latency_ms=%d q=%s",
+            _rid, scope_result.get("response_type", "unknown"),
+            get_elapsed_ms(), question[:60],
+        )
         yield {"type": "complete", **scope_result}
         return
 
@@ -808,14 +829,21 @@ def run_pipeline_streaming(
                 _full_answer += delta
                 yield {"type": "token", "text": delta}
 
+        log_api_usage(stream.get_final_message(), call_type="answer_stream")
         _stripped = _full_answer.strip()
         if _stripped in (NOT_FOUND, NOT_FOUND_UPLOAD) or not _stripped:
-            logger.info("Pipeline complete type=not_found latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
+            logger.info(
+                "pipeline | rid=%s type=not_found latency_ms=%d q=%s",
+                _rid, get_elapsed_ms(), question[:60],
+            )
             yield {"type": "done", "full_answer": not_found_str, "response_type": "not_found", "citations": []}
         else:
             _source_titles = list(dict.fromkeys(c["source_title"] for c in citations))
             _suggestions = generate_follow_up_suggestions(question, _full_answer, source_titles=_source_titles)
-            logger.info("Pipeline complete type=answer latency=%.3fs q=%s", time.perf_counter() - _t0, question[:60])
+            logger.info(
+                "pipeline | rid=%s type=answer latency_ms=%d chunks=%d q=%s",
+                _rid, get_elapsed_ms(), len(all_chunks), question[:60],
+            )
             yield {"type": "done", "full_answer": _full_answer, "response_type": "answer", "citations": citations, "suggestions": _suggestions}
 
     except Exception as e:  # Intentional broad catch: streaming fallback must not crash the UI

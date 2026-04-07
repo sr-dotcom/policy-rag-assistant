@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 from src.clients import get_openai_client
 from src.constants import CHROMA_PERSIST_DIR, COLLECTION_NAME, EMBEDDING_MODEL
 from src.exceptions import EmbeddingError, RetrievalError
+from src.logging_utils import log_embed_usage
 
 if TYPE_CHECKING:
     import chromadb as _chromadb
@@ -85,6 +86,8 @@ def retrieve_policy_chunks(
                     input=[query],
                 )
                 query_embedding = response.data[0].embedding
+                if hasattr(response, "usage") and response.usage:
+                    log_embed_usage(response.usage.total_tokens, call_type="query_embed")
                 break
             except openai.RateLimitError:
                 if attempt < 2:

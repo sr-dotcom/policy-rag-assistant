@@ -1,0 +1,173 @@
+{
+  "summary": {
+    "total_cases": 20,
+    "total_failures": 11,
+    "pass_rate": 0.45,
+    "avg_faithfulness": 0.7136,
+    "avg_context_precision": null,
+    "thresholds_used": {
+      "faithfulness": 0.7,
+      "context_precision": 0.5
+    }
+  },
+  "failure_breakdown": {
+    "total_failures": 11,
+    "retrieval_problems": 3,
+    "generation_problems": 11,
+    "mixed_problems": 3,
+    "by_category": {
+      "faithfulness_gap": 10,
+      "grad_undergrad_confusion": 1,
+      "enumeration_failure": 1,
+      "partial_relevance": 3
+    }
+  },
+  "failures": [
+    {
+      "question": "What GPA is required for good academic standing?",
+      "faithfulness": 0.6,
+      "context_precision": null,
+      "answer_preview": "To maintain good academic standing at UNC Charlotte, undergraduate students must meet two requirements:\n\n1. A minimum cumulative GPA of 2.0\n2. A cumulative earned-to-attempted credit hours ratio of at",
+      "context_count": 6,
+      "failure_categories": [
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'What GPA is required for good academic standing?' \u2014 answer faithfulness below threshold (faithfulness=0.600).",
+      "primary_cause": "generation"
+    },
+    {
+      "question": "What happens after academic suspension?",
+      "faithfulness": 0.5625,
+      "context_precision": null,
+      "answer_preview": "After academic suspension, students have the following options and requirements:\n\n## For Undergraduate Students:\n\n**Reinstatement Process:**\n- Students may appeal for reinstatement through the Office ",
+      "context_count": 6,
+      "failure_categories": [
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'What happens after academic suspension?' \u2014 answer faithfulness below threshold (faithfulness=0.562).",
+      "primary_cause": "generation"
+    },
+    {
+      "question": "What is an academic standing warning?",
+      "faithfulness": 0.625,
+      "context_precision": null,
+      "answer_preview": "An academic standing warning is a status given to undergraduate students who meet their cumulative academic requirements but fall below a 2.0 GPA in the evaluation semester [Academic Standing (Undergr",
+      "context_count": 6,
+      "failure_categories": [
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'What is an academic standing warning?' \u2014 answer faithfulness below threshold (faithfulness=0.625).",
+      "primary_cause": "generation"
+    },
+    {
+      "question": "What grades are excluded from GPA calculation?",
+      "faithfulness": 0.6666666666666666,
+      "context_precision": null,
+      "answer_preview": "Based on the official UNC Charlotte policies, the following grades are excluded from GPA calculation:\n\n**For Graduate Students:**\nGrades of I, IP, W, P, N, AU, and NR are excluded from GPA calculation",
+      "context_count": 6,
+      "failure_categories": [
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'What grades are excluded from GPA calculation?' \u2014 answer faithfulness below threshold (faithfulness=0.667).",
+      "primary_cause": "generation"
+    },
+    {
+      "question": "How long does a student have to complete an incomplete grade?",
+      "faithfulness": 0.625,
+      "context_precision": null,
+      "answer_preview": "A student has **12 months** from the end of the term in which the incomplete grade was assigned to complete the missing work [Grading (Graduate) \u2014 Incomplete (I) Grade Details] [Grading (Undergraduate",
+      "context_count": 6,
+      "failure_categories": [
+        "grad_undergrad_confusion",
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'How long does a student have to complete an incomplete grade?' \u2014 answer blends graduate and undergraduate rules without clearly distinguishing populations (faithfulness=0.625).",
+      "primary_cause": "generation"
+    },
+    {
+      "question": "What are the requirements for Latin honors at graduation?",
+      "faithfulness": 0.6363636363636364,
+      "context_precision": null,
+      "answer_preview": "Based on the official UNC Charlotte policies, here are the requirements for Latin honors at graduation:\n\n## Latin Honors Requirements\n\n**GPA Thresholds:**\n- **Cum Laude**: GPA of 3.4 or more but less ",
+      "context_count": 6,
+      "failure_categories": [
+        "enumeration_failure"
+      ],
+      "diagnosis": "'What are the requirements for Latin honors at graduation?' \u2014 policy likely enumerates multiple items but answer omits some, reducing faithfulness (faithfulness=0.636).",
+      "primary_cause": "generation"
+    },
+    {
+      "question": "How many credit hours are required for academic distinctions?",
+      "faithfulness": 0.42857142857142855,
+      "context_precision": null,
+      "answer_preview": "Based on the provided context, here are the credit hour requirements for academic distinctions:\n\n**For Dean's List and Chancellor's List:**\n- **12+ credit hours** are required in graded coursework (A,",
+      "context_count": 6,
+      "failure_categories": [
+        "partial_relevance",
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'How many credit hours are required for academic distinctions?' \u2014 retrieved context partially relevant; answer correctly hedges but coverage is incomplete (faithfulness=0.429).",
+      "primary_cause": "retrieval"
+    },
+    {
+      "question": "Do transfer credits count toward academic distinctions?",
+      "faithfulness": 0.45454545454545453,
+      "context_precision": null,
+      "answer_preview": "Based on the provided context, transfer credits have specific limitations regarding academic distinctions:\n\n**For Graduation with Distinction:**\nTransfer credits do NOT automatically count toward grad",
+      "context_count": 6,
+      "failure_categories": [
+        "partial_relevance",
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'Do transfer credits count toward academic distinctions?' \u2014 retrieved context partially relevant; answer correctly hedges but coverage is incomplete (faithfulness=0.455).",
+      "primary_cause": "retrieval"
+    },
+    {
+      "question": "What is a WE grade?",
+      "faithfulness": 0.4,
+      "context_precision": null,
+      "answer_preview": "Based on the search results, I cannot find any information about a \"WE grade\" in the official UNC Charlotte academic policies. The search returned information about various other grades (UX, N, I, IP,",
+      "context_count": 6,
+      "failure_categories": [
+        "partial_relevance",
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'What is a WE grade?' \u2014 retrieved context partially relevant; answer correctly hedges but coverage is incomplete (faithfulness=0.400).",
+      "primary_cause": "retrieval"
+    },
+    {
+      "question": "What is the residency requirement for graduation?",
+      "faithfulness": 0.4117647058823529,
+      "context_precision": null,
+      "answer_preview": "Based on the official UNC Charlotte policies, there are different residency requirements depending on your degree level:\n\n## Baccalaureate (Undergraduate) Degree Requirements\n\nStudents must earn **at ",
+      "context_count": 6,
+      "failure_categories": [
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'What is the residency requirement for graduation?' \u2014 answer faithfulness below threshold (faithfulness=0.412).",
+      "primary_cause": "generation"
+    },
+    {
+      "question": "Can students appeal a grade?",
+      "faithfulness": 0.5882352941176471,
+      "context_precision": null,
+      "answer_preview": "Yes, students can appeal a grade under specific circumstances. Here's the process:\n\n## Grounds for Appeal\n\nA grade can only be appealed if it was assigned on \"arbitrary or impermissible grounds,\" whic",
+      "context_count": 6,
+      "failure_categories": [
+        "faithfulness_gap"
+      ],
+      "diagnosis": "'Can students appeal a grade?' \u2014 answer faithfulness below threshold (faithfulness=0.588).",
+      "primary_cause": "generation"
+    }
+  ],
+  "recommendations": {
+    "faithfulness_gap": "Answer makes claims not directly traceable to retrieved context. This can occur when the model draws on training knowledge instead of context. The system prompt Rule 1 grounding constraint and temperature=0 mitigate this. For persistent cases, review whether the retrieved chunks actually contain the policy detail needed to answer the question.",
+    "grad_undergrad_confusion": "Add system prompt Rule 6 (now present): explicitly instruct the model to distinguish undergraduate vs graduate policies in every answer. Also ensure ingest chunks from provost_grading_graduate.txt and provost_grading_undergraduate.txt are not interleaved in the same retrieval batch.",
+    "enumeration_failure": "RAGAS faithfulness scoring penalises answers that enumerate fewer items than the context contains. This is partly a RAGAS scoring artefact \u2014 the model correctly summarises but RAGAS counts omitted list items as unfaithful. Mitigation: ensure DEFAULT_TOP_K >= 6 so all relevant chunks are retrieved, and keep the system prompt Rule 1 completeness instruction ('your response MUST include every item found across ALL provided passages').",
+    "partial_relevance": "The retrieved context covers the topic partially. The new graduated confidence system (confidence='good' with hedging addendum) addresses this by explicitly instructing the model to state what is not covered. System prompt Rule 8 (now present) provides the same instruction."
+  },
+  "meta": {
+    "ragas_timestamp": "2026-03-31T22:37:55.147397+00:00",
+    "cases_evaluated": 20
+  }
+}

@@ -6,7 +6,25 @@ services:
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
     network_mode: host
 
+  policy-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: policy-api:latest
+    container_name: policy-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - chroma_data:/app/index
+      - logs:/app/logs
+
   policy-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: policy-assistant:latest
     container_name: policy-assistant
     restart: unless-stopped
@@ -14,3 +32,10 @@ services:
       - "8501:8501"
     env_file:
       - .env
+    volumes:
+      - chroma_data:/app/index
+      - logs:/app/logs
+
+volumes:
+  chroma_data:
+  logs:

@@ -4,12 +4,12 @@
     "category": "single_source",
     "query": "What GPA is needed to pass an undergraduate course?",
     "expected_source_ids": "[\"grading-ug\"]",
-    "retrieved_source_ids": "[\"grading-grad\", \"degree-req\", \"grading-ug\"]",
+    "retrieved_source_ids": "[\"grading-ug\", \"grading-grad\", \"degree-req\"]",
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.52,
-    "timestamp": "2026-02-26T07:58:25.686527+00:00"
+    "latency_s": 0.84,
+    "timestamp": "2026-04-07T02:44:30.255567+00:00"
   },
   {
     "id": "R02",
@@ -20,8 +20,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-02-26T07:58:25.914782+00:00"
+    "latency_s": 0.16,
+    "timestamp": "2026-04-07T02:44:30.415312+00:00"
   },
   {
     "id": "R03",
@@ -32,44 +32,44 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.18,
-    "timestamp": "2026-02-26T07:58:26.093210+00:00"
+    "latency_s": 0.47,
+    "timestamp": "2026-04-07T02:44:30.888862+00:00"
   },
   {
     "id": "R04",
     "category": "single_source",
     "query": "What grades are available to graduate students at UNC Charlotte?",
     "expected_source_ids": "[\"grading-grad\"]",
-    "retrieved_source_ids": "[\"standing-grad\", \"grading-grad\", \"degree-req-masters\"]",
-    "precision": 0.3333,
+    "retrieved_source_ids": "[\"graduation\", \"standing-grad\", \"grading-grad\", \"degree-req-masters\"]",
+    "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.3,
-    "timestamp": "2026-02-26T07:58:26.390852+00:00"
+    "latency_s": 0.33,
+    "timestamp": "2026-04-07T02:44:31.219016+00:00"
   },
   {
     "id": "R05",
     "category": "single_source",
     "query": "How does course repetition affect graduate GPA?",
     "expected_source_ids": "[\"grading-grad\"]",
-    "retrieved_source_ids": "[\"grading-grad\", \"grading-ug\"]",
-    "precision": 0.5,
+    "retrieved_source_ids": "[\"grading-grad\", \"grading-ug\", \"grade-replace\"]",
+    "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.26,
-    "timestamp": "2026-02-26T07:58:26.654794+00:00"
+    "latency_s": 0.45,
+    "timestamp": "2026-04-07T02:44:31.667128+00:00"
   },
   {
     "id": "R06",
     "category": "single_source",
     "query": "What is the time limit for removing an Incomplete grade in graduate school?",
     "expected_source_ids": "[\"grading-grad\"]",
-    "retrieved_source_ids": "[\"degree-req-masters\", \"grading-grad\"]",
-    "precision": 0.5,
+    "retrieved_source_ids": "[\"degree-req-masters\", \"grading-grad\", \"degree-req-phd\", \"grading-ug\"]",
+    "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.2,
-    "timestamp": "2026-02-26T07:58:26.859601+00:00"
+    "latency_s": 0.4,
+    "timestamp": "2026-04-07T02:44:32.070832+00:00"
   },
   {
     "id": "R07",
@@ -80,56 +80,56 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-02-26T07:58:27.105911+00:00"
+    "latency_s": 0.45,
+    "timestamp": "2026-04-07T02:44:32.516652+00:00"
   },
   {
     "id": "R08",
     "category": "single_source",
     "query": "How does a WE grade differ from a W grade?",
     "expected_source_ids": "[\"withdrawal\"]",
-    "retrieved_source_ids": "[\"grading-grad\", \"grading-ug\", \"withdrawal-procedure\"]",
-    "precision": 0.0,
-    "recall": 0.0,
+    "retrieved_source_ids": "[\"grading-grad\", \"grading-ug\", \"withdrawal\", \"withdrawal-procedure\"]",
+    "precision": 0.25,
+    "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-02-26T07:58:27.352431+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-07T02:44:32.682605+00:00"
   },
   {
     "id": "R09",
     "category": "single_source",
     "query": "What is the add/drop deadline for undergraduate students?",
     "expected_source_ids": "[\"withdrawal\"]",
-    "retrieved_source_ids": "[\"withdrawal\", \"withdrawal-procedure\"]",
+    "retrieved_source_ids": "[\"withdrawal-procedure\", \"withdrawal\"]",
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
     "latency_s": 0.22,
-    "timestamp": "2026-02-26T07:58:27.576997+00:00"
+    "timestamp": "2026-04-07T02:44:32.899406+00:00"
   },
   {
     "id": "R10",
     "category": "single_source",
     "query": "What GPA triggers academic probation for undergraduates?",
     "expected_source_ids": "[\"standing-ug\"]",
-    "retrieved_source_ids": "[\"standing-ug\", \"standing-grad\"]",
+    "retrieved_source_ids": "[\"standing-ug\", \"grading-ug\"]",
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:27.785870+00:00"
+    "latency_s": 1.22,
+    "timestamp": "2026-04-07T02:44:34.114636+00:00"
   },
   {
     "id": "R11",
     "category": "single_source",
     "query": "What is the policy for undergraduate academic suspension?",
     "expected_source_ids": "[\"standing-ug\"]",
-    "retrieved_source_ids": "[\"standing-ug\", \"academic-appeal-grievance\", \"standing-grad\", \"academic-integrity\"]",
+    "retrieved_source_ids": "[\"standing-grad\", \"academic-appeal-grievance\", \"academic-integrity\", \"standing-ug\"]",
     "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-02-26T07:58:28.004755+00:00"
+    "latency_s": 0.23,
+    "timestamp": "2026-04-07T02:44:34.345390+00:00"
   },
   {
     "id": "R12",
@@ -140,8 +140,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.19,
-    "timestamp": "2026-02-26T07:58:28.199372+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-07T02:44:34.517938+00:00"
   },
   {
     "id": "R13",
@@ -152,32 +152,32 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.18,
-    "timestamp": "2026-02-26T07:58:28.381210+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-07T02:44:34.686022+00:00"
   },
   {
     "id": "R14",
     "category": "single_source",
     "query": "How does a graduate student appeal academic termination?",
     "expected_source_ids": "[\"standing-grad\"]",
-    "retrieved_source_ids": "[\"standing-grad\", \"withdrawal-procedure\"]",
+    "retrieved_source_ids": "[\"withdrawal-procedure\", \"standing-grad\"]",
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-02-26T07:58:28.615117+00:00"
+    "latency_s": 0.16,
+    "timestamp": "2026-04-07T02:44:34.847254+00:00"
   },
   {
     "id": "R15",
     "category": "single_source",
     "query": "What is academic standing good standing for graduate students?",
     "expected_source_ids": "[\"standing-grad\"]",
-    "retrieved_source_ids": "[\"standing-ug\", \"degree-req-phd\", \"standing-grad\", \"grade-replace\"]",
-    "precision": 0.25,
+    "retrieved_source_ids": "[\"standing-ug\", \"degree-req-phd\", \"standing-grad\"]",
+    "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-02-26T07:58:28.841726+00:00"
+    "latency_s": 0.19,
+    "timestamp": "2026-04-07T02:44:35.036836+00:00"
   },
   {
     "id": "R16",
@@ -188,56 +188,56 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.2,
-    "timestamp": "2026-02-26T07:58:29.037892+00:00"
+    "latency_s": 0.49,
+    "timestamp": "2026-04-07T02:44:35.523014+00:00"
   },
   {
     "id": "R17",
     "category": "single_source",
     "query": "How many courses can a student replace under the grade replacement policy?",
     "expected_source_ids": "[\"grade-replace\"]",
-    "retrieved_source_ids": "[\"grade-replace\"]",
-    "precision": 1.0,
+    "retrieved_source_ids": "[\"grade-replace\", \"grading-ug\"]",
+    "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-02-26T07:58:29.270412+00:00"
+    "latency_s": 0.41,
+    "timestamp": "2026-04-07T02:44:35.929004+00:00"
   },
   {
     "id": "R18",
     "category": "single_source",
     "query": "How many credit hours are required for a bachelor's degree at UNC Charlotte?",
     "expected_source_ids": "[\"degree-req\"]",
-    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"academic-distinctions\"]",
-    "precision": 0.3333,
+    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\"]",
+    "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:29.480019+00:00"
+    "latency_s": 0.18,
+    "timestamp": "2026-04-07T02:44:36.109573+00:00"
   },
   {
     "id": "R19",
     "category": "single_source",
     "query": "What is the minimum GPA required for undergraduate graduation?",
     "expected_source_ids": "[\"degree-req\"]",
-    "retrieved_source_ids": "[\"degree-req\", \"grading-grad\", \"academic-distinctions\", \"degree-req-phd\"]",
-    "precision": 0.25,
+    "retrieved_source_ids": "[\"degree-req\", \"standing-ug\", \"academic-distinctions\"]",
+    "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.2,
-    "timestamp": "2026-02-26T07:58:29.677413+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-07T02:44:36.275465+00:00"
   },
   {
     "id": "R20",
     "category": "single_source",
     "query": "What effect does a withdrawal have on a student's transcript?",
     "expected_source_ids": "[\"withdrawal-procedure\"]",
-    "retrieved_source_ids": "[\"withdrawal\", \"withdrawal-procedure\"]",
+    "retrieved_source_ids": "[\"withdrawal-procedure\", \"withdrawal\"]",
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-02-26T07:58:29.930771+00:00"
+    "latency_s": 0.21,
+    "timestamp": "2026-04-07T02:44:36.482517+00:00"
   },
   {
     "id": "R21",
@@ -248,20 +248,20 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.29,
-    "timestamp": "2026-02-26T07:58:30.220993+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-07T02:44:36.619545+00:00"
   },
   {
     "id": "R22",
     "category": "single_source",
     "query": "What is the minimum GPA required for a master's degree?",
     "expected_source_ids": "[\"degree-req-masters\"]",
-    "retrieved_source_ids": "[\"grading-grad\", \"degree-req\", \"degree-req-masters\", \"degree-req-phd\"]",
+    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"degree-req-phd\", \"standing-ug\"]",
     "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
     "latency_s": 0.24,
-    "timestamp": "2026-02-26T07:58:30.460288+00:00"
+    "timestamp": "2026-04-07T02:44:35.749458+00:00"
   },
   {
     "id": "R23",
@@ -272,8 +272,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:30.669435+00:00"
+    "latency_s": 0.25,
+    "timestamp": "2026-04-07T02:44:35.997475+00:00"
   },
   {
     "id": "R24",
@@ -284,20 +284,20 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:30.874539+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-07T02:44:36.169825+00:00"
   },
   {
     "id": "R25",
     "category": "single_source",
     "query": "What examinations are required to complete a PhD at UNC Charlotte?",
     "expected_source_ids": "[\"degree-req-phd\"]",
-    "retrieved_source_ids": "[\"degree-req-masters\", \"degree-req\", \"academic-distinctions\", \"graduation\"]",
+    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"graduation\"]",
     "precision": 0.0,
     "recall": 0.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-02-26T07:58:31.095095+00:00"
+    "latency_s": 0.19,
+    "timestamp": "2026-04-07T02:44:36.359398+00:00"
   },
   {
     "id": "R26",
@@ -308,32 +308,32 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.24,
-    "timestamp": "2026-02-26T07:58:31.333444+00:00"
+    "latency_s": 0.16,
+    "timestamp": "2026-04-07T02:44:36.515003+00:00"
   },
   {
     "id": "R27",
     "category": "single_source",
     "query": "Can a student participate in commencement before completing all degree requirements?",
     "expected_source_ids": "[\"graduation\"]",
-    "retrieved_source_ids": "[\"graduation\", \"degree-req\", \"degree-req-masters\"]",
+    "retrieved_source_ids": "[\"degree-req-masters\", \"degree-req\", \"graduation\"]",
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.18,
-    "timestamp": "2026-02-26T07:58:31.511621+00:00"
+    "latency_s": 0.48,
+    "timestamp": "2026-04-07T02:44:36.990510+00:00"
   },
   {
     "id": "R28",
     "category": "single_source",
     "query": "What are the sanctions for academic integrity violations?",
     "expected_source_ids": "[\"academic-integrity\"]",
-    "retrieved_source_ids": "[\"academic-integrity\", \"standing-grad\"]",
-    "precision": 0.5,
+    "retrieved_source_ids": "[\"academic-integrity\"]",
+    "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-02-26T07:58:31.735558+00:00"
+    "latency_s": 0.23,
+    "timestamp": "2026-04-07T02:44:37.225124+00:00"
   },
   {
     "id": "R29",
@@ -344,8 +344,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:31.942395+00:00"
+    "latency_s": 0.25,
+    "timestamp": "2026-04-07T02:44:37.470820+00:00"
   },
   {
     "id": "R30",
@@ -356,8 +356,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.19,
-    "timestamp": "2026-02-26T07:58:32.132925+00:00"
+    "latency_s": 0.22,
+    "timestamp": "2026-04-07T02:44:37.689851+00:00"
   },
   {
     "id": "R31",
@@ -368,20 +368,20 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.19,
-    "timestamp": "2026-02-26T07:58:32.323120+00:00"
+    "latency_s": 0.2,
+    "timestamp": "2026-04-07T02:44:37.885287+00:00"
   },
   {
     "id": "R32",
     "category": "single_source",
     "query": "What is the academic grievance process for students?",
     "expected_source_ids": "[\"academic-appeal-grievance\"]",
-    "retrieved_source_ids": "[\"academic-appeal-grievance\", \"grade-appeals\"]",
-    "precision": 0.5,
+    "retrieved_source_ids": "[\"academic-appeal-grievance\"]",
+    "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:32.534252+00:00"
+    "latency_s": 0.25,
+    "timestamp": "2026-04-07T02:44:38.136525+00:00"
   },
   {
     "id": "R33",
@@ -392,8 +392,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.38,
-    "timestamp": "2026-02-26T07:58:32.917586+00:00"
+    "latency_s": 0.19,
+    "timestamp": "2026-04-07T02:44:38.322230+00:00"
   },
   {
     "id": "R34",
@@ -404,8 +404,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.34,
-    "timestamp": "2026-02-26T07:58:33.253823+00:00"
+    "latency_s": 0.35,
+    "timestamp": "2026-04-07T02:44:38.668230+00:00"
   },
   {
     "id": "R35",
@@ -417,19 +417,19 @@
     "recall": 1.0,
     "top_k": 4,
     "latency_s": 0.18,
-    "timestamp": "2026-02-26T07:58:33.434302+00:00"
+    "timestamp": "2026-04-07T02:44:38.853198+00:00"
   },
   {
     "id": "R36",
     "category": "single_source",
     "query": "What is the automatic grade replacement eligibility at UNC Charlotte?",
     "expected_source_ids": "[\"grade-replace\"]",
-    "retrieved_source_ids": "[\"grade-replace\", \"grading-grad\", \"standing-ug\"]",
+    "retrieved_source_ids": "[\"grade-replace\", \"degree-req\", \"grading-grad\"]",
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.27,
-    "timestamp": "2026-02-26T07:58:33.704334+00:00"
+    "latency_s": 0.24,
+    "timestamp": "2026-04-07T02:44:39.089016+00:00"
   },
   {
     "id": "R37",
@@ -440,8 +440,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.19,
-    "timestamp": "2026-02-26T07:58:33.894959+00:00"
+    "latency_s": 0.21,
+    "timestamp": "2026-04-07T02:44:39.295085+00:00"
   },
   {
     "id": "R38",
@@ -452,20 +452,20 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-02-26T07:58:34.146358+00:00"
+    "latency_s": 0.24,
+    "timestamp": "2026-04-07T02:44:39.537270+00:00"
   },
   {
     "id": "R39",
     "category": "single_source",
     "query": "What is the earned-to-attempted hour ratio for undergraduate academic standing?",
     "expected_source_ids": "[\"standing-ug\"]",
-    "retrieved_source_ids": "[\"standing-ug\", \"grading-grad\", \"grade-replace\"]",
+    "retrieved_source_ids": "[\"standing-ug\", \"withdrawal\", \"grading-grad\"]",
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.2,
-    "timestamp": "2026-02-26T07:58:34.346688+00:00"
+    "latency_s": 0.45,
+    "timestamp": "2026-04-07T02:44:39.983723+00:00"
   },
   {
     "id": "R40",
@@ -476,8 +476,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.24,
-    "timestamp": "2026-02-26T07:58:34.590396+00:00"
+    "latency_s": 0.21,
+    "timestamp": "2026-04-07T02:44:40.195017+00:00"
   },
   {
     "id": "R41",
@@ -488,20 +488,20 @@
     "precision": 0.6667,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.2,
-    "timestamp": "2026-02-26T07:58:34.785718+00:00"
+    "latency_s": 0.21,
+    "timestamp": "2026-04-07T02:44:40.404011+00:00"
   },
   {
     "id": "R42",
     "category": "multi_source",
     "query": "What are the grading and GPA requirements for academic good standing?",
     "expected_source_ids": "[\"grading-ug\", \"standing-ug\"]",
-    "retrieved_source_ids": "[\"standing-ug\", \"grade-replace\", \"degree-req\", \"degree-req-phd\"]",
-    "precision": 0.25,
+    "retrieved_source_ids": "[\"standing-ug\", \"degree-req\", \"academic-distinctions\"]",
+    "precision": 0.3333,
     "recall": 0.5,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-02-26T07:58:35.031205+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-07T02:44:40.549037+00:00"
   },
   {
     "id": "R43",
@@ -512,92 +512,92 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-02-26T07:58:35.277176+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-07T02:44:40.714420+00:00"
   },
   {
     "id": "R44",
     "category": "multi_source",
     "query": "What happens to GPA when a student withdraws versus replaces a grade?",
     "expected_source_ids": "[\"withdrawal\", \"grade-replace\"]",
-    "retrieved_source_ids": "[\"grading-ug\", \"grade-replace\", \"withdrawal-procedure\", \"withdrawal\"]",
-    "precision": 0.5,
+    "retrieved_source_ids": "[\"grading-ug\", \"grade-replace\", \"withdrawal\"]",
+    "precision": 0.6667,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-02-26T07:58:35.528681+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-07T02:44:40.887837+00:00"
   },
   {
     "id": "R45",
     "category": "multi_source",
     "query": "What are the degree requirements and graduation policies for undergraduate students?",
     "expected_source_ids": "[\"degree-req\", \"graduation\"]",
-    "retrieved_source_ids": "[\"degree-req-masters\", \"degree-req\", \"graduation\"]",
+    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"graduation\"]",
     "precision": 0.6667,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-02-26T07:58:35.746579+00:00"
+    "latency_s": 0.19,
+    "timestamp": "2026-04-07T02:44:41.082581+00:00"
   },
   {
     "id": "R46",
     "category": "multi_source",
     "query": "How do incomplete grades work for graduate versus undergraduate students?",
     "expected_source_ids": "[\"grading-ug\", \"grading-grad\"]",
-    "retrieved_source_ids": "[\"grading-grad\", \"grading-ug\"]",
+    "retrieved_source_ids": "[\"grading-grad\"]",
     "precision": 1.0,
-    "recall": 1.0,
+    "recall": 0.5,
     "top_k": 4,
-    "latency_s": 5.26,
-    "timestamp": "2026-02-26T07:58:41.003451+00:00"
+    "latency_s": 0.28,
+    "timestamp": "2026-04-07T02:44:41.361958+00:00"
   },
   {
     "id": "R47",
     "category": "multi_source",
     "query": "What sanctions and appeal options are available for academic misconduct?",
     "expected_source_ids": "[\"academic-integrity\", \"academic-appeal-grievance\"]",
-    "retrieved_source_ids": "[\"academic-integrity\", \"academic-appeal-grievance\", \"grade-appeals\"]",
+    "retrieved_source_ids": "[\"grade-appeals\", \"academic-integrity\", \"academic-appeal-grievance\"]",
     "precision": 0.6667,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 5.28,
-    "timestamp": "2026-02-26T07:58:46.282321+00:00"
+    "latency_s": 0.23,
+    "timestamp": "2026-04-07T02:44:41.590691+00:00"
   },
   {
     "id": "R48",
     "category": "multi_source",
     "query": "What are the GPA thresholds for academic distinctions and graduation honors?",
     "expected_source_ids": "[\"academic-distinctions\", \"degree-req\"]",
-    "retrieved_source_ids": "[\"academic-distinctions\", \"degree-req\"]",
+    "retrieved_source_ids": "[\"academic-distinctions\"]",
     "precision": 1.0,
-    "recall": 1.0,
+    "recall": 0.5,
     "top_k": 4,
-    "latency_s": 0.26,
-    "timestamp": "2026-02-26T07:58:46.537573+00:00"
+    "latency_s": 0.18,
+    "timestamp": "2026-04-07T02:44:41.766142+00:00"
   },
   {
     "id": "R49",
     "category": "not_found",
     "query": "What is the campus dress code policy?",
     "expected_source_ids": "[]",
-    "retrieved_source_ids": "[\"graduation\", \"academic-appeal-grievance\", \"grade-appeals\", \"withdrawal\"]",
+    "retrieved_source_ids": "[\"academic-appeal-grievance\", \"graduation\", \"withdrawal\"]",
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:46.748287+00:00"
+    "latency_s": 0.25,
+    "timestamp": "2026-04-07T02:44:42.018867+00:00"
   },
   {
     "id": "R50",
     "category": "not_found",
     "query": "What is the policy for parking fines on campus?",
     "expected_source_ids": "[]",
-    "retrieved_source_ids": "[\"withdrawal\", \"academic-appeal-grievance\", \"graduation\"]",
+    "retrieved_source_ids": "[\"academic-integrity\", \"withdrawal\", \"grading-ug\"]",
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.2,
-    "timestamp": "2026-02-26T07:58:46.947737+00:00"
+    "latency_s": 0.21,
+    "timestamp": "2026-04-07T02:44:42.229922+00:00"
   },
   {
     "id": "R51",
@@ -608,20 +608,20 @@
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-02-26T07:58:47.177542+00:00"
+    "latency_s": 0.18,
+    "timestamp": "2026-04-07T02:44:42.405378+00:00"
   },
   {
     "id": "R52",
     "category": "not_found",
     "query": "What is the smoking policy on campus?",
     "expected_source_ids": "[]",
-    "retrieved_source_ids": "[\"graduation\", \"academic-appeal-grievance\", \"withdrawal\", \"grade-appeals\"]",
+    "retrieved_source_ids": "[\"withdrawal\", \"graduation\", \"academic-appeal-grievance\"]",
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-02-26T07:58:47.393407+00:00"
+    "latency_s": 0.23,
+    "timestamp": "2026-04-07T02:44:42.635310+00:00"
   },
   {
     "id": "R53",
@@ -632,7 +632,7 @@
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-02-26T07:58:47.608096+00:00"
+    "latency_s": 0.22,
+    "timestamp": "2026-04-07T02:44:42.857193+00:00"
   }
 ]

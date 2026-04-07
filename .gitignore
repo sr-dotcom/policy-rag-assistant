@@ -35,6 +35,9 @@ QA_TEST_PROMPT.md
 # Generated chunk metadata (rebuilt at ingest time)
 data/chunks_metadata_build.json
 
+# BM25 text cache (rebuilt at ingest time, not committed)
+data/chunks_text_cache.json
+
 # M4 eval outputs (generated at runtime, not committed)
 eval/m4_raw_outputs.csv
 eval/m4_raw_outputs.json

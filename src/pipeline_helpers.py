@@ -33,7 +33,7 @@ from src.constants import (
 )
 from src.exceptions import APIAuthenticationError, APIServiceError
 from src.logging_utils import log_api_usage
-from src.retrieval import retrieve_policy_chunks
+from src.retrieval import retrieve_policy_chunks, retrieve_policy_chunks_hybrid
 from src.tool_schema import TOOLS
 
 logger = logging.getLogger(__name__)
@@ -289,7 +289,7 @@ def retrieve_chunks_for_query(
         effective_top_k = min(_raw_top_k, MAX_RETRIEVAL_TOP_K)
         if effective_top_k != _raw_top_k:
             logger.debug("top_k capped: %d → %d", _raw_top_k, effective_top_k)
-        retrieval_result = retrieve_policy_chunks(
+        retrieval_result = retrieve_policy_chunks_hybrid(
             query=retrieval_query,
             top_k=effective_top_k,
             collection=collection,

@@ -185,7 +185,7 @@ class TestGroupChunksBySource:
 
 class TestRetrieveChunksForQuery:
 
-    @patch("src.pipeline_helpers.retrieve_policy_chunks")
+    @patch("src.pipeline_helpers.retrieve_policy_chunks_hybrid")
     def test_official_mode_returns_chunks(self, mock_retrieve, sample_chunks):
         mock_retrieve.return_value = {"chunks": sample_chunks}
         chunks, meta, addendum = retrieve_chunks_for_query(
@@ -220,7 +220,7 @@ class TestRetrieveChunksForQuery:
         assert len(chunks) == 1
         assert "uploaded" in addendum.lower() and "pdf" in addendum.lower()
 
-    @patch("src.pipeline_helpers.retrieve_policy_chunks")
+    @patch("src.pipeline_helpers.retrieve_policy_chunks_hybrid")
     def test_empty_retrieval_returns_empty(self, mock_retrieve):
         mock_retrieve.return_value = {"chunks": []}
         chunks, meta, addendum = retrieve_chunks_for_query(

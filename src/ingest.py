@@ -352,6 +352,14 @@ def main() -> None:
         json.dump(metadata_records, f, indent=2)
     logger.info("Wrote chunk metadata to %s", metadata_path)
 
+    # Write text cache for BM25 index (chunk_id → text, ~100KB for 177 chunks)
+    # Not committed to git (gitignored) — rebuilt at ingest time.
+    text_cache_path = REPO_ROOT / "data" / "chunks_text_cache.json"
+    text_cache = {c["chunk_id"]: c["text"] for c in chunks}
+    with open(text_cache_path, "w", encoding="utf-8") as f:
+        json.dump(text_cache, f, ensure_ascii=False)
+    logger.info("Wrote BM25 text cache to %s (%d chunks)", text_cache_path, len(chunks))
+
     # Summary
     logger.info("=== Ingestion pipeline complete ===")
     logger.info("  Registry entries: %d", len(registry))

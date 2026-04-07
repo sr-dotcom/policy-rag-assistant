@@ -198,7 +198,11 @@ def main():
                 "answer_preview": answers[i][:200],
                 "context_count": len(contexts[i]),
                 "faithfulness": float(df["faithfulness"].iloc[i]) if "faithfulness" in df.columns else None,
-                "context_precision": float(df["context_precision"].iloc[i]) if "context_precision" in df.columns else None,
+                "context_precision": (
+                    float(df["llm_context_precision_without_reference"].iloc[i])
+                    if "llm_context_precision_without_reference" in df.columns
+                    else None
+                ),
             }
             for i in range(total)
         ],

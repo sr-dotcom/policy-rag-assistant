@@ -18,6 +18,7 @@ st.set_page_config(
 load_dotenv()
 
 from src.logging_config import configure_logging  # noqa: E402
+from src.logging_utils import get_request_id  # noqa: E402
 
 configure_logging(level=os.getenv("LOG_LEVEL", "INFO"))
 
@@ -120,6 +121,33 @@ if "messages" not in st.session_state:
     st.session_state["messages"] = []
 if "conversation_history" not in st.session_state:
     st.session_state.conversation_history = []
+
+
+# ---------------------------------------------------------------------------
+# Feedback logging
+# ---------------------------------------------------------------------------
+def _log_feedback(request_id: str, signal: str, question_len: int) -> None:
+    """Append a feedback record to logs/feedback.jsonl.
+
+    Silently swallows all errors — feedback loss is acceptable, but the
+    pipeline must never crash because of a feedback write failure.
+    """
+    import json as _json
+
+    record = {
+        "ts": time.time(),
+        "rid": request_id,
+        "signal": signal,   # "positive" or "negative"
+        "q_len": question_len,
+    }
+    try:
+        _log_dir = Path(__file__).parent / "logs"
+        _log_dir.mkdir(exist_ok=True)
+        with open(_log_dir / "feedback.jsonl", "a", encoding="utf-8") as _f:
+            _f.write(_json.dumps(record) + "\n")
+        logger.info("user_feedback | rid=%s signal=%s", request_id, signal)
+    except Exception as _e:  # Intentional broad catch: feedback must not disrupt the UI
+        logger.debug("Feedback log failed (non-critical): %s", _e)
 
 
 # ---------------------------------------------------------------------------
@@ -587,6 +615,16 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                         else "Official sources only"
                     )
                     _render_citations(citations, expanded=True)
+                    _fb_rid = get_request_id()
+                    _fb_cols = st.columns([1, 1, 8])
+                    with _fb_cols[0]:
+                        if st.button("👍", key=f"fb_up_{_fb_rid}", help="Helpful answer"):
+                            _log_feedback(_fb_rid, "positive", len(question))
+                            st.toast("Thanks for the feedback!", icon="✅")
+                    with _fb_cols[1]:
+                        if st.button("👎", key=f"fb_down_{_fb_rid}", help="Needs improvement"):
+                            _log_feedback(_fb_rid, "negative", len(question))
+                            st.toast("Noted — we'll work to improve this.", icon="📝")
                     st.session_state["_pending_suggestions"] = suggestions
 
             else:
@@ -659,6 +697,16 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                     _render_confidence_badge(retrieval_meta)
                     _render_citation_bar(citations)
                     _render_citations(citations, expanded=True)
+                    _fb_rid = get_request_id()
+                    _fb_cols = st.columns([1, 1, 8])
+                    with _fb_cols[0]:
+                        if st.button("👍", key=f"fb_up_{_fb_rid}", help="Helpful answer"):
+                            _log_feedback(_fb_rid, "positive", len(question))
+                            st.toast("Thanks for the feedback!", icon="✅")
+                    with _fb_cols[1]:
+                        if st.button("👎", key=f"fb_down_{_fb_rid}", help="Needs improvement"):
+                            _log_feedback(_fb_rid, "negative", len(question))
+                            st.toast("Noted — we'll work to improve this.", icon="📝")
 
             # Pipeline details expander — shown for any path that went through retrieval
             meta["elapsed"] = _elapsed

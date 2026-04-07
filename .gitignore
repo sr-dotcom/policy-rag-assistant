@@ -44,5 +44,25 @@ eval/ragas_results.json
 
 # Logs
 *.log
+logs/
 
 # Note: eval/m5_streamlit_test_report.* are tracked intentionally (regression baselines)
+
+# ── GSD baseline (auto-generated) ──
+.gsd
+.gsd-id
+*.swp
+*.swo
+*~
+*.code-workspace
+.env.*
+!.env.example
+node_modules/
+.next/
+dist/
+build/
+target/
+vendor/
+coverage/
+.cache/
+tmp/

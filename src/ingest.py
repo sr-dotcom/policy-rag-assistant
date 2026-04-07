@@ -30,6 +30,25 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 HEADER_SEP = "=" * 70
 
+_ANCHOR_STRIP_RE = re.compile(r"[^a-z0-9]+")
+
+
+def _make_section_anchor(section: str) -> str:
+    """Convert a section heading to a URL-safe anchor slug.
+
+    Returns an empty string for unlabeled sections (no anchor to link to).
+
+    Examples:
+        "Grade Point Average"   → "#grade-point-average"
+        "II. Academic Probation" → "#ii-academic-probation"
+        "Dean's List"           → "#dean-s-list"
+        "(Section not labeled)" → ""
+    """
+    if not section or section == "(Section not labeled)":
+        return ""
+    slug = _ANCHOR_STRIP_RE.sub("-", section.lower()).strip("-")
+    return f"#{slug}"
+
 # Pattern 1: Roman numeral / Chapter N / Section N headings
 ROMAN_HEADING_RE = re.compile(
     r'^((?:[IVX]+\.|Chapter\s+\d+:?|Section\s+[IVX]+:?)\s+.+)$',
@@ -246,7 +265,7 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
                 "title": title,
                 "official_url": official_url,
                 "section": section,
-                "page_or_anchor": "",  # Phase 2 concern
+                "page_or_anchor": _make_section_anchor(section),
                 "text": chunk_text,
             })
 

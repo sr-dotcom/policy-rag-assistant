@@ -1,0 +1,35 @@
+# Secrets — NEVER bake into image
+.env
+*.env.*
+
+# Local venv — image installs from requirements.txt
+.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Version control
+.git/
+.gitattributes
+
+# AI tooling artifacts
+.codegraph/
+.bg-shell/
+.claude/
+.agents/
+skills-lock.json
+
+# Documentation and dev-only files
+docs/screenshots/
+UPGRADE_PROMPT_FINAL.md
+QA_TEST_PROMPT.md
+CLAUDE.md
+
+# Dev-only tooling (not needed in container)
+eval/
+tests/
+
+# GSD workflow artifacts
+.gsd/

@@ -1,7 +1,10 @@
 """Streamlit UI for UNC Charlotte Academic Policy Assistant."""
 
+import html
 import logging
+import os
 import time
+from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
@@ -15,11 +18,9 @@ st.set_page_config(
 load_dotenv()
 
 from src.logging_config import configure_logging  # noqa: E402
-configure_logging()
+configure_logging(level=os.getenv("LOG_LEVEL", "INFO"))
 
-# Import for index check — keep after load_dotenv, before UI elements
-import os  # noqa: E402
-from pathlib import Path  # noqa: E402
+# Third-party imports that must follow load_dotenv() so env vars are available
 import chromadb  # noqa: E402
 from chromadb.errors import NotFoundError as ChromaNotFoundError  # noqa: E402
 
@@ -142,7 +143,7 @@ def _render_citations(citations: list, *, expanded: bool = False):
                 if _src_text:
                     with st.expander("View source passage", expanded=False):
                         st.markdown(
-                            f'<div class="source-text-viewer">{_src_text[:SOURCE_TEXT_PREVIEW_LEN]}</div>',
+                            f'<div class="source-text-viewer">{html.escape(_src_text[:SOURCE_TEXT_PREVIEW_LEN])}</div>',
                             unsafe_allow_html=True,
                         )
         if uploaded:
@@ -154,7 +155,7 @@ def _render_citations(citations: list, *, expanded: bool = False):
                 if _src_text:
                     with st.expander("View source passage", expanded=False):
                         st.markdown(
-                            f'<div class="source-text-viewer">{_src_text[:SOURCE_TEXT_PREVIEW_LEN]}</div>',
+                            f'<div class="source-text-viewer">{html.escape(_src_text[:SOURCE_TEXT_PREVIEW_LEN])}</div>',
                             unsafe_allow_html=True,
                         )
 
@@ -619,6 +620,7 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                             upload_collection=st.session_state.get("upload_collection") if _pipeline_mode == "upload" else None,
                             upload_filename=st.session_state.get("upload_filename", "") if _pipeline_mode == "upload" else "",
                             mode=_pipeline_mode,
+                            conversation_history=st.session_state.conversation_history,
                         )
                         answer = _fb["answer"]
                         rtype = _fb.get("response_type", "answer")

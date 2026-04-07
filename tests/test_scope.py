@@ -1,6 +1,7 @@
 """Tests for classify_query_scope — deterministic keyword/regex, no API calls."""
 
 import pytest
+from unittest.mock import patch
 from src.answer_pipeline import classify_query_scope
 
 
@@ -120,3 +121,46 @@ class TestScopeReturnFormat:
         assert isinstance(scope, str)
         assert isinstance(msg, str)
         assert key is None or isinstance(key, str)
+
+
+class TestScopeLayer2Removed:
+    """Verify the blanket Layer 2 LLM scope check was removed.
+
+    After fix 1A-3, clearly in-scope questions with conversation history
+    must NOT trigger _context_scope_check — that extra API call was
+    an unintended regression costing ~$0.01/turn with no benefit.
+    The only remaining calls to _context_scope_check are the targeted
+    word-boundary OOS checks (opt/cpt/visa and grants/loans).
+    """
+
+    @patch("src.answer_pipeline._context_scope_check")
+    def test_in_scope_with_history_does_not_call_context_check(self, mock_check):
+        """A clearly in-scope question with history must NOT invoke _context_scope_check."""
+        history = [
+            {"role": "user", "content": "What is academic probation?"},
+            {"role": "assistant", "content": "Academic probation is a warning status..."},
+        ]
+        scope, msg, key = classify_query_scope("What is GPA?", conversation_history=history)
+        assert scope == "allowed"
+        mock_check.assert_not_called()
+
+    @patch("src.answer_pipeline._context_scope_check")
+    def test_oos_question_with_history_still_caught_by_keyword(self, mock_check):
+        """OOS questions are caught by keyword rules before any LLM check fires."""
+        history = [
+            {"role": "user", "content": "What is grading policy?"},
+            {"role": "assistant", "content": "Grades are assigned as follows..."},
+        ]
+        scope, msg, key = classify_query_scope(
+            "How do I apply for financial aid?", conversation_history=history
+        )
+        assert scope == "out_of_scope_refusal"
+        mock_check.assert_not_called()  # keyword rule fires first, LLM check never reached
+
+    @patch("src.answer_pipeline._context_scope_check")
+    def test_greeting_with_history_still_caught(self, mock_check):
+        """Greetings are caught by regex before any LLM check fires."""
+        history = [{"role": "user", "content": "previous message"}]
+        scope, _, _ = classify_query_scope("Hello", conversation_history=history)
+        assert scope == "greeting"
+        mock_check.assert_not_called()

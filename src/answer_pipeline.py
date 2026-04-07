@@ -327,11 +327,6 @@ def classify_query_scope(
         if phrase in lower:
             return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
 
-    # Layer 2: context-aware check when history exists
-    if conversation_history:
-        if not _context_scope_check(question, conversation_history):
-            return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
-
     # C) Allowed
     return "allowed", "", None
 

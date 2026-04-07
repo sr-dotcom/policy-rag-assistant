@@ -13,15 +13,11 @@ import pytest
 # Import the analysis functions directly
 from eval.failure_analysis import (
     FAITHFULNESS_THRESHOLD,
-    CONTEXT_PRECISION_THRESHOLD,
-    RECOMMENDATIONS,
     _detect_categories,
-    _diagnosis,
     analyse,
     is_failure,
     main,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures: minimal ragas_results shapes

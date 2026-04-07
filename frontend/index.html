@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNC Charlotte Academic Policy Assistant</title>
+
+  <!-- Preconnect for Google Fonts performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=s05" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       App shell — max-width flex column, 100 vh.
+       Header and footer are position:fixed; chat-container scrolls.
+  ═══════════════════════════════════════════════════════════════ -->
+  <div class="app-container">
+
+    <!-- ── Header ─────────────────────────────────── fixed top ─── -->
+    <header class="header" role="banner">
+      <div class="header-logo">
+        <span class="header-icon" aria-hidden="true">🎓</span>
+        <div>
+          <h1 class="header-title">UNC Charlotte Policy Assistant</h1>
+          <p class="header-subtitle">
+            Evidence-grounded answers from official university sources
+          </p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Mode toggle: switch between official corpus and uploaded PDF -->
+        <div class="mode-toggle" role="group" aria-label="Source mode">
+          <button
+            class="mode-btn active"
+            data-mode="official"
+            aria-pressed="true"
+          >Official Policies</button>
+          <button
+            class="mode-btn"
+            data-mode="upload"
+            aria-pressed="false"
+          >Uploaded PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Chat container ─────────────────── scrollable middle ──── -->
+    <main class="chat-container" id="chat-container" role="main">
+
+      <!-- Empty state — visible until the first message is sent.
+           Pre-seeded with example chips; JS attaches click → auto-submit handlers. -->
+      <div class="empty-state" id="empty-state" aria-label="Welcome screen">
+        <div class="empty-state-icon" aria-hidden="true">🎓</div>
+        <h2>What can I help you find?</h2>
+        <p>
+          15 official UNC Charlotte policy documents — from grade appeals to graduation requirements.
+        </p>
+        <!-- Example question chips — JS attaches click → send handlers -->
+        <div
+          class="example-grid"
+          id="example-grid"
+          role="list"
+          aria-label="Example questions"
+        >
+          <button class="example-chip" role="listitem">
+            What GPA is needed for the Dean's List?
+          </button>
+          <button class="example-chip" role="listitem">
+            Can I replace a failing grade?
+          </button>
+          <button class="example-chip" role="listitem">
+            What happens on academic probation?
+          </button>
+          <button class="example-chip" role="listitem">
+            What are the rules for incomplete grades?
+          </button>
+        </div>
+      </div>
+
+      <!-- Message log — aria-live for screen-reader announcements;
+           aria-atomic="false" so incremental streaming updates read out -->
+      <div
+        class="messages"
+        id="messages"
+        role="log"
+        aria-label="Conversation"
+        aria-live="polite"
+        aria-atomic="false"
+      ></div>
+
+    </main>
+
+    <!-- ── Input area ──────────────────────────── fixed bottom ──── -->
+    <footer class="input-area" role="contentinfo">
+
+      <!-- Upload panel — shown only in 'Uploaded PDF' mode, above the input -->
+      <div
+        class="upload-panel"
+        id="upload-panel"
+        role="region"
+        aria-label="Upload a document"
+        aria-hidden="true"
+        style="display:none"
+      >
+        <!-- Hidden file input triggered by the dropzone label below -->
+        <input
+          type="file"
+          id="file-input"
+          accept=".pdf"
+          class="visually-hidden"
+          tabindex="-1"
+          aria-label="Choose a PDF file to upload"
+        />
+
+        <!-- Dropzone: click or drag-and-drop -->
+        <label class="dropzone" for="file-input">
+          <span class="upload-icon" aria-hidden="true">📄</span>
+          <span class="dropzone-label">
+            <strong>Drop a UNC Charlotte PDF or click to browse</strong>
+          </span>
+          <span class="dropzone-hint">Accepted: .pdf · max 20 MB</span>
+        </label>
+
+        <!-- JS populates this with an .attachment-badge once a file is processed -->
+        <div id="attachment-info" aria-live="polite"></div>
+      </div>
+
+      <div class="input-wrapper">
+        <textarea
+          id="question-input"
+          placeholder="Ask about UNC Charlotte academic policies…"
+          rows="1"
+          aria-label="Your question"
+          aria-multiline="true"
+          autocomplete="off"
+          spellcheck="true"
+        ></textarea>
+
+        <!-- Send button — disabled until the textarea has content -->
+        <button
+          id="send-btn"
+          aria-label="Send question"
+          disabled
+          aria-disabled="true"
+        >
+          <!-- Feather-style paper-plane icon -->
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            width="18"
+            height="18"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+
+      <p class="input-disclaimer">
+        ⚠️ Course project — verify important decisions with official UNC Charlotte offices.
+      </p>
+    </footer>
+
+  </div><!-- /.app-container -->
+
+  <!-- ── Scripts ──────────────────────────────────────────────── -->
+  <!-- marked.js — Markdown → HTML renderer (local CDN copy in vendor/) -->
+  <script src="vendor/marked.min.js"></script>
+  <!-- App logic: streaming SSE, message rendering, mode switching, citations -->
+  <script src="app.js?v=s05"></script>
+
+</body>
+</html>

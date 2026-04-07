@@ -1,0 +1,865 @@
+"""Tests for the FastAPI backend (api/main.py).
+
+All PolicyAgent calls are mocked — zero live API or Chroma calls.
+The FastAPI TestClient runs the full ASGI stack in-process, including
+middleware and exception handlers.
+"""
+
+from __future__ import annotations
+
+import json
+from contextlib import contextmanager
+from datetime import UTC
+from typing import Any
+from unittest.mock import MagicMock
+
+import pytest
+from fastapi.testclient import TestClient
+
+# Import the app and module-level rate-limit state so tests can reset it
+from api.main import _rate_limit_state, app
+
+# ---------------------------------------------------------------------------
+# Helpers — canonical pipeline result shapes
+# ---------------------------------------------------------------------------
+
+
+def _greeting_result() -> dict[str, Any]:
+    return {
+        "answer": "Hello! How can I help you with UNC Charlotte academic policies?",
+        "citations": [],
+        "response_type": "greeting",
+        "redirect": None,
+        "suggestions": [],
+        "tool_calls": [],
+    }
+
+
+def _answer_result() -> dict[str, Any]:
+    return {
+        "answer": "Students on academic probation must maintain a cumulative GPA of 2.0.",
+        "citations": [
+            {
+                "source_title": "Academic Standing Policy",
+                "section": "Probation",
+                "page_or_anchor": "3",
+            }
+        ],
+        "response_type": "answer",
+        "redirect": None,
+        "retrieval_meta": {
+            "retrieval_query": "academic probation GPA",
+            "chunk_count": 2,
+            "chunk_distances": [0.42, 0.58],
+            "sources_used": ["Academic Standing Policy"],
+            "model": "claude-sonnet-4-20250514",
+            "embedding_model": "text-embedding-3-small",
+        },
+        "suggestions": ["What GPA removes probation?"],
+        "tool_calls": [],
+    }
+
+
+def _refusal_result() -> dict[str, Any]:
+    return {
+        "answer": "This assistant covers academic policies only.",
+        "citations": [],
+        "response_type": "refusal",
+        "redirect": None,
+        "suggestions": [],
+        "tool_calls": [],
+    }
+
+
+def _stream_events() -> list[dict[str, Any]]:
+    """Minimal valid event sequence from agent.stream()."""
+    return [
+        {
+            "type": "meta",
+            "citations": [
+                {
+                    "source_title": "Academic Standing Policy",
+                    "section": "Probation",
+                    "page_or_anchor": "3",
+                }
+            ],
+            "retrieval_meta": {
+                "retrieval_query": "academic probation GPA",
+                "chunk_count": 2,
+                "chunk_distances": [0.42, 0.58],
+                "sources_used": ["Academic Standing Policy"],
+                "model": "claude-sonnet-4-20250514",
+                "embedding_model": "text-embedding-3-small",
+            },
+            "tool_calls": [],
+            "response_type": "answer",
+            "redirect": None,
+        },
+        {"type": "token", "text": "Students "},
+        {"type": "token", "text": "on probation "},
+        {
+            "type": "done",
+            "full_answer": "Students on probation must maintain a 2.0 GPA.",
+            "response_type": "answer",
+            "citations": [
+                {
+                    "source_title": "Academic Standing Policy",
+                    "section": "Probation",
+                    "page_or_anchor": "3",
+                }
+            ],
+            "suggestions": ["What removes probation?"],
+        },
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _clear_rate_limit_state():
+    """Reset the module-level rate-limit dict before every test."""
+    _rate_limit_state.clear()
+    yield
+    _rate_limit_state.clear()
+
+
+@contextmanager
+def _client_with_mock_agent(agent_mock: MagicMock):
+    """Context manager: yields a TestClient with app.state.agent replaced."""
+    with TestClient(app, raise_server_exceptions=True) as client:
+        # Override app.state.agent after lifespan has populated it
+        client.app.state.agent = agent_mock
+        yield client
+
+
+# ---------------------------------------------------------------------------
+# 1. Health check
+# ---------------------------------------------------------------------------
+
+
+def test_health_returns_200():
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.get("/api/health")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] in ("ok", "degraded")
+    assert "index_chunks" in data
+    assert "model" in data
+    assert "uptime_s" in data
+    assert isinstance(data["uptime_s"], float)
+
+
+# ---------------------------------------------------------------------------
+# 2. Sync query — greeting shape
+# ---------------------------------------------------------------------------
+
+
+def test_query_greeting_returns_correct_shape():
+    mock_agent = MagicMock()
+    mock_agent.run.return_value = _greeting_result()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "Hello there"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["response_type"] == "greeting"
+    assert isinstance(data["answer"], str)
+    assert data["citations"] == []
+    assert data["suggestions"] == []
+    # Agent.run must have been called exactly once
+    mock_agent.run.assert_called_once()
+
+
+# ---------------------------------------------------------------------------
+# 3. Sync query — refusal shape
+# ---------------------------------------------------------------------------
+
+
+def test_query_refusal_returns_refusal_type():
+    mock_agent = MagicMock()
+    mock_agent.run.return_value = _refusal_result()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "What is my financial aid refund?"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["response_type"] == "refusal"
+    assert data["citations"] == []
+    mock_agent.run.assert_called_once()
+
+
+# ---------------------------------------------------------------------------
+# 4. SSE streaming — event sequence
+# ---------------------------------------------------------------------------
+
+
+def test_query_stream_delivers_sse_events():
+    mock_agent = MagicMock()
+    mock_agent.stream.return_value = iter(_stream_events())
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query/stream",
+            json={"question": "What is academic probation?"},
+        )
+
+    assert response.status_code == 200
+    assert "text/event-stream" in response.headers["content-type"]
+
+    # Parse raw SSE lines
+    raw = response.text
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip().startswith("data:")]
+    assert len(lines) >= 1, "Expected at least one data: line"
+
+    events = [json.loads(ln[len("data:"):].strip()) for ln in lines]
+    event_types = [e.get("type") for e in events]
+
+    # meta arrives before tokens, done terminates
+    assert "meta" in event_types
+    assert "done" in event_types or "complete" in event_types
+
+    # Tokens must be between meta and done
+    if "token" in event_types:
+        meta_idx = event_types.index("meta")
+        token_idx = event_types.index("token")
+        done_idx = next(
+            i for i, t in enumerate(event_types) if t in ("done", "complete")
+        )
+        assert meta_idx < token_idx < done_idx
+
+    mock_agent.stream.assert_called_once()
+
+
+# ---------------------------------------------------------------------------
+# 5. Rate limit — 429 after 30 rapid requests
+# ---------------------------------------------------------------------------
+
+
+def test_rate_limit_triggers_429():
+    mock_agent = MagicMock()
+    mock_agent.run.return_value = _greeting_result()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        statuses = []
+        # Send 31 requests from a consistent IP (TestClient uses testclient as host)
+        for _ in range(31):
+            r = client.post(
+                "/api/query",
+                json={"question": "Hello"},
+            )
+            statuses.append(r.status_code)
+
+    success_count = statuses.count(200)
+    too_many_count = statuses.count(429)
+
+    # First 30 must succeed; at least one must be rate-limited
+    assert success_count == 30, f"Expected 30 successes, got {success_count}"
+    assert too_many_count >= 1, f"Expected at least one 429, got {too_many_count}"
+
+    # Can't use client here — it's closed. Verify via statuses instead.
+    assert statuses[-1] == 429
+
+
+# ---------------------------------------------------------------------------
+# 6. Oversized question — 422
+# ---------------------------------------------------------------------------
+
+
+def test_oversized_question_returns_422():
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "x" * 5001},  # MAX_QUESTION_CHARS = 500
+        )
+
+    assert response.status_code == 422
+    mock_agent.run.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# 7. Invalid mode — 422
+# ---------------------------------------------------------------------------
+
+
+def test_invalid_mode_returns_422():
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "What is the GPA requirement?", "mode": "invalid_mode"},
+        )
+
+    assert response.status_code == 422
+    mock_agent.run.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# 8. Empty question — 422 (min_length=1)
+# ---------------------------------------------------------------------------
+
+
+def test_empty_question_returns_422():
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": ""},
+        )
+
+    assert response.status_code == 422
+    mock_agent.run.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# 9. Answer response — full shape validation
+# ---------------------------------------------------------------------------
+
+
+def test_query_answer_returns_full_shape():
+    mock_agent = MagicMock()
+    mock_agent.run.return_value = _answer_result()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "What is academic probation?"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["response_type"] == "answer"
+    assert len(data["citations"]) == 1
+    assert data["citations"][0]["source_title"] == "Academic Standing Policy"
+    assert isinstance(data["suggestions"], list)
+    # retrieval_meta should be present for answers with retrieval
+    assert data["retrieval_meta"] is not None
+    assert data["retrieval_meta"]["chunk_count"] == 2
+
+
+# ---------------------------------------------------------------------------
+# 10. Upload session routing — sync query
+# ---------------------------------------------------------------------------
+
+
+def test_query_upload_mode_missing_session_id_returns_400():
+    """mode='upload' with no upload_session_id → 400."""
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "Summarise this document", "mode": "upload"},
+        )
+
+    assert response.status_code == 400
+    data = response.json()
+    assert "error" in data
+    assert "upload_session_id" in data["error"]
+    mock_agent.run.assert_not_called()
+
+
+def test_query_upload_mode_bad_session_id_returns_404():
+    """mode='upload' with unknown upload_session_id → 404."""
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={
+                "question": "Summarise this document",
+                "mode": "upload",
+                "upload_session_id": "nonexistent_session",
+            },
+        )
+
+    assert response.status_code == 404
+    data = response.json()
+    assert "error" in data
+    assert "expired" in data["error"].lower() or "not found" in data["error"].lower()
+    mock_agent.run.assert_not_called()
+
+
+def test_query_upload_mode_valid_session_calls_agent():
+    """mode='upload' with a valid session → agent.run called with upload_collection."""
+    from unittest.mock import MagicMock
+
+    from api.sessions import session_manager
+
+    # Register a fake session
+    fake_collection = MagicMock(name="fake_upload_collection")
+    session_manager.store(
+        session_id="test1234",
+        collection=fake_collection,
+        filename="test_policy.pdf",
+        page_count=5,
+        chunk_count=10,
+    )
+
+    mock_agent = MagicMock()
+    mock_agent.run.return_value = _answer_result()
+
+    try:
+        with _client_with_mock_agent(mock_agent) as client:
+            response = client.post(
+                "/api/query",
+                json={
+                    "question": "What does this PDF say?",
+                    "mode": "upload",
+                    "upload_session_id": "test1234",
+                },
+            )
+
+        assert response.status_code == 200
+        mock_agent.run.assert_called_once()
+        call_kwargs = mock_agent.run.call_args.kwargs
+        assert call_kwargs["upload_collection"] is fake_collection
+        assert call_kwargs["upload_filename"] == "test_policy.pdf"
+        assert call_kwargs["mode"] == "upload"
+        # Official collection should be None when mode='upload'
+        assert call_kwargs["collection"] is None
+    finally:
+        # Clean up the test session
+        with session_manager._lock:
+            session_manager._store.pop("test1234", None)
+
+
+# ---------------------------------------------------------------------------
+# 11. Upload session routing — streaming endpoint
+# ---------------------------------------------------------------------------
+
+
+def test_query_stream_upload_mode_missing_session_id_returns_400():
+    """Streaming: mode='upload' with no upload_session_id → 400."""
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query/stream",
+            json={"question": "Summarise this document", "mode": "upload"},
+        )
+
+    assert response.status_code == 400
+    data = response.json()
+    assert "error" in data
+    mock_agent.stream.assert_not_called()
+
+
+def test_query_stream_upload_mode_bad_session_id_returns_404():
+    """Streaming: mode='upload' with unknown session_id → 404."""
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query/stream",
+            json={
+                "question": "Summarise this document",
+                "mode": "upload",
+                "upload_session_id": "totally_fake_id",
+            },
+        )
+
+    assert response.status_code == 404
+    data = response.json()
+    assert "error" in data
+    mock_agent.stream.assert_not_called()
+
+
+def test_query_stream_upload_mode_valid_session_calls_agent():
+    """Streaming: mode='upload' with valid session → agent.stream called with upload_collection."""
+    from api.sessions import session_manager
+
+    fake_collection = MagicMock(name="fake_stream_collection")
+    session_manager.store(
+        session_id="stream56",
+        collection=fake_collection,
+        filename="stream_policy.pdf",
+        page_count=3,
+        chunk_count=6,
+    )
+
+    mock_agent = MagicMock()
+    mock_agent.stream.return_value = iter(_stream_events())
+
+    try:
+        with _client_with_mock_agent(mock_agent) as client:
+            response = client.post(
+                "/api/query/stream",
+                json={
+                    "question": "What does this say?",
+                    "mode": "upload",
+                    "upload_session_id": "stream56",
+                },
+            )
+
+        assert response.status_code == 200
+        mock_agent.stream.assert_called_once()
+        call_kwargs = mock_agent.stream.call_args.kwargs
+        assert call_kwargs["upload_collection"] is fake_collection
+        assert call_kwargs["upload_filename"] == "stream_policy.pdf"
+        assert call_kwargs["mode"] == "upload"
+        assert call_kwargs["collection"] is None
+    finally:
+        with session_manager._lock:
+            session_manager._store.pop("stream56", None)
+
+
+# ---------------------------------------------------------------------------
+# 12. Feedback endpoint
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def _isolated_feedback_file(tmp_path, monkeypatch):
+    """Redirect feedback writes to a temp directory for test isolation."""
+    import api.main as main_mod
+    fake_logs = tmp_path / "logs"
+    fake_logs.mkdir()
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+    return fake_file
+
+
+def test_feedback_positive_returns_200(monkeypatch, tmp_path):
+    """POST /api/feedback with valid positive signal → 200 {status: recorded}."""
+    import api.main as main_mod
+    fake_logs = tmp_path / "logs"
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/feedback",
+            json={"request_id": "abc123", "signal": "positive"},
+        )
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "recorded"}
+
+
+def test_feedback_negative_writes_jsonl(monkeypatch, tmp_path):
+    """POST /api/feedback writes a valid JSON line to feedback.jsonl."""
+    import api.main as main_mod
+    fake_logs = tmp_path / "logs"
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        client.post(
+            "/api/feedback",
+            json={"session_id": "sess_abc", "request_id": "req_001", "signal": "negative"},
+        )
+
+    assert fake_file.exists()
+    lines = fake_file.read_text().strip().splitlines()
+    assert len(lines) == 1
+    entry = json.loads(lines[0])
+    assert entry["signal"] == "negative"
+    assert entry["rid"] == "req_001"
+    assert entry["session_id"] == "sess_abc"
+    assert "ts" in entry
+
+
+def test_feedback_optional_session_id(monkeypatch, tmp_path):
+    """session_id is optional — omitting it writes null in the record."""
+    import api.main as main_mod
+    fake_logs = tmp_path / "logs"
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        client.post(
+            "/api/feedback",
+            json={"request_id": "no_session", "signal": "positive"},
+        )
+
+    entry = json.loads(fake_file.read_text().strip())
+    assert entry["session_id"] is None
+
+
+def test_feedback_invalid_signal_returns_422(monkeypatch, tmp_path):
+    """signal must be 'positive' or 'negative' — anything else → 422."""
+    import api.main as main_mod
+    fake_logs = tmp_path / "logs"
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/feedback",
+            json={"request_id": "abc", "signal": "thumbs_sideways"},
+        )
+
+    assert response.status_code == 422
+
+
+def test_feedback_missing_request_id_returns_422():
+    """request_id is required — omitting it → 422."""
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/feedback",
+            json={"signal": "positive"},
+        )
+    assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# 13. Analytics endpoint
+# ---------------------------------------------------------------------------
+
+
+def test_analytics_empty_returns_zeros(monkeypatch, tmp_path):
+    """GET /api/analytics with no feedback file → all zeros, positive_rate null."""
+    import api.main as main_mod
+    fake_logs = tmp_path / "logs"
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.get("/api/analytics")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_feedback"] == 0
+    assert data["positive"] == 0
+    assert data["negative"] == 0
+    assert data["positive_rate"] is None
+    assert data["period_days"] == 7
+
+
+def test_analytics_counts_recent_entries(monkeypatch, tmp_path):
+    """GET /api/analytics counts entries within the 7-day window."""
+    from datetime import datetime, timedelta
+
+    import api.main as main_mod
+
+    fake_logs = tmp_path / "logs"
+    fake_logs.mkdir()
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    # Write 2 positive + 1 negative within window, 1 old entry outside
+    now = datetime.now(UTC)
+    entries = [
+        {"ts": now.isoformat(), "session_id": None, "rid": "r1", "signal": "positive"},
+        {"ts": now.isoformat(), "session_id": None, "rid": "r2", "signal": "positive"},
+        {"ts": now.isoformat(), "session_id": None, "rid": "r3", "signal": "negative"},
+        {"ts": (now - timedelta(days=8)).isoformat(), "session_id": None, "rid": "r4", "signal": "positive"},
+    ]
+    fake_file.write_text("\n".join(json.dumps(e) for e in entries) + "\n")
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.get("/api/analytics")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_feedback"] == 3
+    assert data["positive"] == 2
+    assert data["negative"] == 1
+    assert data["positive_rate"] == round(2 / 3, 4)
+
+
+def test_analytics_skips_malformed_lines(monkeypatch, tmp_path):
+    """Malformed JSON lines in feedback.jsonl are silently skipped."""
+    from datetime import datetime
+
+    import api.main as main_mod
+
+    fake_logs = tmp_path / "logs"
+    fake_logs.mkdir()
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    now = datetime.now(UTC).isoformat()
+    fake_file.write_text(
+        f'{{"ts": "{now}", "session_id": null, "rid": "ok1", "signal": "positive"}}\n'
+        'not valid json\n'
+        f'{{"ts": "{now}", "session_id": null, "rid": "ok2", "signal": "negative"}}\n'
+    )
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.get("/api/analytics")
+
+    data = response.json()
+    assert data["total_feedback"] == 2
+    assert data["positive"] == 1
+    assert data["negative"] == 1
+
+
+# ---------------------------------------------------------------------------
+# 14. Upload endpoint — invalid file rejected (T05 required test)
+# ---------------------------------------------------------------------------
+
+
+def test_upload_invalid_file_rejected(monkeypatch):
+    """POST /api/upload with non-PDF bytes whose UNCC validation fails → 400."""
+    import api.main as main_mod
+
+    # Simulate the validator rejecting the upload
+    monkeypatch.setattr(
+        main_mod,
+        "validate_uncc_upload",
+        lambda _bytes: (False, "Not a valid UNC Charlotte policy document."),
+    )
+
+    fake_pdf_bytes = b"%PDF-1.4 fake content that passes size but fails validation"
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/upload",
+            files={"file": ("test.pdf", fake_pdf_bytes, "application/pdf")},
+        )
+
+    assert response.status_code == 400
+    data = response.json()
+    assert "detail" in data
+    assert "UNC Charlotte" in data["detail"] or len(data["detail"]) > 0
+
+
+# ---------------------------------------------------------------------------
+# 15. Upload session routing — session not found returns 404 (T05 required test)
+# ---------------------------------------------------------------------------
+
+
+def test_upload_session_not_found():
+    """Query with mode='upload' and an unknown session_id → 404 with error message."""
+    mock_agent = MagicMock()
+
+    with _client_with_mock_agent(mock_agent) as client:
+        response = client.post(
+            "/api/query",
+            json={
+                "question": "What does this document say?",
+                "mode": "upload",
+                "upload_session_id": "does_not_exist_xyz",
+            },
+        )
+
+    assert response.status_code == 404
+    data = response.json()
+    assert "error" in data
+    assert "expired" in data["error"].lower() or "not found" in data["error"].lower()
+    mock_agent.run.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# 16. Feedback records correctly — verify full record shape (T05 required test)
+# ---------------------------------------------------------------------------
+
+
+def test_feedback_records_correctly(monkeypatch, tmp_path):
+    """POST /api/feedback writes a well-formed JSONL record with all required fields."""
+    import api.main as main_mod
+
+    fake_logs = tmp_path / "logs"
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/feedback",
+            json={
+                "session_id": "sess_shape_test",
+                "request_id": "req_shape_001",
+                "signal": "positive",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "recorded"}
+
+    # Verify the JSONL file was created and contains exactly one line
+    assert fake_file.exists(), "feedback.jsonl was not created"
+    lines = fake_file.read_text().strip().splitlines()
+    assert len(lines) == 1, f"Expected 1 line, got {len(lines)}"
+
+    record = json.loads(lines[0])
+
+    # All required fields must be present with correct types/values
+    assert "ts" in record, "Missing 'ts' field"
+    assert "session_id" in record, "Missing 'session_id' field"
+    assert "rid" in record, "Missing 'rid' field"
+    assert "signal" in record, "Missing 'signal' field"
+
+    assert record["session_id"] == "sess_shape_test"
+    assert record["rid"] == "req_shape_001"
+    assert record["signal"] == "positive"
+
+    # ts must be a parseable ISO-8601 string
+    from datetime import datetime
+    ts = datetime.fromisoformat(record["ts"])  # raises ValueError if malformed
+    assert ts.tzinfo is not None, "Timestamp must be timezone-aware"
+
+
+# ---------------------------------------------------------------------------
+# 17. Analytics returns correct shape — key and type verification (T05 required test)
+# ---------------------------------------------------------------------------
+
+
+def test_analytics_returns_correct_shape(monkeypatch, tmp_path):
+    """GET /api/analytics returns all required keys with correct types."""
+    from datetime import datetime
+
+    import api.main as main_mod
+
+    fake_logs = tmp_path / "logs"
+    fake_logs.mkdir()
+    fake_file = fake_logs / "feedback.jsonl"
+    monkeypatch.setattr(main_mod, "_LOGS_DIR", fake_logs)
+    monkeypatch.setattr(main_mod, "_FEEDBACK_FILE", fake_file)
+
+    # Write a mix of recent entries so we get a non-null positive_rate
+    now = datetime.now(UTC).isoformat()
+    entries = [
+        {"ts": now, "session_id": "s1", "rid": "r1", "signal": "positive"},
+        {"ts": now, "session_id": "s2", "rid": "r2", "signal": "negative"},
+    ]
+    fake_file.write_text("\n".join(json.dumps(e) for e in entries) + "\n")
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.get("/api/analytics")
+
+    assert response.status_code == 200
+    data = response.json()
+
+    # All required keys must be present
+    required_keys = {"period_days", "total_feedback", "positive", "negative", "positive_rate"}
+    assert required_keys.issubset(data.keys()), (
+        f"Missing keys: {required_keys - data.keys()}"
+    )
+
+    # Type assertions
+    assert isinstance(data["period_days"], int)
+    assert isinstance(data["total_feedback"], int)
+    assert isinstance(data["positive"], int)
+    assert isinstance(data["negative"], int)
+    assert isinstance(data["positive_rate"], float)  # non-null when total > 0
+
+    # Value sanity
+    assert data["total_feedback"] == 2
+    assert data["positive"] == 1
+    assert data["negative"] == 1
+    assert data["positive_rate"] == 0.5

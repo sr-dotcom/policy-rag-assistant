@@ -200,8 +200,9 @@ def test_policy_agent_run(
     _sugg, _gen, _retrieve, _parse, _tool_sel, _scope
 ):
     """PolicyAgent.run() runs the Assess-Decide-Act loop and returns a valid dict."""
-    from src.agent import PolicyAgent
     from types import SimpleNamespace
+
+    from src.agent import PolicyAgent
 
     # High-confidence chunks (best distance < 0.85)
     chunks = [

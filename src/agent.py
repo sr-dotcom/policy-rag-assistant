@@ -27,9 +27,9 @@ from src.answer_pipeline import (
     _retrieve_upload_chunks,
     classify_query_scope,
     generate_follow_up_suggestions,
-    run_pipeline,
     run_pipeline_streaming,
 )
+from src.clients import get_anthropic_client
 from src.constants import (
     ANSWER_GENERATION_MAX_TOKENS,
     DEFAULT_TOP_K,
@@ -38,7 +38,6 @@ from src.constants import (
     REFINEMENT_MAX_TOKENS,
     WEAK_RETRIEVAL_THRESHOLD,
 )
-from src.clients import get_anthropic_client
 from src.logging_utils import get_elapsed_ms, log_api_usage, new_request_id
 from src.pipeline_helpers import (
     build_answer_messages,
@@ -156,6 +155,7 @@ def _generate_answer(
 ) -> str:
     """Call the generation model and return the raw answer text."""
     import anthropic
+
     from src.exceptions import APIAuthenticationError, APIServiceError
 
     context_string = _format_context(chunks)

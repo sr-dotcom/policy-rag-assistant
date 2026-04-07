@@ -5,7 +5,6 @@ the original query, top chunk's section/source, and actual distance —
 enabling informed vocabulary correction rather than blind paraphrasing.
 """
 
-import pytest
 from src.pipeline_helpers import _build_refinement_prompt
 
 

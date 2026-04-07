@@ -16,7 +16,6 @@ from src.agent import (
     _count_unique_sources,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -58,7 +57,6 @@ def _tool_block(query: str = "test") -> SimpleNamespace:
 
 
 def _meta(chunks: list[dict], query: str = "test") -> dict:
-    real = [c["distance"] for c in chunks if c["distance"] < 100]
     return {
         "retrieval_query": query,
         "chunk_count": len(chunks),
@@ -297,7 +295,7 @@ class TestPolicyAgentDecisionLoop:
         self, _gen, _refined_ret, _get_client, _retrieve, _parse, _tool, _scope
     ):
         """Refinement does not improve → graduated partial answer returned."""
-        from src.agent import PolicyAgent, _PARTIAL_ANSWER_PREAMBLE
+        from src.agent import _PARTIAL_ANSWER_PREAMBLE, PolicyAgent
         # Both initial and refined retrieval are weak
         weak_chunks = [_chunk(1.20)]
 

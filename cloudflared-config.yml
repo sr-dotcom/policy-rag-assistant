@@ -1,0 +1,40 @@
+# Cloudflare Tunnel configuration for policy.gnsr.dev
+#
+# Routes:
+#   /api/*  → FastAPI on :8000   (SSE streaming, health, query, feedback)
+#   /       → Streamlit on :8501 (UI)
+#
+# Setup steps:
+#   1. Get tunnel token from Cloudflare Zero Trust dashboard
+#   2. Set CLOUDFLARE_TUNNEL_TOKEN=<token> in .env
+#   3. Run: docker compose up -d cloudflared
+#
+# SSE buffering notes:
+#   - FastAPI StreamingResponse sets X-Accel-Buffering: no on all SSE responses
+#   - Cloudflare respects this header for chunked transfer-encoding responses
+#   - No additional Cloudflare tunnel settings are required for SSE to work
+#
+# To verify tunnel SSE after routing is configured:
+#   curl -N -s -X POST https://policy.gnsr.dev/api/query/stream \
+#     -H 'Content-Type: application/json' \
+#     -d '{"question":"What is the Dean list?"}' | timeout 30 cat | grep -c 'type.*token'
+#   Expected: ≥5
+
+tunnel: <tunnel-id-from-dashboard>
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  # FastAPI API routes first (more specific)
+  - hostname: policy.gnsr.dev
+    path: /api/.*
+    service: http://localhost:8000
+    originRequest:
+      noTLSVerify: false
+      disableChunkedEncoding: false
+
+  # Streamlit frontend fallback
+  - hostname: policy.gnsr.dev
+    service: http://localhost:8501
+
+  # Required catch-all
+  - service: http_status:404

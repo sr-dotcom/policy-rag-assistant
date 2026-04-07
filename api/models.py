@@ -12,7 +12,6 @@ from pydantic import BaseModel, Field
 
 from src.constants import MAX_QUESTION_CHARS
 
-
 # ---------------------------------------------------------------------------
 # Enumerations (expressed as Literal / pattern-constrained str)
 # ---------------------------------------------------------------------------

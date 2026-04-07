@@ -1,0 +1,862 @@
+/**
+ * UNC Charlotte Academic Policy Assistant — frontend logic
+ *
+ * Architecture: a single `state` object + pure functions that mutate the DOM.
+ * SSE streaming via fetch + ReadableStream (native API — POST body required; avoids the GET-only browser built-in).
+ * Markdown rendering via marked.js (throttled at 200 ms, final render on done).
+ */
+
+'use strict';
+
+/* ─────────────────────────────────────────────────────────────
+   Application State
+   ───────────────────────────────────────────────────────────── */
+
+const state = {
+  mode: 'official',            // 'official' | 'upload'
+  conversationHistory: [],     // [{role, content}]
+  uploadSessionId: null,
+  uploadFilename: null,
+  isStreaming: false,
+  currentRequestId: null,
+  answerCount: 0,              // increments each time a full answer is rendered
+};
+
+/* ─────────────────────────────────────────────────────────────
+   DOM refs — resolved once after DOMContentLoaded
+   ───────────────────────────────────────────────────────────── */
+
+let $messages, $emptyState, $input, $sendBtn, $uploadPanel, $attachInfo, $fileInput;
+
+/* ─────────────────────────────────────────────────────────────
+   Utilities
+   ───────────────────────────────────────────────────────────── */
+
+/** Scroll the chat container to the very bottom. */
+function scrollToBottom() {
+  const container = document.getElementById('chat-container');
+  if (container) container.scrollTop = container.scrollHeight;
+}
+
+/** Hide the empty state once the first message arrives. */
+function hideEmptyState() {
+  if ($emptyState && $emptyState.style.display !== 'none') {
+    $emptyState.style.display = 'none';
+  }
+}
+
+/** Enable / disable the send button based on textarea content. */
+function syncSendButton() {
+  const hasContent = $input && $input.value.trim().length > 0;
+  const blocked = state.isStreaming;
+  if ($sendBtn) {
+    $sendBtn.disabled = blocked || !hasContent;
+    $sendBtn.setAttribute('aria-disabled', String(blocked || !hasContent));
+  }
+}
+
+/** Auto-resize the textarea up to 140 px. */
+function autoResizeTextarea() {
+  if (!$input) return;
+  $input.style.height = 'auto';
+  $input.style.height = Math.min($input.scrollHeight, 140) + 'px';
+}
+
+/** Generate a simple random request ID. */
+function newRequestId() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+/**
+ * Map the average chunk distance (L2) to a confidence label.
+ * Thresholds tuned for hybrid BM25+dense retrieval with RRF re-ranking.
+ *
+ * With hybrid retrieval the real Chroma L2 distances for correct answers
+ * average 0.65–0.80 (vs 0.45–0.65 for dense-only). Thresholds are shifted
+ * accordingly so the badge reflects answer quality, not retrieval strategy.
+ *
+ *   High:   avg < 0.85  (was 0.35 — dense-only calibration)
+ *   Good:   avg < 1.05  (was 0.60)
+ *   Low:    avg >= 1.05
+ *
+ * BM25-only chunks arrive with a sentinel distance of 9999.0 (clamped from
+ * Python's float('inf') which is invalid JSON).  These are not real L2
+ * distances, so we exclude them from the average before applying thresholds.
+ * Fallback: if all distances are sentinels, use the full array (rare edge case).
+ */
+function distanceToConfidence(distances) {
+  if (!distances || distances.length === 0) return 'medium';
+  // Filter out sentinel / clamped BM25 distances (>= 100 are non-real L2 values)
+  const real = distances.filter((d) => d < 100);
+  const sample = real.length > 0 ? real : distances;
+  const avg = sample.reduce((a, b) => a + b, 0) / sample.length;
+  if (avg < 0.85) return 'high';
+  if (avg < 1.05) return 'medium';
+  return 'low';
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Empty State Rendering
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * Attach click-to-send handlers to all .example-chip buttons.
+ * Called once on init; also called whenever new chips are rendered.
+ */
+function bindExampleChips(container) {
+  const chips = (container || document).querySelectorAll('.example-chip');
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const text = chip.textContent.trim();
+      if (text && !state.isStreaming) {
+        $input.value = text;
+        syncSendButton();
+        handleSend();
+      }
+    });
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Message rendering
+   ───────────────────────────────────────────────────────────── */
+
+/** Append a user bubble to the message log and return the element. */
+function appendUserMessage(text) {
+  hideEmptyState();
+  const msg = document.createElement('div');
+  msg.className = 'message user';
+  msg.innerHTML = `
+    <div class="message-avatar" aria-hidden="true">U</div>
+    <div class="message-body" role="text">${escapeHtml(text)}</div>
+  `;
+  $messages.appendChild(msg);
+  scrollToBottom();
+  return msg;
+}
+
+/**
+ * Create an assistant message bubble placeholder.
+ *
+ * Returns an API object used by the stream dispatcher:
+ *   { el, setStreaming, appendToken, finalizeAnswer,
+ *     showSources, showSuggestions, showFeedback, showError }
+ */
+function createAssistantBubble() {
+  hideEmptyState();
+
+  const msg = document.createElement('div');
+  msg.className = 'message assistant';
+
+  const body = document.createElement('div');
+  body.className = 'message-body';
+
+  // Typing indicator shown while waiting for first token
+  const typingEl = document.createElement('div');
+  typingEl.className = 'typing-indicator';
+  typingEl.innerHTML = `
+    <span class="typing-dot"></span>
+    <span class="typing-dot"></span>
+    <span class="typing-dot"></span>
+  `;
+  body.appendChild(typingEl);
+
+  msg.innerHTML = `<div class="message-avatar" aria-hidden="true">🎓</div>`;
+  msg.appendChild(body);
+  $messages.appendChild(msg);
+  scrollToBottom();
+
+  // Internal state for this bubble
+  let rawTokens = '';
+  let renderTimer = null;
+  let confidenceBadgeEl = null;
+  let answerContentEl = null;  // the div that holds the rendered markdown
+
+  /** Start streaming: remove typing indicator, show cursor. */
+  function setStreaming() {
+    typingEl.remove();
+
+    confidenceBadgeEl = document.createElement('div');
+    confidenceBadgeEl.className = 'confidence-badge medium';
+    confidenceBadgeEl.textContent = 'Retrieving…';
+    body.appendChild(confidenceBadgeEl);
+
+    answerContentEl = document.createElement('div');
+    answerContentEl.className = 'streaming-cursor';
+    body.appendChild(answerContentEl);
+  }
+
+  /** Throttled markdown render: runs every 200 ms during streaming. */
+  function scheduleRender() {
+    if (renderTimer) return;
+    renderTimer = setTimeout(() => {
+      renderTimer = null;
+      if (answerContentEl && rawTokens) {
+        answerContentEl.innerHTML = marked.parse(rawTokens);
+        scrollToBottom();
+      }
+    }, 200);
+  }
+
+  /** Append a raw text token from the SSE stream. */
+  function appendToken(text) {
+    rawTokens += text;
+    scheduleRender();
+  }
+
+  /** Final render when the stream is complete. */
+  function finalizeAnswer(fullText) {
+    if (renderTimer) {
+      clearTimeout(renderTimer);
+      renderTimer = null;
+    }
+    const content = fullText || rawTokens;
+    if (answerContentEl) {
+      answerContentEl.classList.remove('streaming-cursor');
+      answerContentEl.innerHTML = content ? marked.parse(content) : '';
+    }
+    scrollToBottom();
+  }
+
+  /**
+   * Render the confidence badge and citation expander.
+   * @param {Array} citations  - array of CitationItem objects from the pipeline
+   * @param {Object|null} retrievalMeta - retrieval diagnostics
+   */
+  function showSources(citations, retrievalMeta) {
+    // Update confidence badge
+    if (confidenceBadgeEl) {
+      const level = retrievalMeta
+        ? distanceToConfidence(retrievalMeta.chunk_distances)
+        : 'medium';
+      confidenceBadgeEl.className = `confidence-badge ${level}`;
+      const labels = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
+      confidenceBadgeEl.textContent = labels[level] || 'Medium confidence';
+    }
+
+    if (!citations || citations.length === 0) return;
+
+    // First answer in session opens by default; subsequent start closed
+    const openByDefault = state.answerCount === 0;
+    state.answerCount += 1;
+
+    const expander = document.createElement('div');
+    expander.className = openByDefault ? 'sources-expander open' : 'sources-expander';
+
+    const toggle = document.createElement('button');
+    toggle.className = 'sources-toggle';
+    toggle.setAttribute('aria-expanded', String(openByDefault));
+    toggle.innerHTML = `
+      <span>📎 ${citations.length} source${citations.length !== 1 ? 's' : ''}</span>
+      <span class="sources-chevron" aria-hidden="true">&#8964;</span>
+    `;
+
+    const sourcesBody = document.createElement('div');
+    sourcesBody.className = 'sources-body';
+
+    citations.forEach((cit) => {
+      const card = document.createElement('div');
+      card.className = 'citation-card';
+
+      const isUpload = cit.source_type === 'user_upload';
+
+      // Header row: title + section/page
+      const header = document.createElement('div');
+      header.className = 'citation-card-header';
+
+      if (isUpload) {
+        // User upload: show filename + page number, no external link
+        const filename = cit.filename || cit.section || 'uploaded.pdf';
+        const page = cit.page_or_anchor ? ` — ${cit.page_or_anchor}` : '';
+        header.innerHTML = `
+          <span class="citation-source">📄 ${escapeHtml(filename)}${escapeHtml(page)}</span>
+        `;
+      } else {
+        // Official source: clickable title link when URL is present
+        const hasUrl = cit.official_url && cit.official_url.trim() !== '';
+        const titleHtml = hasUrl
+          ? `<a class="citation-link" href="${escapeAttr(cit.official_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cit.source_title)}</a>`
+          : `<span class="citation-source">${escapeHtml(cit.source_title)}</span>`;
+        const sectionText = [cit.section, cit.page_or_anchor].filter(Boolean).join(' — ');
+        header.innerHTML = `
+          ${titleHtml}
+          ${sectionText ? `<span class="citation-section">${escapeHtml(sectionText)}</span>` : ''}
+        `;
+      }
+      card.appendChild(header);
+
+      // Source text excerpt (first 300 chars)
+      const rawText = cit.source_text || '';
+      if (rawText.trim()) {
+        const excerpt = rawText.length > 300 ? rawText.slice(0, 297) + '…' : rawText;
+        const quote = document.createElement('blockquote');
+        quote.className = 'citation-source-text';
+        quote.textContent = excerpt;
+        card.appendChild(quote);
+      }
+
+      // 'View policy →' link (official sources only)
+      if (!isUpload && cit.official_url && cit.official_url.trim() !== '') {
+        const linkRow = document.createElement('div');
+        linkRow.className = 'citation-link-row';
+        linkRow.innerHTML = `<a class="citation-link view-link" href="${escapeAttr(cit.official_url)}" target="_blank" rel="noopener noreferrer">View policy &#8594;</a>`;
+        card.appendChild(linkRow);
+      }
+
+      sourcesBody.appendChild(card);
+    });
+
+    toggle.addEventListener('click', () => {
+      const isOpen = expander.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    expander.appendChild(toggle);
+    expander.appendChild(sourcesBody);
+    body.appendChild(expander);
+    scrollToBottom();
+  }
+
+  /** Render follow-up suggestion chips below the answer. */
+  function showSuggestions(suggestions) {
+    if (!suggestions || suggestions.length === 0) return;
+
+    const row = document.createElement('div');
+    row.className = 'suggestion-chips';
+    row.setAttribute('aria-label', 'Follow-up suggestions');
+
+    suggestions.forEach((text) => {
+      const chip = document.createElement('button');
+      chip.className = 'suggestion-chip';
+      // Truncate display text to 80 chars; keep full text in title tooltip
+      const display = text.length > 80 ? text.slice(0, 77) + '…' : text;
+      chip.textContent = display;
+      chip.title = text;
+      chip.addEventListener('click', () => {
+        if (!state.isStreaming) {
+          $input.value = text;
+          syncSendButton();
+          $input.focus();
+          // Hide this suggestion row — ephemeral UI, consumed on selection
+          row.style.display = 'none';
+        }
+      });
+      row.appendChild(chip);
+    });
+
+    body.appendChild(row);
+    scrollToBottom();
+  }
+
+  /** Render thumbs-up / thumbs-down feedback row. */
+  function showFeedback(requestId) {
+    const row = document.createElement('div');
+    row.className = 'feedback-row';
+    row.innerHTML = `
+      <span class="feedback-label">Was this helpful?</span>
+      <button class="feedback-btn" data-signal="positive" aria-label="Thumbs up — helpful">👍</button>
+      <button class="feedback-btn" data-signal="negative" aria-label="Thumbs down — not helpful">👎</button>
+    `;
+
+    let submitted = false;
+
+    row.querySelectorAll('.feedback-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (submitted) return;          // prevent double-submit
+        submitted = true;
+
+        const signal = btn.dataset.signal;
+        submitFeedback(requestId, signal);
+
+        // Replace buttons with a thanks confirmation
+        row.innerHTML = `<span class="feedback-thanks">Thanks! ✓</span>`;
+      });
+    });
+
+    body.appendChild(row);
+    scrollToBottom();
+  }
+
+  /**
+   * Replace the bubble content with an error or status message.
+   * @param {string} responseType  'not_found' | 'refusal' | 'error'
+   * @param {string} text          Message text
+   */
+  function showError(responseType, text) {
+    typingEl.remove();
+    if (confidenceBadgeEl) confidenceBadgeEl.remove();
+    if (answerContentEl) answerContentEl.remove();
+
+    const cssClass = responseType === 'refusal' ? 'refusal-msg' : 'not-found-msg';
+    const icon = responseType === 'refusal' ? 'ℹ️' : '🔍';
+
+    const el = document.createElement('div');
+    el.className = cssClass;
+    el.innerHTML = `
+      <span class="status-icon" aria-hidden="true">${icon}</span>
+      <span>${escapeHtml(text)}</span>
+    `;
+    body.appendChild(el);
+    scrollToBottom();
+  }
+
+  return { el: msg, setStreaming, appendToken, finalizeAnswer, showSources, showSuggestions, showFeedback, showError };
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SSE Streaming
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * POST /api/query/stream and drive the assistant bubble via SSE chunks.
+ * Uses fetch + ReadableStream so a POST body can be sent.
+ */
+async function streamQuestion(question) {
+  if (state.isStreaming) return;
+
+  const rid = newRequestId();
+  state.currentRequestId = rid;
+  state.isStreaming = true;
+  syncSendButton();
+
+  appendUserMessage(question);
+
+  const bubble = createAssistantBubble();
+  bubble.setStreaming();
+
+  // Capture citations for showSources once both meta and done are seen
+  let pendingCitations = [];
+  let pendingMeta = null;
+
+  const body = {
+    question,
+    mode: state.mode,
+    conversation_history: state.conversationHistory.map((t) => ({
+      role: t.role,
+      content: t.content,
+    })),
+    upload_session_id: state.mode === 'upload' ? state.uploadSessionId : undefined,
+  };
+
+  try {
+    const resp = await fetch('/api/query/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status} — ${resp.statusText}`);
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let fullAnswer = '';
+    let responseDone = false;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      // SSE events are delimited by double-newlines
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop(); // retain incomplete trailing chunk
+
+      for (const part of parts) {
+        if (!part.startsWith('data: ')) continue;
+        let chunk;
+        try {
+          chunk = JSON.parse(part.slice(6));
+        } catch {
+          console.warn('[ssa] could not parse SSE chunk:', part);
+          continue;
+        }
+
+        const type = chunk.type;
+
+        if (type === 'meta') {
+          handleMetaEvent(chunk, bubble);
+          pendingCitations = chunk.citations || [];
+          pendingMeta = chunk.retrieval_meta || null;
+
+        } else if (type === 'token') {
+          bubble.appendToken(chunk.text || '');
+          fullAnswer += chunk.text || '';
+
+        } else if (type === 'done') {
+          fullAnswer = chunk.full_answer || fullAnswer;
+          bubble.finalizeAnswer(fullAnswer);
+          bubble.showSources(pendingCitations, pendingMeta);
+          bubble.showSuggestions(chunk.suggestions || []);
+          bubble.showFeedback(rid);
+          // Record assistant turn in history
+          state.conversationHistory.push({ role: 'user', content: question });
+          state.conversationHistory.push({ role: 'assistant', content: fullAnswer });
+          responseDone = true;
+
+        } else if (type === 'complete') {
+          handleCompleteEvent(chunk, bubble, question);
+          responseDone = true;
+
+        } else if (type === 'heartbeat') {
+          // keepalive — no action needed
+        }
+      }
+    }
+
+    // If stream ended without a terminal event, finalize what we have
+    if (!responseDone && fullAnswer) {
+      bubble.finalizeAnswer(fullAnswer);
+    }
+
+  } catch (err) {
+    console.error('[ssa] stream error:', err);
+    bubble.showError('error', 'Something went wrong. Please try again.');
+  } finally {
+    state.isStreaming = false;
+    syncSendButton();
+    scrollToBottom();
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SSE Event Handlers
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * Handle the "meta" event — citations are ready, update confidence badge.
+ * @param {Object} data   SSE meta payload
+ * @param {Object} bubble Assistant bubble API
+ */
+function handleMetaEvent(data, bubble) {
+  // Confidence badge is updated later in showSources once we have retrieval_meta.
+  // Nothing extra to do here — bubble.setStreaming() already shows "Retrieving…".
+}
+
+/**
+ * Handle "complete" — early-exit paths (greeting, not_found, refusal).
+ * @param {Object} data   SSE complete payload
+ * @param {Object} bubble Assistant bubble API
+ * @param {string} question The original user question
+ */
+function handleCompleteEvent(data, bubble, question) {
+  const type = data.response_type;
+  const answer = data.answer || '';
+
+  if (type === 'greeting') {
+    bubble.finalizeAnswer(answer);
+  } else if (type === 'not_found') {
+    bubble.showError('not_found', answer || 'No information found in official sources.');
+  } else if (type === 'refusal') {
+    bubble.showError('refusal', answer || 'This topic is outside the scope of academic policies I can answer.');
+  } else {
+    // Unknown early-exit — render as answer
+    bubble.finalizeAnswer(answer);
+  }
+
+  // Add to history even for early-exit (preserves conversational context)
+  if (answer && question) {
+    state.conversationHistory.push({ role: 'user', content: question });
+    state.conversationHistory.push({ role: 'assistant', content: answer });
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Feedback
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * POST /api/feedback with the given signal.
+ * @param {string} requestId  The request ID of the turn being rated
+ * @param {string} signal     'positive' | 'negative'
+ */
+async function submitFeedback(requestId, signal) {
+  try {
+    await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request_id: requestId, signal }),
+    });
+  } catch (err) {
+    console.warn('[ssa] feedback submission failed:', err);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Upload Handling
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * POST /api/upload with the provided File object.
+ * Stores session ID in state and shows an attachment badge.
+ * @param {File} file
+ */
+async function handleUpload(file) {
+  // Guard: size check (10 MB, matches server limit message)
+  const MAX_MB = 20;
+  if (file.size > MAX_MB * 1024 * 1024) {
+    showAttachmentBadge(`⚠️ File too large (max ${MAX_MB} MB)`, true);
+    return;
+  }
+
+  showAttachmentBadge('Processing PDF...', false, true);
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const resp = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      showAttachmentBadge(`⚠️ Upload failed: ${err.detail || resp.statusText}`, true);
+      return;
+    }
+
+    const data = await resp.json();
+    state.uploadSessionId = data.upload_session_id;
+    state.uploadFilename = data.filename;
+
+    // Contract format: '✅ {filename} — {page_count} pages ⋅ {chunk_count} chunks'
+    showAttachmentBadge(`✅ ${data.filename} — ${data.page_count} pages ⋅ ${data.chunk_count} chunks`, false);
+  } catch (err) {
+    console.error('[ssa] upload error:', err);
+    showAttachmentBadge('⚠️ Upload failed — network error', true);
+  }
+}
+
+/**
+ * Render an attachment badge in #attachment-info.
+ * @param {string} text     Badge label
+ * @param {boolean} isError Show as error state in red
+ * @param {boolean} loading Transient loading state (muted text)
+ */
+function showAttachmentBadge(text, isError, loading) {
+  if (!$attachInfo) return;
+  if (isError) {
+    $attachInfo.innerHTML = `<span class="attachment-error">${escapeHtml(text)}</span>`;
+    return;
+  }
+  if (loading) {
+    $attachInfo.innerHTML = `<span class="attachment-loading">${escapeHtml(text)}</span>`;
+    return;
+  }
+  // Success state: green badge with ✕ remove button
+  $attachInfo.innerHTML = `
+    <span class="attachment-badge">
+      <span class="attachment-badge-text">${escapeHtml(text)}</span>
+      <button class="remove-attachment" aria-label="Remove attachment" title="Remove PDF">✕</button>
+    </span>
+  `;
+  $attachInfo.querySelector('.remove-attachment').addEventListener('click', clearAttachment);
+}
+
+/** Remove the current upload session and reset the badge. */
+function clearAttachment() {
+  state.uploadSessionId = null;
+  state.uploadFilename = null;
+  if ($attachInfo) $attachInfo.innerHTML = '';
+  if ($fileInput) $fileInput.value = '';
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Mode Toggle
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * Switch between 'official' and 'upload' modes.
+ * Updates state, ARIA attributes, and upload panel visibility.
+ * @param {string} newMode 'official' | 'upload'
+ */
+function modeToggle(newMode) {
+  if (state.mode === newMode) return;
+  state.mode = newMode;
+
+  // Update button active state + ARIA
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    const isActive = btn.dataset.mode === newMode;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  // Show/hide upload panel
+  if ($uploadPanel) {
+    const show = newMode === 'upload';
+    $uploadPanel.style.display = show ? 'block' : 'none';
+    $uploadPanel.setAttribute('aria-hidden', String(!show));
+  }
+
+  // Update textarea placeholder
+  if ($input) {
+    $input.placeholder = newMode === 'upload'
+      ? 'Ask about your uploaded PDF...'
+      : 'Ask about UNC Charlotte academic policies…';
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Send Flow
+   ───────────────────────────────────────────────────────────── */
+
+/** Read and submit the current textarea value. */
+function handleSend() {
+  if (!$input) return;
+  const question = $input.value.trim();
+  if (!question || state.isStreaming) return;
+
+  // Upload mode: require a PDF before sending
+  if (state.mode === 'upload' && !state.uploadSessionId) {
+    showUploadWarning('Please upload a PDF first');
+    return;
+  }
+
+  $input.value = '';
+  autoResizeTextarea();
+  syncSendButton();
+
+  streamQuestion(question);
+}
+
+/**
+ * Show a transient inline warning below the input-wrapper.
+ * Auto-dismisses after 3 seconds.
+ * @param {string} text
+ */
+function showUploadWarning(text) {
+  // Reuse or create the warning element
+  let warn = document.getElementById('upload-warning');
+  if (!warn) {
+    warn = document.createElement('div');
+    warn.id = 'upload-warning';
+    warn.className = 'upload-warning';
+    warn.setAttribute('role', 'alert');
+    // Insert after the input-wrapper inside .input-area
+    const wrapper = document.querySelector('.input-wrapper');
+    if (wrapper && wrapper.parentNode) {
+      wrapper.parentNode.insertBefore(warn, wrapper.nextSibling);
+    }
+  }
+  warn.textContent = text;
+  warn.style.display = 'block';
+
+  clearTimeout(warn._timer);
+  warn._timer = setTimeout(() => { warn.style.display = 'none'; }, 3000);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Security helpers
+   ───────────────────────────────────────────────────────────── */
+
+/** Escape text for safe HTML insertion. */
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Escape a value for use inside an HTML attribute. */
+function escapeAttr(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Drag-and-drop on upload panel
+   ───────────────────────────────────────────────────────────── */
+
+function bindDragAndDrop(panel) {
+  panel.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    panel.classList.add('drag-over');
+  });
+  panel.addEventListener('dragleave', () => {
+    panel.classList.remove('drag-over');
+  });
+  panel.addEventListener('drop', (e) => {
+    e.preventDefault();
+    panel.classList.remove('drag-over');
+    const file = e.dataTransfer && e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') {
+      handleUpload(file);
+    } else if (file) {
+      showAttachmentBadge('⚠️ Only PDF files are accepted', true);
+    }
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Initialisation
+   ───────────────────────────────────────────────────────────── */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Resolve DOM references
+  $messages    = document.getElementById('messages');
+  $emptyState  = document.getElementById('empty-state');
+  $input       = document.getElementById('question-input');
+  $sendBtn     = document.getElementById('send-btn');
+  $uploadPanel = document.getElementById('upload-panel');
+  $attachInfo  = document.getElementById('attachment-info');
+  $fileInput   = document.getElementById('file-input');
+
+  // ── Textarea: auto-resize, Enter=send, Shift+Enter=newline ──────────
+  if ($input) {
+    $input.addEventListener('input', () => {
+      autoResizeTextarea();
+      syncSendButton();
+    });
+
+    $input.addEventListener('keydown', (e) => {
+      // Hide any visible suggestion chips as soon as the user types
+      document.querySelectorAll('.suggestion-chips').forEach((row) => {
+        if (row.style.display !== 'none') row.style.display = 'none';
+      });
+
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!state.isStreaming && $input.value.trim()) handleSend();
+      }
+    });
+  }
+
+  // ── Send button ─────────────────────────────────────────────────────
+  if ($sendBtn) {
+    $sendBtn.addEventListener('click', handleSend);
+  }
+
+  // ── Mode toggle buttons ─────────────────────────────────────────────
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => modeToggle(btn.dataset.mode));
+  });
+
+  // ── Example chips (pre-seeded in HTML) ──────────────────────────────
+  bindExampleChips();
+
+  // ── File input change ────────────────────────────────────────────────
+  if ($fileInput) {
+    $fileInput.addEventListener('change', () => {
+      const file = $fileInput.files[0];
+      if (file) handleUpload(file);
+    });
+  }
+
+  // ── Drag-and-drop on upload panel ────────────────────────────────────
+  if ($uploadPanel) {
+    bindDragAndDrop($uploadPanel);
+  }
+
+  // ── Initial sync ─────────────────────────────────────────────────────
+  syncSendButton();
+  autoResizeTextarea();
+});

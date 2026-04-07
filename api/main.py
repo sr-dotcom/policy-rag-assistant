@@ -26,7 +26,7 @@ import threading
 import time
 from collections import deque
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -604,7 +604,7 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
                     chunk = await asyncio.wait_for(
                         queue.get(), timeout=_SSE_HEARTBEAT_INTERVAL_S
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     # No token arrived within the heartbeat window — send keepalive
                     yield b"data: " + _sse_dumps({"type": "heartbeat"}) + b"\n\n"
                     continue
@@ -663,7 +663,7 @@ async def feedback(body: FeedbackRequest, request: Request) -> JSONResponse:
     """
     rid = new_request_id()
     record = {
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "ts": datetime.now(UTC).isoformat(),
         "session_id": body.session_id,
         "rid": body.request_id,
         "signal": body.signal,
@@ -718,7 +718,7 @@ async def analytics() -> JSONResponse:
         if not _FEEDBACK_FILE.exists():
             return {"period_days": _ANALYTICS_PERIOD_DAYS, "total_feedback": 0, "positive": 0, "negative": 0, "positive_rate": None}
 
-        cutoff = datetime.now(timezone.utc).timestamp() - _ANALYTICS_PERIOD_DAYS * 86400
+        cutoff = datetime.now(UTC).timestamp() - _ANALYTICS_PERIOD_DAYS * 86400
         total = 0
         positive = 0
         negative = 0

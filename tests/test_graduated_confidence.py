@@ -209,8 +209,10 @@ class TestQueryResponseConfidenceField:
         assert r.confidence is None
 
     def test_invalid_confidence_rejected(self):
+        from pydantic import ValidationError
+
         from api.models import QueryResponse
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             QueryResponse(
                 answer="ans", citations=[], response_type="answer",
                 redirect=None, confidence="medium",  # not in Literal

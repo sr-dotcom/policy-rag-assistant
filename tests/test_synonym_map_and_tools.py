@@ -8,10 +8,10 @@ Verifies that:
 """
 
 import pytest
+
 from src.constants import COLLOQUIAL_SOURCE_MAP
 from src.pipeline_helpers import _detect_boosted_titles
 from src.tool_schema import CLARIFY_TOOL_SCHEMA, TOOLS
-
 
 # ---------------------------------------------------------------------------
 # Synonym map: constants shape

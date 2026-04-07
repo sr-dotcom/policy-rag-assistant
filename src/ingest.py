@@ -19,8 +19,8 @@ from src.constants import (
     EMBED_BATCH_SIZE,
     EMBEDDING_MODEL,
     MAX_PARA_CHARS,
-    MIN_PARA_CHARS,
 )
+from src.text_utils import split_paragraphs
 
 load_dotenv()
 
@@ -167,58 +167,12 @@ def assign_section(para_offset: int, headings: list[tuple[int, str]]) -> str:
 
 
 def split_into_paragraphs(body: str) -> list[str]:
-    """Split body on double-newlines; guard overlong paragraphs at sentence boundaries.
+    """Split body on double-newlines with overlong-paragraph guard and short-para merge.
 
-    Short paragraphs (< MIN_PARA_CHARS) are merged forward into the following
-    paragraph to avoid standalone header lines becoming isolated tiny chunks.
-    This keeps section headers attached to their first content paragraph,
-    improving retrieval quality.
+    Delegates to src.text_utils.split_paragraphs — kept here for backward
+    compatibility with any code that imports this function directly.
     """
-    raw_paras = re.split(r'\n\n+', body)
-    # First pass: split/keep each raw paragraph within MAX_PARA_CHARS
-    split_paras = []
-    for para in raw_paras:
-        para = para.strip()
-        if not para:
-            continue
-        if len(para) <= MAX_PARA_CHARS:
-            split_paras.append(para)
-        else:
-            # Safety fallback: split overlong paragraph at sentence boundary
-            sentences = re.split(r'(?<=[.!?])\s+', para)
-            current = ""
-            for sentence in sentences:
-                if current and len(current) + len(sentence) + 1 > MAX_PARA_CHARS:
-                    split_paras.append(current.strip())
-                    current = sentence
-                else:
-                    current = (current + " " + sentence).strip() if current else sentence
-            if current:
-                split_paras.append(current.strip())
-
-    # Second pass: merge short paragraphs forward so isolated header lines
-    # don't become standalone chunks (e.g. "Chapter 6: Prohibited Behaviors\n\n1. Cheating...")
-    paragraphs = []
-    pending = ""
-    for para in split_paras:
-        if pending:
-            # Try to merge pending short paragraph with current
-            merged = pending + "\n\n" + para
-            if len(merged) <= MAX_PARA_CHARS:
-                pending = merged
-            else:
-                # Merged would be too long — emit pending as-is and start fresh
-                paragraphs.append(pending)
-                pending = para if len(para) < MIN_PARA_CHARS else ""
-                if not pending:
-                    paragraphs.append(para)
-        elif len(para) < MIN_PARA_CHARS:
-            pending = para
-        else:
-            paragraphs.append(para)
-    if pending:
-        paragraphs.append(pending)
-    return paragraphs
+    return split_paragraphs(body)
 
 
 def chunk_documents(documents: list[dict]) -> list[dict]:

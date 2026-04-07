@@ -5,6 +5,7 @@ run_pipeline_streaming() in answer_pipeline.py. Each function
 handles one stage of the pipeline and is testable in isolation.
 """
 
+import hashlib
 import logging
 import re
 from typing import Any
@@ -21,6 +22,7 @@ from src.constants import (
     HISTORY_ANSWER_GENERATION,
     HISTORY_TOOL_SELECTION,
     LOG_TRUNCATION_LEN,
+    MAX_RETRIEVAL_TOP_K,
     NOT_FOUND_RESPONSE,
     NOT_FOUND_UPLOAD_RESPONSE,
     REFINEMENT_MAX_TOKENS,
@@ -282,8 +284,11 @@ def retrieve_chunks_for_query(
         }
         return upload_chunks, retrieval_meta, _UPLOAD_ONLY_PROMPT_ADDENDUM
     else:
-        # Official mode
-        effective_top_k = top_k_override if top_k_override is not None else tool_input_top_k
+        # Official mode — cap top_k to MAX_RETRIEVAL_TOP_K regardless of tool input
+        _raw_top_k = top_k_override if top_k_override is not None else tool_input_top_k
+        effective_top_k = min(_raw_top_k, MAX_RETRIEVAL_TOP_K)
+        if effective_top_k != _raw_top_k:
+            logger.debug("top_k capped: %d → %d", _raw_top_k, effective_top_k)
         retrieval_result = retrieve_policy_chunks(
             query=retrieval_query,
             top_k=effective_top_k,
@@ -311,7 +316,10 @@ def retrieve_chunks_for_query(
         # filtered to that source, merge with general results, then re-rank.
         boosted_titles = _detect_boosted_titles(chunks, retrieval_query)
         if boosted_titles:
-            existing_ids = {c.get("text", "")[:80] for c in chunks}
+            def _chunk_hash(text: str) -> str:
+                return hashlib.md5(text.encode(), usedforsecurity=False).hexdigest()
+
+            existing_ids = {_chunk_hash(c.get("text", "")) for c in chunks}
             for title in boosted_titles:
                 targeted = retrieve_policy_chunks(
                     query=retrieval_query,
@@ -321,10 +329,11 @@ def retrieve_chunks_for_query(
                     where={"title": title},
                 )
                 for tc in targeted.get("chunks", []):
-                    if tc.get("text", "")[:80] not in existing_ids:
+                    _h = _chunk_hash(tc.get("text", ""))
+                    if _h not in existing_ids:
                         tc["source_type"] = "official"
                         chunks.append(tc)
-                        existing_ids.add(tc.get("text", "")[:80])
+                        existing_ids.add(_h)
             logger.debug(
                 "Targeted retrieval for %s added %d chunks (total=%d)",
                 boosted_titles, len(chunks) - effective_top_k, len(chunks),

@@ -130,6 +130,10 @@ DISTANCE_SENTINEL: float = float("inf")
 DEFAULT_TOP_K: int = 6
 # default number of chunks when the model doesn't specify top_k in tool input
 
+MAX_RETRIEVAL_TOP_K: int = 20
+# server-side cap on top_k — prevents the model from requesting an
+# unreasonably large result set regardless of what it specifies in the tool call
+
 MAX_SUGGESTION_CHARS: int = 100
 # follow-up suggestions longer than this are filtered out
 

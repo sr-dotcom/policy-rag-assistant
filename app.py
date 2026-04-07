@@ -1,6 +1,5 @@
 """Streamlit UI for UNC Charlotte Academic Policy Assistant."""
 
-import html
 import logging
 import os
 import time
@@ -19,6 +18,13 @@ load_dotenv()
 
 from src.logging_config import configure_logging  # noqa: E402
 from src.logging_utils import get_request_id  # noqa: E402
+from src.ui_helpers import (  # noqa: E402
+    load_css,
+    render_assistant_msg,
+    render_citation_bar,
+    render_citations,
+    render_confidence_badge,
+)
 
 configure_logging(level=os.getenv("LOG_LEVEL", "INFO"))
 
@@ -32,11 +38,8 @@ from src.bounded_cache import BoundedEmbeddingCache  # noqa: E402
 from src.constants import (  # noqa: E402
     CHROMA_PERSIST_DIR,
     COLLECTION_NAME,
-    CONFIDENCE_GOOD_THRESHOLD,
-    CONFIDENCE_HIGH_THRESHOLD,
     MAX_UPLOAD_SIZE_MB,
     MIN_QUERY_INTERVAL_SECONDS,
-    SOURCE_TEXT_PREVIEW_LEN,
 )
 from src.exceptions import APIAuthenticationError, APIServiceError  # noqa: E402
 from src.pdf_utils import (  # noqa: E402
@@ -151,137 +154,9 @@ def _log_feedback(request_id: str, signal: str, question_len: int) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Helpers — citation and message rendering
+# CSS design system — loaded from static/styles.css via src/ui_helpers.py
 # ---------------------------------------------------------------------------
-def _render_citations(citations: list, *, expanded: bool = False):
-    """Render citations inside an expander."""
-    if not citations:
-        return
-    official = [c for c in citations if c.get("source_type") != "user_upload"]
-    uploaded = [c for c in citations if c.get("source_type") == "user_upload"]
-    with st.expander(f"Sources ({len(citations)})", expanded=expanded):
-        if official:
-            for i, c in enumerate(official, 1):
-                label = f"{i}. {c['source_title']} \u2014 {c['section']}"
-                url = c.get("official_url", "")
-                if url:
-                    st.link_button(label, url)
-                else:
-                    st.write(label)
-                _src_text = c.get("source_text", "")
-                if _src_text:
-                    with st.expander("View source passage", expanded=False):
-                        st.markdown(
-                            f'<div class="source-text-viewer">{html.escape(_src_text[:SOURCE_TEXT_PREVIEW_LEN])}</div>',
-                            unsafe_allow_html=True,
-                        )
-        if uploaded:
-            for i, c in enumerate(uploaded, 1):
-                fn = c.get("filename") or c.get("section", "uploaded.pdf")
-                page = c.get("page_or_anchor", "")
-                st.write(f"{i}. {fn} \u2014 {page}")
-                _src_text = c.get("source_text", "")
-                if _src_text:
-                    with st.expander("View source passage", expanded=False):
-                        st.markdown(
-                            f'<div class="source-text-viewer">{html.escape(_src_text[:SOURCE_TEXT_PREVIEW_LEN])}</div>',
-                            unsafe_allow_html=True,
-                        )
-
-
-def _render_citation_bar(citations: list):
-    """Render a compact inline citation summary above the expander."""
-    if not citations:
-        return
-    seen = set()
-    sources = []
-    for c in citations:
-        title = c.get("source_title", "")
-        if title and title not in seen:
-            seen.add(title)
-            page = c.get("page_or_anchor", "")
-            sources.append(f"{title} ({page})" if page else title)
-    if not sources:
-        return
-    pills_html = " ".join(
-        f'<span class="citation-pill">{s}</span>' for s in sources[:4]
-    )
-    st.markdown(
-        f'<div class="citation-bar">Based on: {pills_html}</div>',
-        unsafe_allow_html=True,
-    )
-
-
-def _render_confidence_badge(retrieval_meta: dict | None) -> None:
-    """Show a confidence badge based on best L2 distance from retrieval."""
-    if not retrieval_meta:
-        return
-    distances: list = retrieval_meta.get("chunk_distances", [])
-    if not distances:
-        return
-    best: float = min(distances)
-    if best <= CONFIDENCE_HIGH_THRESHOLD:
-        label, css_class = "High confidence", "confidence-high"
-    elif best <= CONFIDENCE_GOOD_THRESHOLD:
-        label, css_class = "Good confidence", "confidence-good"
-    else:
-        label, css_class = "Moderate confidence", "confidence-moderate"
-    st.markdown(
-        f'<span class="confidence-badge {css_class}">{label}</span>',
-        unsafe_allow_html=True,
-    )
-
-
-def _render_assistant_msg(msg: dict, *, expanded_sources: bool = False):
-    """Render an assistant message (answer, refusal, or not-found)."""
-    content = msg["content"]
-    meta = msg.get("meta", {})
-    msg_type = meta.get("type", "answer")
-
-    if msg_type == "greeting":
-        st.markdown(content)
-    elif msg_type == "not_found":
-        st.info(content)
-    elif msg_type == "refusal":
-        st.warning(content)
-        redirect = meta.get("redirect")
-        if redirect:
-            st.link_button(f"Visit {redirect['office']}", redirect["url"])
-    elif msg_type == "clarification":
-        st.info(f"Could you clarify your question? {content}")
-    elif msg_type == "input_invalid":
-        st.warning(content)
-    else:
-        st.markdown(content)
-        _render_confidence_badge(meta.get("retrieval_meta"))
-        _render_citation_bar(meta.get("citations", []))
-        st.markdown('<div class="answer-separator"></div>', unsafe_allow_html=True)
-        _render_citations(meta.get("citations", []), expanded=expanded_sources)
-        _rmeta = meta.get("retrieval_meta")
-        if _rmeta:
-            with st.expander("Pipeline details", expanded=False):
-                st.markdown('<div class="pipeline-separator"></div>', unsafe_allow_html=True)
-                _dc1, _dc2, _dc3 = st.columns(3)
-                _el = meta.get("elapsed")
-                _dc1.metric("Response time", f"{_el:.1f}s" if _el is not None else "—")
-                _dc2.metric("Chunks retrieved", _rmeta["chunk_count"])
-                _dd = _rmeta["chunk_distances"]
-                _dc3.metric("Best distance (L2)", f"{min(_dd):.3f}" if _dd else "—")
-                st.caption(
-                    f"**Query:** {_rmeta['retrieval_query']}  \n"
-                    f"**Model:** {_rmeta['model']} · "
-                    f"**Embedding:** {_rmeta['embedding_model']}"
-                )
-
-
-# ---------------------------------------------------------------------------
-# CSS design system — loaded from static/styles.css
-# ---------------------------------------------------------------------------
-def _load_css() -> str:
-    css_path = Path(__file__).parent / "static" / "styles.css"
-    return css_path.read_text()
-
-st.markdown(f"<style>{_load_css()}</style>", unsafe_allow_html=True)
+st.markdown(f"<style>{load_css()}</style>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # Header
@@ -378,7 +253,7 @@ st.divider()
 for msg in st.session_state["messages"]:
     with st.chat_message(msg["role"]):
         if msg["role"] == "assistant":
-            _render_assistant_msg(msg, expanded_sources=False)
+            render_assistant_msg(msg, expanded_sources=False)
         else:
             st.markdown(msg["content"])
 
@@ -606,15 +481,15 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                     meta["type"] = "input_invalid"
                 else:  # "answer"
                     st.markdown(answer)
-                    _render_confidence_badge(retrieval_meta)
-                    _render_citation_bar(citations)
+                    render_confidence_badge(retrieval_meta)
+                    render_citation_bar(citations)
                     meta["type"] = "answer"
                     meta["citations"] = citations
                     meta["evidence_path"] = (
                         "Uploaded PDF only" if _pipeline_mode == "upload"
                         else "Official sources only"
                     )
-                    _render_citations(citations, expanded=True)
+                    render_citations(citations, expanded=True)
                     _fb_rid = get_request_id()
                     _fb_cols = st.columns([1, 1, 8])
                     with _fb_cols[0]:
@@ -694,9 +569,9 @@ if question := (st.chat_input(_input_placeholder) or _clicked_example or _clicke
                         "Uploaded PDF only" if _pipeline_mode == "upload"
                         else "Official sources only"
                     )
-                    _render_confidence_badge(retrieval_meta)
-                    _render_citation_bar(citations)
-                    _render_citations(citations, expanded=True)
+                    render_confidence_badge(retrieval_meta)
+                    render_citation_bar(citations)
+                    render_citations(citations, expanded=True)
                     _fb_rid = get_request_id()
                     _fb_cols = st.columns([1, 1, 8])
                     with _fb_cols[0]:

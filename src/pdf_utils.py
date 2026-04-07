@@ -1,7 +1,6 @@
 """PDF utilities: extract text, chunk, and embed uploaded PDFs for temporary retrieval."""
 
 import logging
-import re
 
 import chromadb
 import fitz  # PyMuPDF
@@ -9,7 +8,8 @@ import openai
 from dotenv import load_dotenv
 
 from src.clients import get_openai_client
-from src.constants import EMBED_BATCH_SIZE, EMBEDDING_MODEL, MAX_PARA_CHARS, MIN_PARA_CHARS
+from src.constants import EMBED_BATCH_SIZE, EMBEDDING_MODEL
+from src.text_utils import split_paragraphs
 
 load_dotenv()
 
@@ -86,49 +86,7 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
         page_num = page_info["page"]
         page_text = page_info["text"]
 
-        # Split on double-newlines
-        raw_paras = re.split(r"\n\n+", page_text)
-        paragraphs: list[str] = []
-
-        for para in raw_paras:
-            para = para.strip()
-            if not para:
-                continue
-            if len(para) <= MAX_PARA_CHARS:
-                paragraphs.append(para)
-            else:
-                sentences = re.split(r"(?<=[.!?])\s+", para)
-                current = ""
-                for sentence in sentences:
-                    if current and len(current) + len(sentence) + 1 > MAX_PARA_CHARS:
-                        paragraphs.append(current.strip())
-                        current = sentence
-                    else:
-                        current = (current + " " + sentence).strip() if current else sentence
-                if current:
-                    paragraphs.append(current.strip())
-
-        # Merge short paragraphs forward
-        merged: list[str] = []
-        pending = ""
-        for para in paragraphs:
-            if pending:
-                combined = pending + "\n\n" + para
-                if len(combined) <= MAX_PARA_CHARS:
-                    pending = combined
-                else:
-                    merged.append(pending)
-                    pending = para if len(para) < MIN_PARA_CHARS else ""
-                    if not pending:
-                        merged.append(para)
-            elif len(para) < MIN_PARA_CHARS:
-                pending = para
-            else:
-                merged.append(para)
-        if pending:
-            merged.append(pending)
-
-        for para in merged:
+        for para in split_paragraphs(page_text):
             chunks.append({
                 "chunk_id": f"upload_{chunk_idx}",
                 "source_id": "user_upload",

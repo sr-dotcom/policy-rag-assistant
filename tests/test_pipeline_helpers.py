@@ -185,9 +185,15 @@ class TestGroupChunksBySource:
 
 class TestRetrieveChunksForQuery:
 
+    @patch("src.pipeline_helpers.retrieve_policy_chunks")
     @patch("src.pipeline_helpers.retrieve_policy_chunks_hybrid")
-    def test_official_mode_returns_chunks(self, mock_retrieve, sample_chunks):
-        mock_retrieve.return_value = {"chunks": sample_chunks}
+    def test_official_mode_returns_chunks(self, mock_hybrid, mock_dense, sample_chunks):
+        # mock_hybrid covers the primary retrieval path
+        mock_hybrid.return_value = {"chunks": sample_chunks}
+        # mock_dense covers the source-title boosting path (retrieve_policy_chunks
+        # is called directly for targeted secondary retrieval — must be mocked so
+        # no real OpenAI client is created when running without env vars on CI)
+        mock_dense.return_value = {"chunks": []}
         chunks, meta, addendum = retrieve_chunks_for_query(
             retrieval_query="academic probation",
             mode="official",

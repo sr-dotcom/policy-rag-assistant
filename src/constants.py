@@ -173,3 +173,74 @@ SOURCE_TITLE_STOP_WORDS: frozenset[str] = frozenset({
     "and", "of", "the", "for", "in", "at", "to", "a", "an",
 })
 # Words excluded when extracting distinctive keywords from source titles
+
+COLLOQUIAL_SOURCE_MAP: dict[str, str] = {
+    # Academic distinctions — colloquial variants → canonical source title
+    "dean's list": "Academic Distinctions",
+    "deans list": "Academic Distinctions",
+    "chancellor's list": "Academic Distinctions",
+    "chancellors list": "Academic Distinctions",
+    "honor roll": "Academic Distinctions",
+    "graduation with distinction": "Academic Distinctions",
+    "latin honors": "Academic Distinctions",
+    "cum laude": "Academic Distinctions",
+    "magna cum laude": "Academic Distinctions",
+    "summa cum laude": "Academic Distinctions",
+    # Academic integrity
+    "cheating": "Academic Integrity",
+    "plagiarism": "Academic Integrity",
+    "academic dishonesty": "Academic Integrity",
+    "plagiarize": "Academic Integrity",
+    "honor code": "Academic Integrity",
+    # Academic standing
+    "kicked out": "Academic Standing",
+    "suspended": "Academic Standing",
+    "suspension": "Academic Standing",
+    "academic suspension": "Academic Standing",
+    "failing out": "Academic Standing",
+    "academic probation": "Academic Standing",
+    "on probation": "Academic Standing",
+    "dismissal": "Academic Standing",
+    "academic termination": "Academic Standing",
+    # Grading
+    "failing": "Grading",
+    "failed the class": "Grading",
+    "fail a course": "Grading",
+    "gpa calculation": "Grading",
+    "quality points": "Grading",
+    "incomplete grade": "Grading",
+    "i grade": "Grading",
+    "grade of i": "Grading",
+    "w grade": "Grading",
+    "wf grade": "Grading",
+    # Withdrawal
+    "drop a class": "Withdrawal",
+    "drop a course": "Withdrawal",
+    "dropping a course": "Withdrawal",
+    "withdraw from": "Withdrawal",
+    "withdrawal": "Withdrawal",
+    "course withdrawal": "Withdrawal",
+    "medical withdrawal": "Withdrawal",
+    # Grade replacement / appeals
+    "grade replacement": "Grade Replacement",
+    "replace a grade": "Grade Replacement",
+    "retake a course": "Grade Replacement",
+    "grade forgiveness": "Grade Replacement",
+    "appeal a grade": "Grade Appeals",
+    "grade appeal": "Grade Appeals",
+    "dispute a grade": "Grade Appeals",
+    # Graduation
+    "graduation requirements": "Graduation",
+    "graduate requirements": "Graduation",
+    "degree requirements": "Graduation",
+    "how many credits to graduate": "Graduation",
+    "residency requirement": "Graduation",
+    # Academic appeals
+    "academic appeal": "Academic Appeals",
+    "appeal a decision": "Academic Appeals",
+    "petition": "Academic Appeals",
+}
+# Maps colloquial student phrases to canonical UNC Charlotte source title substrings.
+# Used by _detect_boosted_titles to trigger targeted secondary retrieval for
+# queries that use everyday language instead of policy document terminology.
+# Keys are lower-cased substrings; matching is case-insensitive substring search.

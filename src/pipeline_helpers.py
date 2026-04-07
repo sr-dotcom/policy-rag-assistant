@@ -16,6 +16,7 @@ import anthropic
 from src.clients import get_anthropic_client
 from src.constants import (
     BOOSTED_TOP_K,
+    COLLOQUIAL_SOURCE_MAP,
     DISTANCE_SENTINEL,
     EMBEDDING_MODEL,
     FALLBACK_TOP_K,
@@ -223,15 +224,44 @@ _TITLE_WORD_RE = re.compile(r"[a-z]+")
 def _detect_boosted_titles(
     chunks: list[dict], query: str,
 ) -> set[str]:
-    """Identify source titles whose distinctive keywords appear in the query."""
-    query_words = set(_TITLE_WORD_RE.findall(query.lower()))
+    """Identify source titles whose distinctive keywords appear in the query.
+
+    Two detection passes:
+
+    1. Colloquial synonym map (COLLOQUIAL_SOURCE_MAP): maps everyday student
+       phrases (e.g. "dean's list", "cheating", "kicked out") to the canonical
+       source title substring. This fires for colloquial queries that would
+       otherwise fail the keyword-overlap test.
+
+    2. Word-overlap: extracts distinctive keywords from each retrieved chunk's
+       source_title (excluding stop words) and checks for overlap with query
+       words. This handles direct title mentions (e.g. "integrity" → "Academic
+       Integrity", "withdrawal" → "Withdrawal").
+
+    Returns a set of source_title strings (from the chunks list) that should
+    receive targeted secondary retrieval and re-ranking.
+    """
+    query_lower = query.lower()
+    query_words = set(_TITLE_WORD_RE.findall(query_lower))
     boosted: set[str] = set()
+
+    # Pass 1: colloquial synonym map — fast substring match against known phrases
+    for phrase, canonical_title_substr in COLLOQUIAL_SOURCE_MAP.items():
+        if phrase in query_lower:
+            # Find any chunk whose source_title contains the canonical substring
+            for chunk in chunks:
+                if canonical_title_substr.lower() in chunk.get("source_title", "").lower():
+                    boosted.add(chunk["source_title"])
+                    break
+
+    # Pass 2: distinctive title-keyword overlap
     for chunk in chunks:
         title = chunk.get("source_title", "")
         title_words = set(_TITLE_WORD_RE.findall(title.lower()))
         distinctive = title_words - SOURCE_TITLE_STOP_WORDS
         if distinctive & query_words:
             boosted.add(title)
+
     return boosted
 
 

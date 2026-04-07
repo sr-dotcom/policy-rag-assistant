@@ -257,6 +257,54 @@ def _boost_by_source_title(
 
 
 # ---------------------------------------------------------------------------
+# 2e-pre2. Context-aware refinement prompt builder
+# ---------------------------------------------------------------------------
+
+def _build_refinement_prompt(
+    original_query: str,
+    chunks: list[dict],
+    best_distance: float,
+) -> str:
+    """Build a context-aware query refinement prompt for two-round retrieval.
+
+    Unlike a blind rewrite request, this prompt includes:
+    - The top retrieved chunk's section name and source title
+    - The actual L2 distance (so the model knows how weak the match is)
+    - Instruction to use terminology from policy documents
+
+    This enables informed vocabulary correction (e.g. "dean's list" → "academic
+    distinctions") rather than synonymous paraphrasing.
+
+    Args:
+        original_query: The original search query that produced weak results.
+        chunks: The retrieved chunks (best chunk is selected by distance).
+        best_distance: The lowest L2 distance found, already computed by caller.
+
+    Returns:
+        A refinement prompt string.
+    """
+    # Use the chunk with the smallest real L2 distance as context signal
+    real_chunks = [c for c in chunks if c.get("distance", float("inf")) < 100]
+    if real_chunks:
+        best_chunk = min(real_chunks, key=lambda c: c.get("distance", float("inf")))
+    else:
+        best_chunk = chunks[0] if chunks else {}
+
+    section = best_chunk.get("section", "(unknown section)")
+    source = best_chunk.get("source_title", "(unknown source)")
+
+    return (
+        f"The search query '{original_query}' retrieved content about "
+        f"'{section}' from '{source}' with a distance of {best_distance:.3f}. "
+        f"This suggests a vocabulary mismatch between the query and the "
+        f"UNC Charlotte policy document terminology. "
+        f"Rewrite the query using precise terminology that would appear in "
+        f"official UNC Charlotte academic policy documents. "
+        f"Return only the rewritten query, no explanation."
+    )
+
+
+# ---------------------------------------------------------------------------
 # 2e. Retrieve chunks (upload or official, with two-round fallback)
 # ---------------------------------------------------------------------------
 
@@ -367,25 +415,21 @@ def retrieve_chunks_for_query(
         if not chunks:
             return chunks, retrieval_meta, ""
 
-        # Two-round retrieval: reformulate query when best distance is weak
+        # Two-round retrieval: reformulate query when best distance is weak.
+        # Uses a context-aware prompt that tells the model WHAT was retrieved
+        # and HOW weak the match was, enabling informed vocabulary correction
+        # rather than blind paraphrasing.
         best_distance = min(
             (c.get("distance", DISTANCE_SENTINEL) for c in chunks), default=DISTANCE_SENTINEL
         )
         if best_distance > WEAK_RETRIEVAL_THRESHOLD and len(chunks) > 0:
             client = get_anthropic_client()
+            refinement_prompt = _build_refinement_prompt(retrieval_query, chunks, best_distance)
             refinement = client.messages.create(
                 model=_GENERATION_MODEL,
                 max_tokens=REFINEMENT_MAX_TOKENS,
                 temperature=0,
-                messages=[{
-                    "role": "user",
-                    "content": (
-                        f"Rewrite this search query to better find "
-                        f"UNC Charlotte academic policy information. "
-                        f"Return only the rewritten query.\n\n"
-                        f"Original: {retrieval_query}"
-                    )
-                }]
+                messages=[{"role": "user", "content": refinement_prompt}]
             )
             log_api_usage(refinement, call_type="query_refinement")
             refined_query = refinement.content[0].text.strip()

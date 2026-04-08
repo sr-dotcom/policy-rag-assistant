@@ -195,13 +195,16 @@ textarea {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar (webkit) */
-.chat-container::-webkit-scrollbar { width: 6px; }
+/* Custom scrollbar — invisible until hover (Linear/Notion pattern) */
+.chat-container::-webkit-scrollbar { width: 4px; }
 .chat-container::-webkit-scrollbar-track { background: transparent; }
 .chat-container::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: 3px;
+  background: transparent;
+  border-radius: 2px;
+  transition: background .2s;
 }
+.chat-container:hover::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .12); }
+.chat-container::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, .25); }
 
 /* ── Messages wrapper ─────────────────────────────────────── */
 .messages {
@@ -569,16 +572,19 @@ textarea {
   line-height: 1.4;
 }
 
-/* ── Empty state ──────────────────────────────────────────── */
+/* ── Empty state — vertically centred in the visible chat area */
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
   gap: 20px;
-  padding: 40px 24px 24px;
+  padding: 24px;
   max-width: 620px;
   margin: 0 auto;
+  /* fill available height so justify-content:center actually works */
+  min-height: calc(100vh - var(--header-h) - var(--input-h) - 48px);
 }
 
 .empty-state-icon {
@@ -615,6 +621,12 @@ textarea {
   display: contents;
 }
 
+/* Stagger animation per chip — each appears 50ms after the previous */
+.example-grid li:nth-child(1) .example-chip { animation-delay: .05s; }
+.example-grid li:nth-child(2) .example-chip { animation-delay: .10s; }
+.example-grid li:nth-child(3) .example-chip { animation-delay: .15s; }
+.example-grid li:nth-child(4) .example-chip { animation-delay: .20s; }
+
 .example-chip {
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
@@ -625,6 +637,11 @@ textarea {
   text-align: left;
   cursor: pointer;
   transition: border-color .15s, box-shadow .15s, transform .1s;
+  /* Stagger fade-in applied via animation-delay above */
+  animation: fade-in-up .3s ease both;
+  /* Default: opacity 0 so the animation doesn't flash on page load */
+  opacity: 0;
+  animation-fill-mode: both;
 }
 
 .example-chip:hover {

@@ -432,11 +432,11 @@ function createAssistantBubble() {
       chip.title = text;
       chip.addEventListener('click', () => {
         if (!state.isStreaming) {
-          $input.value = text;
-          syncSendButton();
-          $input.focus();
-          // Hide this suggestion row — ephemeral UI, consumed on selection
+          // Auto-submit: hide suggestions and send immediately
           row.style.display = 'none';
+          $input.value = '';
+          syncSendButton();
+          streamQuestion(text);
         }
       });
       row.appendChild(chip);
@@ -835,6 +835,11 @@ function modeToggle(newMode) {
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', String(isActive));
   });
+
+  // Switching away from upload mode: clear upload state so it doesn't leak
+  if (newMode === 'official') {
+    clearAttachment();
+  }
 
   // Slide the upload panel in/out using max-height transition
   // Only show the drop zone if no file is already attached

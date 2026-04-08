@@ -8,10 +8,14 @@
   <!-- Favicon: green "N" (for Niners) on rounded square -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2300703C'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='system-ui' font-size='18' font-weight='700' fill='white'>N</text></svg>">
 
-  <!-- Inter font — served locally from frontend/fonts/ (no external CDN) -->
+  <!-- Typography: Lexend (headings) + Source Sans 3 (body) from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" />
+  <!-- Inter — local fallback font -->
   <link rel="stylesheet" href="fonts/inter.css" />
 
-  <link rel="stylesheet" href="style.css?v=s07" />
+  <link rel="stylesheet" href="style.css?v=s08" />
 </head>
 <body>
 
@@ -45,7 +49,7 @@
 
         <div class="header-actions">
           <!-- New chat button — resets conversation state -->
-          <button id="new-chat-btn" class="new-chat-btn" aria-label="Start new conversation" title="New chat">
+          <button id="new-chat-btn" class="new-chat-btn" aria-label="Clear conversation" title="Clear conversation">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
                  width="17" height="17" aria-hidden="true" focusable="false">
@@ -199,11 +203,11 @@
 
   <!-- ── Scripts ──────────────────────────────────────────────── -->
   <!-- marked.js — Markdown → HTML renderer (local copy in vendor/) -->
-  <script src="vendor/marked.min.js?v=s07"></script>
+  <script src="vendor/marked.min.js?v=s08"></script>
   <!-- DOMPurify — sanitize marked.parse() output before innerHTML injection -->
-  <script src="vendor/purify.min.js?v=s07"></script>
+  <script src="vendor/purify.min.js?v=s08"></script>
   <!-- App logic: streaming SSE, message rendering, mode switching, citations -->
-  <script src="app.js?v=s07"></script>
+  <script src="app.js?v=s08"></script>
 
 </body>
 </html>

@@ -1,55 +1,64 @@
 /* ============================================================
-   UNC Charlotte Academic Policy Assistant — design system
-   NO external CSS framework. Custom properties throughout.
+   UNC Charlotte Academic Policy Assistant — Design System v2
+   Institutional / GOV.UK meets Perplexity citation system.
+   Typography: Lexend (headings) + Source Sans 3 (body).
+   Brand: UNC Charlotte green #00703C + gold #B3A369.
    ============================================================ */
 
 /* ── Design tokens ────────────────────────────────────────── */
 :root {
   /* Brand */
-  --color-primary:      #00703C;
-  --color-primary-dark: #004d29;
-  --color-accent:       #B3A369;
-  --color-accent-dark:  #8a7d4f;
+  --color-primary:       #00703C;
+  --color-primary-dark:  #005A30;
+  --color-primary-light: #E8F5EE;
+  --color-accent:        #B3A369;
+  --color-accent-dark:   #8A7D4F;
+  --color-accent-light:  #F5F2E8;
 
   /* Surfaces */
-  --color-bg:      #f8f9fb;
-  --color-surface: #ffffff;
-  --color-border:  #e2e5ea;
+  --color-bg:      #FAFBFC;
+  --color-surface: #FFFFFF;
+  --color-border:  #D4D8DE;
+  --color-border-light: #E8EAEE;
 
   /* Text */
-  --color-text:       #1a1d23;
-  --color-text-muted: #6b7585;
-  --color-text-inv:   #ffffff;
+  --color-text:       #1B2028;
+  --color-text-muted: #5C6470;
+  --color-text-inv:   #FFFFFF;
 
   /* Message bubbles */
-  --color-user-msg: #f0f4ff;
+  --color-user-msg:    #F0F4FF;
+  --color-user-border: #C8D4F0;
 
   /* Status */
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-error:   #ef4444;
-  --color-info:    #3b82f6;
+  --color-success: #0E8A5F;
+  --color-warning: #B8860B;
+  --color-error:   #C4302B;
+  --color-info:    #2563EB;
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  /* Radius — conservative, institutional */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --radius-xl:  20px;
+  --radius-pill: 100px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .08);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, .10);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, .12);
+  /* Shadows — subtle, no drama */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, .08);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, .10);
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Fira Code', 'Cascadia Code', monospace;
+  --font-heading: 'Lexend', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body:    'Source Sans 3', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'Fira Code', 'Cascadia Code', ui-monospace, monospace;
 
   /* Spacing */
-  --header-h:  68px;
+  --header-h:  64px;
   --input-h:   100px;
   --gap:       16px;
-  --pad-msg:   14px 18px;
+  --pad-msg:   16px 20px;
+  --content-w: 760px;
 }
 
 /* ── CSS Reset ────────────────────────────────────────────── */
@@ -65,18 +74,20 @@ html, body {
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.6;
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
   color: var(--color-primary);
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  text-decoration-color: rgba(0, 112, 60, .3);
   transition: text-decoration-color .15s;
 }
 a:hover { text-decoration-color: currentColor; }
@@ -98,7 +109,8 @@ textarea {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  max-width: 860px;
+  height: 100dvh;
+  max-width: 900px;
   margin: 0 auto;
   position: relative;
 }
@@ -117,13 +129,13 @@ textarea {
   align-items: center;
   justify-content: center;
   padding: 0 20px;
-  box-shadow: var(--shadow-md);
+  /* Institutional: flat, no shadow — border only */
+  border-bottom: 3px solid var(--color-primary-dark);
 }
 
-/* M6: single inner container that centres all content at every viewport width */
 .header-inner {
   width: 100%;
-  max-width: 860px;
+  max-width: var(--content-w);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -143,19 +155,22 @@ textarea {
 }
 
 .header-title {
+  font-family: var(--font-heading);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -.01em;
   white-space: nowrap;
 }
 
 .header-subtitle {
+  font-family: var(--font-body);
   font-size: 12px;
-  color: rgba(255, 255, 255, .75);
+  font-weight: 400;
+  color: rgba(255, 255, 255, .7);
   white-space: nowrap;
 }
 
-/* Wrapper for new-chat button + mode toggle */
+/* Wrapper for clear-chat button + mode toggle */
 .header-actions {
   display: flex;
   align-items: center;
@@ -163,49 +178,52 @@ textarea {
   flex-shrink: 0;
 }
 
-/* New chat button — plus icon, ghost style */
+/* Clear conversation button — ghost icon */
 .new-chat-btn {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, .12);
-  color: rgba(255, 255, 255, .85);
+  background: rgba(255, 255, 255, .10);
+  color: rgba(255, 255, 255, .80);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background .15s, color .15s, transform .2s ease;
+  transition: background .15s, color .15s;
   flex-shrink: 0;
 }
 .new-chat-btn:hover {
-  background: rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .20);
   color: #fff;
-  transform: rotate(90deg);
 }
-.new-chat-btn:active { transform: rotate(90deg) scale(.95); }
+.new-chat-btn:active { transform: scale(.95); }
 
 /* Mode toggle (Official Policies / Uploaded PDF) */
 .mode-toggle {
   display: flex;
-  gap: 4px;
-  background: rgba(255, 255, 255, .15);
-  border-radius: var(--radius-lg);
-  padding: 4px;
+  gap: 2px;
+  background: rgba(255, 255, 255, .12);
+  border-radius: var(--radius-pill);
+  padding: 3px;
 }
 
 .mode-btn {
+  font-family: var(--font-body);
   font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, .80);
+  font-weight: 600;
+  color: rgba(255, 255, 255, .70);
   padding: 5px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   transition: background .2s, color .2s;
   white-space: nowrap;
 }
 
-.mode-btn.active,
-.mode-btn:hover {
-  background: rgba(255, 255, 255, .25);
+.mode-btn.active {
+  background: rgba(255, 255, 255, .22);
   color: var(--color-text-inv);
+}
+.mode-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, .10);
+  color: rgba(255, 255, 255, .90);
 }
 
 /* ── Chat container ───────────────────────────────────────── */
@@ -217,7 +235,6 @@ textarea {
   padding-left: var(--gap);
   padding-right: var(--gap);
   scroll-behavior: smooth;
-  /* position:relative so the scroll-to-latest button can be positioned inside */
   position: relative;
 }
 
@@ -226,20 +243,21 @@ textarea {
   position: fixed;
   bottom: calc(var(--input-h) + 20px);
   left: 50%;
-  transform: translateX(-50%) translateY(10px);
+  transform: translateX(-50%) translateY(8px);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-pill);
   padding: 6px 16px;
+  font-family: var(--font-body);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-text-muted);
   box-shadow: var(--shadow-md);
   display: flex;
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: opacity .2s, transform .2s, color .15s, box-shadow .15s;
+  transition: opacity .2s, transform .2s, color .15s;
   z-index: 85;
   opacity: 0;
   pointer-events: none;
@@ -250,18 +268,16 @@ textarea {
   transform: translateX(-50%) translateY(0);
 }
 .scroll-bottom-btn:hover {
-  background: var(--color-bg);
   color: var(--color-text);
   box-shadow: var(--shadow-lg);
 }
 
-/* Custom scrollbar — invisible until hover (Linear/Notion pattern) */
+/* Custom scrollbar — thin and subtle */
 .chat-container::-webkit-scrollbar { width: 4px; }
 .chat-container::-webkit-scrollbar-track { background: transparent; }
 .chat-container::-webkit-scrollbar-thumb {
   background: transparent;
   border-radius: 2px;
-  transition: background .2s;
 }
 .chat-container:hover::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .12); }
 .chat-container::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, .25); }
@@ -271,7 +287,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-width: 820px;
+  max-width: var(--content-w);
   margin: 0 auto;
 }
 
@@ -282,33 +298,32 @@ textarea {
   animation: fade-in-up .22s ease both;
 }
 
-/* User messages: right-aligned bubble */
+/* User messages: right-aligned */
 .message.user {
   flex-direction: row-reverse;
 }
 
 .message.user .message-body {
   background: var(--color-user-msg);
-  border: 1px solid #d0d8f5;
+  border: 1px solid var(--color-user-border);
   border-radius: var(--radius-lg) var(--radius-sm) var(--radius-lg) var(--radius-lg);
   color: var(--color-text);
 }
 
-/* Assistant messages: left-aligned bubble */
+/* Assistant messages: left-aligned */
 .message.assistant .message-body {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  /* 3px left border doubles as a confidence-level signal (applied via JS) */
+  border: 1px solid var(--color-border-light);
   border-left: 3px solid var(--color-border);
   border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg) var(--radius-lg);
   box-shadow: var(--shadow-sm);
   transition: border-left-color .3s ease;
 }
 
-/* Confidence-level border colors — applied by JS after retrieval */
-.message.assistant .message-body.conf-high   { border-left-color: #10b981; }
-.message.assistant .message-body.conf-medium { border-left-color: #f59e0b; }
-.message.assistant .message-body.conf-low    { border-left-color: #ef4444; }
+/* Confidence-level border colors */
+.message.assistant .message-body.conf-high   { border-left-color: var(--color-success); }
+.message.assistant .message-body.conf-medium { border-left-color: var(--color-warning); }
+.message.assistant .message-body.conf-low    { border-left-color: var(--color-error); }
 
 .message-avatar {
   width: 36px;
@@ -318,14 +333,15 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-family: var(--font-heading);
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
 }
 
 .message.user .message-avatar {
   background: var(--color-accent);
-  color: var(--color-text);
+  color: var(--color-text-inv);
 }
 
 .message.assistant .message-avatar {
@@ -340,7 +356,7 @@ textarea {
 }
 
 /* ── Markdown content inside assistant bubbles ────────────── */
-.message-body p { margin: 0 0 .5em; }
+.message-body p { margin: 0 0 .6em; }
 .message-body p:last-child { margin-bottom: 0; }
 
 .message-body ul,
@@ -348,24 +364,25 @@ textarea {
   margin: .4em 0 .4em 1.4em;
 }
 
-.message-body li { margin-bottom: .25em; }
+.message-body li { margin-bottom: .3em; }
+.message-body li::marker { color: var(--color-text-muted); }
 
 .message-body strong { font-weight: 600; }
 
 .message-body code {
   font-family: var(--font-mono);
   font-size: .86em;
-  background: rgba(0, 112, 60, .08);
+  background: var(--color-primary-light);
   color: var(--color-primary-dark);
-  padding: .1em .4em;
+  padding: .15em .4em;
   border-radius: var(--radius-sm);
 }
 
 .message-body pre {
-  background: #1e2030;
-  color: #cdd6f4;
+  background: #1B2028;
+  color: #D4D8DE;
   border-radius: var(--radius-md);
-  padding: 12px 16px;
+  padding: 14px 18px;
   overflow-x: auto;
   font-size: .85em;
   margin: .6em 0;
@@ -387,22 +404,23 @@ textarea {
   vertical-align: -1px;
 }
 
-/* ── Confidence badge — hidden after streaming (replaced by border color) */
-/* The element is kept during streaming to show "Retrieving…" but removed on done. */
+/* ── Confidence badge — hidden after streaming */
 .confidence-badge { display: none; }
 
-/* ── Sources expander ─────────────────────────────────────── */
+/* ── Sources expander — Perplexity-style citations ────────── */
 .sources-expander {
-  margin-top: 12px;
-  border: 1px solid var(--color-border);
+  margin-top: 14px;
+  border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
   overflow: hidden;
+  background: var(--color-surface);
 }
 
 .sources-toggle {
   width: 100%;
   text-align: left;
-  padding: 10px 14px;
+  padding: 10px 16px;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
   color: var(--color-text-muted);
@@ -410,18 +428,25 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: background .15s;
+  transition: background .15s, color .15s;
+  border-bottom: 1px solid transparent;
 }
 
-.sources-toggle:hover { background: #eef0f4; }
+.sources-toggle:hover {
+  background: #F0F2F5;
+  color: var(--color-text);
+}
 
-/* Chevron rotates when expander is closed (points down = closed, up = open) */
+.sources-expander.open .sources-toggle {
+  border-bottom-color: var(--color-border-light);
+}
+
+/* Chevron */
 .sources-chevron {
   font-size: 18px;
   line-height: 1;
   transition: transform .25s ease;
   display: inline-block;
-  /* default (closed): chevron down — pointing down = collapsed */
   transform: rotate(0deg);
   color: var(--color-text-muted);
 }
@@ -434,30 +459,31 @@ textarea {
 .sources-body {
   max-height: 0;
   overflow: hidden;
-  background: var(--color-surface);
   transition: max-height .3s ease;
 }
 
 .sources-expander.open .sources-body {
-  /* Large enough for any realistic citation list; JS doesn't need to measure */
   max-height: 2000px;
   transition: max-height .4s ease;
 }
 
-/* ── Citation card ────────────────────────────────────────── */
+/* ── Citation card — clean, institutional ─────────────────── */
 .citation-card {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-primary);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-light);
+  border-left: 3px solid var(--color-primary-light);
   background: var(--color-surface);
-  transition: background .12s;
+  transition: background .12s, border-left-color .12s;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .citation-card:last-child { border-bottom: none; }
-.citation-card:hover { background: #f5f7fa; }
+.citation-card:hover {
+  background: var(--color-bg);
+  border-left-color: var(--color-primary);
+}
 
 .citation-card-header {
   display: flex;
@@ -466,7 +492,8 @@ textarea {
 }
 
 .citation-source {
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-primary);
 }
@@ -476,18 +503,17 @@ textarea {
   color: var(--color-text-muted);
 }
 
-/* Source text excerpt — blockquote style */
+/* Source text excerpt — blockquote */
 .citation-source-text {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--color-text-muted);
   margin: 0;
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-left: 2px solid var(--color-border);
   background: var(--color-bg);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-style: italic;
-  /* Clamp to ~4 lines */
+  font-style: normal;
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -500,13 +526,12 @@ textarea {
   justify-content: flex-end;
 }
 
-/* Citation link — title link and 'View policy →' link */
 .citation-link {
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 600;
   color: var(--color-primary);
   text-decoration: none;
-  text-decoration-color: transparent;
   transition: text-decoration-color .15s, color .15s;
 }
 
@@ -518,7 +543,7 @@ textarea {
 
 .view-link {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* ── Suggestion chips ─────────────────────────────────────── */
@@ -526,18 +551,19 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: 14px;
   animation: fade-in-up .25s ease both;
 }
 
 .suggestion-chip {
+  font-family: var(--font-body);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-primary);
   background: var(--color-surface);
   border: 1.5px solid var(--color-primary);
-  border-radius: var(--radius-lg);
-  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  padding: 6px 16px;
   cursor: pointer;
   transition: background .15s, color .15s, transform .1s;
   white-space: nowrap;
@@ -547,7 +573,7 @@ textarea {
 }
 
 .suggestion-chip:hover {
-  background: rgba(0, 112, 60, .08);
+  background: var(--color-primary-light);
   color: var(--color-primary-dark);
   transform: translateY(-1px);
 }
@@ -559,9 +585,9 @@ textarea {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border);
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-light);
 }
 
 .feedback-label {
@@ -572,7 +598,7 @@ textarea {
 
 .feedback-btn {
   font-size: 16px;
-  padding: 3px 6px;
+  padding: 4px 8px;
   border-radius: var(--radius-sm);
   transition: background .12s, transform .1s;
   line-height: 1;
@@ -583,7 +609,7 @@ textarea {
 
 .feedback-thanks {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-success);
 }
 
@@ -593,22 +619,22 @@ textarea {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-radius: var(--radius-md);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .not-found-msg {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #92400e;
+  background: #FEF9E7;
+  border: 1px solid #F0DCA0;
+  color: #6B5900;
 }
 
 .refusal-msg {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e40af;
+  background: #EFF6FF;
+  border: 1px solid #B8D4FE;
+  color: #1E3A6E;
 }
 
 .not-found-msg .status-icon,
@@ -618,19 +644,19 @@ textarea {
   line-height: 1.4;
 }
 
-/* ── Empty state — vertically centred in the visible chat area */
+/* ── Empty state ──────────────────────────────────────────── */
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 20px;
+  gap: 16px;
   padding: 24px;
-  max-width: 620px;
+  max-width: 580px;
   margin: 0 auto;
-  /* fill available height so justify-content:center actually works */
   min-height: calc(100vh - var(--header-h) - var(--input-h) - 48px);
+  min-height: calc(100dvh - var(--header-h) - var(--input-h) - 48px);
 }
 
 .empty-state-icon {
@@ -639,18 +665,21 @@ textarea {
 }
 
 .empty-state h2 {
-  font-size: 22px;
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 600;
   color: var(--color-text);
+  letter-spacing: -.02em;
 }
 
 .empty-state p {
   font-size: 15px;
   color: var(--color-text-muted);
-  max-width: 420px;
+  max-width: 400px;
+  line-height: 1.55;
 }
 
-/* M2: <ul> reset — list-style and padding removed so grid layout takes over */
+/* Example question grid */
 .example-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -659,15 +688,14 @@ textarea {
   max-width: 520px;
   list-style: none;
   padding: 0;
-  margin: 0;
+  margin: 8px 0 0;
 }
 
-/* M2: <li> is a layout-only wrapper — no visual styling */
 .example-grid li {
   display: contents;
 }
 
-/* Stagger animation per chip — each appears 50ms after the previous */
+/* Stagger animation */
 .example-grid li:nth-child(1) .example-chip { animation-delay: .05s; }
 .example-grid li:nth-child(2) .example-chip { animation-delay: .10s; }
 .example-grid li:nth-child(3) .example-chip { animation-delay: .15s; }
@@ -675,25 +703,25 @@ textarea {
 
 .example-chip {
   background: var(--color-surface);
-  border: 1.5px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
-  font-size: 13px;
+  padding: 12px 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
   color: var(--color-text);
   text-align: left;
   cursor: pointer;
-  transition: border-color .15s, box-shadow .15s, transform .1s;
-  /* Stagger fade-in applied via animation-delay above */
+  transition: border-color .15s, box-shadow .15s, background .15s;
   animation: fade-in-up .3s ease both;
-  /* Default: opacity 0 so the animation doesn't flash on page load */
   opacity: 0;
   animation-fill-mode: both;
 }
 
 .example-chip:hover {
   border-color: var(--color-primary);
+  background: var(--color-primary-light);
   box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
 }
 
 /* ── Input area (fixed footer) ────────────────────────────── */
@@ -710,9 +738,9 @@ textarea {
 
 .input-wrapper {
   display: flex;
-  align-items: center; /* centre-align badge, textarea, and send button in one row */
+  align-items: center;
   gap: 8px;
-  max-width: 820px;
+  max-width: var(--content-w);
   margin: 0 auto;
   background: var(--color-bg);
   border: 1.5px solid var(--color-border);
@@ -723,13 +751,14 @@ textarea {
 
 .input-wrapper:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(0, 112, 60, .12);
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, .10);
 }
 
 #question-input {
   flex: 1;
   border: none;
   background: transparent;
+  font-family: var(--font-body);
   font-size: 15px;
   color: var(--color-text);
   line-height: 1.5;
@@ -753,10 +782,9 @@ textarea {
   transition: background .15s, transform .1s, opacity .15s;
 }
 
-/* Streaming state: subtle darkening — signals "in flight" without gimmickry */
 #send-btn.streaming {
   background: var(--color-primary-dark);
-  opacity: .75;
+  opacity: .70;
 }
 
 #send-btn:hover:not(:disabled) {
@@ -776,19 +804,14 @@ textarea {
   color: var(--color-text-muted);
   text-align: center;
   margin-top: 6px;
-  max-width: 820px;
+  max-width: var(--content-w);
   margin-left: auto;
   margin-right: auto;
 }
 
 /* ── Upload panel ─────────────────────────────────────────── */
-
-/*
- * The upload panel lives inside .input-area (fixed footer), above .input-wrapper.
- * Uses max-height transition instead of display:none for a smooth slide animation.
- */
 .upload-panel {
-  max-width: 820px;
+  max-width: var(--content-w);
   margin: 0 auto;
   max-height: 0;
   overflow: hidden;
@@ -799,20 +822,18 @@ textarea {
   margin-bottom: 10px;
 }
 
-/* Status bar shown below the panel when it is hidden (error/loading) */
 .attachment-status-bar {
-  max-width: 820px;
+  max-width: var(--content-w);
   margin: 0 auto;
   font-size: 13px;
 }
 .attachment-status-bar:empty { display: none; }
 
-/* Inline attachment badge inside the input wrapper */
 .attachment-info-inline {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  max-width: 200px; /* prevent badge from consuming all horizontal space */
+  max-width: 200px;
 }
 .attachment-info-inline:empty { display: none; }
 
@@ -834,7 +855,7 @@ textarea {
 .dropzone:hover,
 .upload-panel.drag-over .dropzone {
   border-color: var(--color-primary);
-  background: #f0faf5;
+  background: var(--color-primary-light);
 }
 
 .upload-panel.drag-over .dropzone {
@@ -842,7 +863,7 @@ textarea {
 }
 
 .dropzone .upload-icon {
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1;
   margin-bottom: 2px;
 }
@@ -861,20 +882,19 @@ textarea {
   color: var(--color-text-muted);
 }
 
-/* ── Attachment badge (success state) — inline pill inside input wrapper */
+/* ── Attachment badge (success) — inline pill ─────────────── */
 .attachment-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-primary-dark);
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  border-radius: var(--radius-lg);
-  padding: 4px 8px;
-  margin-top: 0;     /* removed — no vertical offset inside flex row */
-  max-width: 200px;  /* constrain so textarea gets remaining space */
+  background: var(--color-primary-light);
+  border: 1px solid #B8E0CC;
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  max-width: 200px;
   flex-shrink: 0;
   min-width: 0;
 }
@@ -924,13 +944,13 @@ textarea {
 .upload-warning {
   font-size: 13px;
   color: var(--color-error);
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
   border-radius: var(--radius-sm);
   padding: 6px 12px;
   margin-top: 6px;
   text-align: center;
-  max-width: 820px;
+  max-width: var(--content-w);
   margin-left: auto;
   margin-right: auto;
   animation: fade-in-up .2s ease both;
@@ -940,13 +960,13 @@ textarea {
 .typing-indicator {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 12px 16px;
+  gap: 5px;
+  padding: 14px 18px;
 }
 
 .typing-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--color-text-muted);
   animation: typing-bounce .9s ease-in-out infinite;
@@ -964,7 +984,7 @@ textarea {
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -973,18 +993,18 @@ textarea {
 }
 
 @keyframes typing-bounce {
-  0%, 80%, 100% { transform: scale(1);    opacity: .5; }
-  40%           { transform: scale(1.25); opacity: 1;  }
+  0%, 80%, 100% { transform: scale(1);    opacity: .4; }
+  40%           { transform: scale(1.3);  opacity: 1;  }
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* Sources pulse — green ring on the toggle for the first answer only */
+/* Sources pulse — subtle ring for first answer */
 @keyframes sources-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(0, 112, 60, .35); }
-  60%  { box-shadow: 0 0 0 7px rgba(0, 112, 60, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(0, 112, 60, .25); }
+  60%  { box-shadow: 0 0 0 6px rgba(0, 112, 60, 0); }
   100% { box-shadow: 0 0 0 0 rgba(0, 112, 60, 0); }
 }
 .sources-expander.sources-pulse .sources-toggle {
@@ -1004,10 +1024,10 @@ textarea {
 /* ── Mobile — 640px ───────────────────────────────────────── */
 @media (max-width: 640px) {
   :root {
-    --header-h: 60px;
+    --header-h: 58px;
     --input-h:  90px;
     --gap:      12px;
-    --pad-msg:  11px 14px;
+    --pad-msg:  12px 16px;
   }
 
   .header { padding: 0 14px; }
@@ -1018,7 +1038,6 @@ textarea {
 
   .message-body { max-width: 90%; }
 
-  /* Keep 2-column grid on mobile — chips are short enough to fit */
   .example-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1030,7 +1049,6 @@ textarea {
     height: 42px;
   }
 
-  /* Larger touch targets on mobile */
   .suggestion-chip { padding: 7px 16px; }
   .feedback-btn    { padding: 5px 8px; }
   .mode-toggle     { gap: 2px; padding: 3px; }
@@ -1038,20 +1056,17 @@ textarea {
 
 /* ── Mobile — 375px ───────────────────────────────────────── */
 @media (max-width: 375px) {
-  /* header-icon is now an SVG — scale it down */
   .header-icon svg { width: 28px; height: 28px; }
 
   .header-title {
     font-size: 13px;
-    /* Prevent title from crowding the mode toggle */
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 140px;
+    max-width: 120px;
   }
 
   .header-logo {
-    /* Allow logo to shrink so controls stay visible */
     flex-shrink: 1;
     min-width: 0;
     overflow: hidden;
@@ -1059,35 +1074,29 @@ textarea {
 
   .header-actions {
     flex-shrink: 0;
-    /* Ensure toggle is always fully visible */
-    margin-left: 8px;
-    gap: 5px;
+    margin-left: 6px;
+    gap: 4px;
   }
 
   .mode-btn { font-size: 11px; padding: 4px 8px; }
 
   .message-body { max-width: 95%; }
 
-  .empty-state h2   { font-size: 18px; }
-  .empty-state p    { font-size: 13px; }
-  .example-chip     { font-size: 12px; }
+  .empty-state h2   { font-size: 20px; }
+  .empty-state p    { font-size: 14px; }
+  .example-chip     { font-size: 13px; padding: 10px 14px; }
 }
 
-/* ── M4: Focus-visible styles ─────────────────────────────── */
-/* Visible keyboard focus ring on every interactive element.   */
-/* Uses :focus-visible so mouse clicks do not show the ring.   */
+/* ── Focus-visible styles ─────────────────────────────────── */
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 
-/* Input: the wrapper provides the focus ring; suppress on the element itself */
 #question-input:focus-visible { outline: none; }
 
-/* Slightly stronger wrapper ring on keyboard focus — see main .input-wrapper:focus-within above */
-
-/* ── M5: Respect prefers-reduced-motion ─────────────────────── */
+/* ── Respect prefers-reduced-motion ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1096,36 +1105,36 @@ textarea {
   }
 }
 
-/* ── S2: Multi-turn context indicator ───────────────────────── */
+/* ── S2: Multi-turn context indicator ─────────────────────── */
 .context-indicator {
+  font-family: var(--font-body);
   font-size: 11px;
+  font-weight: 600;
   color: var(--color-text-muted);
   text-align: center;
   padding: 4px 12px;
   margin: 4px auto;
   background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-pill);
   display: inline-block;
   align-self: center;
 }
 
-/* Wrapper so the pill centres correctly in the flex column */
 .context-indicator-wrap {
   display: flex;
   justify-content: center;
   margin: 0 0 4px;
 }
 
-/* .answer-meta-line removed — source count lives in the toggle; latency is not user-facing */
-
-/* ── N5: Conversation turn counter in header ────────────────── */
+/* ── N5: Conversation turn counter in header ──────────────── */
 .turn-count {
+  font-family: var(--font-body);
   font-size: 11px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, .65);
-  background: rgba(255, 255, 255, .12);
-  border-radius: var(--radius-lg);
+  font-weight: 600;
+  color: rgba(255, 255, 255, .60);
+  background: rgba(255, 255, 255, .10);
+  border-radius: var(--radius-pill);
   padding: 2px 9px;
   margin-left: 10px;
   white-space: nowrap;

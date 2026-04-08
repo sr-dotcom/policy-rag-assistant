@@ -314,40 +314,24 @@ function createAssistantBubble() {
    * @param {Object} retrievalMeta  Retrieval diagnostics
    * @param {Object} shellRef       Return value of createSourceShell (may be null)
    * @param {string} serverConf     Server-computed confidence ('high'|'good'|'low'|null)
-   * @param {number} latencyMs      Milliseconds from fetch start to done event
    */
-  function showSources(citations, retrievalMeta, shellRef, serverConf, latencyMs) {
+  function showSources(citations, retrievalMeta, shellRef, serverConf) {
     // S4: prefer server-computed confidence; fall back to client-side calculation
     const level = serverConf || (retrievalMeta
       ? distanceToConfidence(retrievalMeta.chunk_distances)
       : 'medium');
 
-    // Update the confidence badge
-    if (confidenceBadgeEl) {
-      confidenceBadgeEl.className = `confidence-badge ${level}`;
-      const labels = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
-      confidenceBadgeEl.textContent = labels[level] || 'Medium confidence';
-    }
+    // Apply confidence as a left-border color class on the message bubble
+    // (replaces the labeled badge — border color is the signal)
+    body.classList.remove('conf-high', 'conf-medium', 'conf-low');
+    body.classList.add(`conf-${level}`);
+
+    // Remove the streaming "Retrieving…" badge — no longer needed
+    if (confidenceBadgeEl) confidenceBadgeEl.remove();
 
     if (!citations || citations.length === 0) {
       if (shellRef) shellRef.expander.remove();
       return;
-    }
-
-    // S5: source count + latency line above the expander
-    const metaLine = document.createElement('div');
-    metaLine.className = 'answer-meta-line';
-    const latencyStr = latencyMs ? `${(latencyMs / 1000).toFixed(1)}s` : '';
-    metaLine.textContent = [
-      `${citations.length} source${citations.length !== 1 ? 's' : ''}`,
-      latencyStr,
-    ].filter(Boolean).join(' · ');
-
-    // Insert meta line before the expander (or append if no shell)
-    if (shellRef && shellRef.expander.parentNode === body) {
-      body.insertBefore(metaLine, shellRef.expander);
-    } else {
-      body.appendChild(metaLine);
     }
 
     // Determine which expander to use
@@ -562,8 +546,7 @@ async function streamQuestion(question) {
   let pendingCitations = [];
   let pendingMeta = null;
   let pendingServerConf = null;
-  // S5: track latency from fetch start to done event
-  const fetchStartMs = performance.now();
+  // (latency tracking removed — not surfaced in UI)
 
   const body = {
     question,
@@ -634,12 +617,11 @@ async function streamQuestion(question) {
           fullAnswer += chunk.text || '';
 
         } else if (type === 'done') {
-          const latencyMs = Math.round(performance.now() - fetchStartMs);
           fullAnswer = chunk.full_answer || fullAnswer;
           // S4: prefer server confidence from done event if available
           const serverConf = chunk.confidence || pendingServerConf;
           bubble.finalizeAnswer(fullAnswer);
-          bubble.showSources(pendingCitations, pendingMeta, sourceShell, serverConf, latencyMs);
+          bubble.showSources(pendingCitations, pendingMeta, sourceShell, serverConf);
           bubble.showSuggestions(chunk.suggestions || []);
           bubble.showFeedback(rid);
           // Record assistant turn in history

@@ -238,9 +238,17 @@ textarea {
 .message.assistant .message-body {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  /* 3px left border doubles as a confidence-level signal (applied via JS) */
+  border-left: 3px solid var(--color-border);
   border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg) var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  transition: border-left-color .3s ease;
 }
+
+/* Confidence-level border colors — applied by JS after retrieval */
+.message.assistant .message-body.conf-high   { border-left-color: #10b981; }
+.message.assistant .message-body.conf-medium { border-left-color: #f59e0b; }
+.message.assistant .message-body.conf-low    { border-left-color: #ef4444; }
 
 .message-avatar {
   width: 36px;
@@ -319,31 +327,9 @@ textarea {
   vertical-align: -1px;
 }
 
-/* ── Confidence badge ─────────────────────────────────────── */
-.confidence-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: var(--radius-lg);
-  margin-bottom: 8px;
-}
-
-.confidence-badge::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-/* M1: dark text on light bg — all three pass WCAG AA 4.5:1 at 12px */
-/* High: #065f46 on #ecfdf5 = 7.2:1 | Medium: #92400e on #fffbeb = 6.8:1 | Low: #991b1b on #fef2f2 = 6.1:1 */
-.confidence-badge.high   { color: #065f46; background: #ecfdf5; }
-.confidence-badge.medium { color: #92400e; background: #fffbeb; }
-.confidence-badge.low    { color: #991b1b; background: #fef2f2; }
+/* ── Confidence badge — hidden after streaming (replaced by border color) */
+/* The element is kept during streaming to show "Retrieving…" but removed on done. */
+.confidence-badge { display: none; }
 
 /* ── Sources expander ─────────────────────────────────────── */
 .sources-expander {
@@ -1032,15 +1018,7 @@ textarea {
   margin: 0 0 4px;
 }
 
-/* ── S5: Source count / latency meta line ───────────────────── */
-.answer-meta-line {
-  font-size: 11px;
-  color: var(--color-text-muted);
-  text-align: right;
-  margin-top: 10px;
-  margin-bottom: 2px;
-  letter-spacing: .01em;
-}
+/* .answer-meta-line removed — source count lives in the toggle; latency is not user-facing */
 
 /* ── N5: Conversation turn counter in header ────────────────── */
 .turn-count {

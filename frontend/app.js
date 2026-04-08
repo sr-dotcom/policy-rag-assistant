@@ -132,7 +132,8 @@ function bindExampleChips(container) {
   const chips = (container || document).querySelectorAll('.example-chip');
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      const text = chip.textContent.trim();
+      // data-question takes precedence over inner text (topic cards use this)
+      const text = chip.dataset.question || chip.textContent.trim();
       if (text && !state.isStreaming) {
         $input.value = text;
         syncSendButton();
@@ -199,17 +200,11 @@ function createAssistantBubble() {
   // Internal state for this bubble
   let rawTokens = '';
   let renderTimer = null;
-  let confidenceBadgeEl = null;
   let answerContentEl = null;  // the div that holds the rendered markdown
 
   /** Start streaming: remove typing indicator, show cursor. */
   function setStreaming() {
     typingEl.remove();
-
-    confidenceBadgeEl = document.createElement('div');
-    confidenceBadgeEl.className = 'confidence-badge medium';
-    confidenceBadgeEl.textContent = 'Retrieving…';
-    body.appendChild(confidenceBadgeEl);
 
     answerContentEl = document.createElement('div');
     answerContentEl.className = 'streaming-cursor';
@@ -245,6 +240,152 @@ function createAssistantBubble() {
       answerContentEl.classList.remove('streaming-cursor');
       answerContentEl.innerHTML = content ? DOMPurify.sanitize(marked.parse(content)) : '';
     }
+    scrollToBottom();
+  }
+
+  /**
+   * Perplexity-style source chips: deduplicated source titles shown above the
+   * answer as soon as the meta event arrives.
+   * @param {Array} citations  Full citation objects from the meta event
+   */
+  function showSourceChips(citations) {
+    if (!citations || citations.length === 0) return;
+
+    // Deduplicate by source_title (multiple chunks from same source)
+    const seen = new Set();
+    const unique = citations.filter((c) => {
+      const key = c.source_title || c.filename || 'Document';
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 5);  // cap at 5 chips
+
+    const DOC_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+
+    const row = document.createElement('div');
+    row.className = 'source-chips-row';
+
+    unique.forEach(({ source_title, source_type, filename }, i) => {
+      const label = source_type === 'user_upload'
+        ? (filename || 'Uploaded PDF')
+        : source_title || 'Policy document';
+      const display = label.length > 26 ? label.slice(0, 24) + '…' : label;
+
+      const chip = document.createElement('span');
+      chip.className = 'source-chip';
+      chip.style.animationDelay = `${i * 0.06}s`;
+      chip.title = label;
+      chip.innerHTML = DOMPurify.sanitize(DOC_ICON) + ' ' + escapeHtml(display);
+      row.appendChild(chip);
+    });
+
+    // Insert above the answer text
+    if (answerContentEl) {
+      body.insertBefore(row, answerContentEl);
+    } else {
+      body.appendChild(row);
+    }
+    scrollToBottom();
+  }
+
+  /**
+   * Add a human-language confidence line below the answer (before sources toggle).
+   * @param {string} level          'high' | 'good' | 'medium' | 'low'
+   * @param {number} citationCount  Number of citations (for the count in text)
+   * @param {Element} beforeEl      Insert before this element (the sources expander)
+   */
+  function showConfidenceText(level, citationCount, beforeEl) {
+    const el = document.createElement('div');
+
+    let cssLevel, icon, msg;
+    const n = citationCount || 0;
+
+    if (level === 'high') {
+      cssLevel = 'conf-high';
+      icon = '✓';
+      msg = `Based on ${n} official UNC Charlotte policy source${n !== 1 ? 's' : ''}`;
+    } else if (level === 'good' || level === 'medium') {
+      cssLevel = 'conf-medium';
+      icon = 'i';
+      msg = `Based on ${n} source${n !== 1 ? 's' : ''} — verify important decisions with your academic advisor`;
+    } else {
+      cssLevel = 'conf-low';
+      icon = '!';
+      msg = 'Limited information found — contact your academic advisor for authoritative guidance';
+    }
+
+    el.className = `confidence-text ${cssLevel}`;
+    el.innerHTML = `
+      <span class="confidence-text-icon" aria-hidden="true">${escapeHtml(icon)}</span>
+      <span class="confidence-text-msg">${escapeHtml(msg)}</span>
+    `;
+
+    if (beforeEl && beforeEl.parentNode === body) {
+      body.insertBefore(el, beforeEl);
+    } else {
+      body.appendChild(el);
+    }
+  }
+
+  /**
+   * Render a rich redirect card for out-of-scope refusals.
+   * @param {Object|null} redirect  REDIRECT_CATALOG entry: { office, url }
+   * @param {string}      text      The pipeline answer text (short summary)
+   */
+  function showRedirectCard(redirect, text) {
+    typingEl.remove();
+
+    const officeName = redirect && redirect.office ? redirect.office : 'the appropriate office';
+    const officeUrl  = redirect && redirect.url ? redirect.url : null;
+
+    const card = document.createElement('div');
+    card.className = 'redirect-card';
+
+    // Info icon SVG
+    const INFO_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+
+    const headerHtml = `
+      <div class="redirect-card-header">
+        <div class="redirect-card-icon">${INFO_ICON}</div>
+        <span class="redirect-card-title">Outside academic policy scope</span>
+      </div>
+    `;
+
+    const bodyText = text
+      ? text.replace(/^This question is outside the scope of this academic policy assistant\.\s*/i, '')
+      : 'This topic is handled by a specialized university office.';
+
+    const bodyHtml = `<div class="redirect-card-body">${escapeHtml(bodyText)}</div>`;
+
+    const officeHtml = officeUrl
+      ? `<a class="redirect-card-office" href="${escapeAttr(officeUrl)}" target="_blank" rel="noopener noreferrer">
+           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+           ${escapeHtml(officeName)}
+         </a>`
+      : `<span class="redirect-card-office">${escapeHtml(officeName)}</span>`;
+
+    const footerHtml = `
+      <div class="redirect-card-footer">
+        ${officeHtml}
+        <button class="redirect-ask-btn" type="button">Ask about academic policies →</button>
+      </div>
+    `;
+
+    card.innerHTML = DOMPurify.sanitize(headerHtml + bodyHtml + footerHtml);
+
+    // Wire up the "Ask about academic policies" button
+    const askBtn = card.querySelector('.redirect-ask-btn');
+    if (askBtn) {
+      askBtn.addEventListener('click', () => {
+        if ($input) {
+          $input.value = '';
+          $input.focus();
+          syncSendButton();
+        }
+      });
+    }
+
+    body.appendChild(card);
     scrollToBottom();
   }
 
@@ -313,16 +454,10 @@ function createAssistantBubble() {
       ? distanceToConfidence(retrievalMeta.chunk_distances)
       : 'medium');
 
-    // Apply confidence as a left-border color class on the message bubble
-    // (replaces the labeled badge — border color is the signal)
-    body.classList.remove('conf-high', 'conf-medium', 'conf-low');
-    body.classList.add(`conf-${level}`);
-
-    // Remove the streaming "Retrieving…" badge — no longer needed
-    if (confidenceBadgeEl) confidenceBadgeEl.remove();
-
     if (!citations || citations.length === 0) {
       if (shellRef) shellRef.expander.remove();
+      // Still show confidence text even with no citations (low confidence edge case)
+      showConfidenceText(level, 0, null);
       return;
     }
 
@@ -426,6 +561,9 @@ function createAssistantBubble() {
       }, { once: true });
     }
 
+    // Human-language confidence text — inserted BEFORE sources expander
+    showConfidenceText(level, citations.length, expander);
+
     scrollToBottom();
   }
 
@@ -512,7 +650,7 @@ function createAssistantBubble() {
     scrollToBottom();
   }
 
-  return { el: msg, setStreaming, appendToken, finalizeAnswer, createSourceShell, showSources, showSuggestions, showFeedback, showError };
+  return { el: msg, setStreaming, appendToken, finalizeAnswer, showSourceChips, createSourceShell, showSources, showSuggestions, showFeedback, showError, showRedirectCard };
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -604,6 +742,10 @@ async function streamQuestion(question) {
           pendingCitations = chunk.citations || [];
           pendingMeta = chunk.retrieval_meta || null;
           pendingServerConf = chunk.confidence || null;
+          // Source chips above the answer — Perplexity pattern
+          if (pendingCitations.length > 0) {
+            bubble.showSourceChips(pendingCitations);
+          }
           // S1: show source count toggle immediately during streaming
           if (pendingCitations.length > 0) {
             sourceShell = bubble.createSourceShell(pendingCitations.length);
@@ -691,7 +833,7 @@ function handleCompleteEvent(data, bubble, question) {
   } else if (type === 'not_found') {
     bubble.showError('not_found', answer || 'No information found in official sources.');
   } else if (type === 'refusal') {
-    bubble.showError('refusal', answer || 'This topic is outside the scope of academic policies I can answer.');
+    bubble.showRedirectCard(data.redirect || null, answer || '');
   } else {
     // Unknown early-exit — render as answer
     bubble.finalizeAnswer(answer);

@@ -336,23 +336,15 @@ textarea {
    ═══════════════════════════════════════════════════════════ */
 .message.assistant .message-body {
   background: var(--color-surface);
-  border: none;
-  border-left: 4px solid var(--color-border);
-  /* Left corners small (4px) so the confidence border is visible top-to-bottom;
-     right corners large (20px) for the chat-bubble shape */
-  border-radius: var(--radius-sm) var(--radius-bubble) var(--radius-bubble) var(--radius-sm);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg) var(--radius-bubble) var(--radius-bubble) var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  transition: border-left-color .4s ease, box-shadow .2s ease;
+  transition: box-shadow .2s ease;
 }
 
 .message.assistant .message-body:hover {
   box-shadow: var(--shadow-md);
 }
-
-/* Confidence-level border colors */
-.message.assistant .message-body.conf-high   { border-left-color: var(--color-conf-high); }
-.message.assistant .message-body.conf-medium { border-left-color: var(--color-conf-medium); }
-.message.assistant .message-body.conf-low    { border-left-color: var(--color-conf-low); }
 
 /* Avatar — subtle shadow ring */
 .message-avatar {
@@ -510,6 +502,179 @@ textarea {
   max-height: 2000px;
   opacity: 1;
   transition: max-height .4s cubic-bezier(.4, 0, .2, 1), opacity .3s ease .05s;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SOURCE CHIPS — Perplexity-style row above the answer
+   ═══════════════════════════════════════════════════════════ */
+.source-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-light);
+  border: 1px solid #BBF7D0;
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: chip-enter .25s ease-out both;
+}
+
+.source-chip svg {
+  flex-shrink: 0;
+  opacity: .7;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONFIDENCE TEXT — Human language below the answer
+   ═══════════════════════════════════════════════════════════ */
+.confidence-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  animation: msg-enter .2s ease-out;
+}
+
+.confidence-text-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.confidence-text.conf-high .confidence-text-icon {
+  background: #D1FAE5;
+  color: #065F46;
+}
+.confidence-text.conf-good .confidence-text-icon,
+.confidence-text.conf-medium .confidence-text-icon {
+  background: #FEF3C7;
+  color: #92400E;
+}
+.confidence-text.conf-low .confidence-text-icon {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.confidence-text-msg {
+  color: var(--color-text-secondary);
+}
+
+.confidence-text.conf-high .confidence-text-msg { color: #065F46; }
+.confidence-text.conf-good .confidence-text-msg,
+.confidence-text.conf-medium .confidence-text-msg { color: #92400E; }
+.confidence-text.conf-low .confidence-text-msg { color: #991B1B; }
+
+/* ═══════════════════════════════════════════════════════════
+   REDIRECT CARD — Warm card for out-of-scope topics
+   ═══════════════════════════════════════════════════════════ */
+.redirect-card {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.redirect-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.redirect-card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #DBEAFE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #1D4ED8;
+}
+
+.redirect-card-title {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E40AF;
+}
+
+.redirect-card-body {
+  font-size: 13px;
+  color: #3B4A6B;
+  line-height: 1.5;
+}
+
+.redirect-card-office {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1D4ED8;
+  text-decoration: none;
+}
+
+.redirect-card-office:hover {
+  color: #1E40AF;
+  text-decoration: underline;
+}
+
+.redirect-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #BFDBFE;
+}
+
+.redirect-ask-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid rgba(0, 112, 60, .25);
+  border-radius: var(--radius-pill);
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all .15s ease;
+  white-space: nowrap;
+}
+
+.redirect-ask-btn:hover {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -782,25 +947,27 @@ textarea {
   line-height: 1.5;
 }
 
-/* Example question grid */
-.example-grid {
+/* Topic card grid — 2-col desktop, 1-col mobile, equal height */
+.topic-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   list-style: none;
   padding: 0;
   margin: 8px 0 0;
 }
 
-.example-grid li { display: contents; }
+.topic-grid li { display: contents; }
 
-/* Stagger animation — 100ms apart, scale from 0.95 */
-.example-grid li:nth-child(1) .example-chip { animation-delay: .05s; }
-.example-grid li:nth-child(2) .example-chip { animation-delay: .15s; }
-.example-grid li:nth-child(3) .example-chip { animation-delay: .25s; }
-.example-grid li:nth-child(4) .example-chip { animation-delay: .35s; }
+/* Stagger animation for 6 cards */
+.topic-grid li:nth-child(1) .example-chip { animation-delay: .04s; }
+.topic-grid li:nth-child(2) .example-chip { animation-delay: .10s; }
+.topic-grid li:nth-child(3) .example-chip { animation-delay: .16s; }
+.topic-grid li:nth-child(4) .example-chip { animation-delay: .22s; }
+.topic-grid li:nth-child(5) .example-chip { animation-delay: .28s; }
+.topic-grid li:nth-child(6) .example-chip { animation-delay: .34s; }
 
 .example-chip {
   background: var(--color-surface);
@@ -817,6 +984,11 @@ textarea {
   transition: all .2s ease;
   animation: chip-enter .35s ease-out both;
   opacity: 0;
+  /* Equal height — stretch to fill grid cell */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
 }
 
 .example-chip:hover {
@@ -828,6 +1000,22 @@ textarea {
 
 .example-chip:active {
   transform: translateY(0);
+}
+
+/* Topic card inner elements */
+.topic-card-title {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.topic-card-subtitle {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-weight: 400;
+  line-height: 1.3;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1182,6 +1370,7 @@ textarea {
   .mode-toggle     { gap: 2px; padding: 3px; }
 
   .empty-state h2 { font-size: 24px; }
+  .topic-grid { grid-template-columns: 1fr; }
 }
 
 /* ── Mobile — 375px ───────────────────────────────────────── */

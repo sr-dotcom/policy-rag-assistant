@@ -20,7 +20,16 @@ const state = {
   isStreaming: false,
   currentRequestId: null,
   answerCount: 0,              // increments each time a full answer is rendered
+  contextIndicatorShown: false, // true once the multi-turn context indicator has been shown
 };
+
+/* ── SVG for assistant avatar — N2: replaces 🎓 emoji (renders on all platforms) */
+const ASSISTANT_AVATAR_SVG = `<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+  <rect width="32" height="32" rx="16" fill="#00703C"/>
+  <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
+        font-family="system-ui,-apple-system,sans-serif"
+        font-size="15" font-weight="700" fill="white">N</text>
+</svg>`;
 
 /* ─────────────────────────────────────────────────────────────
    DOM refs — resolved once after DOMContentLoaded
@@ -65,6 +74,37 @@ function autoResizeTextarea() {
 /** Generate a simple random request ID. */
 function newRequestId() {
   return Math.random().toString(36).slice(2, 10);
+}
+
+/** N5: Update the turn counter in the header (shown after first user message). */
+function updateTurnCounter() {
+  const turns = Math.floor(state.conversationHistory.length / 2);
+  let counter = document.getElementById('turn-counter');
+  if (turns === 0) {
+    if (counter) counter.remove();
+    return;
+  }
+  if (!counter) {
+    counter = document.createElement('span');
+    counter.id = 'turn-counter';
+    counter.className = 'turn-count';
+    // Insert after the mode toggle, inside header-controls
+    const controls = document.querySelector('.header-controls');
+    if (controls) controls.appendChild(counter);
+  }
+  counter.textContent = `Turn ${turns}`;
+}
+
+/** S2: Inject the multi-turn context indicator once per conversation (after turn 2). */
+function maybeShowContextIndicator() {
+  const turns = Math.floor(state.conversationHistory.length / 2);
+  if (turns < 2 || state.contextIndicatorShown) return;
+  state.contextIndicatorShown = true;
+  const wrap = document.createElement('div');
+  wrap.className = 'context-indicator-wrap';
+  wrap.innerHTML = '<span class="context-indicator">↩ Using conversation context</span>';
+  $messages.appendChild(wrap);
+  scrollToBottom();
 }
 
 /**
@@ -161,7 +201,12 @@ function createAssistantBubble() {
   `;
   body.appendChild(typingEl);
 
-  msg.innerHTML = `<div class="message-avatar" aria-hidden="true">🎓</div>`;
+  // N2: SVG avatar — no emoji rendering issues on any platform
+  const avatarEl = document.createElement('div');
+  avatarEl.className = 'message-avatar';
+  avatarEl.setAttribute('aria-hidden', 'true');
+  avatarEl.innerHTML = ASSISTANT_AVATAR_SVG;
+  msg.appendChild(avatarEl);
   msg.appendChild(body);
   $messages.appendChild(msg);
   scrollToBottom();
@@ -219,41 +264,123 @@ function createAssistantBubble() {
   }
 
   /**
-   * Render the confidence badge and citation expander.
-   * @param {Array} citations  - array of CitationItem objects from the pipeline
-   * @param {Object|null} retrievalMeta - retrieval diagnostics
+   * S1 Phase 1: create the sources expander shell immediately when meta arrives.
+   * Shows "N sources" toggle during streaming — no cards yet.
+   * Called from handleMetaEvent with the citation count.
+   * @param {number} count  Number of citations
+   * @returns {HTMLElement}  The expander element (passed to showSourceCards)
    */
-  function showSources(citations, retrievalMeta) {
-    // Update confidence badge
-    if (confidenceBadgeEl) {
-      const level = retrievalMeta
-        ? distanceToConfidence(retrievalMeta.chunk_distances)
-        : 'medium';
-      confidenceBadgeEl.className = `confidence-badge ${level}`;
-      const labels = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
-      confidenceBadgeEl.textContent = labels[level] || 'Medium confidence';
-    }
+  function createSourceShell(count) {
+    if (!count) return null;
 
-    if (!citations || citations.length === 0) return;
-
-    // First answer in session opens by default; subsequent start closed
-    const openByDefault = state.answerCount === 0;
-    state.answerCount += 1;
-
-    const expander = document.createElement('div');
-    expander.className = openByDefault ? 'sources-expander open' : 'sources-expander';
-
+    // N3: meaningful aria-label on the toggle button
     const toggle = document.createElement('button');
     toggle.className = 'sources-toggle';
-    toggle.setAttribute('aria-expanded', String(openByDefault));
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute(
+      'aria-label',
+      `${count} source${count !== 1 ? 's' : ''} — click to expand`,
+    );
     toggle.innerHTML = `
-      <span>📎 ${citations.length} source${citations.length !== 1 ? 's' : ''}</span>
+      <span>📎 ${count} source${count !== 1 ? 's' : ''}</span>
       <span class="sources-chevron" aria-hidden="true">&#8964;</span>
     `;
 
     const sourcesBody = document.createElement('div');
     sourcesBody.className = 'sources-body';
+    // Add a loading placeholder while the answer streams
+    sourcesBody.innerHTML = '<p style="padding:10px 14px;font-size:12px;color:var(--color-text-muted)">Loading sources…</p>';
 
+    const expander = document.createElement('div');
+    expander.className = 'sources-expander';
+
+    toggle.addEventListener('click', () => {
+      const isOpen = expander.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    expander.appendChild(toggle);
+    expander.appendChild(sourcesBody);
+    body.appendChild(expander);
+    scrollToBottom();
+
+    return { expander, toggle, sourcesBody };
+  }
+
+  /**
+   * S1 Phase 2 + S4 + S5 + S6:
+   * Populate citation cards, update confidence badge, add latency line, open first answer.
+   * @param {Array}  citations    Full citation objects from the done event
+   * @param {Object} retrievalMeta  Retrieval diagnostics
+   * @param {Object} shellRef       Return value of createSourceShell (may be null)
+   * @param {string} serverConf     Server-computed confidence ('high'|'good'|'low'|null)
+   * @param {number} latencyMs      Milliseconds from fetch start to done event
+   */
+  function showSources(citations, retrievalMeta, shellRef, serverConf, latencyMs) {
+    // S4: prefer server-computed confidence; fall back to client-side calculation
+    const level = serverConf || (retrievalMeta
+      ? distanceToConfidence(retrievalMeta.chunk_distances)
+      : 'medium');
+
+    // Update the confidence badge
+    if (confidenceBadgeEl) {
+      confidenceBadgeEl.className = `confidence-badge ${level}`;
+      const labels = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
+      confidenceBadgeEl.textContent = labels[level] || 'Medium confidence';
+    }
+
+    if (!citations || citations.length === 0) {
+      if (shellRef) shellRef.expander.remove();
+      return;
+    }
+
+    // S5: source count + latency line above the expander
+    const metaLine = document.createElement('div');
+    metaLine.className = 'answer-meta-line';
+    const latencyStr = latencyMs ? `${(latencyMs / 1000).toFixed(1)}s` : '';
+    metaLine.textContent = [
+      `${citations.length} source${citations.length !== 1 ? 's' : ''}`,
+      latencyStr,
+    ].filter(Boolean).join(' · ');
+
+    // Insert meta line before the expander (or append if no shell)
+    if (shellRef && shellRef.expander.parentNode === body) {
+      body.insertBefore(metaLine, shellRef.expander);
+    } else {
+      body.appendChild(metaLine);
+    }
+
+    // Determine which expander to use
+    let expander, toggle, sourcesBody;
+    if (shellRef) {
+      expander = shellRef.expander;
+      toggle = shellRef.toggle;
+      sourcesBody = shellRef.sourcesBody;
+      sourcesBody.innerHTML = '';  // clear loading placeholder
+    } else {
+      // No shell (early-exit path) — create fresh
+      toggle = document.createElement('button');
+      toggle.className = 'sources-toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', `${citations.length} sources — click to expand`);
+      toggle.innerHTML = `
+        <span>📎 ${citations.length} source${citations.length !== 1 ? 's' : ''}</span>
+        <span class="sources-chevron" aria-hidden="true">&#8964;</span>
+      `;
+      sourcesBody = document.createElement('div');
+      sourcesBody.className = 'sources-body';
+      expander = document.createElement('div');
+      expander.className = 'sources-expander';
+      toggle.addEventListener('click', () => {
+        const isOpen = expander.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      });
+      expander.appendChild(toggle);
+      expander.appendChild(sourcesBody);
+      body.appendChild(expander);
+    }
+
+    // Populate citation cards
     citations.forEach((cit) => {
       const card = document.createElement('div');
       card.className = 'citation-card';
@@ -265,14 +392,12 @@ function createAssistantBubble() {
       header.className = 'citation-card-header';
 
       if (isUpload) {
-        // User upload: show filename + page number, no external link
         const filename = cit.filename || cit.section || 'uploaded.pdf';
         const page = cit.page_or_anchor ? ` — ${cit.page_or_anchor}` : '';
         header.innerHTML = `
           <span class="citation-source">📄 ${escapeHtml(filename)}${escapeHtml(page)}</span>
         `;
       } else {
-        // Official source: clickable title link when URL is present
         const hasUrl = cit.official_url && cit.official_url.trim() !== '';
         const titleHtml = hasUrl
           ? `<a class="citation-link" href="${escapeAttr(cit.official_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cit.source_title)}</a>`
@@ -306,14 +431,20 @@ function createAssistantBubble() {
       sourcesBody.appendChild(card);
     });
 
-    toggle.addEventListener('click', () => {
-      const isOpen = expander.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(isOpen));
-    });
+    // S6: first answer opens with a CSS transition (not instant);
+    // subsequent answers start closed
+    const isFirst = state.answerCount === 0;
+    state.answerCount += 1;
+    if (isFirst) {
+      // double rAF ensures the element is in the DOM before adding .open
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          expander.classList.add('open');
+          toggle.setAttribute('aria-expanded', 'true');
+        });
+      });
+    }
 
-    expander.appendChild(toggle);
-    expander.appendChild(sourcesBody);
-    body.appendChild(expander);
     scrollToBottom();
   }
 
@@ -400,7 +531,7 @@ function createAssistantBubble() {
     scrollToBottom();
   }
 
-  return { el: msg, setStreaming, appendToken, finalizeAnswer, showSources, showSuggestions, showFeedback, showError };
+  return { el: msg, setStreaming, appendToken, finalizeAnswer, createSourceShell, showSources, showSuggestions, showFeedback, showError };
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -420,13 +551,19 @@ async function streamQuestion(question) {
   syncSendButton();
 
   appendUserMessage(question);
+  maybeShowContextIndicator();
 
   const bubble = createAssistantBubble();
   bubble.setStreaming();
 
-  // Capture citations for showSources once both meta and done are seen
+  // S1: track the source shell created on meta event
+  let sourceShell = null;
+  // Capture citations and server confidence for the done handler
   let pendingCitations = [];
   let pendingMeta = null;
+  let pendingServerConf = null;
+  // S5: track latency from fetch start to done event
+  const fetchStartMs = performance.now();
 
   const body = {
     question,
@@ -483,27 +620,37 @@ async function streamQuestion(question) {
         const type = chunk.type;
 
         if (type === 'meta') {
-          handleMetaEvent(chunk, bubble);
           pendingCitations = chunk.citations || [];
           pendingMeta = chunk.retrieval_meta || null;
+          pendingServerConf = chunk.confidence || null;
+          // S1: show source count toggle immediately during streaming
+          if (pendingCitations.length > 0) {
+            sourceShell = bubble.createSourceShell(pendingCitations.length);
+          }
+          handleMetaEvent(chunk, bubble);
 
         } else if (type === 'token') {
           bubble.appendToken(chunk.text || '');
           fullAnswer += chunk.text || '';
 
         } else if (type === 'done') {
+          const latencyMs = Math.round(performance.now() - fetchStartMs);
           fullAnswer = chunk.full_answer || fullAnswer;
+          // S4: prefer server confidence from done event if available
+          const serverConf = chunk.confidence || pendingServerConf;
           bubble.finalizeAnswer(fullAnswer);
-          bubble.showSources(pendingCitations, pendingMeta);
+          bubble.showSources(pendingCitations, pendingMeta, sourceShell, serverConf, latencyMs);
           bubble.showSuggestions(chunk.suggestions || []);
           bubble.showFeedback(rid);
           // Record assistant turn in history
           state.conversationHistory.push({ role: 'user', content: question });
           state.conversationHistory.push({ role: 'assistant', content: fullAnswer });
+          updateTurnCounter();
           responseDone = true;
 
         } else if (type === 'complete') {
           handleCompleteEvent(chunk, bubble, question);
+          updateTurnCounter();
           responseDone = true;
 
         } else if (type === 'heartbeat') {
@@ -543,8 +690,9 @@ async function streamQuestion(question) {
  * @param {Object} bubble Assistant bubble API
  */
 function handleMetaEvent(data, bubble) {
-  // Confidence badge is updated later in showSources once we have retrieval_meta.
-  // Nothing extra to do here — bubble.setStreaming() already shows "Retrieving…".
+  // The confidence badge will be properly updated in showSources (done event).
+  // Source shell (toggle showing count) is created in streamQuestion before this call.
+  // Nothing else needed here — bubble.setStreaming() already shows "Retrieving…".
 }
 
 /**

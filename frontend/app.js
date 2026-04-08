@@ -850,15 +850,13 @@ function modeToggle(newMode) {
     btn.setAttribute('aria-pressed', String(isActive));
   });
 
-  // Switching away from upload mode: clear upload state so it doesn't leak
-  if (newMode === 'official') {
-    clearAttachment();
-  }
+  // Always clear upload state on mode switch — prevents badge/session leaking
+  clearAttachment();
 
   // Slide the upload panel in/out using max-height transition
-  // Only show the drop zone if no file is already attached
+  // Only show the drop zone when entering upload mode (clearAttachment reset session)
   if ($uploadPanel) {
-    const show = newMode === 'upload' && !state.uploadSessionId;
+    const show = newMode === 'upload';
     $uploadPanel.classList.toggle('panel-open', show);
     $uploadPanel.setAttribute('aria-hidden', String(!show));
   }

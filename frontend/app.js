@@ -35,7 +35,8 @@ const ASSISTANT_AVATAR_SVG = `<svg viewBox="0 0 32 32" width="32" height="32" ar
    DOM refs — resolved once after DOMContentLoaded
    ───────────────────────────────────────────────────────────── */
 
-let $messages, $emptyState, $input, $sendBtn, $uploadPanel, $attachInfo, $fileInput;
+let $messages, $emptyState, $input, $sendBtn, $uploadPanel, $fileInput;
+// Note: $attachInfo removed — attachment functions use getElementById directly for the split inline/status pattern
 
 /* ─────────────────────────────────────────────────────────────
    Utilities
@@ -755,37 +756,62 @@ async function handleUpload(file) {
 }
 
 /**
- * Render an attachment badge in #attachment-info.
- * @param {string} text     Badge label
- * @param {boolean} isError Show as error state in red
- * @param {boolean} loading Transient loading state (muted text)
+ * Render an attachment badge.
+ * - Error/loading states go to #attachment-status (external, below input)
+ * - Success state goes to #attachment-info (inline, inside input wrapper)
+ * - On success: upload panel slides closed, badge replaces dropzone space
  */
 function showAttachmentBadge(text, isError, loading) {
-  if (!$attachInfo) return;
+  const $inlineInfo = document.getElementById('attachment-info');
+  const $statusBar  = document.getElementById('attachment-status');
+
   if (isError) {
-    $attachInfo.innerHTML = `<span class="attachment-error">${escapeHtml(text)}</span>`;
+    // Show error below the input; clear inline badge
+    if ($inlineInfo) $inlineInfo.innerHTML = '';
+    if ($statusBar) $statusBar.innerHTML = `<span class="attachment-error">${escapeHtml(text)}</span>`;
     return;
   }
   if (loading) {
-    $attachInfo.innerHTML = `<span class="attachment-loading">${escapeHtml(text)}</span>`;
+    // Show loading below the input; clear inline badge
+    if ($inlineInfo) $inlineInfo.innerHTML = '';
+    if ($statusBar) $statusBar.innerHTML = `<span class="attachment-loading">${escapeHtml(text)}</span>`;
     return;
   }
-  // Success state: green badge with ✕ remove button
-  $attachInfo.innerHTML = `
-    <span class="attachment-badge">
-      <span class="attachment-badge-text">${escapeHtml(text)}</span>
-      <button class="remove-attachment" aria-label="Remove attachment" title="Remove PDF">✕</button>
-    </span>
-  `;
-  $attachInfo.querySelector('.remove-attachment').addEventListener('click', clearAttachment);
+
+  // Success: clear status bar, collapse the drop zone panel, show badge inline
+  if ($statusBar) $statusBar.innerHTML = '';
+  if ($uploadPanel) {
+    $uploadPanel.classList.remove('panel-open');
+    $uploadPanel.setAttribute('aria-hidden', 'true');
+  }
+
+  if ($inlineInfo) {
+    $inlineInfo.innerHTML = `
+      <span class="attachment-badge">
+        <span class="attachment-badge-text">${escapeHtml(text)}</span>
+        <button class="remove-attachment" aria-label="Remove attachment" title="Remove PDF">✕</button>
+      </span>
+    `;
+    $inlineInfo.querySelector('.remove-attachment').addEventListener('click', clearAttachment);
+  }
 }
 
-/** Remove the current upload session and reset the badge. */
+/** Remove the current upload session, clear badge, and re-show the drop zone. */
 function clearAttachment() {
   state.uploadSessionId = null;
   state.uploadFilename = null;
-  if ($attachInfo) $attachInfo.innerHTML = '';
+
+  const $inlineInfo = document.getElementById('attachment-info');
+  const $statusBar  = document.getElementById('attachment-status');
+  if ($inlineInfo) $inlineInfo.innerHTML = '';
+  if ($statusBar) $statusBar.innerHTML = '';
   if ($fileInput) $fileInput.value = '';
+
+  // Re-show the drop zone if still in upload mode
+  if (state.mode === 'upload' && $uploadPanel) {
+    $uploadPanel.classList.add('panel-open');
+    $uploadPanel.setAttribute('aria-hidden', 'false');
+  }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -808,10 +834,11 @@ function modeToggle(newMode) {
     btn.setAttribute('aria-pressed', String(isActive));
   });
 
-  // Show/hide upload panel
+  // Slide the upload panel in/out using max-height transition
+  // Only show the drop zone if no file is already attached
   if ($uploadPanel) {
-    const show = newMode === 'upload';
-    $uploadPanel.style.display = show ? 'block' : 'none';
+    const show = newMode === 'upload' && !state.uploadSessionId;
+    $uploadPanel.classList.toggle('panel-open', show);
     $uploadPanel.setAttribute('aria-hidden', String(!show));
   }
 
@@ -931,7 +958,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $input       = document.getElementById('question-input');
   $sendBtn     = document.getElementById('send-btn');
   $uploadPanel = document.getElementById('upload-panel');
-  $attachInfo  = document.getElementById('attachment-info');
+  // $attachInfo resolved per-call in showAttachmentBadge / clearAttachment
   $fileInput   = document.getElementById('file-input');
 
   // ── Textarea: auto-resize, Enter=send, Shift+Enter=newline ──────────
@@ -1046,13 +1073,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         syncSendButton();
 
-        // Reset upload if in upload mode
+        // clearAttachment already re-shows the dropzone panel if in upload mode
         clearAttachment();
-        if (state.mode === 'upload' && $uploadPanel) {
-          // Re-show the dropzone
-          $uploadPanel.style.display = '';
-          $uploadPanel.setAttribute('aria-hidden', 'false');
-        }
       }, 200);
     });
 

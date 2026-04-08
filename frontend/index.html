@@ -118,14 +118,13 @@
     <!-- N4: role="region" with label is semantically correct for the primary input area -->
     <footer class="input-area" role="region" aria-label="Message input">
 
-      <!-- Upload panel — shown only in 'Uploaded PDF' mode, above the input -->
+      <!-- Upload panel — slides down in 'Uploaded PDF' mode, collapses after upload -->
       <div
         class="upload-panel"
         id="upload-panel"
         role="region"
         aria-label="Upload a document"
         aria-hidden="true"
-        style="display:none"
       >
         <!-- Hidden file input triggered by the dropzone label below -->
         <input
@@ -145,12 +144,15 @@
           </span>
           <span class="dropzone-hint">Accepted: .pdf · max 20 MB</span>
         </label>
-
-        <!-- JS populates this with an .attachment-badge once a file is processed -->
-        <div id="attachment-info" aria-live="polite"></div>
       </div>
 
+      <!-- Status messages from upload (error / loading) shown here when panel is hidden -->
+      <div id="attachment-status" aria-live="polite" class="attachment-status-bar"></div>
+
       <div class="input-wrapper">
+        <!-- Inline attachment badge — appears inside input bar after upload -->
+        <div id="attachment-info" aria-live="polite" class="attachment-info-inline"></div>
+
         <textarea
           id="question-input"
           placeholder="Ask about UNC Charlotte academic policies…"

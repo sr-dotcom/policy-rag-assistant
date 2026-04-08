@@ -415,18 +415,16 @@ function createAssistantBubble() {
       sourcesBody.appendChild(card);
     });
 
-    // S6: first answer opens with a CSS transition (not instant);
-    // subsequent answers start closed
+    // Sources always start collapsed — never auto-expand.
+    // On the first answer, a brief pulse ring draws attention to the toggle.
     const isFirst = state.answerCount === 0;
     state.answerCount += 1;
     if (isFirst) {
-      // double rAF ensures the element is in the DOM before adding .open
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          expander.classList.add('open');
-          toggle.setAttribute('aria-expanded', 'true');
-        });
-      });
+      expander.classList.add('sources-pulse');
+      // Remove the animation class after it completes so it can re-trigger if needed
+      expander.addEventListener('animationend', () => {
+        expander.classList.remove('sources-pulse');
+      }, { once: true });
     }
 
     scrollToBottom();

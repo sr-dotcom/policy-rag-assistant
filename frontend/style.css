@@ -889,6 +889,16 @@ textarea {
   to { transform: rotate(360deg); }
 }
 
+/* Sources pulse — green ring on the toggle for the first answer only */
+@keyframes sources-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(0, 112, 60, .35); }
+  60%  { box-shadow: 0 0 0 7px rgba(0, 112, 60, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 112, 60, 0); }
+}
+.sources-expander.sources-pulse .sources-toggle {
+  animation: sources-pulse .9s ease-out;
+}
+
 /* ── Utility classes ──────────────────────────────────────── */
 .visually-hidden {
   position: absolute;

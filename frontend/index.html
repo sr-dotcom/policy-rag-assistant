@@ -15,7 +15,7 @@
   <!-- Inter — local fallback font -->
   <link rel="stylesheet" href="fonts/inter.css" />
 
-  <link rel="stylesheet" href="style.css?v=s08" />
+  <link rel="stylesheet" href="style.css?v=s09" />
 </head>
 <body>
 
@@ -33,10 +33,10 @@
           <!-- N2: SVG avatar replaces 🎓 emoji (renders on all platforms) -->
           <span class="header-icon" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">
-              <rect width="36" height="36" rx="8" fill="rgba(255,255,255,0.20)"/>
+              <circle cx="18" cy="18" r="18" fill="white"/>
               <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
                     font-family="system-ui,-apple-system,sans-serif"
-                    font-size="18" font-weight="700" fill="white">N</text>
+                    font-size="18" font-weight="700" fill="#00703C">N</text>
             </svg>
           </span>
           <div>
@@ -203,11 +203,11 @@
 
   <!-- ── Scripts ──────────────────────────────────────────────── -->
   <!-- marked.js — Markdown → HTML renderer (local copy in vendor/) -->
-  <script src="vendor/marked.min.js?v=s08"></script>
+  <script src="vendor/marked.min.js?v=s09"></script>
   <!-- DOMPurify — sanitize marked.parse() output before innerHTML injection -->
-  <script src="vendor/purify.min.js?v=s08"></script>
+  <script src="vendor/purify.min.js?v=s09"></script>
   <!-- App logic: streaming SSE, message rendering, mode switching, citations -->
-  <script src="app.js?v=s08"></script>
+  <script src="app.js?v=s09"></script>
 
 </body>
 </html>

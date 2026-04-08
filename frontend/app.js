@@ -266,10 +266,17 @@ function createAssistantBubble() {
       'aria-label',
       `${count} source${count !== 1 ? 's' : ''} — click to expand`,
     );
-    toggle.innerHTML = `
-      <span>📎 ${count} source${count !== 1 ? 's' : ''}</span>
-      <span class="sources-chevron" aria-hidden="true">&#8964;</span>
-    `;
+    // SVG document icon replaces 📎 emoji — renders consistently on all platforms
+    const SOURCES_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'sources-icon';
+    labelSpan.innerHTML = DOMPurify.sanitize(SOURCES_ICON + ' ' + count + ' source' + (count !== 1 ? 's' : ''));
+    const chevSpan = document.createElement('span');
+    chevSpan.className = 'sources-chevron';
+    chevSpan.setAttribute('aria-hidden', 'true');
+    chevSpan.innerHTML = '&#8964;';
+    toggle.appendChild(labelSpan);
+    toggle.appendChild(chevSpan);
 
     const sourcesBody = document.createElement('div');
     sourcesBody.className = 'sources-body';
@@ -332,10 +339,17 @@ function createAssistantBubble() {
       toggle.className = 'sources-toggle';
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', `${citations.length} sources — click to expand`);
-      toggle.innerHTML = `
-        <span>📎 ${citations.length} source${citations.length !== 1 ? 's' : ''}</span>
-        <span class="sources-chevron" aria-hidden="true">&#8964;</span>
-      `;
+      // SVG document icon — same as createSourceShell
+      const SOURCES_ICON2 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+      const lbl2 = document.createElement('span');
+      lbl2.className = 'sources-icon';
+      lbl2.innerHTML = DOMPurify.sanitize(SOURCES_ICON2 + ' ' + citations.length + ' source' + (citations.length !== 1 ? 's' : ''));
+      const chev2 = document.createElement('span');
+      chev2.className = 'sources-chevron';
+      chev2.setAttribute('aria-hidden', 'true');
+      chev2.innerHTML = '&#8964;';
+      toggle.appendChild(lbl2);
+      toggle.appendChild(chev2);
       sourcesBody = document.createElement('div');
       sourcesBody.className = 'sources-body';
       expander = document.createElement('div');
@@ -393,7 +407,7 @@ function createAssistantBubble() {
       if (!isUpload && cit.official_url && cit.official_url.trim() !== '') {
         const linkRow = document.createElement('div');
         linkRow.className = 'citation-link-row';
-        linkRow.innerHTML = `<a class="citation-link view-link" href="${escapeAttr(cit.official_url)}" target="_blank" rel="noopener noreferrer">View policy &#8594;</a>`;
+        linkRow.innerHTML = `<a class="citation-link view-link" href="${escapeAttr(cit.official_url)}" target="_blank" rel="noopener noreferrer">View policy</a>`;
         card.appendChild(linkRow);
       }
 
@@ -428,7 +442,7 @@ function createAssistantBubble() {
       chip.className = 'suggestion-chip';
       // Truncate display text to 80 chars; keep full text in title tooltip
       const display = text.length > 80 ? text.slice(0, 77) + '…' : text;
-      chip.textContent = display;
+      chip.textContent = display + ' →';
       chip.title = text;
       chip.addEventListener('click', () => {
         if (!state.isStreaming) {

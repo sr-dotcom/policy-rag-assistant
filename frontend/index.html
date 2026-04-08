@@ -5,15 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNC Charlotte Academic Policy Assistant</title>
 
-  <!-- Preconnect for Google Fonts performance -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <!-- Favicon: green "N" (for Niners) on rounded square -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2300703C'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='system-ui' font-size='18' font-weight='700' fill='white'>N</text></svg>">
 
-  <link rel="stylesheet" href="style.css?v=s05" />
+  <!-- Inter font — served locally from frontend/fonts/ (no external CDN) -->
+  <link rel="stylesheet" href="fonts/inter.css" />
+
+  <link rel="stylesheet" href="style.css?v=s06" />
 </head>
 <body>
 
@@ -25,68 +23,76 @@
 
     <!-- ── Header ─────────────────────────────────── fixed top ─── -->
     <header class="header" role="banner">
-      <div class="header-logo">
-        <span class="header-icon" aria-hidden="true">🎓</span>
-        <div>
-          <h1 class="header-title">UNC Charlotte Policy Assistant</h1>
-          <p class="header-subtitle">
-            Evidence-grounded answers from official university sources
-          </p>
+      <!-- M6: single inner container centres content at all viewport widths -->
+      <div class="header-inner">
+        <div class="header-logo">
+          <!-- N2: SVG avatar replaces 🎓 emoji (renders on all platforms) -->
+          <span class="header-icon" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">
+              <rect width="36" height="36" rx="8" fill="rgba(255,255,255,0.20)"/>
+              <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
+                    font-family="system-ui,-apple-system,sans-serif"
+                    font-size="18" font-weight="700" fill="white">N</text>
+            </svg>
+          </span>
+          <div>
+            <h1 class="header-title">UNC Charlotte Policy Assistant</h1>
+            <p class="header-subtitle">
+              Evidence-grounded answers from official university sources
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div class="header-controls">
-        <!-- Mode toggle: switch between official corpus and uploaded PDF -->
-        <div class="mode-toggle" role="group" aria-label="Source mode">
-          <button
-            class="mode-btn active"
-            data-mode="official"
-            aria-pressed="true"
-          >Official Policies</button>
-          <button
-            class="mode-btn"
-            data-mode="upload"
-            aria-pressed="false"
-          >Uploaded PDF</button>
+        <div class="header-controls">
+          <!-- Mode toggle: switch between official corpus and uploaded PDF -->
+          <div class="mode-toggle" role="group" aria-label="Source mode">
+            <button
+              class="mode-btn active"
+              data-mode="official"
+              aria-pressed="true"
+            >Official Policies</button>
+            <button
+              class="mode-btn"
+              data-mode="upload"
+              aria-pressed="false"
+            >Uploaded PDF</button>
+          </div>
         </div>
-      </div>
+      </div><!-- /.header-inner -->
     </header>
 
     <!-- ── Chat container ─────────────────── scrollable middle ──── -->
     <main class="chat-container" id="chat-container" role="main">
 
-      <!-- Empty state — visible until the first message is sent.
-           Pre-seeded with example chips; JS attaches click → auto-submit handlers. -->
+      <!-- Empty state — visible until the first message is sent. -->
       <div class="empty-state" id="empty-state" aria-label="Welcome screen">
-        <div class="empty-state-icon" aria-hidden="true">🎓</div>
+        <!-- N2: SVG replaces 🎓 emoji -->
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
+            <rect width="64" height="64" rx="14" fill="#00703C"/>
+            <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
+                  font-family="system-ui,-apple-system,sans-serif"
+                  font-size="32" font-weight="700" fill="white">N</text>
+          </svg>
+        </div>
         <h2>What can I help you find?</h2>
         <p>
           15 official UNC Charlotte policy documents — from grade appeals to graduation requirements.
         </p>
-        <!-- Example question chips — JS attaches click → send handlers -->
-        <div
+        <!-- M2: ul/li structure — screen reader announces each button correctly -->
+        <ul
           class="example-grid"
           id="example-grid"
-          role="list"
           aria-label="Example questions"
         >
-          <button class="example-chip" role="listitem">
-            What GPA is needed for the Dean's List?
-          </button>
-          <button class="example-chip" role="listitem">
-            Can I replace a failing grade?
-          </button>
-          <button class="example-chip" role="listitem">
-            What happens on academic probation?
-          </button>
-          <button class="example-chip" role="listitem">
-            What are the rules for incomplete grades?
-          </button>
-        </div>
+          <li><button class="example-chip">What GPA is needed for the Dean's List?</button></li>
+          <li><button class="example-chip">Can I replace a failing grade?</button></li>
+          <li><button class="example-chip">What happens on academic probation?</button></li>
+          <li><button class="example-chip">What are the rules for incomplete grades?</button></li>
+        </ul>
       </div>
 
-      <!-- Message log — aria-live for screen-reader announcements;
-           aria-atomic="false" so incremental streaming updates read out -->
+      <!-- Message log — aria-live for screen-reader announcements -->
       <div
         class="messages"
         id="messages"
@@ -99,7 +105,8 @@
     </main>
 
     <!-- ── Input area ──────────────────────────── fixed bottom ──── -->
-    <footer class="input-area" role="contentinfo">
+    <!-- N4: role="region" with label is semantically correct for the primary input area -->
+    <footer class="input-area" role="region" aria-label="Message input">
 
       <!-- Upload panel — shown only in 'Uploaded PDF' mode, above the input -->
       <div
@@ -179,12 +186,12 @@
   </div><!-- /.app-container -->
 
   <!-- ── Scripts ──────────────────────────────────────────────── -->
-  <!-- marked.js — Markdown → HTML renderer (local CDN copy in vendor/) -->
-  <script src="vendor/marked.min.js?v=s05"></script>
+  <!-- marked.js — Markdown → HTML renderer (local copy in vendor/) -->
+  <script src="vendor/marked.min.js?v=s06"></script>
   <!-- DOMPurify — sanitize marked.parse() output before innerHTML injection -->
-  <script src="vendor/purify.min.js?v=s05"></script>
+  <script src="vendor/purify.min.js?v=s06"></script>
   <!-- App logic: streaming SSE, message rendering, mode switching, citations -->
-  <script src="app.js?v=s05"></script>
+  <script src="app.js?v=s06"></script>
 
 </body>
 </html>

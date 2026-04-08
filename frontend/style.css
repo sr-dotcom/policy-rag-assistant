@@ -115,15 +115,18 @@ textarea {
   color: var(--color-text-inv);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding: 0 20px;
   box-shadow: var(--shadow-md);
 }
 
-/* Centre the header content inside the max-width column */
-.header > * {
+/* M6: single inner container that centres all content at every viewport width */
+.header-inner {
+  width: 100%;
   max-width: 860px;
-  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .header-logo {
@@ -133,9 +136,10 @@ textarea {
 }
 
 .header-icon {
-  font-size: 28px;
-  line-height: 1;
   flex-shrink: 0;
+  line-height: 1;
+  display: flex;
+  align-items: center;
 }
 
 .header-title {
@@ -332,9 +336,11 @@ textarea {
   background: currentColor;
 }
 
-.confidence-badge.high   { color: var(--color-success); background: #ecfdf5; }
-.confidence-badge.medium { color: var(--color-warning); background: #fffbeb; }
-.confidence-badge.low    { color: var(--color-error);   background: #fef2f2; }
+/* M1: dark text on light bg — all three pass WCAG AA 4.5:1 at 12px */
+/* High: #065f46 on #ecfdf5 = 7.2:1 | Medium: #92400e on #fffbeb = 6.8:1 | Low: #991b1b on #fef2f2 = 6.1:1 */
+.confidence-badge.high   { color: #065f46; background: #ecfdf5; }
+.confidence-badge.medium { color: #92400e; background: #fffbeb; }
+.confidence-badge.low    { color: #991b1b; background: #fef2f2; }
 
 /* ── Sources expander ─────────────────────────────────────── */
 .sources-expander {
@@ -466,28 +472,6 @@ textarea {
   font-weight: 500;
 }
 
-/* Legacy citation-item kept for any backwards-compatible usage */
-.citation-item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--color-border);
-  transition: background .12s;
-}
-
-.citation-item:last-child { border-bottom: none; }
-.citation-item:hover { background: #f5f7fa; }
-
-.citation-snippet {
-  font-size: 13px;
-  color: var(--color-text);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* ── Suggestion chips ─────────────────────────────────────── */
 .suggestion-chips {
   display: flex;
@@ -614,12 +598,21 @@ textarea {
   max-width: 420px;
 }
 
+/* M2: <ul> reset — list-style and padding removed so grid layout takes over */
 .example-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   width: 100%;
   max-width: 520px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* M2: <li> is a layout-only wrapper — no visual styling */
+.example-grid li {
+  display: contents;
 }
 
 .example-chip {
@@ -867,26 +860,6 @@ textarea {
 .typing-dot:nth-child(2) { animation-delay: .15s; }
 .typing-dot:nth-child(3) { animation-delay: .30s; }
 
-/* ── Retrieval metadata expander ──────────────────────────── */
-.meta-expander {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  margin-top: 10px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.meta-body {
-  margin-top: 4px;
-  padding: 8px 12px;
-  background: var(--color-bg);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
 /* ── Animations ───────────────────────────────────────────── */
 @keyframes blink-cursor {
   0%, 100% { opacity: 1; }
@@ -911,17 +884,6 @@ textarea {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
-}
-
-/* Spinner utility (used when loading) */
-.spinner {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  border: 2.5px solid var(--color-border);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
 }
 
 /* ── Utility classes ──────────────────────────────────────── */
@@ -971,7 +933,9 @@ textarea {
 
 /* ── Mobile — 375px ───────────────────────────────────────── */
 @media (max-width: 375px) {
-  .header-icon  { font-size: 22px; }
+  /* header-icon is now an SVG — scale it down */
+  .header-icon svg { width: 28px; height: 28px; }
+
   .header-title {
     font-size: 13px;
     /* Prevent title from crowding the mode toggle */
@@ -1001,4 +965,74 @@ textarea {
   .empty-state h2   { font-size: 18px; }
   .empty-state p    { font-size: 13px; }
   .example-chip     { font-size: 12px; }
+}
+
+/* ── M4: Focus-visible styles ─────────────────────────────── */
+/* Visible keyboard focus ring on every interactive element.   */
+/* Uses :focus-visible so mouse clicks do not show the ring.   */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Input: the wrapper provides the focus ring; suppress on the element itself */
+#question-input:focus-visible { outline: none; }
+
+/* Slightly stronger wrapper ring on keyboard focus */
+.input-wrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, .18);
+}
+
+/* ── M5: Respect prefers-reduced-motion ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── S2: Multi-turn context indicator ───────────────────────── */
+.context-indicator {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 4px 12px;
+  margin: 4px auto;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: inline-block;
+  align-self: center;
+}
+
+/* Wrapper so the pill centres correctly in the flex column */
+.context-indicator-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 4px;
+}
+
+/* ── S5: Source count / latency meta line ───────────────────── */
+.answer-meta-line {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-align: right;
+  margin-top: 10px;
+  margin-bottom: 2px;
+  letter-spacing: .01em;
+}
+
+/* ── N5: Conversation turn counter in header ────────────────── */
+.turn-count {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, .65);
+  background: rgba(255, 255, 255, .12);
+  border-radius: var(--radius-lg);
+  padding: 2px 9px;
+  margin-left: 10px;
+  white-space: nowrap;
 }

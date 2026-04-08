@@ -76,24 +76,8 @@ function newRequestId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-/** N5: Update the turn counter in the header (shown after first user message). */
-function updateTurnCounter() {
-  const turns = Math.floor(state.conversationHistory.length / 2);
-  let counter = document.getElementById('turn-counter');
-  if (turns === 0) {
-    if (counter) counter.remove();
-    return;
-  }
-  if (!counter) {
-    counter = document.createElement('span');
-    counter.id = 'turn-counter';
-    counter.className = 'turn-count';
-    // Insert after the mode toggle, inside header-controls
-    const controls = document.querySelector('.header-controls');
-    if (controls) controls.appendChild(counter);
-  }
-  counter.textContent = `Turn ${turns}`;
-}
+/** Turn counter removed from header — context indicator in message stream is sufficient. */
+function updateTurnCounter() { /* no-op — replaced by context indicator in stream */ }
 
 /** S2: Inject the multi-turn context indicator once per conversation (after turn 2). */
 function maybeShowContextIndicator() {
@@ -994,6 +978,57 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── Drag-and-drop on upload panel ────────────────────────────────────
   if ($uploadPanel) {
     bindDragAndDrop($uploadPanel);
+  }
+
+  // ── New chat button ─────────────────────────────────────────────────
+  const $newChatBtn = document.getElementById('new-chat-btn');
+  if ($newChatBtn) {
+    $newChatBtn.addEventListener('click', () => {
+      if (state.isStreaming) return; // don't reset mid-stream
+
+      // Fade out messages
+      $messages.style.transition = 'opacity .2s ease';
+      $messages.style.opacity = '0';
+
+      setTimeout(() => {
+        // Reset state
+        state.conversationHistory = [];
+        state.answerCount = 0;
+        state.contextIndicatorShown = false;
+
+        // Clear messages DOM
+        $messages.innerHTML = '';
+        $messages.style.opacity = '1';
+        $messages.style.transition = '';
+
+        // Show empty state
+        if ($emptyState) $emptyState.style.display = '';
+
+        // Reset input
+        if ($input) {
+          $input.value = '';
+          autoResizeTextarea();
+          $input.focus();
+        }
+        syncSendButton();
+
+        // Reset upload if in upload mode
+        clearAttachment();
+        if (state.mode === 'upload' && $uploadPanel) {
+          // Re-show the dropzone
+          $uploadPanel.style.display = '';
+          $uploadPanel.setAttribute('aria-hidden', 'false');
+        }
+      }, 200);
+    });
+
+    // Keyboard shortcut: Ctrl/Cmd + Shift + N
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'N') {
+        e.preventDefault();
+        $newChatBtn.click();
+      }
+    });
   }
 
   // ── Initial sync ─────────────────────────────────────────────────────

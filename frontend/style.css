@@ -155,9 +155,33 @@ textarea {
   white-space: nowrap;
 }
 
-.header-controls {
+/* Wrapper for new-chat button + mode toggle */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
 }
+
+/* New chat button — plus icon, ghost style */
+.new-chat-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s, color .15s, transform .2s ease;
+  flex-shrink: 0;
+}
+.new-chat-btn:hover {
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+  transform: rotate(90deg);
+}
+.new-chat-btn:active { transform: rotate(90deg) scale(.95); }
 
 /* Mode toggle (Official Policies / Uploaded PDF) */
 .mode-toggle {
@@ -965,10 +989,11 @@ textarea {
     overflow: hidden;
   }
 
-  .header-controls {
+  .header-actions {
     flex-shrink: 0;
     /* Ensure toggle is always fully visible */
     margin-left: 8px;
+    gap: 5px;
   }
 
   .mode-btn { font-size: 11px; padding: 4px 8px; }

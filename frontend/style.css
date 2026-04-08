@@ -750,7 +750,13 @@ textarea {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background .15s, transform .1s;
+  transition: background .15s, transform .1s, opacity .15s;
+}
+
+/* Streaming state: subtle darkening — signals "in flight" without gimmickry */
+#send-btn.streaming {
+  background: var(--color-primary-dark);
+  opacity: .75;
 }
 
 #send-btn:hover:not(:disabled) {

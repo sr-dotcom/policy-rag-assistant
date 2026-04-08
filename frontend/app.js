@@ -516,6 +516,7 @@ async function streamQuestion(question) {
   state.currentRequestId = rid;
   state.isStreaming = true;
   syncSendButton();
+  if ($sendBtn) $sendBtn.classList.add('streaming');
 
   appendUserMessage(question);
   maybeShowContextIndicator();
@@ -640,6 +641,7 @@ async function streamQuestion(question) {
   } finally {
     clearTimeout(_ssAbortTimer);
     state.isStreaming = false;
+    if ($sendBtn) $sendBtn.classList.remove('streaming');
     syncSendButton();
     scrollToBottom();
   }

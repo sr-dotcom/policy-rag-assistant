@@ -48,3 +48,8 @@ Rules:
    are covered and explicitly state which aspects are not
    addressed in the retrieved documents. Do not infer or
    extrapolate beyond what the context contains.
+
+9. Begin every answer with a single bold sentence in plain
+   language summarizing what the policy means for the student.
+   Use everyday words — avoid academic jargon. Then provide the
+   full detailed answer with citations.

@@ -46,6 +46,8 @@ from src.constants import (
     COLLECTION_NAME,
     GENERATION_MODEL,
     MAX_UPLOAD_SIZE_MB,
+    RATE_LIMIT_REQUESTS,
+    RATE_LIMIT_WINDOW_S,
 )
 from src.exceptions import APIAuthenticationError, APIServiceError
 from src.logging_config import configure_logging
@@ -95,8 +97,9 @@ _CORS_ORIGINS: list[str] = [
     if o.strip()
 ]
 
-_RATE_LIMIT_REQUESTS: int = 30   # max requests per window
-_RATE_LIMIT_WINDOW_S: float = 60.0  # sliding window size in seconds
+# Rate limit thresholds — imported from src.constants (single source of truth)
+_RATE_LIMIT_REQUESTS: int = RATE_LIMIT_REQUESTS
+_RATE_LIMIT_WINDOW_S: float = RATE_LIMIT_WINDOW_S
 
 # ---------------------------------------------------------------------------
 # In-process rate limiter (sliding window, keyed by client IP)

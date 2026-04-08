@@ -89,13 +89,22 @@ def render_citation_bar(citations: list) -> None:
 
 
 def render_confidence_badge(retrieval_meta: dict | None) -> None:
-    """Show a colour-coded confidence badge based on best L2 retrieval distance."""
+    """Show a colour-coded confidence badge based on best L2 retrieval distance.
+
+    BM25-only chunks carry a sentinel distance of 9999.0 (clamped from
+    float('inf')). These are not real L2 distances and must be excluded
+    before computing the best distance, matching the frontend JS logic
+    (distances.filter(d => d < 100)). If no real distances remain after
+    filtering, the badge is suppressed entirely.
+    """
     if not retrieval_meta:
         return
     distances: list = retrieval_meta.get("chunk_distances", [])
-    if not distances:
-        return
-    best: float = min(distances)
+    # Filter out BM25 sentinel values — any distance >= 100 is not a real L2 value
+    real_distances = [d for d in distances if isinstance(d, (int, float)) and d < 100]
+    if not real_distances:
+        return  # no real Chroma distances — suppress badge rather than show misleading value
+    best: float = min(real_distances)
     if best <= CONFIDENCE_HIGH_THRESHOLD:
         label, css_class = "High confidence", "confidence-high"
     elif best <= CONFIDENCE_GOOD_THRESHOLD:

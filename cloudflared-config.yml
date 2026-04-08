@@ -1,5 +1,10 @@
 # Cloudflare Tunnel configuration for policy.gnsr.dev
 #
+# Authentication: handled via CLOUDFLARE_TUNNEL_TOKEN in .env, passed to the
+# cloudflared container as --token flag in docker-compose.yml. No tunnel ID or
+# credentials-file is required here — that is only needed for file-based auth,
+# which this deployment does NOT use.
+#
 # Routes:
 #   /api/*  → FastAPI on :8000   (SSE streaming, health, query, feedback)
 #   /       → Streamlit on :8501 (UI)
@@ -7,7 +12,7 @@
 # Setup steps:
 #   1. Get tunnel token from Cloudflare Zero Trust dashboard
 #   2. Set CLOUDFLARE_TUNNEL_TOKEN=<token> in .env
-#   3. Run: docker compose up -d cloudflared
+#   3. Run: docker compose up -d
 #
 # SSE buffering notes:
 #   - FastAPI StreamingResponse sets X-Accel-Buffering: no on all SSE responses
@@ -19,9 +24,6 @@
 #     -H 'Content-Type: application/json' \
 #     -d '{"question":"What is the Dean list?"}' | timeout 30 cat | grep -c 'type.*token'
 #   Expected: ≥5
-
-tunnel: <tunnel-id-from-dashboard>
-credentials-file: /etc/cloudflared/credentials.json
 
 ingress:
   # FastAPI API routes first (more specific)

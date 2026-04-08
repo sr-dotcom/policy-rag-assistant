@@ -73,11 +73,13 @@ uvicorn api.main:app --port 8000
 python -m pytest tests/ -v
 ```
 
-**Docker deployment:**
+**Docker deployment (first time):**
 ```bash
 docker compose up -d
-# API: http://localhost:8000   Frontend: http://localhost:8000
-# Streamlit: http://localhost:8501
+# First run only: build the vector index (takes ~2 min, persisted in Docker volume)
+docker compose exec policy-api python -m src.ingest
+# API + frontend: http://localhost:8000   Streamlit: http://localhost:8501
+# Subsequent restarts skip ingest — the chroma_data volume persists the index
 ```
 
 ---
@@ -354,10 +356,13 @@ cp .env.example .env
 
 docker compose up -d
 
-# Build the vector index inside the container
+# ── FIRST RUN ONLY ─────────────────────────────────────────────────────────
+# Build the vector index (embeds 15 policy documents into ChromaDB, ~2 min).
+# The index is stored in the chroma_data Docker volume and persists across restarts.
+# Skip this step on subsequent docker compose up — the volume already contains the index.
 docker compose exec policy-api python -m src.ingest
 
-# Check health
+# Verify the API is healthy (should show status=ok, index_chunks=177)
 curl http://localhost:8000/api/health
 ```
 

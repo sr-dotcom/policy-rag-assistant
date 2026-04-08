@@ -221,10 +221,6 @@ class PolicyAgent:
                     "redirect": None, "response_type": "not_found",
                 }
 
-            if tool_use_block.name == "clarify_question":
-                from src.pipeline_helpers import handle_clarification_tool
-                return handle_clarification_tool(tool_use_block.input, tool_call_info)
-
             if tool_use_block.name != "retrieve_policy_chunks":
                 logger.warning("Agent | rid=%s unexpected tool: %s", _rid, tool_use_block.name)
                 return {

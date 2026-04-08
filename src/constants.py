@@ -151,6 +151,16 @@ SOURCE_TEXT_PREVIEW_LEN: int = 500
 # max characters shown in the source text viewer to avoid UI overflow
 
 # ---------------------------------------------------------------------------
+# API rate limiting — FastAPI sliding-window rate limiter
+# ---------------------------------------------------------------------------
+
+RATE_LIMIT_REQUESTS: int = 30
+# Maximum number of requests per client IP within the sliding window
+
+RATE_LIMIT_WINDOW_S: float = 60.0
+# Sliding window size in seconds for the per-IP rate limiter
+
+# ---------------------------------------------------------------------------
 # Paths — configurable via environment variables
 # ---------------------------------------------------------------------------
 

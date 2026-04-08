@@ -980,6 +980,40 @@ document.addEventListener('DOMContentLoaded', () => {
     bindDragAndDrop($uploadPanel);
   }
 
+  // ── Scroll-to-latest button ─────────────────────────────────────────
+  const $chatContainer = document.getElementById('chat-container');
+  const $scrollBtn = document.createElement('button');
+  $scrollBtn.className = 'scroll-bottom-btn';
+  $scrollBtn.setAttribute('aria-label', 'Scroll to latest message');
+  $scrollBtn.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+         width="14" height="14" aria-hidden="true">
+      <polyline points="6 9 12 15 18 9"></polyline>
+    </svg>
+    Latest
+  `;
+  document.body.appendChild($scrollBtn);
+
+  // Show when user scrolls more than 200px from bottom
+  let _scrollRafId = null;
+  if ($chatContainer) {
+    $chatContainer.addEventListener('scroll', () => {
+      if (_scrollRafId) return;
+      _scrollRafId = requestAnimationFrame(() => {
+        _scrollRafId = null;
+        const distFromBottom = $chatContainer.scrollHeight
+          - $chatContainer.scrollTop
+          - $chatContainer.clientHeight;
+        $scrollBtn.classList.toggle('visible', distFromBottom > 200);
+      });
+    });
+  }
+  $scrollBtn.addEventListener('click', () => {
+    scrollToBottom();
+    $scrollBtn.classList.remove('visible');
+  });
+
   // ── New chat button ─────────────────────────────────────────────────
   const $newChatBtn = document.getElementById('new-chat-btn');
   if ($newChatBtn) {

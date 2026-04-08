@@ -217,6 +217,42 @@ textarea {
   padding-left: var(--gap);
   padding-right: var(--gap);
   scroll-behavior: smooth;
+  /* position:relative so the scroll-to-latest button can be positioned inside */
+  position: relative;
+}
+
+/* ── Scroll-to-latest floating button ────────────────────── */
+.scroll-bottom-btn {
+  position: fixed;
+  bottom: calc(var(--input-h) + 20px);
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity .2s, transform .2s, color .15s, box-shadow .15s;
+  z-index: 85;
+  opacity: 0;
+  pointer-events: none;
+}
+.scroll-bottom-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.scroll-bottom-btn:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
 }
 
 /* Custom scrollbar — invisible until hover (Linear/Notion pattern) */

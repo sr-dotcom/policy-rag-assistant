@@ -269,7 +269,20 @@ function createAssistantBubble() {
         : (item.source_title || 'Policy document');
       var display = label.length > 28 ? label.slice(0, 26) + '\u2026' : label;
 
-      var chip = createEl('span', 'source-chip');
+      var href = item.official_url && item.official_url.trim()
+        ? item.official_url + (item.page_or_anchor || '')
+        : '';
+
+      var chip;
+      if (href) {
+        chip = document.createElement('a');
+        chip.className = 'source-chip';
+        chip.href = href;
+        chip.target = '_blank';
+        chip.rel = 'noopener noreferrer';
+      } else {
+        chip = createEl('span', 'source-chip');
+      }
       chip.title = label;
       var dot = createEl('span', 'source-chip-dot');
       chip.appendChild(dot);

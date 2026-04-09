@@ -290,12 +290,19 @@ function createAssistantBubble() {
     scrollToBottom();
   }
 
-  /** Confidence line — shown after streaming (on done event) */
-  function showConfidence(level, count) {
+  /** Confidence line with expandable explanation panel */
+  function showConfidence(level, count, citations) {
     var divider = createEl('div', 'confidence-divider');
     card.appendChild(divider);
 
+    var wrapper = createEl('div', 'confidence-wrapper');
+
+    // Toggle — identical to old confidence-line when collapsed
     var confEl = createEl('div', 'confidence-line');
+    confEl.setAttribute('role', 'button');
+    confEl.setAttribute('tabindex', '0');
+    confEl.setAttribute('aria-expanded', 'false');
+
     var n = count || 0;
     var iconText, iconClass, msg;
 
@@ -316,9 +323,70 @@ function createAssistantBubble() {
     var icon = createEl('span', 'confidence-icon ' + iconClass, iconText);
     icon.setAttribute('aria-hidden', 'true');
     var msgSpan = createEl('span', null, msg);
+    var chevron = createEl('span', 'confidence-chevron');
+    setTrustedHTML(chevron, CHEVRON_SVG);  // hardcoded SVG constant
+
     confEl.appendChild(icon);
     confEl.appendChild(msgSpan);
-    card.appendChild(confEl);
+    confEl.appendChild(chevron);
+
+    // Expansion panel
+    var panel = createEl('div', 'confidence-expand-panel');
+
+    var explanation;
+    if (level === 'high') {
+      explanation = 'This answer draws from ' + n + ' official UNC Charlotte policy document' + (n !== 1 ? 's' : '') + ' that closely match your question.';
+    } else if (level === 'good') {
+      explanation = 'This answer is based on ' + n + ' source' + (n !== 1 ? 's' : '') + ', but the match isn\'t exact. Some details may be from related policies.';
+    } else {
+      explanation = 'The available policy documents don\'t directly address this question. This response may be incomplete.';
+    }
+    panel.appendChild(createEl('p', 'confidence-explanation', explanation));
+
+    // Source list (deduplicated by source_title)
+    if (citations && citations.length > 0) {
+      var seen = new Set();
+      var uniqueSources = [];
+      citations.forEach(function(c) {
+        var title = c.source_title || c.filename || '';
+        if (title && !seen.has(title)) {
+          seen.add(title);
+          uniqueSources.push(title);
+        }
+      });
+      if (uniqueSources.length > 0) {
+        var sourceList = createEl('div', 'confidence-source-list');
+        uniqueSources.forEach(function(title) {
+          sourceList.appendChild(createEl('span', 'confidence-source-item', title));
+        });
+        panel.appendChild(sourceList);
+      }
+    }
+
+    // Visual bar indicator
+    panel.appendChild(createEl('div', 'confidence-bar conf-bar-' + level));
+
+    // Advice for good/low
+    if (level === 'good') {
+      panel.appendChild(createEl('p', 'confidence-advice', 'We recommend verifying with your academic advisor for your specific situation.'));
+    } else if (level === 'low') {
+      panel.appendChild(createEl('p', 'confidence-advice', 'Contact the appropriate university office for authoritative guidance.'));
+    }
+
+    wrapper.appendChild(confEl);
+    wrapper.appendChild(panel);
+    card.appendChild(wrapper);
+
+    // Toggle expand/collapse
+    function toggle() {
+      var isOpen = wrapper.classList.toggle('conf-open');
+      confEl.setAttribute('aria-expanded', String(isOpen));
+      panel.style.maxHeight = isOpen ? panel.scrollHeight + 'px' : '0';
+    }
+    confEl.addEventListener('click', toggle);
+    confEl.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
   }
 
   /** Sources expander — always starts collapsed */
@@ -328,7 +396,7 @@ function createAssistantBubble() {
       : 'good');
 
     var citCount = citations ? citations.length : 0;
-    showConfidence(level, citCount);
+    showConfidence(level, citCount, citations);
 
     if (!citations || citations.length === 0) return;
 
@@ -645,9 +713,8 @@ async function streamQuestion(question) {
           pendingCitations = chunk.citations || [];
           pendingMeta = chunk.retrieval_meta || null;
           pendingServerConf = chunk.confidence || null;
-          if (pendingCitations.length > 0) {
-            bubble.showSourceChips(pendingCitations);
-          }
+          // Source chips deferred until "done" — we don't know
+          // response_type yet (not_found streams meta then done)
 
         } else if (type === 'token') {
           bubble.appendToken(chunk.text || '');
@@ -656,8 +723,15 @@ async function streamQuestion(question) {
         } else if (type === 'done') {
           fullAnswer = chunk.full_answer || fullAnswer;
           var serverConf = chunk.confidence || pendingServerConf;
+          var doneType = chunk.response_type || 'answer';
+          // Only show source chips + sources for actual answers
+          if (doneType === 'answer' && pendingCitations.length > 0) {
+            bubble.showSourceChips(pendingCitations);
+          }
           bubble.finalizeAnswer(fullAnswer);
-          bubble.showSources(pendingCitations, pendingMeta, serverConf);
+          if (doneType === 'answer') {
+            bubble.showSources(pendingCitations, pendingMeta, serverConf);
+          }
           bubble.showSuggestions(chunk.suggestions || []);
           bubble.showFeedback(rid);
           state.conversationHistory.push({ role: 'user', content: question });

@@ -278,6 +278,29 @@ def _reciprocal_rank_fusion(
     return [all_chunks[ck] for ck in ranked_keys if ck in all_chunks]
 
 
+def detect_audience(query: str) -> dict | None:
+    """Detect grad/undergrad audience from query text. Returns a Chroma where-filter or None."""
+    query_lower = query.lower()
+
+    grad_signals = [
+        "graduate", "grad student", "master's", "masters", "phd",
+        "doctoral", "dissertation", "thesis committee", "graduate school",
+    ]
+    undergrad_signals = [
+        "undergraduate", "undergrad", "freshman", "sophomore", "junior",
+        "senior", "bachelor", "baccalaureate", "first-year",
+    ]
+
+    has_grad = any(s in query_lower for s in grad_signals)
+    has_undergrad = any(s in query_lower for s in undergrad_signals)
+
+    if has_grad and not has_undergrad:
+        return {"applies_to": {"$in": ["graduate", "both"]}}
+    elif has_undergrad and not has_grad:
+        return {"applies_to": {"$in": ["undergraduate", "both"]}}
+    return None  # ambiguous or no signal — no filter
+
+
 def retrieve_policy_chunks_hybrid(
     query: str,
     top_k: int = 4,
@@ -297,6 +320,10 @@ def retrieve_policy_chunks_hybrid(
     DISTANCE_SENTINEL for any downstream distance gating.
     """
     from src.constants import DISTANCE_SENTINEL  # avoid circular at module level
+
+    # Auto-detect audience filter when caller didn't supply one
+    if where is None:
+        where = detect_audience(query)
 
     # Dense retrieval — fetch 2× top_k for RRF pool
     dense_result = retrieve_policy_chunks(

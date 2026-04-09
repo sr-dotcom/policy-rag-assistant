@@ -1,0 +1,170 @@
+{
+  "timestamp": "2026-03-31T22:37:55.147397+00:00",
+  "cases_evaluated": 20,
+  "scores": {
+    "faithfulness": 0.7136,
+    "llm_context_precision_without_reference": 0.6994
+  },
+  "per_case": [
+    {
+      "question": "What is academic probation?",
+      "reference": "Academic probation occurs when a student's cumulative GPA falls below 2.0",
+      "answer_preview": "Academic probation is a status assigned to students whose cumulative GPA falls below 2.0. [Academic Standing (Undergraduate) — Academic Probation]\n\nKey characteristics of academic probation:\n\n- **Plac",
+      "context_count": 6,
+      "faithfulness": 1.0,
+      "context_precision": null
+    },
+    {
+      "question": "What GPA is required for good academic standing?",
+      "reference": "Students must maintain a cumulative GPA of 2.0 or higher",
+      "answer_preview": "To maintain good academic standing at UNC Charlotte, undergraduate students must meet two requirements:\n\n1. A minimum cumulative GPA of 2.0\n2. A cumulative earned-to-attempted credit hours ratio of at",
+      "context_count": 6,
+      "faithfulness": 0.6,
+      "context_precision": null
+    },
+    {
+      "question": "What happens after academic suspension?",
+      "reference": "Suspended students may appeal for reinstatement through the Office of the Registrar",
+      "answer_preview": "After academic suspension, students have the following options and requirements:\n\n## For Undergraduate Students:\n\n**Reinstatement Process:**\n- Students may appeal for reinstatement through the Office ",
+      "context_count": 6,
+      "faithfulness": 0.5625,
+      "context_precision": null
+    },
+    {
+      "question": "What is academic termination for graduate students?",
+      "reference": "Graduate students who fail to meet academic standing requirements after suspension may face termination from the program",
+      "answer_preview": "Academic termination for graduate students is the permanent dismissal from the university due to failure to meet academic standards. Here are the specific circumstances that can lead to termination:\n\n",
+      "context_count": 6,
+      "faithfulness": 0.7272727272727273,
+      "context_precision": null
+    },
+    {
+      "question": "What is an academic standing warning?",
+      "reference": "An academic standing warning is issued when semester GPA falls below 2.0 but cumulative GPA remains above",
+      "answer_preview": "An academic standing warning is a status given to undergraduate students who meet their cumulative academic requirements but fall below a 2.0 GPA in the evaluation semester [Academic Standing (Undergr",
+      "context_count": 6,
+      "faithfulness": 0.625,
+      "context_precision": null
+    },
+    {
+      "question": "How is GPA calculated at UNC Charlotte?",
+      "reference": "GPA is calculated by dividing total quality points by total credit hours attempted",
+      "answer_preview": "At UNC Charlotte, GPA is calculated differently for undergraduate and graduate students:\n\n## Undergraduate GPA Calculation\n\nThe grade point average for undergraduate students is determined by adding a",
+      "context_count": 6,
+      "faithfulness": 1.0,
+      "context_precision": null
+    },
+    {
+      "question": "What is grade replacement?",
+      "reference": "Grade replacement allows students to retake a course and have the new grade replace the old one",
+      "answer_preview": "Grade replacement is a policy that allows undergraduate students to improve their GPA by retaking courses. Here are the key details:\n\n## What It Is\nGrade replacement allows undergraduate students to r",
+      "context_count": 6,
+      "faithfulness": 0.95,
+      "context_precision": null
+    },
+    {
+      "question": "What grades are excluded from GPA calculation?",
+      "reference": "Grades of AU, S, U, W, WF, IP, and NR are excluded from GPA calculation",
+      "answer_preview": "Based on the official UNC Charlotte policies, the following grades are excluded from GPA calculation:\n\n**For Graduate Students:**\nGrades of I, IP, W, P, N, AU, and NR are excluded from GPA calculation",
+      "context_count": 6,
+      "faithfulness": 0.6666666666666666,
+      "context_precision": null
+    },
+    {
+      "question": "What is an incomplete grade?",
+      "reference": "An incomplete grade is assigned when a student cannot finish coursework due to documented circumstances",
+      "answer_preview": "An incomplete grade (I) is assigned when an otherwise-passing student has not completed all coursework due to circumstances beyond their control [Grading (Graduate) — Incomplete (I) Grade Details] [Gr",
+      "context_count": 6,
+      "faithfulness": 0.8181818181818182,
+      "context_precision": null
+    },
+    {
+      "question": "How long does a student have to complete an incomplete grade?",
+      "reference": "Students have 12 months from the end of the term to complete work for an incomplete grade",
+      "answer_preview": "A student has **12 months** from the end of the term in which the incomplete grade was assigned to complete the missing work [Grading (Graduate) — Incomplete (I) Grade Details] [Grading (Undergraduate",
+      "context_count": 6,
+      "faithfulness": 0.625,
+      "context_precision": null
+    },
+    {
+      "question": "What GPA is needed for the Dean's List?",
+      "reference": "Students need a semester GPA of at least 3.4 to qualify for the Dean's List",
+      "answer_preview": "For the Dean's List, students need a GPA of **at least 3.4 but not exceeding 3.79**.\n\nSpecifically:\n\n**Full-time students:** Must maintain good academic standing and achieve a GPA of at least 3.4 but ",
+      "context_count": 6,
+      "faithfulness": 1.0,
+      "context_precision": null
+    },
+    {
+      "question": "What are the requirements for Latin honors at graduation?",
+      "reference": "Cum laude requires 3.5 GPA, magna cum laude 3.7, summa cum laude 3.9",
+      "answer_preview": "Based on the official UNC Charlotte policies, here are the requirements for Latin honors at graduation:\n\n## Latin Honors Requirements\n\n**GPA Thresholds:**\n- **Cum Laude**: GPA of 3.4 or more but less ",
+      "context_count": 6,
+      "faithfulness": 0.6363636363636364,
+      "context_precision": null
+    },
+    {
+      "question": "What is the Chancellor's List?",
+      "reference": "The Chancellor's List recognizes students with a semester GPA of at least 3.8",
+      "answer_preview": "The Chancellor's List recognizes undergraduate degree-seeking students with exceptional academic records [Academic Distinctions — I. Executive Summary].\n\n**For Full-time Students:**\n- Must maintain go",
+      "context_count": 6,
+      "faithfulness": 1.0,
+      "context_precision": null
+    },
+    {
+      "question": "How many credit hours are required for academic distinctions?",
+      "reference": "Students must complete at least 12 credit hours in the semester to qualify for academic distinctions",
+      "answer_preview": "Based on the provided context, here are the credit hour requirements for academic distinctions:\n\n**For Dean's List and Chancellor's List:**\n- **12+ credit hours** are required in graded coursework (A,",
+      "context_count": 6,
+      "faithfulness": 0.42857142857142855,
+      "context_precision": null
+    },
+    {
+      "question": "Do transfer credits count toward academic distinctions?",
+      "reference": "Academic distinctions at UNC Charlotte are based on credit hours completed at UNC Charlotte",
+      "answer_preview": "Based on the provided context, transfer credits have specific limitations regarding academic distinctions:\n\n**For Graduation with Distinction:**\nTransfer credits do NOT automatically count toward grad",
+      "context_count": 6,
+      "faithfulness": 0.45454545454545453,
+      "context_precision": null
+    },
+    {
+      "question": "What is the policy on course withdrawal?",
+      "reference": "Students may withdraw from a course before the published withdrawal deadline",
+      "answer_preview": "Based on the official UNC Charlotte policies, here is the course withdrawal policy:\n\n## Add/Drop Period\nStudents may add or drop courses during the first seven days from the start of classes without a",
+      "context_count": 6,
+      "faithfulness": 0.7777777777777778,
+      "context_precision": null
+    },
+    {
+      "question": "What is a WE grade?",
+      "reference": "A WE grade is assigned when a student withdraws for extenuating circumstances after the withdrawal deadline",
+      "answer_preview": "Based on the search results, I cannot find any information about a \"WE grade\" in the official UNC Charlotte academic policies. The search returned information about various other grades (UX, N, I, IP,",
+      "context_count": 6,
+      "faithfulness": 0.4,
+      "context_precision": null
+    },
+    {
+      "question": "What are the graduation requirements for a bachelor's degree?",
+      "reference": "Students must complete a minimum of 120 credit hours with a cumulative GPA of 2.0",
+      "answer_preview": "Based on the official UNC Charlotte policies, here are the graduation requirements for a bachelor's degree:\n\n## Credit Hours and Major\nStudents pursuing a bachelor's degree must complete **120 credit ",
+      "context_count": 6,
+      "faithfulness": 1.0,
+      "context_precision": null
+    },
+    {
+      "question": "What is the residency requirement for graduation?",
+      "reference": "Students must complete at least 25 percent of their degree credit hours at UNC Charlotte",
+      "answer_preview": "Based on the official UNC Charlotte policies, there are different residency requirements depending on your degree level:\n\n## Baccalaureate (Undergraduate) Degree Requirements\n\nStudents must earn **at ",
+      "context_count": 6,
+      "faithfulness": 0.4117647058823529,
+      "context_precision": null
+    },
+    {
+      "question": "Can students appeal a grade?",
+      "reference": "Students may appeal a final grade through the academic appeals process",
+      "answer_preview": "Yes, students can appeal a grade under specific circumstances. Here's the process:\n\n## Grounds for Appeal\n\nA grade can only be appealed if it was assigned on \"arbitrary or impermissible grounds,\" whic",
+      "context_count": 6,
+      "faithfulness": 0.5882352941176471,
+      "context_precision": null
+    }
+  ]
+}

@@ -21,7 +21,7 @@ REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 # ---------------------------------------------------------------------------
-# Test cases — 20 queries across 4 categories
+# Test cases — 30 queries across 6 categories
 # ---------------------------------------------------------------------------
 EVAL_CASES = [
     # Academic standing
@@ -71,6 +71,36 @@ EVAL_CASES = [
      "reference": "Students must complete at least 25 percent of their degree credit hours at UNC Charlotte"},
     {"question": "Can students appeal a grade?",
      "reference": "Students may appeal a final grade through the academic appeals process"},
+
+    # Registration (UG/Grad)
+    {"question": "What is the add/drop deadline for fall semester?",
+     "reference": "The add/drop period runs through the 6th business day of the Fall and Spring full terms"},
+    {"question": "Can undergraduate students audit a course?",
+     "reference": "Students may change a course from credit to audit during the add/drop period with no record"},
+    {"question": "What is dual undergraduate and graduate registration?",
+     "reference": "Students in their final semester needing fewer than 12 credit hours of undergraduate work may enroll in courses for graduate credit, not to exceed 12 total hours with no more than 6 for graduate credit"},
+
+    # Transfer credit (UG/Grad)
+    {"question": "How many transfer credits does UNC Charlotte accept from a two-year institution?",
+     "reference": "The University accepts a maximum of 64 credit hours from two-year institutions for undergraduate students"},
+    {"question": "Can graduate students transfer credits from another university?",
+     "reference": "Graduate students may transfer credit from other institutions subject to conditions including a grade of B or above and approval through a Graduate Academic Petition"},
+    {"question": "What is the minimum grade required for graduate transfer credit?",
+     "reference": "The student must have received a grade of B or above for external transfer credit"},
+
+    # Academic calendar
+    {"question": "What is Reading Day?",
+     "reference": "Reading Day guarantees students one day between scheduled classes and the first final examination day with no required course activities"},
+
+    # Declaring majors and minors
+    {"question": "When must students declare a major?",
+     "reference": "All students should declare and be accepted into a major or pre-professional program by the time they have earned 60 credit hours"},
+    {"question": "Can I pursue a second bachelor's degree at UNC Charlotte?",
+     "reference": "Students who hold a baccalaureate degree may apply to a program leading to a second degree provided the major field is different from the first degree"},
+
+    # Greater Charlotte Consortium
+    {"question": "What is the Greater Charlotte Consortium?",
+     "reference": "The Greater Charlotte Consortium is a partnership between UNC Charlotte and eleven other campuses that allows undergraduate students to register for courses not offered at UNC Charlotte"},
 ]
 
 

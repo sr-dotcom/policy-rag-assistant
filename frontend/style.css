@@ -289,10 +289,15 @@ ul { list-style: none; }
 .topic-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
   gap: var(--sp-6);
   margin-top: var(--sp-16);
   width: 100%;
   max-width: 480px;
+}
+
+.topic-grid > li {
+  display: flex;
 }
 
 .topic-card {
@@ -332,6 +337,7 @@ ul { list-style: none; }
   line-height: 1.4;
   color: var(--gray-500);
   margin-top: var(--sp-2);
+  flex: 1;
 }
 
 /* ═══════════════════════════════════════════════════════════

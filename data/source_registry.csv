@@ -1,16 +1,22 @@
-source_id,title,url_or_path,official_url,type,notes
-grading-ug,Grading (Undergraduate),data/sources/provost_grading_undergraduate.txt,,txt,Provost policy: grade types; GPA calculation; incomplete grades; grade appeals; P/N option
-grading-grad,Grading (Graduate),data/sources/provost_grading_graduate.txt,,txt,Provost policy: graduate grade types; GPA calculation; incomplete grades; course repetition; grade appeals
-withdrawal,Withdrawal and Cancellation of Enrollment,data/sources/provost_withdrawal_and_cancellation_policy.txt,,txt,Provost policy: add/drop; withdrawal W/WE grades; 16-hour W limit; cancellation of enrollment; refund schedule
-standing-ug,Academic Standing (Undergraduate),data/sources/provost_academic_standing_undergraduate.txt,,txt,Provost policy: good standing; warning; probation; suspension; GPA and earned-to-attempted ratio
-standing-grad,Academic Standing (Graduate),data/sources/provost_academic_standing_graduate.txt,,txt,Provost policy: graduate standing; suspension triggers; appeal process; termination; readmission
-grade-replace,Grade Replacement Policy,data/sources/registrar_grade_replacement_policy.txt,,txt,Registrar policy: eligibility; automatic application; 2-course / 8-credit-hour limit; GPA impact
-degree-req,Baccalaureate Degree Requirements,data/sources/catalog_baccalaureate_degree_requirements.txt,,txt,Catalog policy: 120 credit hours; residence requirement; GPA minimums for graduation; commencement
-withdrawal-procedure,Withdrawal and Cancellation: Effects,data/sources/withdrawal-procedure.txt,,txt,Provost: withdrawal procedure; transcript/GPA effects; cancellation vs withdrawal
-degree-req-masters,Master's Degree Requirements,data/sources/degree-req-masters.txt,,txt,Provost: master's requirements; GPA minimum; thesis/non-thesis; time limits
-degree-req-phd,Doctoral (PhD) Degree Requirements,data/sources/degree-req-phd.txt,,txt,Provost: doctoral requirements; exams; dissertation; residency; time limits
-graduation,Graduation Policy,data/sources/graduation.txt,,txt,Provost: graduation application; DegreeWorks audit; commencement participation; in-absentia option
-academic-integrity,Academic Integrity Policy (UP-407),data/sources/academic-integrity.txt,,txt,Legal: misconduct definitions; procedures; sanctions; appeals
-grade-appeals,Grade Appeals Policy (UP-410),data/sources/grade-appeals.txt,,txt,Legal: grade appeal grounds; prerequisites; timelines; review process
-academic-appeal-grievance,Academic Appeal and Grievance Policy,data/sources/academic-appeal-grievance.txt,,txt,Provost: academic appeal/grievance process; escalation path
-academic-distinctions,Academic Distinctions,data/sources/academic-distinctions.txt,,txt,Provost: Dean's List; Latin honors; graduation honors criteria
+source_id,title,url_or_path,official_url,type,notes,applies_to,policy_type
+grading-ug,Grading (Undergraduate),data/sources/provost_grading_undergraduate.txt,,txt,Provost policy: grade types; GPA calculation; incomplete grades; grade appeals; P/N option,undergraduate,grading
+grading-grad,Grading (Graduate),data/sources/provost_grading_graduate.txt,,txt,Provost policy: graduate grade types; GPA calculation; incomplete grades; course repetition; grade appeals,graduate,grading
+withdrawal,Withdrawal and Cancellation of Enrollment,data/sources/provost_withdrawal_and_cancellation_policy.txt,,txt,Provost policy: add/drop; withdrawal W/WE grades; 16-hour W limit; cancellation of enrollment; refund schedule,both,enrollment
+standing-ug,Academic Standing (Undergraduate),data/sources/provost_academic_standing_undergraduate.txt,,txt,Provost policy: good standing; warning; probation; suspension; GPA and earned-to-attempted ratio,undergraduate,standing
+standing-grad,Academic Standing (Graduate),data/sources/provost_academic_standing_graduate.txt,,txt,Provost policy: graduate standing; suspension triggers; appeal process; termination; readmission,graduate,standing
+grade-replace,Grade Replacement Policy,data/sources/registrar_grade_replacement_policy.txt,,txt,Registrar policy: eligibility; automatic application; 2-course / 8-credit-hour limit; GPA impact,undergraduate,grading
+degree-req,Baccalaureate Degree Requirements,data/sources/catalog_baccalaureate_degree_requirements.txt,,txt,Catalog policy: 120 credit hours; residence requirement; GPA minimums for graduation; commencement,undergraduate,graduation
+withdrawal-procedure,Withdrawal and Cancellation: Effects,data/sources/withdrawal-procedure.txt,,txt,Provost: withdrawal procedure; transcript/GPA effects; cancellation vs withdrawal,both,enrollment
+degree-req-masters,Master's Degree Requirements,data/sources/degree-req-masters.txt,,txt,Provost: master's requirements; GPA minimum; thesis/non-thesis; time limits,graduate,graduation
+degree-req-phd,Doctoral (PhD) Degree Requirements,data/sources/degree-req-phd.txt,,txt,Provost: doctoral requirements; exams; dissertation; residency; time limits,graduate,graduation
+graduation,Graduation Policy,data/sources/graduation.txt,,txt,Provost: graduation application; DegreeWorks audit; commencement participation; in-absentia option,both,graduation
+academic-integrity,Academic Integrity Policy (UP-407),data/sources/academic-integrity.txt,,txt,Legal: misconduct definitions; procedures; sanctions; appeals,both,conduct
+grade-appeals,Grade Appeals Policy (UP-410),data/sources/grade-appeals.txt,,txt,Legal: grade appeal grounds; prerequisites; timelines; review process,both,grading
+academic-appeal-grievance,Academic Appeal and Grievance Policy,data/sources/academic-appeal-grievance.txt,,txt,Provost: academic appeal/grievance process; escalation path,both,conduct
+academic-distinctions,Academic Distinctions,data/sources/academic-distinctions.txt,,txt,Provost: Dean's List; Latin honors; graduation honors criteria,undergraduate,standing
+registration-ug,Registration (Undergraduate),data/sources/provost_registration_undergraduate.txt,https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/,provost,,undergraduate,enrollment
+registration-grad,Registration (Graduate),data/sources/provost_registration_graduate.txt,https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/,provost,,graduate,enrollment
+transfer-ug,Transfer Credit and Advanced Academic Standing (Undergraduate),data/sources/provost_transfer_credit_undergraduate.txt,https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/,provost,,undergraduate,transfer
+transfer-grad,Transfer Credit and Credit by Examination (Graduate),data/sources/provost_transfer_credit_graduate.txt,https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/,provost,,graduate,transfer
+academic-calendar,Academic Calendar,data/sources/provost_academic_calendar.txt,https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar,provost,,both,calendar
+declaring-majors,Declaring Undergraduate Majors and Minors,data/sources/provost_declaring_majors_minors.txt,https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/,provost,,undergraduate,enrollment

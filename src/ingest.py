@@ -107,7 +107,7 @@ def load_registry(path: str = "data/source_registry.csv") -> list[dict]:
 
 
 def load_documents(registry: list[dict]) -> list[dict]:
-    """Read files referenced in registry entries. Returns list of {source_id, title, official_url, text}."""
+    """Read files referenced in registry entries. Returns list of {source_id, title, official_url, applies_to, policy_type, text}."""
     if not registry:
         logger.info("Registry is empty; returning no documents.")
         return []
@@ -128,6 +128,8 @@ def load_documents(registry: list[dict]) -> list[dict]:
                 "source_id": entry["source_id"],
                 "title": entry["title"],
                 "official_url": official_url,
+                "applies_to": entry.get("applies_to", ""),
+                "policy_type": entry.get("policy_type", ""),
                 "text": text,
             }
         )
@@ -188,6 +190,8 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
         source_id = doc["source_id"]
         title = doc["title"]
         official_url = doc["official_url"]  # populated by load_documents()
+        applies_to = doc.get("applies_to", "")
+        policy_type = doc.get("policy_type", "")
 
         body = extract_body(raw_text)
         headings = extract_headings(body)
@@ -220,6 +224,8 @@ def chunk_documents(documents: list[dict]) -> list[dict]:
                 "official_url": official_url,
                 "section": section,
                 "page_or_anchor": _make_section_anchor(section),
+                "applies_to": applies_to,
+                "policy_type": policy_type,
                 "text": chunk_text,
             })
 
@@ -313,6 +319,8 @@ def build_chroma_index(
             "official_url": c["official_url"],
             "section": c["section"],
             "page_or_anchor": c["page_or_anchor"],
+            "applies_to": c.get("applies_to", ""),
+            "policy_type": c.get("policy_type", ""),
         }
         for c in chunks
     ]
@@ -345,6 +353,8 @@ def main() -> None:
             "official_url": c["official_url"],
             "section": c["section"],
             "page_or_anchor": c["page_or_anchor"],
+            "applies_to": c.get("applies_to", ""),
+            "policy_type": c.get("policy_type", ""),
         }
         for c in chunks
     ]

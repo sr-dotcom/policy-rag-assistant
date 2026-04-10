@@ -138,7 +138,7 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 | `ci.yml` | push to main/feature/**, PRs to main | Unit tests (282), ruff lint, bandit security scan |
 | `docker.yml` | PRs changing Dockerfile/requirements | Docker build, .env exclusion, non-root user, /api/health check |
 | `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (24 cases, requires API keys) |
-| `ragas.yml` | PRs changing src/prompts/data | RAGAS faithfulness + context precision (30 cases) |
+| `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |
 
 ## Current Metrics
 

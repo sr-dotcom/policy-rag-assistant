@@ -7,7 +7,7 @@
 #
 # Routes:
 #   /api/*  → FastAPI on :8000   (SSE streaming, health, query, feedback)
-#   /       → Streamlit on :8501 (UI)
+#   /       → FastAPI on :8000   (vanilla JS frontend served as StaticFiles)
 #
 # Setup steps:
 #   1. Get tunnel token from Cloudflare Zero Trust dashboard
@@ -34,9 +34,9 @@ ingress:
       noTLSVerify: false
       disableChunkedEncoding: false
 
-  # Streamlit frontend fallback
+  # Catch-all: route remaining traffic to FastAPI (serves frontend StaticFiles)
   - hostname: policy.gnsr.dev
-    service: http://localhost:8501
+    service: http://localhost:8000
 
   # Required catch-all
   - service: http_status:404

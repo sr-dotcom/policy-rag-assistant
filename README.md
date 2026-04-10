@@ -75,7 +75,7 @@ python -m pytest tests/ -v
 docker compose up -d
 # First run only: build the vector index (takes ~2 min, persisted in Docker volume)
 docker compose exec policy-api python -m src.ingest
-# API + frontend: http://localhost:8000   Streamlit: http://localhost:8501
+# API + frontend: http://localhost:8000
 # Subsequent restarts skip ingest — the chroma_data volume persists the index
 ```
 
@@ -214,7 +214,7 @@ Results merged via **Reciprocal Rank Fusion** (RRF, k=60). BM25-only chunks rece
 
 A two-pass boost applies additional targeted retrieval when the query matches a known source:
 
-1. **Colloquial map** — 62 everyday phrases mapped to canonical source titles (`"cheating"` → `"Academic Integrity"`, `"drop a class"` → `"Withdrawal"`, `"dean's list"` → `"Academic Distinctions"`, etc.)
+1. **Colloquial map** — 88 everyday phrases mapped to canonical source titles (`"cheating"` → `"Academic Integrity"`, `"drop a class"` → `"Withdrawal"`, `"dean's list"` → `"Academic Distinctions"`, etc.)
 2. **Keyword overlap** — distinctive words from source titles (minus stop words) checked against query words
 
 Matched sources receive a 0.30 L2 distance bonus and targeted secondary retrieval at 2× top_k.
@@ -248,7 +248,7 @@ Two-layer filtering before any LLM call:
 
 ## FastAPI Backend
 
-The `api/` backend is a parallel serving path to the Streamlit UI — same pipeline, REST API + SSE streaming interface.
+The `api/` backend serves the frontend and exposes a REST API + SSE streaming interface over the same pipeline.
 
 | Endpoint | Method | Description |
 |---|---|---|

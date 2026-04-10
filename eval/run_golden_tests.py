@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Milestone 5 — Batch Streamlit pipeline test runner.
+"""Golden test suite — batch pipeline regression runner.
 
-Runs a fixed set of questions through the same pipeline Streamlit uses
+Runs a fixed set of questions through the core pipeline
 (src.answer_pipeline.run_pipeline) and writes PASS/FAIL reports.
 
 # NOTE: This runner tests run_pipeline() directly via the answer_question()
@@ -14,8 +14,8 @@ Runs a fixed set of questions through the same pipeline Streamlit uses
 # the agent orchestration layer.
 
 Usage:
-    python eval/run_m5_streamlit_tests.py              # full run
-    python eval/run_m5_streamlit_tests.py --limit 5    # first 5 tests only
+    python eval/run_golden_tests.py              # full run
+    python eval/run_golden_tests.py --limit 5    # first 5 tests only
 """
 
 import argparse

@@ -46,9 +46,9 @@ def retrieve_policy_chunks(
     Returns a dict with key ``"chunks"`` containing a list of chunk dicts,
     each having ``text``, ``source_id``, ``source_title``, ``official_url``, ``section``, and ``page_or_anchor``.
 
-    Optional *collection* accepts a pre-loaded chromadb Collection (e.g. from
-    ``@st.cache_resource``); when provided the client-creation block is skipped
-    entirely (performance optimization).  Optional *embedding_cache* accepts a dict mapping
+    Optional *collection* accepts a pre-loaded chromadb Collection (e.g. cached
+    on ``app.state`` in the FastAPI lifespan); when provided the client-creation
+    block is skipped entirely (performance optimization).  Optional *embedding_cache* accepts a dict mapping
     ``query.strip().lower()`` to a pre-computed embedding vector; cache HIT
     skips the OpenAI API call (performance: skips the OpenAI call on cache hit).
     """

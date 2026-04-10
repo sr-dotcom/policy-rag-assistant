@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """RAGAS evaluation — faithfulness, answer relevancy, context precision.
 
-Measures RAG pipeline quality across 20 representative queries
+Measures RAG pipeline quality across 30 representative queries
 covering all 8 policy topic areas in the corpus.
 
 Usage:

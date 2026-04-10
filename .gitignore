@@ -68,3 +68,6 @@ qa-screenshots/
 verify-*.png
 frontend_design_spec.md
 REPO_AUDIT.md
+
+# ── GSD baseline (auto-generated) ──
+vendor/

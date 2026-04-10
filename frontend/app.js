@@ -303,103 +303,12 @@ function createAssistantBubble() {
     scrollToBottom();
   }
 
-  /** Confidence line with expandable explanation panel */
-  function showConfidence(level, count, citations) {
-    var divider = createEl('div', 'confidence-divider');
-    card.appendChild(divider);
-
-    var wrapper = createEl('div', 'confidence-wrapper');
-
-    // Toggle — identical to old confidence-line when collapsed
-    var confEl = createEl('div', 'confidence-line');
-    confEl.setAttribute('role', 'button');
-    confEl.setAttribute('tabindex', '0');
-    confEl.setAttribute('aria-expanded', 'false');
-
-    var n = count || 0;
-    var iconText, iconClass, msg;
-
-    if (level === 'high') {
-      iconText = '\u2713';
-      iconClass = 'conf-high';
-      msg = 'Based on ' + n + ' official source' + (n !== 1 ? 's' : '');
-    } else if (level === 'good') {
-      iconText = '\u2139';
-      iconClass = 'conf-good';
-      msg = 'Based on ' + n + ' source' + (n !== 1 ? 's' : '') + ' \u2014 verify with your advisor';
-    } else {
-      iconText = '\u26A0';
-      iconClass = 'conf-low';
-      msg = 'Limited information \u2014 contact your advisor';
+  /** Apply colored left border to card based on confidence level */
+  function applyConfidenceBorder(level) {
+    card.classList.remove('conf-border-high', 'conf-border-good', 'conf-border-low');
+    if (level === 'high' || level === 'good' || level === 'low') {
+      card.classList.add('conf-border-' + level);
     }
-
-    var icon = createEl('span', 'confidence-icon ' + iconClass, iconText);
-    icon.setAttribute('aria-hidden', 'true');
-    var msgSpan = createEl('span', null, msg);
-    var chevron = createEl('span', 'confidence-chevron');
-    setTrustedHTML(chevron, CHEVRON_SVG);  // hardcoded SVG constant
-
-    confEl.appendChild(icon);
-    confEl.appendChild(msgSpan);
-    confEl.appendChild(chevron);
-
-    // Expansion panel
-    var panel = createEl('div', 'confidence-expand-panel');
-
-    var explanation;
-    if (level === 'high') {
-      explanation = 'This answer draws from ' + n + ' official UNC Charlotte policy document' + (n !== 1 ? 's' : '') + ' that closely match your question.';
-    } else if (level === 'good') {
-      explanation = 'This answer is based on ' + n + ' source' + (n !== 1 ? 's' : '') + ', but the match isn\'t exact. Some details may be from related policies.';
-    } else {
-      explanation = 'The available policy documents don\'t directly address this question. This response may be incomplete.';
-    }
-    panel.appendChild(createEl('p', 'confidence-explanation', explanation));
-
-    // Source list (deduplicated by source_title)
-    if (citations && citations.length > 0) {
-      var seen = new Set();
-      var uniqueSources = [];
-      citations.forEach(function(c) {
-        var title = c.source_title || c.filename || '';
-        if (title && !seen.has(title)) {
-          seen.add(title);
-          uniqueSources.push(title);
-        }
-      });
-      if (uniqueSources.length > 0) {
-        var sourceList = createEl('div', 'confidence-source-list');
-        uniqueSources.forEach(function(title) {
-          sourceList.appendChild(createEl('span', 'confidence-source-item', title));
-        });
-        panel.appendChild(sourceList);
-      }
-    }
-
-    // Visual bar indicator
-    panel.appendChild(createEl('div', 'confidence-bar conf-bar-' + level));
-
-    // Advice for good/low
-    if (level === 'good') {
-      panel.appendChild(createEl('p', 'confidence-advice', 'We recommend verifying with your academic advisor for your specific situation.'));
-    } else if (level === 'low') {
-      panel.appendChild(createEl('p', 'confidence-advice', 'Contact the appropriate university office for authoritative guidance.'));
-    }
-
-    wrapper.appendChild(confEl);
-    wrapper.appendChild(panel);
-    card.appendChild(wrapper);
-
-    // Toggle expand/collapse
-    function toggle() {
-      var isOpen = wrapper.classList.toggle('conf-open');
-      confEl.setAttribute('aria-expanded', String(isOpen));
-      panel.style.maxHeight = isOpen ? panel.scrollHeight + 'px' : '0';
-    }
-    confEl.addEventListener('click', toggle);
-    confEl.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-    });
   }
 
   /** Sources expander — always starts collapsed */
@@ -408,8 +317,7 @@ function createAssistantBubble() {
       ? distanceToConfidence(retrievalMeta.chunk_distances)
       : 'good');
 
-    var citCount = citations ? citations.length : 0;
-    showConfidence(level, citCount, citations);
+    applyConfidenceBorder(level);
 
     if (!citations || citations.length === 0) return;
 
@@ -644,7 +552,7 @@ function createAssistantBubble() {
   return {
     el: row, card: card, setStreaming: setStreaming, appendToken: appendToken,
     finalizeAnswer: finalizeAnswer, showSourceChips: showSourceChips,
-    showConfidence: showConfidence, showSources: showSources,
+    showSources: showSources,
     showSuggestions: showSuggestions, showFeedback: showFeedback,
     showRedirectCard: showRedirectCard, showNotFound: showNotFound,
   };

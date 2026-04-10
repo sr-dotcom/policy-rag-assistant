@@ -16,7 +16,7 @@ Returns service status, index size, model identifier, and server uptime.
 ```json
 {
   "status": "ok",
-  "index_chunks": 177,
+  "index_chunks": 346,
   "model": "claude-sonnet-4-20250514",
   "uptime_s": 42.3
 }

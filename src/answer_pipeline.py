@@ -104,16 +104,18 @@ GREETING_RESPONSE = (
     "I can answer questions about official university academic policies, including:\n\n"
     "- **Grading** and **GPA** calculation\n"
     "- **Withdrawal** policies\n"
-    "- **Incomplete grades**\n"
-    "- **Academic integrity**\n"
     "- **Academic standing** (probation and suspension)\n"
-    "- **Graduation** academic rules\n\n"
+    "- **Graduation** requirements\n"
+    "- **Course registration** (add/drop, auditing, enrollment)\n"
+    "- **Transfer credit** (accepting credits from other schools)\n"
+    "- **Academic calendar** (semesters, deadlines, Reading Day)\n"
+    "- **Declaring a major** (when and how to choose your program)\n\n"
     "Here are some questions you can try:\n"
-    '- "What is the grade replacement limit?"\n'
+    '- "What is the add/drop deadline?"\n'
     '- "How is GPA calculated for undergraduate students?"\n'
-    '- "What is the policy for withdrawal?"\n'
+    '- "How many transfer credits can I bring from a community college?"\n'
     '- "What does academic probation mean?"\n'
-    '- "What are the Latin honors GPA requirements?"'
+    '- "When must I declare a major?"'
 )
 
 # Central redirect catalog — maps topic keys to office name + canonical URL.

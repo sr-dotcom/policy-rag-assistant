@@ -250,6 +250,44 @@ COLLOQUIAL_SOURCE_MAP: dict[str, str] = {
     "academic appeal": "Academic Appeals",
     "appeal a decision": "Academic Appeals",
     "petition": "Academic Appeals",
+    # Registration (Undergraduate)
+    "add drop": "Registration",
+    "add/drop": "Registration",
+    "register for classes": "Registration",
+    "enrollment": "Registration",
+    "course registration": "Registration",
+    "audit a course": "Registration",
+    "auditing": "Registration",
+    # Registration (Graduate)
+    "grad registration": "Registration",
+    "graduate registration": "Registration",
+    # Transfer credit (Undergraduate)
+    "transfer credit": "Transfer Credit",
+    "transfer credits": "Transfer Credit",
+    "transfer my credits": "Transfer Credit",
+    "community college credits": "Transfer Credit",
+    "two-year institution": "Transfer Credit",
+    # Transfer credit (Graduate)
+    "grad transfer": "Transfer Credit",
+    "graduate transfer credit": "Transfer Credit",
+    "credit by exam": "Transfer Credit",
+    "challenge exam": "Transfer Credit",
+    # Academic calendar
+    "reading day": "Academic Calendar",
+    "academic calendar": "Academic Calendar",
+    "semester dates": "Academic Calendar",
+    "final exam schedule": "Academic Calendar",
+    "instructional time": "Academic Calendar",
+    # Declaring majors and minors
+    "declare a major": "Declaring Undergraduate Majors and Minors",
+    "declaring a major": "Declaring Undergraduate Majors and Minors",
+    "change major": "Declaring Undergraduate Majors and Minors",
+    "change my major": "Declaring Undergraduate Majors and Minors",
+    "switch major": "Declaring Undergraduate Majors and Minors",
+    "second degree": "Declaring Undergraduate Majors and Minors",
+    "double major": "Declaring Undergraduate Majors and Minors",
+    "minor": "Declaring Undergraduate Majors and Minors",
+    "undeclared": "Declaring Undergraduate Majors and Minors",
 }
 # Maps colloquial student phrases to canonical UNC Charlotte source title substrings.
 # Used by _detect_boosted_titles to trigger targeted secondary retrieval for

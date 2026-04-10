@@ -1,6 +1,6 @@
 # UNC Charlotte Academic Policy Assistant
 
-> A citation-first RAG system that answers student questions about UNC Charlotte academic policies. Every answer is grounded in retrieved evidence from 15 official university policy documents with structured citations, a confidence assessment, and an autonomous decision loop that handles weak retrieval gracefully.
+> A citation-first RAG system that answers student questions about UNC Charlotte academic policies. Every answer is grounded in retrieved evidence from 21 official university policy documents with structured citations, a confidence assessment, and an autonomous decision loop that handles weak retrieval gracefully.
 
 > **Live Demo:** [https://policy.gnsr.dev](https://policy.gnsr.dev)
 
@@ -19,13 +19,13 @@
 
 | Metric | Score | Method |
 |--------|:-----:|--------|
-| Faithfulness | **0.7136** | RAGAS (20 queries, LLM-judged) |
-| Context Precision | **0.6994** | RAGAS |
+| Faithfulness | **0.6938** | RAGAS (30 queries, LLM-judged) |
+| Context Precision | **0.7536** | RAGAS |
 | Recall@4 | **0.962** | Retrieval eval (53 queries) |
 | In-Scope Accuracy | **87%** (26/30) | Golden test set |
 | OOS Rejection | **100%** (10/10) | Golden test set |
 | Security | **9/9** attacks blocked | Red team exercise |
-| Unit Tests | **285 passed** | pytest (all mocked, no API keys) |
+| Unit Tests | **282 passed** | pytest (all mocked, no API keys) |
 | Integration Tests | **179 cases** | 7 eval suites |
 | Load Test | **0 errors** at 5 users | Custom load test |
 
@@ -62,10 +62,7 @@ cp .env.example .env
 # Build vector index (first time only, ~2 min)
 python -m src.ingest
 
-# Run Streamlit UI
-streamlit run app.py
-
-# OR run FastAPI backend + custom frontend
+# Run the app
 uvicorn api.main:app --port 8000
 # then open http://localhost:8000
 
@@ -111,10 +108,11 @@ graph TD
 
     subgraph RETRIEVAL["Hybrid Retrieval Engine"]
         J --> K[("Official Index<br/>177 chunks")]
+        K[("Official Index<br/>346 chunks")]
         K --> L["Dense Embed<br/>text-embedding-3-small"]
         K --> M["BM25 Sparse<br/>rank-bm25"]
         L & M --> N["RRF Merge<br/>k=60"]
-        N --> O["Source-Title Boost<br/>+Colloquial Synonym Map"]
+        N --> O["Source-Title Boost<br/>+Colloquial Synonym Map<br/>+Audience Filtering"]
     end
 
     subgraph AGENT["Agent Assessment Loop"]
@@ -170,8 +168,6 @@ graph TD
 │   ├── exceptions.py             # PolicyAssistantError hierarchy
 │   ├── logging_utils.py          # Structured logging: request IDs, cost tracking
 │   ├── logging_config.py         # Root logger configuration
-│   ├── ui_helpers.py             # Streamlit rendering helpers
-│   ├── bounded_cache.py          # LRU-bounded embedding cache
 │   └── text_utils.py             # Paragraph splitting (shared by ingest + pdf_utils)
 ├── api/                          # FastAPI backend (4 files)
 │   ├── main.py                   # FastAPI app: health, query, stream, upload, feedback (783 lines)
@@ -179,28 +175,26 @@ graph TD
 │   └── sessions.py               # Thread-safe LRU upload session manager
 ├── frontend/                     # Custom SPA frontend (served by FastAPI)
 │   ├── index.html                # HTML structure with ARIA, mode toggle, example chips
-│   ├── style.css                 # Custom design system: UNC Charlotte green/gold (1,004 lines)
-│   ├── app.js                    # State machine, SSE streaming, DOMPurify sanitization (874 lines)
+│   ├── style.css                 # Custom design system: UNC Charlotte green/gold (1,175 lines)
+│   ├── app.js                    # State machine, SSE streaming, DOMPurify sanitization (1,100 lines)
 │   └── vendor/                   # Local JS dependencies (marked.min.js, purify.min.js)
-├── app.py                        # Streamlit UI entry point
 ├── prompts/
 │   └── system_policy.txt         # System prompt with 8 grounding rules
 ├── data/
-│   ├── source_registry.csv       # 15 official source definitions
-│   └── sources/                  # Cleaned policy text files (15 .txt files)
-├── eval/                         # Evaluation runners (9 files)
+│   ├── source_registry.csv       # 21 official source definitions
+│   └── sources/                  # Cleaned policy text files (21 .txt files)
+├── eval/                         # Evaluation runners (10 files)
 │   ├── failure_analysis.py       # RAGAS failure categorization + recommendations
 │   ├── run_ragas_eval.py         # RAGAS faithfulness + context precision
 │   ├── run_m5_streamlit_tests.py # 24 golden test cases (pipeline regression)
 │   └── run_retrieval_eval.py     # Retrieval recall@k evaluation
-├── tests/                        # Unit tests (17 files, 285 tests, all mocked)
+├── tests/                        # Unit tests (17 files, 282 tests, all mocked)
 ├── docs/
 │   ├── api.md                    # FastAPI endpoint reference
 │   ├── deployment_runbook.md     # Operational guide: start, health, rollback, re-ingest
 │   └── architecture.md           # Architecture deep-dive
-├── Dockerfile                    # Streamlit container (multi-stage)
-├── Dockerfile.api                # FastAPI container (multi-stage)
-├── docker-compose.yml            # Three-service orchestration
+├── Dockerfile                    # FastAPI container (multi-stage)
+├── docker-compose.yml            # Two-service orchestration (API + Cloudflare Tunnel)
 └── cloudflared-config.yml        # Cloudflare Tunnel routing config
 ```
 
@@ -300,8 +294,8 @@ Both the sync `/api/query` and streaming `/api/query/stream` endpoints return id
 ### RAGAS Quality Gate
 
 Automated weekly via GitHub Actions (`.github/workflows/ragas.yml`):
-- Faithfulness threshold: **≥ 0.65** (current: **0.7136**)
-- Context precision: **0.6994** (informational, no hard gate)
+- Faithfulness threshold: **≥ 0.65** (current: **0.6938**)
+- Context precision: **0.7536** (informational, no hard gate)
 
 ### Failure Analysis
 
@@ -334,7 +328,7 @@ ruff check src/ app.py eval/ tests/ api/
 bandit -r src/ api/ app.py -ll -q
 ```
 
-**285 tests across 17 test files, all pass without any env vars set.**
+**282 tests across 17 test files, all pass without any env vars set.**
 
 Key test files:
 - `tests/test_agent_decision_loop.py` — PolicyAgent Assess-Decide-Act loop (26 tests)
@@ -357,25 +351,18 @@ cp .env.example .env
 docker compose up -d
 
 # ── FIRST RUN ONLY ─────────────────────────────────────────────────────────
-# Build the vector index (embeds 15 policy documents into ChromaDB, ~2 min).
+# Build the vector index (embeds 21 policy documents into ChromaDB, ~2 min).
 # The index is stored in the chroma_data Docker volume and persists across restarts.
 # Skip this step on subsequent docker compose up — the volume already contains the index.
 docker compose exec policy-api python -m src.ingest
 
-# Verify the API is healthy (should show status=ok, index_chunks=177)
+# Verify the API is healthy (should show status=ok, index_chunks=346)
 curl http://localhost:8000/api/health
 ```
 
 Services:
-- `policy-api` — FastAPI backend on :8000 (primary)
-- `policy-assistant` — Streamlit UI on :8501 (fallback / demo)
-- `cloudflared` — Cloudflare Tunnel (routes `/api/*` → :8000, `/` → :8501)
-
-Both services share named Docker volumes (`chroma_data`, `logs`).
-
-### Emergency Rollback
-
-If the FastAPI backend is down, switch the Cloudflare routing to point `/` at `:8501` directly — no container restart required, takes <60 seconds. See `docs/deployment_runbook.md`.
+- `policy-api` — FastAPI backend + frontend on :8000
+- `cloudflared` — Cloudflare Tunnel (routes all traffic to :8000)
 
 ---
 

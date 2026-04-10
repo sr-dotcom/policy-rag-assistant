@@ -1,6 +1,6 @@
 # Architecture
 
-**Last updated:** 2026-03-22 (post-Phase 12 refactor)
+**Last updated:** 2026-04-09 (corpus expansion to 21 docs, audience filtering, Streamlit removal)
 
 ## Data Flow
 
@@ -24,20 +24,20 @@ scope gate.
 
 | Module | Lines | Responsibility |
 |--------|------:|---------------|
-| `app.py` | 705 | Streamlit UI, session state, CSS loading, health check sidebar |
-| `src/agent.py` | 83 | Public interface — `PolicyAgent` with `run()` and `stream()` |
-| `src/answer_pipeline.py` | 852 | Scope classification, pipeline orchestration, answer generation |
-| `src/pipeline_helpers.py` | 453 | Shared helpers: scope gate, tool parsing, retrieval, message building |
-| `src/retrieval.py` | 146 | Vector search via ChromaDB + OpenAI embeddings |
-| `src/ingest.py` | 390 | Source text → paragraph chunks → embeddings → ChromaDB index |
+| `api/main.py` | 787 | FastAPI app: health, query, stream, upload, feedback endpoints |
+| `api/models.py` | 202 | Pydantic request/response models |
+| `api/sessions.py` | 186 | Thread-safe LRU upload session manager |
+| `src/agent.py` | 440 | PolicyAgent: Assess-Decide-Act loop (sync run + streaming passthrough) |
+| `src/answer_pipeline.py` | 876 | Scope classification, pipeline orchestration, answer generation |
+| `src/pipeline_helpers.py` | 553 | Shared helpers: scope gate, tool parsing, retrieval, message building |
+| `src/retrieval.py` | 360 | Hybrid BM25+dense retrieval with RRF, audience filtering |
+| `src/ingest.py` | 372 | Source text → paragraph chunks → embeddings → ChromaDB index |
 | `src/pdf_utils.py` | 199 | Upload PDF validation, text extraction, ephemeral collection |
-| `src/constants.py` | 171 | All named constants and thresholds |
+| `src/constants.py` | 290 | All named constants, thresholds, colloquial source map |
 | `src/exceptions.py` | 21 | Custom exception hierarchy (auth, service, retrieval errors) |
-| `src/clients.py` | 26 | Singleton API clients via `lru_cache` |
-| `src/bounded_cache.py` | 24 | LRU-bounded embedding cache (evicts after 500 entries) |
-| `src/logging_config.py` | 42 | Centralized logging setup (called once from app.py) |
-| `src/tool_schema.py` | 47 | Anthropic tool definitions: `retrieve_policy_chunks`, `clarify_question` |
-| **Total** | **3159** | |
+| `src/clients.py` | 27 | Singleton API clients via `lru_cache` |
+| `src/logging_config.py` | 42 | Centralized logging setup |
+| `src/tool_schema.py` | 68 | Anthropic tool definition: `retrieve_policy_chunks` |
 
 ## Key Design Decisions
 

@@ -3,7 +3,7 @@
 TOOLS is the active list passed to the Anthropic API. Only retrieve_policy_chunks
 is active — clarify_question has been removed from the active list because:
 
-1. With 177 chunks from 15 well-scoped documents, attempting retrieval is always
+1. With 346 chunks from 21 well-scoped documents, attempting retrieval is always
    better than asking for clarification. The model can formulate a useful search
    query for any vague policy question; returning NOT_FOUND is a cleaner signal
    than a clarification loop.

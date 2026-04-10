@@ -25,7 +25,8 @@ Thumbs.db
 CLAUDE.md
 UPGRADE_PROMPT*.md
 QA_TEST_PROMPT.md
-# Chroma index — committed for deployment; rebuild with: python -m src.ingest
+# Chroma index (rebuilt by: python -m src.ingest)
+index/chroma/
 # Generated chunk metadata (rebuilt at ingest time)
 data/chunks_metadata_build.json
 # BM25 text cache (rebuilt at ingest time, not committed)
@@ -62,3 +63,7 @@ tmp/
 .agents/
 .bg-shell/
 skills-lock.json
+# Local QA artifacts
+qa-screenshots/
+verify-*.png
+frontend_design_spec.md

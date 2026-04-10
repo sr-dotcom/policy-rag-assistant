@@ -29,7 +29,7 @@ Production RAG systems in 2025 are defined by disciplined layering, not clever p
 Structured ingestion with schema validation, duplicate detection, re-indexing triggers on source changes, metadata-forward design (source, date, authority level, version). The index is never committed to git; it is built at deploy time from a versioned source manifest or fetched from an artifact store.
 
 **Layer 2 — Hybrid Retrieval**  
-<cite index="1-2">Production systems combine dense vector (semantic), sparse (BM25/TF-IDF), and sometimes graph-based traversal for high recall and relevance.</cite> The dense-only approach used here (text-embedding-3-small → Chroma HNSW) is adequate for 177 chunks but leaves significant recall on the table for vocabulary-mismatched queries. A lightweight BM25 fallback (one library, ~20 lines) would directly address the two recall=0 failures in the retrieval eval (R08, R25).
+<cite index="1-2">Production systems combine dense vector (semantic), sparse (BM25/TF-IDF), and sometimes graph-based traversal for high recall and relevance.</cite> The dense-only approach used here (text-embedding-3-small → Chroma HNSW) is adequate for 346 chunks but leaves significant recall on the table for vocabulary-mismatched queries. A lightweight BM25 fallback (one library, ~20 lines) would directly address the two recall=0 failures in the retrieval eval (R08, R25).
 
 **Layer 3 — Generation Layer**  
 <cite index="6-4,6-5,6-6">The generation layer includes prompt assembly, answer instructions and formatting rules, citation requirements, and refusal behavior for low-confidence queries. A strong generation layer emphasizes grounded output. In enterprise environments, "I don't know" is usually better than fluent hallucination.</cite> This project already has this right — forced tool-calling, citation enforcement from metadata, and `Not Found` as the explicit fallback string are textbook production patterns.
@@ -74,7 +74,7 @@ The industry pattern (<cite index="7-2">integrating continuous evaluations and r
 
 <cite index="17-1,17-2">Single-node Chroma supports use cases approaching tens of millions of embeddings on the right hardware, with average and upper-bound latency making it a good platform for all but the largest AI-based applications, potentially supporting thousands of simultaneous human users.</cite>
 
-At 177 chunks, Chroma is not the bottleneck and will not be for this corpus size. <cite index="18-1">Chroma's 2025 Rust-core rewrite delivers 4x faster write and query operations while enabling true multithreading.</cite> The index currently committed is `chromadb==1.5.0` — the Rust rewrite version. **There is no case to migrate away from ChromaDB for this workload.** The only gap is operational: the index is committed as a binary blob to git rather than built at deploy time.
+At 346 chunks, Chroma is not the bottleneck and will not be for this corpus size. <cite index="18-1">Chroma's 2025 Rust-core rewrite delivers 4x faster write and query operations while enabling true multithreading.</cite> The index currently committed is `chromadb==1.5.0` — the Rust rewrite version. **There is no case to migrate away from ChromaDB for this workload.** The only gap is operational: the index is committed as a binary blob to git rather than built at deploy time.
 
 ### 1.5 Streamlit in Production: 2025 Status
 
@@ -91,6 +91,8 @@ For this deployment (university policy assistant, ~10–50 concurrent users expe
 
 ## 2. Gap Analysis: Current Codebase vs Production Standard
 
+> **Updated April 2026:** Metrics below updated to reflect v3.1.0 baseline (21 docs, 346 chunks, 30 RAGAS cases). Original submission values preserved in git history.
+
 ### Scoring rubric: ✅ Production-ready | 🟡 Needs improvement | 🔴 Missing
 
 | Dimension | Score | Details |
@@ -105,7 +107,7 @@ For this deployment (university policy assistant, ~10–50 concurrent users expe
 | Request correlation | 🔴 | No request_id, no session_id, no trace ID |
 | CI/CD | 🔴 | No `.github/` directory; zero automation on push |
 | Unit testing | ✅ | 100 tests, mocked, 1.8s, all pass |
-| Integration testing | ✅ | 7 eval suites, 179 automated test cases |
+| Integration testing | ✅ | 6 eval suites, 154 automated test cases |
 | RAGAS / eval in CI | 🔴 | Run manually; not gated on PRs |
 | Security: .dockerignore | 🔴 | Missing — .env baked into image |
 | Security: HTML escaping | 🔴 | Source text in unsafe_allow_html unescaped |
@@ -117,7 +119,7 @@ For this deployment (university policy assistant, ~10–50 concurrent users expe
 | Concurrency | 🟡 | 0.104 QPS serial; no async pipeline |
 | P95 latency | 🟡 | 27.5s at concurrency=1; 65s at concurrency=3 |
 | Corpus freshness | 🟡 | Manual re-ingest + git commit required per update |
-| Page anchors | 🔴 | `page_or_anchor=""` for all 177 chunks |
+| Page anchors | ✅ | `page_or_anchor` fully implemented — all 346 chunks have non-empty section anchors |
 
 ### 2.1 Critical Bugs (Reference: `docs/codebase_audit.md`)
 
@@ -204,6 +206,8 @@ Without tracking, there is no alert if usage spikes 10x, no budget enforcement, 
 
 ### 2.5 The Page Anchor Gap
 
+> **Updated April 2026:** This gap has been resolved in v3.1.0. All 346 chunks now have non-empty `page_or_anchor` values via `_make_section_anchor()` in `src/ingest.py`. The original finding below is retained for historical context.
+
 Every single one of the 177 official chunks has `page_or_anchor: ""` (`data/chunks_metadata_build.json` confirms 177/177 empty). This means every citation renders as:
 
 ```
@@ -213,6 +217,8 @@ Every single one of the 177 official chunks has `page_or_anchor: ""` (`data/chun
 The trailing em-dash and blank are visible to users in the source expander. Fixing this requires populating anchors during ingest — either section-slug anchors (`#grade-point-average`) derived from the section heading, or `Page N` anchors for multi-page documents. The `ingest.py` comment at line 249 reads `"page_or_anchor": "",  # Phase 2 concern` — this is Phase 2 overdue.
 
 ### 2.6 RAGAS Regression
+
+> **Updated April 2026:** Resolved in v3.1.0. RAGAS now runs 30 cases with scores faithfulness=0.6938, context_precision=0.7536 stored in `eval/ragas_results.json`. The original finding below is retained for historical context.
 
 `eval/ragas_results.json` (timestamp `2026-03-31`) has `"context_precision": null` for all 20 per-case entries. The aggregate scores (faithfulness=0.7136, context_precision=0.6994) in the M11 report come from a different run at an earlier date. The stored JSON represents a broken evaluation run. Any future prompt or corpus change cannot be compared to a reliable baseline.
 
@@ -921,7 +927,7 @@ As argued in §4, the engineering cost (4–8 weeks) eliminates the budget and p
 
 ### Skip: Chroma → Pinecone/Qdrant migration
 
-<cite index="11-19">Chroma's average and upper-bound latency for reads and writes make it a good platform for all but the largest AI-based applications, supporting potentially thousands of simultaneous human users.</cite> At 177 chunks and <50 concurrent users, ChromaDB is not a bottleneck. Migration is a 2-week project that adds operational complexity for zero user-facing benefit. Revisit only if corpus exceeds 100,000 chunks.
+<cite index="11-19">Chroma's average and upper-bound latency for reads and writes make it a good platform for all but the largest AI-based applications, supporting potentially thousands of simultaneous human users.</cite> At 346 chunks and <50 concurrent users, ChromaDB is not a bottleneck. Migration is a 2-week project that adds operational complexity for zero user-facing benefit. Revisit only if corpus exceeds 100,000 chunks.
 
 ### Skip: Anthropic → OpenAI or local model
 
@@ -937,7 +943,7 @@ The codebase deliberately avoids orchestration frameworks. This was a conscious 
 
 ### Skip: Embedding model upgrade (text-embedding-3-large)
 
-`text-embedding-3-small` (1536 dimensions) is appropriate for 177 short policy chunks. The recall@4 of 0.962 is already high. Upgrading the embedding model requires re-indexing, re-calibrating distance thresholds (`WEAK_RETRIEVAL_THRESHOLD`, `UPLOAD_DISTANCE_THRESHOLD`), and re-running all eval suites. Cost-benefit is negative at this corpus size.
+`text-embedding-3-small` (1536 dimensions) is appropriate for 346 short policy chunks. The recall@4 of 0.962 is already high. Upgrading the embedding model requires re-indexing, re-calibrating distance thresholds (`WEAK_RETRIEVAL_THRESHOLD`, `UPLOAD_DISTANCE_THRESHOLD`), and re-running all eval suites. Cost-benefit is negative at this corpus size.
 
 ### Skip: Async pipeline with asyncio
 

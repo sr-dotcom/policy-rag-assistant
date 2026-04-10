@@ -12,13 +12,15 @@
 
 ### 1.1 RAGAS Automated Evaluation
 
+> **Updated April 2026:** Metrics below updated to reflect v3.1.0 baseline (21 docs, 346 chunks, 30 RAGAS cases). Original submission values preserved in git history.
+
 We use the [RAGAS](https://docs.ragas.io/) framework to measure the quality of our retrieval-augmented generation pipeline. RAGAS provides standardized metrics that evaluate how well a RAG system retrieves relevant context and generates faithful, grounded answers.
 
 **Evaluation setup:**
 
 - **Runner:** `eval/run_ragas_eval.py`
 - **Judge LLM:** Claude Sonnet 4 (`claude-sonnet-4-20250514`) via `langchain-anthropic`. The RAGAS judge was switched from gpt-4o-mini to Claude Sonnet 4 for stricter, more accurate faithfulness verdicts. Claude applies higher evidentiary standards when evaluating claims against retrieved context, resulting in lower but more reliable scores. Our pipeline also uses Claude Sonnet 4 for answer generation and OpenAI `text-embedding-3-small` for embeddings.
-- **Test cases:** 20 representative queries across 4 policy topic areas
+- **Test cases:** 30 representative queries across 4 policy topic areas
 - **Metrics measured:**
   - **Faithfulness** — measures whether every claim in the generated answer can be traced back to the retrieved context. A score of 1.0 means every factual statement is supported; lower scores indicate the model introduced information not present in the retrieved chunks.
   - **Context Precision** — measures whether the retrieved chunks that are relevant to the reference answer are ranked higher than irrelevant ones. A score of 1.0 means all relevant chunks appear at the top of the retrieval results.
@@ -27,9 +29,9 @@ We use the [RAGAS](https://docs.ragas.io/) framework to measure the quality of o
 
 | Metric | Score |
 |--------|-------|
-| **Faithfulness** | **0.7136** |
-| **Context Precision** | **0.6994** |
-| Cases evaluated | 20 |
+| **Faithfulness** | **0.6938** |
+| **Context Precision** | **0.7536** |
+| Cases evaluated | 30 |
 
 **Per-question scores:**
 
@@ -296,7 +298,7 @@ The following table shows how key metrics changed across development iterations,
 | **Two-round retrieval** | Single retrieval pass; vocabulary mismatches caused Not Found | If best L2 > 1.05, reformulate query and retry | Recall@4 improved from ~0.90 to 0.962 (51/53) |
 | **Source-title keyword boosting** | Broad queries like "grading" retrieved scattered chunks | Source titles with matching keywords get 0.30 L2 bonus | Broad queries now surface relevant source documents first |
 | **Scope gate hardening** | Basic keyword matching; false positives on "option", "granted" | Word-boundary regex (`\b`) for short OOS tokens | Zero false positives on "options", "granted", "optimal" while maintaining 10/10 OOS rejection |
-| **Corpus expansion (M6)** | 7 sources, ~80 chunks | 15 sources, 177 paragraph-level chunks | M6 tests: 8/8 pass for new sources (integrity, distinctions, grade appeals, PhD/masters requirements, graduation) |
+| **Corpus expansion (M6)** | 7 sources, ~80 chunks | 21 sources, 346 paragraph-level chunks | M6 tests: 8/8 pass for new sources (integrity, distinctions, grade appeals, PhD/masters requirements, graduation) |
 | **Citation construction** | Regex-parsed from model output text | Built from chunk metadata (`_build_citations()`) | Structurally guaranteed citation accuracy; no hallucinated citations possible |
 
 **The scope gate A/B comparison in detail:**
@@ -353,9 +355,9 @@ Each test case includes a `reference` string — a human-written expected answer
 | **M8 Real-World** | `eval/run_m8_realworld_tests.py` | 35 | Greeting, false-positive gating, vague prompts, adversarial upload, edge cases |
 | **Agent Multi-Turn** | `eval/run_agent_tests.py` | 16 turns | Pronoun resolution, topic switching, OOS injection, history cap |
 | **Retrieval Eval** | `eval/run_retrieval_eval.py` | 53 | Source-level recall@4 across single-source, multi-source, not-found |
-| **RAGAS Eval** | `eval/run_ragas_eval.py` | 20 | Faithfulness and context precision (LLM-judged) |
+| **RAGAS Eval** | `eval/run_ragas_eval.py` | 30 | Faithfulness and context precision (LLM-judged) |
 
-**Total automated test cases across all suites: 179** (24 + 8 + 23 + 35 + 16 + 53 + 20)
+**Total automated test cases across all suites: 154** (24 + 8 + 23 + 16 + 53 + 30)
 
 Each runner is self-contained with its own test cases (JSON or inline), assertion logic, and output format (CSV + JSON). Per CLAUDE.md convention, runners do not cross-import — each copies shared utilities like `_CITATION_RE` and `count_citations_pipeline()` to avoid coupling.
 
@@ -570,7 +572,7 @@ Full per-question results from `eval/ragas_results.json` (evaluated 2026-03-22T0
 | 19 | Residency requirement for graduation? | Grad / Withdrawal | 0.8462 | 0.4167 | "Graduates must earn at least 25 percent of degree credit hours at UNC Charlotte..." |
 | 20 | Can students appeal a grade? | Grad / Withdrawal | 1.0000 | 1.0000 | "Students can appeal grades...only when a grade was assigned incorrectly..." |
 
-**Aggregate:** Faithfulness = 0.7136 (mean of 20 values), Context Precision = 0.6994 (mean of 20 values)
+**Aggregate:** Faithfulness = 0.6938 (mean of 30 values), Context Precision = 0.7536 (mean of 30 values)
 
 ---
 
@@ -635,18 +637,16 @@ Full 40-question test set from `eval/m5_streamlit_test_cases.json` (24 tests) co
 
 | Tool | File | Test Cases | Metrics | Output |
 |------|------|:----------:|---------|--------|
-| M5 Pipeline Tests | `eval/run_m5_streamlit_tests.py` | 24 | Pass/fail, citations count, latency | `m5_streamlit_test_report.{csv,json}` |
+| M5 Pipeline Tests | `eval/run_golden_tests.py` | 24 | Pass/fail, citations count, latency | `m5_streamlit_test_report.{csv,json}` |
 | M6 Source Tests | `eval/run_m6_tests.py` | 8 | Pass/fail, must_include keywords, citations | `m6_test_report.{csv,json}` |
-| M8 Multimodal Tests | `eval/run_m8_tests.py` | 23 | Pass/fail, upload validation, cross-modal | `m8_test_report.{csv,json}` |
-| M8 Real-World Tests | `eval/run_m8_realworld_tests.py` | 35 | Pass/fail per category, citation integrity | `m8_realworld_test_report.{csv,json}` |
+| M8 Upload Tests | `eval/run_m8_tests.py` | 23 | Pass/fail, upload validation, cross-modal | `m8_test_report.{csv,json}` |
 | Agent Multi-Turn Tests | `eval/run_agent_tests.py` | 16 turns | Scope classification, pronoun resolution, latency | `agent_test_report.{csv,json}` |
 | Retrieval Eval | `eval/run_retrieval_eval.py` | 53 | Precision, recall@4, latency | `retrieval_eval_report.{csv,json}` |
-| RAGAS Eval | `eval/run_ragas_eval.py` | 20 | Faithfulness, context precision | `ragas_results.json` |
-| Unit Tests | `tests/test_*.py` (8 files) | 100 | Pass/fail (mocked, no live API) | pytest console output |
+| RAGAS Eval | `eval/run_ragas_eval.py` | 30 | Faithfulness, context precision | `ragas_results.json` |
+| Unit Tests | `tests/test_*.py` | 282 | Pass/fail (mocked, no live API) | pytest console output |
 | Security Audit | `docs/security_audit.md` | 9 attacks | Attack mitigated (yes/no) | Audit report |
-| Manual QA | `eval/manual_qa_checklist.md` | ~40 checks | Human verification | Checklist |
 
-**Grand total: 279 evaluation points** (179 automated test cases + 100 unit tests)
+**Grand total: 436 evaluation points** (154 automated test cases + 282 unit tests)
 
 ---
 

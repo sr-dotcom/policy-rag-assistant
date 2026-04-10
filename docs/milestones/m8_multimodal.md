@@ -18,11 +18,13 @@ Image and audio modalities were considered but deferred. Academic policy documen
 
 ## Two Modes
 
+> **Updated April 2026:** Metrics below updated to reflect v3.1.0 baseline (21 docs, 346 chunks, 30 RAGAS cases). Original submission values preserved in git history.
+
 The application presents two explicit modes via a segmented control in the UI.
 
 ### Mode: Official Policies (default)
 
-- Retrieves from the persistent Chroma index of 15 approved UNC Charlotte policy sources (177 chunks).
+- Retrieves from the persistent Chroma index of 21 approved UNC Charlotte policy sources (346 chunks).
 - Citation format: `[Source Title — Section — Page/Anchor]` with clickable links to official URLs.
 - Not-found string: `Not Found in official sources.`
 - System prompt: `prompts/system_policy.txt` (unchanged).

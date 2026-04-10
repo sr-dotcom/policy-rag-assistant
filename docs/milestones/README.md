@@ -15,7 +15,7 @@ Documentation for each milestone of the UNC Charlotte Academic Policy Assistant.
 | M8 | [Multimodal](m8_multimodal.md) | PDF upload mode + real-world testing |
 | M9 | *Documented in commits* | MVP demo stabilization and hardening |
 | M10 | *Documented in commits and M15* | Multi-agent architecture redesign |
-| M11 | [Performance Measurement](m11_performance_measurement.md) | RAGAS evaluation, 279 test points |
+| M11 | [Performance Measurement](m11_performance_measurement.md) | RAGAS evaluation, 436 evaluation points (154 automated + 282 unit) |
 | M12 | [Security Audit](m12_security_audit.md) | Red teaming, 9/9 attacks blocked |
 | M13 | [Deploy & Test](m13_deploy_and_test.md) | Docker deployment, load testing |
 | M14 | [Scale & Costs](m14_scale_and_costs.md) | Cost analysis, scaling strategy |

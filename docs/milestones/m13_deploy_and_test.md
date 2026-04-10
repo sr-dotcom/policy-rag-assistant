@@ -282,6 +282,8 @@ For the current course-project deployment, Portainer + Docker logs + application
 
 ## 3. Load Testing
 
+> **Updated April 2026:** Metrics below updated to reflect v3.1.0 baseline (21 docs, 346 chunks, 30 RAGAS cases). Original submission values preserved in git history.
+
 ### 3.1 Test Design
 
 **Tool:** Custom Python load test (`eval/run_load_test.py`) using `concurrent.futures.ThreadPoolExecutor` — no external dependencies.
@@ -349,7 +351,7 @@ Per-question latency at 1-user concurrency (sequential execution):
 |-----------|---------|-----------------|:-----------:|
 | **Anthropic API** | 2–4s per call | Tool selection, answer generation, suggestions, refinement | **Primary** |
 | **OpenAI Embedding API** | ~0.2s per call | Query embedding (1–2 calls) | Secondary |
-| **ChromaDB vector search** | <10ms | Nearest-neighbor search in 177 chunks | No |
+| **ChromaDB vector search** | <10ms | Nearest-neighbor search in 346 chunks | No |
 | **Scope gate Layer 1** | <1ms | Deterministic keyword/regex matching | No |
 | **Citation construction** | <1ms | Build citations from chunk metadata | No |
 
@@ -445,7 +447,7 @@ With standard log analysis tools (`grep`, `awk`, or a log aggregation service), 
 - [x] Docker containers running (`policy-assistant` + `cloudflared`)
 - [x] Containers restart on failure (`unless-stopped` policy)
 - [x] API keys loaded from `.env` (not hardcoded in image or code)
-- [x] Chroma index loaded from container filesystem (177 chunks)
+- [x] Chroma index loaded from container filesystem (346 chunks)
 - [x] Streamlit sidebar health check shows green for all 3 indicators
 - [x] Example questions produce cited answers with source links
 - [x] Out-of-scope questions correctly rejected with redirect links

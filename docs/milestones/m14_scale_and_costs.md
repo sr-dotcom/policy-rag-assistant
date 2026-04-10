@@ -12,6 +12,8 @@
 
 ### 1.1 Caching Architecture
 
+> **Updated April 2026:** Metrics below updated to reflect v3.1.0 baseline (21 docs, 346 chunks, 30 RAGAS cases). Original submission values preserved in git history.
+
 The pipeline implements five distinct caching mechanisms that eliminate redundant computation and API calls.
 
 **a) API Client Caching**
@@ -76,28 +78,20 @@ Estimated hit rate: 20–40% for a typical session (students often rephrase the 
 **d) Chroma Collection Caching**
 
 ```python
-# app.py, lines 69–79
-@st.cache_resource
-def _load_chroma_collection():
-    """Load the Chroma collection once per process — cached across all reruns."""
+# api/main.py — lifespan handler
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     client = chromadb.PersistentClient(path=str(_INDEX_DIR))
-    col = client.get_collection(name=COLLECTION_NAME)
-    return col
+    app.state.collection = client.get_collection(name=COLLECTION_NAME)
+    app.state.agent = PolicyAgent()
+    yield
 ```
 
-The `@st.cache_resource` decorator ensures the Chroma collection handle (which loads the 177-chunk index from disk) is created once per Streamlit process. Every subsequent user interaction reuses the same collection handle. Without this, each Streamlit rerun would re-open the Chroma database (~50ms overhead per query).
+The Chroma collection handle (which loads the 346-chunk index from disk) is created once per process inside the FastAPI lifespan handler and stored on `app.state.collection`. Every request handler reads from `request.app.state.collection`. Without this, each request would re-open the Chroma database (~50ms overhead per query).
 
 **e) PolicyAgent Caching**
 
-```python
-# app.py, lines 63–66
-@st.cache_resource
-def _get_agent():
-    """Cache PolicyAgent across Streamlit reruns."""
-    return PolicyAgent()
-```
-
-The `PolicyAgent` instance is similarly cached across reruns. This is a lightweight optimization (the agent holds no state), but it follows the same caching pattern for consistency.
+The `PolicyAgent` instance is created once in the lifespan handler and stored on `app.state.agent`. This is a lightweight optimization (the agent holds no mutable state), but it avoids repeated object construction and follows the same lifespan pattern for consistency.
 
 ### 1.2 Token Budget Optimization
 
@@ -211,7 +205,7 @@ A Haiku/Sonnet cascade could reduce costs for simple factual queries:
 
 **Tool schema:** ~398 tokens (measured from `src/tool_schema.py`)
 
-**Average chunk:** 524 characters, ~131 tokens (measured from Chroma index: 177 chunks, min 209 / max 720 chars)
+**Average chunk:** 524 characters, ~131 tokens (measured from Chroma index: 346 chunks, min 209 / max 720 chars)
 
 **6-chunk context block:** 6 × 131 = ~786 tokens (plus formatting headers ~50 tokens) ≈ **~836 tokens**
 

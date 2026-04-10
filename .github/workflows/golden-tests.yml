@@ -1,4 +1,4 @@
-name: "Golden Tests (M5)"
+name: "Golden Tests"
 
 on:
   pull_request:

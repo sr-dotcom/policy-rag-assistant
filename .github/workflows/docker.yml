@@ -6,7 +6,6 @@ on:
     paths:
       - "Dockerfile"
       - "requirements.txt"
-      - "requirements.lock"
       - ".dockerignore"
 
 jobs:

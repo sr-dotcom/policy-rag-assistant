@@ -15,24 +15,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 # Copy installed packages from builder stage
 COPY --from=builder /install /usr/local
 
-# Copy only the application code needed to run Streamlit
-COPY app.py .
+# Copy only the application code needed to run the FastAPI backend
 COPY src/ src/
+COPY api/ api/
+COPY frontend/ frontend/
 COPY prompts/ prompts/
 COPY data/ data/
-COPY static/ static/
 COPY .env.example .
 
 # Non-root user for security
 RUN useradd -m -u 1000 appuser && chown -R appuser /app
 USER appuser
 
-EXPOSE 8501
+EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-  CMD curl -f http://localhost:8501/_stcore/health || exit 1
+  CMD curl -f http://localhost:8000/api/health || exit 1
 
-ENTRYPOINT ["streamlit", "run", "app.py", \
-  "--server.port=8501", \
-  "--server.headless=true", \
-  "--server.address=0.0.0.0", \
-  "--browser.gatherUsageStats=false"]
+ENTRYPOINT ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--access-log"]

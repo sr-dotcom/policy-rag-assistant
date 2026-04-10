@@ -49,7 +49,7 @@ jobs:
         run: pip install "ruff>=0.9.0,<1.0.0"
 
       - name: Run ruff
-        run: ruff check src/ app.py eval/ tests/ api/ --output-format concise
+        run: ruff check src/ eval/ tests/ api/ --output-format concise
 
   # ── Security Scan — bandit ─────────────────────────────────────────────────
   security:
@@ -68,6 +68,6 @@ jobs:
         run: pip install "bandit>=1.8.0,<2.0.0"
 
       - name: Run bandit
-        # -ll = medium and high severity only; src/, api/, and app.py
+        # -ll = medium and high severity only; src/ and api/
         # eval/ scripts use intentional broad patterns that would produce noise
-        run: bandit -r src/ api/ app.py -ll -q
+        run: bandit -r src/ api/ -ll -q

@@ -5,25 +5,24 @@ on:
     branches: ["main"]
     paths:
       - "Dockerfile"
-      - "Dockerfile.api"
       - "requirements.txt"
       - "requirements.lock"
       - ".dockerignore"
 
 jobs:
   docker-build:
-    name: "Docker Build + Security Checks"
+    name: "Docker Build + Health Check"
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
       - name: Build Docker image
-        run: docker build -t policy-assistant:ci .
+        run: docker build -t policy-api:ci .
 
       - name: Verify .env NOT baked into image
         run: |
-          result=$(docker run --rm policy-assistant:ci ls /app/.env 2>&1 || true)
+          result=$(docker run --rm policy-api:ci ls /app/.env 2>&1 || true)
           if echo "$result" | grep -q "No such file"; then
             echo "PASS: .env correctly excluded from image"
           else
@@ -33,7 +32,7 @@ jobs:
 
       - name: Verify .venv NOT in image
         run: |
-          result=$(docker run --rm policy-assistant:ci ls /app/.venv 2>&1 || true)
+          result=$(docker run --rm policy-api:ci ls /app/.venv 2>&1 || true)
           if echo "$result" | grep -q "No such file"; then
             echo "PASS: .venv correctly excluded (saves ~1.5GB build context)"
           else
@@ -43,7 +42,7 @@ jobs:
 
       - name: Verify app runs as non-root user
         run: |
-          user=$(docker run --rm policy-assistant:ci whoami)
+          user=$(docker run --rm --entrypoint whoami policy-api:ci)
           if [ "$user" = "appuser" ]; then
             echo "PASS: running as appuser (uid 1000, non-root)"
           else
@@ -51,46 +50,14 @@ jobs:
             exit 1
           fi
 
-  docker-build-api:
-    name: "Docker Build API + Health Check"
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build API Docker image
-        run: docker build -f Dockerfile.api -t policy-api:ci .
-
-      - name: Verify .env NOT baked into API image
+      - name: Start container and verify /api/health
         run: |
-          result=$(docker run --rm policy-api:ci ls /app/.env 2>&1 || true)
-          if echo "$result" | grep -q "No such file"; then
-            echo "PASS: .env correctly excluded from API image"
-          else
-            echo "FAIL: .env found in API image — check .dockerignore"
-            exit 1
-          fi
-
-      - name: Verify API app runs as non-root user
-        run: |
-          user=$(docker run --rm --entrypoint whoami policy-api:ci)
-          if [ "$user" = "appuser" ]; then
-            echo "PASS: API running as appuser (uid 1000, non-root)"
-          else
-            echo "FAIL: API running as '$user', expected appuser"
-            exit 1
-          fi
-
-      - name: Start API container and verify /api/health
-        run: |
-          # Start container in background with dummy env vars (no real keys needed for /api/health)
           docker run -d --name api-ci \
             -p 8000:8000 \
             -e ANTHROPIC_API_KEY=dummy \
             -e OPENAI_API_KEY=dummy \
             policy-api:ci
 
-          # Wait up to 30 s for the health endpoint to respond
           for i in $(seq 1 30); do
             status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/health || true)
             if [ "$status" = "200" ]; then

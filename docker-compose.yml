@@ -2,7 +2,7 @@ services:
   policy-api:
     build:
       context: .
-      dockerfile: Dockerfile.api
+      dockerfile: Dockerfile
     image: policy-api:latest
     container_name: policy-api
     restart: unless-stopped
@@ -29,21 +29,6 @@ services:
     depends_on:
       policy-api:
         condition: service_healthy
-
-  policy-assistant:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: policy-assistant:latest
-    container_name: policy-assistant
-    restart: unless-stopped
-    ports:
-      - "8501:8501"
-    env_file:
-      - .env
-    volumes:
-      - chroma_data:/app/index
-      - logs:/app/logs
 
 volumes:
   chroma_data:

@@ -1,4 +1,4 @@
-"""Tests for BoundedEmbeddingCache, generate_follow_up_suggestions, and _retrieve_upload_chunks."""
+"""Tests for generate_follow_up_suggestions and _retrieve_upload_chunks."""
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -6,57 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.answer_pipeline import _retrieve_upload_chunks, generate_follow_up_suggestions
-from src.bounded_cache import BoundedEmbeddingCache
 from src.constants import MAX_SUGGESTION_CHARS, UPLOAD_DISTANCE_THRESHOLD
-
-# ---------------------------------------------------------------------------
-# BoundedEmbeddingCache tests
-# ---------------------------------------------------------------------------
-
-
-class TestBoundedCacheEviction:
-
-    def test_bounded_cache_eviction(self):
-        """Inserting a 4th item into a max_size=3 cache evicts the oldest."""
-        cache = BoundedEmbeddingCache(max_size=3)
-        cache["a"] = 1
-        cache["b"] = 2
-        cache["c"] = 3
-        cache["d"] = 4
-
-        assert "a" not in cache
-        assert len(cache) == 3
-        assert "d" in cache
-
-    def test_bounded_cache_overwrite_moves_to_end(self):
-        """Overwriting an existing key refreshes it; the next eviction skips it."""
-        cache = BoundedEmbeddingCache(max_size=3)
-        cache["a"] = 1
-        cache["b"] = 2
-        cache["c"] = 3
-
-        # Overwrite "a" — moves it to the end of the order
-        cache["a"] = 999
-
-        # Insert "d" — should evict "b" (now the oldest), not "a"
-        cache["d"] = 4
-
-        assert "a" in cache
-        assert cache["a"] == 999
-        assert "b" not in cache
-        assert "d" in cache
-        assert len(cache) == 3
-
-    def test_bounded_cache_is_dict_compatible(self):
-        """BoundedEmbeddingCache is an OrderedDict subclass and supports dict interface."""
-        cache = BoundedEmbeddingCache(max_size=10)
-
-        assert isinstance(cache, dict)
-
-        cache["key"] = [1.0, 2.0]
-        assert cache["key"] == [1.0, 2.0]
-        assert "key" in cache
-
 
 # ---------------------------------------------------------------------------
 # generate_follow_up_suggestions tests

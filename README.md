@@ -155,9 +155,9 @@ graph TD
 
 ```
 .
-├── src/                          # Core pipeline (16 files)
-│   ├── agent.py                  # PolicyAgent: Assess-Decide-Act loop (443 lines)
-│   ├── answer_pipeline.py        # run_pipeline() + run_pipeline_streaming() (875 lines)
+├── src/                          # Core pipeline (14 files)
+│   ├── agent.py                  # PolicyAgent: Assess-Decide-Act loop (439 lines)
+│   ├── answer_pipeline.py        # run_pipeline() + run_pipeline_streaming() (877 lines)
 │   ├── pipeline_helpers.py       # Shared helpers: retrieval, refinement, boosting (552 lines)
 │   ├── retrieval.py              # Hybrid BM25+dense retrieval with RRF (330 lines)
 │   ├── constants.py              # Single source of truth for all thresholds (247 lines)
@@ -170,13 +170,13 @@ graph TD
 │   ├── logging_config.py         # Root logger configuration
 │   └── text_utils.py             # Paragraph splitting (shared by ingest + pdf_utils)
 ├── api/                          # FastAPI backend (4 files)
-│   ├── main.py                   # FastAPI app: health, query, stream, upload, feedback (783 lines)
+│   ├── main.py                   # FastAPI app: health, query, stream, upload, feedback (793 lines)
 │   ├── models.py                 # Pydantic request/response models (201 lines)
 │   └── sessions.py               # Thread-safe LRU upload session manager
 ├── frontend/                     # Custom SPA frontend (served by FastAPI)
 │   ├── index.html                # HTML structure with ARIA, mode toggle, example chips
-│   ├── style.css                 # Custom design system: UNC Charlotte green/gold (1,175 lines)
-│   ├── app.js                    # State machine, SSE streaming, DOMPurify sanitization (1,100 lines)
+│   ├── style.css                 # Custom design system: UNC Charlotte green/gold (1,199 lines)
+│   ├── app.js                    # State machine, SSE streaming, DOMPurify sanitization (1,156 lines)
 │   └── vendor/                   # Local JS dependencies (marked.min.js, purify.min.js)
 ├── prompts/
 │   └── system_policy.txt         # System prompt with 8 grounding rules
@@ -188,7 +188,7 @@ graph TD
 │   ├── run_ragas_eval.py         # RAGAS faithfulness + context precision
 │   ├── run_golden_tests.py       # 24 golden test cases (pipeline regression)
 │   └── run_retrieval_eval.py     # Retrieval recall@k evaluation
-├── tests/                        # Unit tests (17 files, 282 tests, all mocked)
+├── tests/                        # Unit tests (18 files, 282 tests, all mocked)
 ├── docs/
 │   ├── api.md                    # FastAPI endpoint reference
 │   ├── deployment_runbook.md     # Operational guide: start, health, rollback, re-ingest

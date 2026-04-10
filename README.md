@@ -22,11 +22,11 @@
 | Faithfulness | **0.6938** | RAGAS (30 queries, LLM-judged) |
 | Context Precision | **0.7536** | RAGAS |
 | Recall@4 | **0.962** | Retrieval eval (53 queries) |
-| In-Scope Accuracy | **87%** (26/30) | Golden test set |
-| OOS Rejection | **100%** (10/10) | Golden test set |
+| Golden Tests | **100%** (24/24) | run_golden_tests.py (answerable, OOS, adversarial, not-found) |
+| OOS Rejection | **100%** (10/10) | M5 golden (5) + M8 upload-scope (5) |
 | Security | **9/9** attacks blocked | Red team exercise |
 | Unit Tests | **282 passed** | pytest (all mocked, no API keys) |
-| Integration Tests | **179 cases** | 7 eval suites |
+| Integration Tests | **154 cases** | 6 eval suites |
 | Load Test | **0 errors** at 5 users | Custom load test |
 
 ---

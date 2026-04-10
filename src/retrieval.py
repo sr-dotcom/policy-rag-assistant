@@ -141,6 +141,8 @@ def retrieve_policy_chunks(
             "official_url": meta.get("official_url", ""),              # used for citation link
             "section": meta.get("section", "(Section not labeled)"),   # fallback when section heading is absent
             "page_or_anchor": meta.get("page_or_anchor", ""),
+            "applies_to": meta.get("applies_to", ""),                  # audience: undergraduate/graduate/both
+            "policy_type": meta.get("policy_type", ""),                # category: grading/enrollment/etc.
         }
         # Forward distance for relevance gating
         if idx < len(distances):
@@ -201,6 +203,8 @@ def _load_bm25_index() -> tuple[object, list[str], dict[str, dict]]:
                 "official_url": meta.get("official_url", ""),
                 "section": meta.get("section", "(Section not labeled)"),
                 "page_or_anchor": meta.get("page_or_anchor", ""),
+                "applies_to": meta.get("applies_to", ""),
+                "policy_type": meta.get("policy_type", ""),
                 "text": text_cache.get(cid, ""),
             }
 

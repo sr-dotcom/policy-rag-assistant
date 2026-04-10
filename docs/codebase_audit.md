@@ -1,3 +1,9 @@
+## Historical Note
+
+This audit was conducted against the Streamlit-era codebase (v1.x-v2.x). Many findings have been resolved in v3.x (FastAPI migration, non-root Docker, page_or_anchor implementation, full test coverage). Retained for historical reference.
+
+---
+
 # Codebase Audit — UNC Charlotte Academic Policy Assistant
 
 **Auditor:** Senior Software / Senior AI-ML Engineer Review  

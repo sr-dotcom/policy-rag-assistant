@@ -1,3 +1,9 @@
+## Historical Note
+
+This research document informed the Streamlit-to-FastAPI migration completed in v3.0.0. Retained for historical reference.
+
+---
+
 # Layer 2 Research: Frontend/Backend Production Transformation
 
 **Team:** 2 engineers (Python-first), 3-week window  

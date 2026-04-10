@@ -340,7 +340,11 @@ def retrieve_policy_chunks_hybrid(
     )
     dense_chunks = dense_result.get("chunks", [])
 
-    # BM25 sparse retrieval
+    # NOTE: BM25 path is not filtered by audience (applies_to).
+    # Only the dense path respects the where-filter from detect_audience().
+    # RRF merge may surface audience-mismatched chunks from BM25.
+    # Mitigation: BM25 results are ranked lower when dense results are strong.
+    # Full fix requires BM25 metadata filtering — documented as future work.
     bm25_chunks = _bm25_search(query, top_k=top_k * 2)
 
     if not bm25_chunks:

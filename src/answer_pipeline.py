@@ -76,7 +76,7 @@ def _load_system_prompt() -> str:
     return path.read_text(encoding="utf-8").strip()
 
 
-# Public aliases — app.py and eval scripts import these names
+# Public aliases — eval scripts import these names
 NOT_FOUND = NOT_FOUND_RESPONSE
 NOT_FOUND_UPLOAD = NOT_FOUND_UPLOAD_RESPONSE
 
@@ -119,7 +119,7 @@ GREETING_RESPONSE = (
 )
 
 # Central redirect catalog — maps topic keys to office name + canonical URL.
-# app.py renders these as clickable st.link_button links in the UI.
+# Returned via API as part of the response dict; frontend renders as redirect cards.
 REDIRECT_CATALOG: dict[str, dict[str, str]] = {
     "isso": {
         "office": "International Student & Scholar Office (ISSO)",

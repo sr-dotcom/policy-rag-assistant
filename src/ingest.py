@@ -362,7 +362,7 @@ def main() -> None:
         json.dump(metadata_records, f, indent=2)
     logger.info("Wrote chunk metadata to %s", metadata_path)
 
-    # Write text cache for BM25 index (chunk_id → text, ~100KB for 177 chunks)
+    # Write text cache for BM25 index (chunk_id → text)
     # Not committed to git (gitignored) — rebuilt at ingest time.
     text_cache_path = REPO_ROOT / "data" / "chunks_text_cache.json"
     text_cache = {c["chunk_id"]: c["text"] for c in chunks}

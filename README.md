@@ -107,7 +107,7 @@ graph TD
     end
 
     subgraph RETRIEVAL["Hybrid Retrieval Engine"]
-        J --> K[("Official Index<br/>177 chunks")]
+        J --> K[("Official Index<br/>346 chunks")]
         K[("Official Index<br/>346 chunks")]
         K --> L["Dense Embed<br/>text-embedding-3-small"]
         K --> M["BM25 Sparse<br/>rank-bm25"]
@@ -322,10 +322,10 @@ Run: `python eval/failure_analysis.py` → produces `eval/failure_analysis_repor
 python -m pytest tests/ -v
 
 # Lint
-ruff check src/ app.py eval/ tests/ api/
+ruff check src/ eval/ tests/ api/
 
 # Security scan
-bandit -r src/ api/ app.py -ll -q
+bandit -r src/ api/ -ll -q
 ```
 
 **282 tests across 17 test files, all pass without any env vars set.**

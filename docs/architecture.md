@@ -1,115 +1,180 @@
 # Architecture
 
-**Last updated:** 2026-04-09 (corpus expansion to 21 docs, audience filtering, Streamlit removal)
+**Last updated:** 2026-04-09
 
-## Data Flow
+## System Overview
+
+FastAPI backend serving a vanilla HTML/CSS/JS frontend. No framework.
+Entry point: `uvicorn api.main:app`. Frontend served via `StaticFiles`
+mount at `/` with `html=True`.
+
+## Request Lifecycle
 
 ```
-User question → app.py → PolicyAgent.stream()
-  → run_pipeline_streaming()
-    → check_scope_gate()         — keyword/regex + optional LLM context check
-    → make_tool_selection_call() — forces tool use via Anthropic API
-    → parse_tool_response()      — extract tool_use block
-    → retrieve_chunks_for_query()— vector search + two-round refinement
-    → build_answer_messages()    — format context as tool_result
-    → client.messages.stream()   — streaming answer generation
-  → app.py renders tokens + citations + suggestions
+Browser → POST /api/query/stream (SSE)
+  → api/main.py: rate limit → spawn producer thread
+    → PolicyAgent.stream()
+      → run_pipeline_streaming()
+        1. check_scope_gate()          — keyword/regex + optional LLM yes/no
+        2. make_tool_selection_call()   — Anthropic (forced tool_use, 256 tokens)
+        3. parse_tool_response()        — extract query + top_k
+        4. retrieve_chunks_for_query()  — hybrid retrieval (see below)
+        5. _build_citations()           — from chunk metadata, not LLM output
+        6. yield {"type": "meta"}       — citations + retrieval_meta to frontend
+        7. client.messages.stream()     — Anthropic streaming (2048 tokens)
+        8. yield {"type": "token"}      — one per delta
+        9. generate_follow_up_suggestions() — Anthropic (120 tokens, 10s timeout)
+       10. yield {"type": "done"}       — full answer + suggestions
+
+Early exits (greeting, refusal, not-found) yield {"type": "complete"}
+and return before step 2. Zero API cost for scope-gated queries.
 ```
 
-Early-exit paths (greeting, refusal, not-found, clarification) short-circuit
-before retrieval and return immediately without any API cost beyond the
-scope gate.
+The sync `/api/query` endpoint uses `PolicyAgent.run()` which adds an
+Assess-Decide-Act loop between steps 4 and 7 (see Known Limitations).
+
+## Retrieval Pipeline
+
+21 documents → 346 paragraph-level chunks in ChromaDB.
+
+```
+Query → detect_audience()           — grad/undergrad/none from keywords
+      → retrieve_policy_chunks()    — OpenAI text-embedding-3-small → Chroma L2 (2x top_k)
+                                      where-filter: applies_to in [audience, "both"]
+      → _bm25_search()             — rank-bm25 whitespace tokenizer (2x top_k, UNFILTERED)
+      → _reciprocal_rank_fusion()   — RRF merge, k=60
+      → _detect_boosted_titles()    — colloquial map (88 entries) + keyword overlap
+      → _boost_by_source_title()    — 0.30 L2 distance bonus for matching sources
+      → group_chunks_by_source()    — cluster by source_id for coherent context
+```
+
+Two-round refinement: if best L2 distance > 1.05, a context-aware
+prompt tells the model what was retrieved and asks for a vocabulary-
+corrected rewrite. If the rewrite improves distance, those chunks
+replace the originals.
+
+### Chunk Metadata
+
+Each chunk in Chroma carries 7 metadata fields:
+
+| Field | Example | Purpose |
+|---|---|---|
+| `source_id` | `grading-ug` | Dedup key, grouping |
+| `title` | `Grading (Undergraduate)` | Citation, source-title boosting |
+| `official_url` | `https://provost.charlotte.edu/...` | Deep links in UI |
+| `section` | `Grade Point Average` | Citation, context header |
+| `page_or_anchor` | `#grade-point-average` | URL fragment for deep links |
+| `applies_to` | `undergraduate` / `graduate` / `both` | Audience filtering |
+| `policy_type` | `grading` / `enrollment` / `standing` / `graduation` / `conduct` / `transfer` / `calendar` | Topic classification |
+
+### PolicyAgent Assess-Decide-Act Loop (sync only)
+
+After retrieval, `PolicyAgent.run()` assesses quality:
+
+```
+best_distance (real L2, BM25 sentinels excluded)
+  < 0.85  → HIGH   → standard generation
+  < 1.05  → GOOD   → generation + hedging addendum
+  >= 1.05 → LOW    → context-aware query refinement
+                      → if improved: re-assess and generate
+                      → if not improved: graduated partial answer
+```
 
 ## Module Responsibilities
 
-| Module | Lines | Responsibility |
-|--------|------:|---------------|
-| `api/main.py` | 787 | FastAPI app: health, query, stream, upload, feedback endpoints |
-| `api/models.py` | 202 | Pydantic request/response models |
-| `api/sessions.py` | 186 | Thread-safe LRU upload session manager |
-| `src/agent.py` | 440 | PolicyAgent: Assess-Decide-Act loop (sync run + streaming passthrough) |
-| `src/answer_pipeline.py` | 876 | Scope classification, pipeline orchestration, answer generation |
-| `src/pipeline_helpers.py` | 553 | Shared helpers: scope gate, tool parsing, retrieval, message building |
-| `src/retrieval.py` | 360 | Hybrid BM25+dense retrieval with RRF, audience filtering |
-| `src/ingest.py` | 372 | Source text → paragraph chunks → embeddings → ChromaDB index |
-| `src/pdf_utils.py` | 199 | Upload PDF validation, text extraction, ephemeral collection |
-| `src/constants.py` | 290 | All named constants, thresholds, colloquial source map |
-| `src/exceptions.py` | 21 | Custom exception hierarchy (auth, service, retrieval errors) |
-| `src/clients.py` | 27 | Singleton API clients via `lru_cache` |
-| `src/logging_config.py` | 42 | Centralized logging setup |
-| `src/tool_schema.py` | 68 | Anthropic tool definition: `retrieve_policy_chunks` |
+| Module | Responsibility |
+|--------|---------------|
+| `api/main.py` | FastAPI app: health, query, stream, upload, feedback, analytics, static files |
+| `api/models.py` | Pydantic request/response models (QueryRequest, QueryResponse, CitationItem) |
+| `api/sessions.py` | Thread-safe LRU upload session manager (20 sessions, 1h TTL) |
+| `src/agent.py` | PolicyAgent: assess loop for sync, passthrough for streaming |
+| `src/answer_pipeline.py` | Scope gate, run_pipeline(), run_pipeline_streaming(), suggestions |
+| `src/pipeline_helpers.py` | Shared helpers: scope gate, tool parsing, retrieval orchestration, message building |
+| `src/retrieval.py` | Dense + BM25 + RRF hybrid retrieval, audience detection |
+| `src/ingest.py` | CSV registry → documents → paragraph chunks → embeddings → ChromaDB |
+| `src/constants.py` | All thresholds, model names, colloquial source map (88 entries) |
+| `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
+| `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
+| `src/clients.py` | Singleton API clients with timeout configuration |
+| `src/exceptions.py` | Custom exception hierarchy: auth, service, embedding, retrieval |
+| `src/text_utils.py` | Paragraph splitting shared by ingest and pdf_utils |
+| `src/logging_config.py` | Root logger configuration |
+| `src/logging_utils.py` | Request IDs, API usage logging, cost tracking |
 
-## Key Design Decisions
+## Frontend
 
-### 1. Forced tool calling
-The first API call uses `tool_choice={"type": "any"}`, forcing the model
-to call either `retrieve_policy_chunks` or `clarify_question`. The model
-cannot answer from memory — every answerable question goes through
-vector retrieval first. This eliminates hallucinated answers.
+Vanilla HTML/CSS/JS. No build step. No framework.
 
-### 2. Two-round retrieval
-If the best chunk's L2 distance exceeds `WEAK_RETRIEVAL_THRESHOLD` (1.05),
-a second lightweight API call reformulates the search query, and retrieval
-runs again. The better result set is used. This catches vocabulary
-mismatches between user phrasing and corpus terminology.
+- `frontend/index.html` — shell with ARIA roles, mode toggle, 8 topic cards
+- `frontend/style.css` — design system: Inter font, UNC Charlotte green (#00703C)
+- `frontend/app.js` — state machine, SSE via fetch+ReadableStream, marked.js+DOMPurify
+- `frontend/vendor/` — marked.min.js, purify.min.js (vendored, no CDN)
+- `frontend/fonts/` — Inter woff2 weights 400/500/600/700 (local, no CDN)
 
-### 3. Citations from chunk metadata
-Citations are built deterministically from chunk metadata fields
-(`source_title`, `section`, `page_or_anchor`) via `_build_citations()`.
-The model's text output is never parsed for citation strings. This makes
-citation lists structurally guaranteed to be non-empty for answered
-questions and empty for not-found/refusal responses.
+UI components: source chips (deep-linked to official URLs), expandable
+confidence panel, collapsible source detail cards, suggestion chips
+(auto-submit on click), redirect cards for out-of-scope topics,
+feedback thumbs up/down, scroll-to-latest pill.
 
-### 4. Two-layer scope gate
-- **Layer 1 (deterministic):** Keyword substring matching and word-boundary
-  regex. Zero API cost. Catches immigration, financial aid, housing,
-  billing, medical, generic upload queries, and known not-found topics.
-- **Layer 2 (LLM-assisted):** Only fires when Layer 1 produces an
-  ambiguous match (e.g., "grants" in an academic probation conversation)
-  AND conversation history exists. Uses a 10-token yes/no API call.
-  Fails open — if the check errors, the question proceeds to retrieval.
+## Deployment
 
-### 5. Streaming with fallback cascade
-The primary path uses `client.messages.stream()` for token-by-token
-delivery. If streaming fails before any UI is rendered, it falls back
-to `run_pipeline()` (non-streaming). If that also fails, a static
-not-found message is returned. The UI never crashes.
-
-### 6. Singleton clients and cached system prompt
-API clients (`anthropic.Anthropic()`, `openai.OpenAI()`) are constructed
-once per process via `lru_cache(maxsize=1)` in `src/clients.py`. The
-system prompt is read from disk once and cached similarly. This eliminates
-~6 client constructions per request.
-
-## Error Handling
-
-Custom exception hierarchy in `src/exceptions.py`:
-- `APIAuthenticationError` — surfaces as user-facing error in app.py
-  (not silently swallowed as "Not Found")
-- `APIServiceError` — rate limit, timeout, server errors → user warning
-- `RetrievalError` — vector store failures
-
-All remaining broad `except Exception` catches have `as e` and a
-comment justifying why the broad catch is intentional (e.g., PyMuPDF
-raises various internal errors for corrupt PDFs).
-
-## Security
-
-See `docs/security_audit.md` for the full audit and red team results.
-Key safeguards:
-- Input validation: 500-char limit, sanitized before scope check prompt
-- Upload size limit: 20MB
-- Bounded embedding cache: 500 entries with LRU eviction
-- Session rate limiting: 2-second minimum between queries
-- API key validation at startup: missing keys halt the app immediately
-
-## Testing
-
-100 unit tests in `tests/` with fully mocked API clients — no live calls.
-7 integration test suites in `eval/` covering regression, multi-turn,
-retrieval quality, RAGAS faithfulness/context precision, and load testing.
-
-Run unit tests:
-```bash
-python -m pytest tests/ -v
 ```
+docker compose up -d
+docker compose exec policy-api python -m src.ingest  # first run only
+```
+
+Two services:
+- `policy-api` — FastAPI + frontend on :8000, healthcheck on /api/health
+- `cloudflared` — Cloudflare Tunnel, depends on policy-api healthy
+
+Chroma index persists in a named Docker volume (`chroma_data`).
+
+## CI/CD
+
+4 GitHub Actions workflows:
+
+| Workflow | Trigger | Jobs |
+|---|---|---|
+| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (282), ruff lint, bandit security scan |
+| `docker.yml` | PRs changing Dockerfile/requirements | Docker build, .env exclusion, non-root user, /api/health check |
+| `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (24 cases, requires API keys) |
+| `ragas.yml` | PRs changing src/prompts/data | RAGAS faithfulness + context precision (30 cases) |
+
+## Current Metrics
+
+| Metric | Value |
+|---|---|
+| Documents | 21 |
+| Chunks | 346 |
+| Unit tests | 282 (all mocked, no API keys) |
+| RAGAS cases | 30 |
+| Faithfulness | 0.6938 |
+| Context precision | 0.7536 |
+| Colloquial map entries | 88 |
+
+## Known Limitations
+
+1. **Streaming skips the assess loop.** `PolicyAgent.stream()` delegates
+   directly to `run_pipeline_streaming()`, which does not run the
+   Assess-Decide-Act quality assessment. The sync `/api/query` endpoint
+   gets graduated confidence; streaming does not.
+
+2. **Confidence divergence.** Streaming responses do not include a
+   server-computed `confidence` field. The frontend computes confidence
+   client-side via `distanceToConfidence()` in app.js using a simpler
+   distance-threshold algorithm that does not consider source diversity.
+   The sync endpoint uses the agent's `_assess_retrieval()`.
+
+3. **BM25 not filtered by audience.** `detect_audience()` produces a
+   Chroma where-filter applied to the dense retrieval path only. BM25
+   searches the full 346-chunk corpus regardless of audience signal.
+   RRF merge may surface audience-mismatched chunks from BM25.
+
+4. **No client-side request timeout enforcement.** API clients use
+   configured timeouts (60s Anthropic, 30s OpenAI) but the SSE
+   producer thread has no hard deadline. The frontend's 60s abort
+   timer is the ultimate safety net.
+
+5. **Dual pipeline maintenance.** `run_pipeline()` (sync) and
+   `run_pipeline_streaming()` (SSE) share helpers but duplicate
+   orchestration logic. Changes must be applied to both paths.

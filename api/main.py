@@ -520,6 +520,13 @@ _SSE_HEARTBEAT_INTERVAL_S: float = 15.0  # seconds between keepalive pings
 _SSE_QUEUE_SENTINEL: object = object()   # signal that the producer thread is done
 
 
+# NOTE: Streaming path does not run the PolicyAgent assess loop.
+# Confidence level is NOT computed server-side for streamed responses.
+# The frontend falls back to distanceToConfidence() in app.js,
+# which uses a simpler distance-threshold calculation.
+# The sync /api/query endpoint uses the full agent assessment.
+# Unifying these paths is documented as future work.
+
 @app.post(
     "/api/query/stream",
     summary="Answer a policy question (SSE streaming)",

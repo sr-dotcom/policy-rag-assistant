@@ -1,6 +1,6 @@
 """Public orchestration interface for the UNC Charlotte Academic Policy Assistant.
 
-PolicyAgent is the entry point called by app.py. It implements a genuine
+PolicyAgent is the entry point called by api.main. It implements a genuine
 Assess-Decide-Act loop: after retrieval, it evaluates chunk quality metrics
 (best_distance, source_diversity, chunk_count) and decides whether to proceed
 with high-confidence generation, add a hedging instruction for borderline

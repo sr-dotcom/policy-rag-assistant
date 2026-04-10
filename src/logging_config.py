@@ -1,4 +1,4 @@
-"""Centralized logging configuration — call once from app.py at startup."""
+"""Centralized logging configuration — call once from api.main at startup."""
 
 import logging
 

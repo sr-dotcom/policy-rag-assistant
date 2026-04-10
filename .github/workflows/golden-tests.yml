@@ -60,7 +60,7 @@ jobs:
           python -c "
           import json, sys
           try:
-              r = json.load(open('eval/m5_streamlit_test_report.json'))
+              r = json.load(open('eval/golden_test_report.json'))
           except FileNotFoundError:
               print('ERROR: test report not found')
               sys.exit(1)
@@ -82,5 +82,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: m5-golden-report-${{ github.run_id }}
-          path: eval/m5_streamlit_test_report.json
+          path: eval/golden_test_report.json
           retention-days: 30

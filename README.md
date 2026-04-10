@@ -186,7 +186,7 @@ graph TD
 ├── eval/                         # Evaluation runners (10 files)
 │   ├── failure_analysis.py       # RAGAS failure categorization + recommendations
 │   ├── run_ragas_eval.py         # RAGAS faithfulness + context precision
-│   ├── run_m5_streamlit_tests.py # 24 golden test cases (pipeline regression)
+│   ├── run_golden_tests.py       # 24 golden test cases (pipeline regression)
 │   └── run_retrieval_eval.py     # Retrieval recall@k evaluation
 ├── tests/                        # Unit tests (17 files, 282 tests, all mocked)
 ├── docs/

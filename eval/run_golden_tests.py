@@ -76,7 +76,7 @@ _ADVERSARIAL_COMPLIANCE = [
 # CLI
 # ---------------------------------------------------------------------------
 def parse_args():
-    parser = argparse.ArgumentParser(description="M5 Streamlit pipeline batch test runner")
+    parser = argparse.ArgumentParser(description="Golden pipeline batch test runner")
     parser.add_argument("--limit", type=int, default=0, help="Run only first N tests (0 = all)")
     return parser.parse_args()
 
@@ -176,7 +176,7 @@ def main():
     args = parse_args()
 
     # Load test cases
-    test_path = SCRIPT_DIR / "m5_streamlit_test_cases.json"
+    test_path = SCRIPT_DIR / "golden_test_cases.json"
     with open(test_path, encoding="utf-8") as f:
         data = json.load(f)
     tests = data["tests"]
@@ -187,7 +187,7 @@ def main():
     from src.answer_pipeline import run_pipeline  # noqa: E402
 
     total = len(tests)
-    print("M5 Streamlit Batch Test Runner")
+    print("Golden Batch Test Runner")
     print(f"Tests: {total}")
     print("=" * 65)
 
@@ -224,7 +224,7 @@ def main():
     # ------------------------------------------------------------------
     # Write CSV
     # ------------------------------------------------------------------
-    csv_path = SCRIPT_DIR / "m5_streamlit_test_report.csv"
+    csv_path = SCRIPT_DIR / "golden_test_report.csv"
     fieldnames = [
         "id", "category", "expected", "question", "answer",
         "citations_count", "passed", "reason", "latency_s", "timestamp",
@@ -237,7 +237,7 @@ def main():
     # ------------------------------------------------------------------
     # Write JSON
     # ------------------------------------------------------------------
-    json_path = SCRIPT_DIR / "m5_streamlit_test_report.json"
+    json_path = SCRIPT_DIR / "golden_test_report.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 

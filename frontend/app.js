@@ -341,7 +341,7 @@ function createAssistantBubble() {
     var content = createEl('div', 'sources-content');
     var cardsWrap = createEl('div', 'sources-cards');
 
-    citations.forEach(function(cit) {
+    function buildCitCard(cit) {
       var citCard = createEl('div', 'citation-card');
       var isUpload = cit.source_type === 'user_upload';
 
@@ -388,10 +388,41 @@ function createAssistantBubble() {
         citCard.appendChild(link);
       }
 
-      cardsWrap.appendChild(citCard);
+      return citCard;
+    }
+
+    var VISIBLE_CAP = 3;
+    var visible = citations.slice(0, VISIBLE_CAP);
+    var hidden = citations.slice(VISIBLE_CAP);
+
+    visible.forEach(function(cit) {
+      cardsWrap.appendChild(buildCitCard(cit));
     });
 
     content.appendChild(cardsWrap);
+
+    if (hidden.length > 0) {
+      var showAllBtn = document.createElement('button');
+      showAllBtn.className = 'sources-show-all';
+      showAllBtn.textContent = 'Show all ' + citations.length + ' sources';
+
+      var overflowWrap = createEl('div', 'sources-overflow');
+      overflowWrap.style.display = 'none';
+
+      hidden.forEach(function(cit) {
+        overflowWrap.appendChild(buildCitCard(cit));
+      });
+
+      showAllBtn.addEventListener('click', function() {
+        overflowWrap.style.display = '';
+        showAllBtn.style.display = 'none';
+        // Recalculate max-height now that overflow content is visible
+        content.style.maxHeight = content.scrollHeight + 'px';
+      });
+
+      content.appendChild(showAllBtn);
+      content.appendChild(overflowWrap);
+    }
     expander.appendChild(toggle);
     expander.appendChild(content);
     card.appendChild(expander);

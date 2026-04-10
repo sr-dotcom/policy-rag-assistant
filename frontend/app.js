@@ -31,6 +31,59 @@ const state = {
 var _citationDataMap = new Map();
 
 /* ─────────────────────────────────────────────────────────────
+   Typeahead Query Map
+   ───────────────────────────────────────────────────────────── */
+
+const TYPEAHEAD_MAP = [
+  // Grading / GPA
+  { query: 'gpa',              question: 'What is the minimum GPA required to remain in good standing?' },
+  { query: 'grade',            question: 'How is my GPA calculated at UNC Charlotte?' },
+  { query: 'incomplete grade', question: 'How do I request an incomplete grade?' },
+  { query: 'grade appeal',     question: 'How do I appeal a final grade?' },
+  { query: 'pass fail',        question: 'Can I take a course pass/fail and how does it affect my GPA?' },
+  { query: 'academic probation', question: 'What are the requirements to be removed from academic probation?' },
+
+  // Graduation
+  { query: 'graduation',       question: 'What are the requirements to graduate with honors?' },
+  { query: 'graduate',         question: 'When is the deadline to apply for graduation?' },
+  { query: 'commencement',     question: 'What are the commencement ceremony details?' },
+  { query: 'degree audit',     question: 'How do I check my degree audit and remaining requirements?' },
+  { query: 'transfer credit',  question: 'How are transfer credits counted toward graduation?' },
+
+  // Registration
+  { query: 'register',         question: 'How do I register for classes?' },
+  { query: 'add drop',         question: 'What is the last day to add or drop a course?' },
+  { query: 'withdraw',         question: 'What is the process for withdrawing from a course?' },
+  { query: 'overload',         question: 'How do I get permission to take more than 18 credit hours?' },
+  { query: 'waitlist',         question: 'How does the course waitlist work?' },
+  { query: 'repeat course',    question: 'What is the policy for repeating a course?' },
+
+  // Majors / Programs
+  { query: 'major',            question: 'How do I declare or change my major?' },
+  { query: 'minor',            question: 'How do I add a minor to my degree plan?' },
+  { query: 'double major',     question: 'What are the requirements for a double major?' },
+  { query: 'transfer',         question: 'What is the process for transferring to a different program?' },
+
+  // Academic Integrity / Appeals
+  { query: 'academic integrity', question: 'What are the penalties for academic dishonesty?' },
+  { query: 'honor code',       question: 'What is covered under the UNC Charlotte honor code?' },
+  { query: 'appeal',           question: 'How do I file an academic appeal?' },
+  { query: 'plagiarism',       question: 'What is the policy on plagiarism?' },
+
+  // Calendar / Deadlines
+  { query: 'deadline',         question: 'Where can I find important academic deadlines?' },
+  { query: 'academic calendar', question: 'What are the key dates in the academic calendar?' },
+  { query: 'final exam',       question: 'When is the final exam period?' },
+  { query: 'spring break',     question: 'When is spring break?' },
+
+  // Graduate Policies
+  { query: 'graduate policy',  question: 'What is the maximum number of credit hours for a graduate degree?' },
+  { query: 'dissertation',     question: 'What are the dissertation submission requirements?' },
+  { query: 'thesis',           question: 'What is the process for submitting a thesis?' },
+  { query: 'graduate standing', question: 'What GPA is required to maintain good standing in a graduate program?' },
+];
+
+/* ─────────────────────────────────────────────────────────────
    SVG Constants (no emoji anywhere — all hardcoded, not user-derived)
    ───────────────────────────────────────────────────────────── */
 
@@ -1070,6 +1123,154 @@ function createScrollPill() {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   Typeahead
+   ───────────────────────────────────────────────────────────── */
+
+function initTypeahead($typeahead) {
+  if (!$input) return;
+
+  var $inputWrapper = document.getElementById('input-wrapper');
+  var activeIndex = -1;
+
+  function getItems() {
+    return $typeahead.querySelectorAll('.typeahead-item');
+  }
+
+  function setActive(idx) {
+    var items = getItems();
+    items.forEach(function(item, i) {
+      item.classList.toggle('active', i === idx);
+      if (i === idx) {
+        $input.setAttribute('aria-activedescendant', item.id);
+      }
+    });
+    if (idx < 0) $input.removeAttribute('aria-activedescendant');
+    activeIndex = idx;
+  }
+
+  function hideTypeahead() {
+    $typeahead.style.display = 'none';
+    $input.setAttribute('aria-expanded', 'false');
+    activeIndex = -1;
+    $input.removeAttribute('aria-activedescendant');
+  }
+
+  function showTypeahead() {
+    // Position above the input wrapper using fixed coords
+    if ($inputWrapper) {
+      var rect = $inputWrapper.getBoundingClientRect();
+      $typeahead.style.left   = rect.left + 'px';
+      $typeahead.style.width  = rect.width + 'px';
+      $typeahead.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
+    }
+    $typeahead.style.display = 'block';
+    $input.setAttribute('aria-expanded', 'true');
+  }
+
+  function selectItem(question) {
+    if (state.isStreaming) return;
+    hideTypeahead();
+    $input.value = '';
+    autoResize();
+    syncSendButton();
+    streamQuestion(question);
+  }
+
+  function renderMatches(typed) {
+    var matches = TYPEAHEAD_MAP.filter(function(entry) {
+      return entry.query.includes(typed);
+    }).slice(0, 6);
+
+    $typeahead.innerHTML = '';
+    activeIndex = -1;
+    $input.removeAttribute('aria-activedescendant');
+
+    if (matches.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'typeahead-empty';
+      empty.textContent = 'No suggestions found';
+      $typeahead.appendChild(empty);
+    } else {
+      matches.forEach(function(entry, i) {
+        var item = document.createElement('div');
+        item.className = 'typeahead-item';
+        item.setAttribute('role', 'option');
+        item.id = 'typeahead-opt-' + i;
+        item.dataset.question = entry.question;
+        item.setAttribute('aria-selected', 'false');
+
+        // Bold the matched portion in the question display
+        var display = escapeHtml(entry.question);
+        var typedEsc = escapeHtml(typed);
+        // Case-insensitive highlight in the display text
+        var re = new RegExp('(' + typedEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+        display = display.replace(re, '<mark>$1</mark>');
+        setTrustedHTML(item, display);
+
+        item.addEventListener('mousedown', function(e) {
+          // Use mousedown to fire before blur hides the dropdown
+          e.preventDefault();
+          selectItem(entry.question);
+        });
+        $typeahead.appendChild(item);
+      });
+    }
+
+    showTypeahead();
+  }
+
+  // Additional input listener — does NOT replace the existing autoResize/syncSendButton listeners
+  $input.addEventListener('input', function() {
+    var typed = $input.value.trim().toLowerCase();
+    if (typed.length < 2) {
+      hideTypeahead();
+      return;
+    }
+    renderMatches(typed);
+  });
+
+  // Keyboard navigation
+  $input.addEventListener('keydown', function(e) {
+    if ($typeahead.style.display === 'none' || !$typeahead.style.display) return;
+
+    var items = getItems();
+    var count = items.length;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive(activeIndex < count - 1 ? activeIndex + 1 : 0);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive(activeIndex > 0 ? activeIndex - 1 : count - 1);
+    } else if (e.key === 'Enter') {
+      if (activeIndex >= 0 && activeIndex < count) {
+        e.preventDefault();
+        var question = items[activeIndex].dataset.question;
+        if (question) selectItem(question);
+      }
+    } else if (e.key === 'Escape') {
+      hideTypeahead();
+    }
+  });
+
+  // Hide on blur (delayed so mousedown on item fires first)
+  $input.addEventListener('blur', function() {
+    requestAnimationFrame(function() {
+      if (!$typeahead.contains(document.activeElement)) {
+        hideTypeahead();
+      }
+    });
+  });
+
+  // Hide on outside click
+  document.addEventListener('click', function(e) {
+    if (!$typeahead.contains(e.target) && e.target !== $input) {
+      hideTypeahead();
+    }
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────
    Topic Card Handlers
    ───────────────────────────────────────────────────────────── */
 
@@ -1138,6 +1339,14 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   createScrollPill();
+
+  // Typeahead singleton — one element reused across all keystrokes
+  var $typeahead = document.createElement('div');
+  $typeahead.id = 'typeahead-dropdown';
+  $typeahead.setAttribute('role', 'listbox');
+  $typeahead.setAttribute('aria-label', 'Search suggestions');
+  document.body.appendChild($typeahead);
+  initTypeahead($typeahead);
 
   document.addEventListener('keydown', function(e) {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'N') {

@@ -1146,3 +1146,69 @@ a.citation-title:hover {
   opacity: 0;
   transition: opacity 150ms ease;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   CITATION SUPERSCRIPTS
+   ═══════════════════════════════════════════════════════════ */
+
+.cit-ref {
+  color: var(--brand-green);
+  font-size: 0.75em;
+  vertical-align: super;
+  cursor: pointer;
+  font-weight: 600;
+  border-bottom: 1px dotted var(--brand-green);
+  text-decoration: none;
+  margin: 0 1px;
+  line-height: 0;
+}
+
+.cit-ref:hover,
+.cit-ref:focus {
+  color: var(--brand-green-dark);
+  outline: 2px solid var(--green-100);
+  outline-offset: 1px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CITATION HOVER POPOVER
+   ═══════════════════════════════════════════════════════════ */
+
+#cit-popover {
+  position: fixed;
+  z-index: 9000;
+  max-width: 300px;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  pointer-events: auto;
+  transition: opacity 150ms ease;
+}
+
+#cit-popover[hidden] {
+  display: none;
+}
+
+.popover-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+
+.popover-section {
+  font-size: 11px;
+  color: var(--gray-500);
+  margin-top: 2px;
+}
+
+.popover-excerpt {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gray-600);
+  font-style: italic;
+  margin-top: 8px;
+  border-left: 2px solid var(--gray-200);
+  padding-left: 8px;
+}

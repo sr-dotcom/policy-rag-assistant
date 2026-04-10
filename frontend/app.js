@@ -26,6 +26,10 @@ const state = {
   answerCount: 0,
 };
 
+// Citation metadata keyed by 1-based index — populated by buildCitationHtml(),
+// consumed by the hover-popover event delegation.
+var _citationDataMap = new Map();
+
 /* ─────────────────────────────────────────────────────────────
    SVG Constants (no emoji anywhere — all hardcoded, not user-derived)
    ───────────────────────────────────────────────────────────── */
@@ -66,6 +70,53 @@ function escapeHtml(str) {
 function escapeAttr(str) {
   if (!str) return '';
   return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Citation HTML builder
+   ───────────────────────────────────────────────────────────── */
+
+/**
+ * Replace bracket citations like [Title — Section — Anchor] in sanitized HTML
+ * with numbered <sup> superscripts. Populates _citationDataMap for popover lookup.
+ *
+ * Called only from finalizeAnswer() — never during streaming.
+ */
+function buildCitationHtml(html, citations) {
+  _citationDataMap.clear();
+
+  if (!citations || citations.length === 0) return html;
+
+  // Build a lookup map: bracket interior string → {idx, cit}
+  var citByKey = new Map();
+  citations.forEach(function(cit, i) {
+    var key = cit.citation;
+    if (key) citByKey.set(key, { idx: i + 1, cit: cit });
+  });
+
+  // Replace all bracket-citation patterns in the HTML string
+  // Pattern: [text — text] or [text — text — text] (em-dash U+2014)
+  var result = html.replace(/\[([^\]]+\u2014[^\]]+(?:\u2014[^\]]*)*)\]/g, function(match, interior) {
+    var entry = citByKey.get(interior);
+
+    // Fallback: prefix match on source_title (handles 2-segment citations)
+    if (!entry) {
+      citByKey.forEach(function(val) {
+        if (!entry && val.cit.source_title && interior.startsWith(val.cit.source_title)) {
+          entry = val;
+        }
+      });
+    }
+
+    if (!entry) return match; // graceful fallback — leave bracket as-is
+
+    var idx = entry.idx;
+    _citationDataMap.set(idx, entry.cit);
+    return '<sup class="cit-ref" data-idx="' + escapeAttr(String(idx)) +
+      '" tabindex="0" aria-label="Source ' + escapeAttr(String(idx)) + '">' + idx + '</sup>';
+  });
+
+  return result;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -235,13 +286,18 @@ function createAssistantBubble() {
     scheduleRender();
   }
 
-  function finalizeAnswer(fullText) {
+  function finalizeAnswer(fullText, citations) {
     if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
     var content = fullText || rawTokens;
     if (answerEl) {
       answerEl.classList.remove('streaming-cursor');
       // DOMPurify sanitizes marked output — safe innerHTML
-      setTrustedHTML(answerEl, content ? DOMPurify.sanitize(marked.parse(content)) : '');
+      var sanitized = content ? DOMPurify.sanitize(marked.parse(content)) : '';
+      // Inject superscript citation refs after sanitization (not user-derived)
+      if (citations && citations.length > 0) {
+        sanitized = buildCitationHtml(sanitized, citations);
+      }
+      setTrustedHTML(answerEl, sanitized);
     }
     scrollToBottom();
   }
@@ -680,7 +736,7 @@ async function streamQuestion(question) {
           if (doneType === 'answer' && pendingCitations.length > 0) {
             bubble.showSourceChips(pendingCitations);
           }
-          bubble.finalizeAnswer(fullAnswer);
+          bubble.finalizeAnswer(fullAnswer, doneType === 'answer' ? pendingCitations : []);
           if (doneType === 'answer') {
             bubble.showSources(pendingCitations, pendingMeta, serverConf);
           }
@@ -701,7 +757,7 @@ async function streamQuestion(question) {
     }
 
     if (!responseDone && fullAnswer) {
-      bubble.finalizeAnswer(fullAnswer);
+      bubble.finalizeAnswer(fullAnswer, pendingCitations);
     }
 
   } catch (err) {
@@ -1089,6 +1145,77 @@ document.addEventListener('DOMContentLoaded', function() {
       clearConversation();
     }
   });
+
+  // ── Citation hover popover ────────────────────────────────
+  var $citPopover = document.createElement('div');
+  $citPopover.id = 'cit-popover';
+  $citPopover.setAttribute('hidden', '');
+  $citPopover.innerHTML =
+    '<div class="popover-title"></div>' +
+    '<div class="popover-section"></div>' +
+    '<div class="popover-excerpt"></div>';
+  document.body.appendChild($citPopover);
+
+  var _popoverHideTimer = null;
+
+  function showPopover(supEl) {
+    var idx = parseInt(supEl.dataset.idx, 10);
+    if (!idx) return;
+    var cit = _citationDataMap.get(idx);
+    if (!cit) return;
+
+    $citPopover.querySelector('.popover-title').textContent = cit.source_title || '';
+    $citPopover.querySelector('.popover-section').textContent = cit.section || '';
+    $citPopover.querySelector('.popover-excerpt').textContent = cit.source_text || '';
+
+    // Remove hidden so we can measure its height
+    $citPopover.removeAttribute('hidden');
+
+    var rect = supEl.getBoundingClientRect();
+    var pw = $citPopover.offsetWidth;
+    var ph = $citPopover.offsetHeight;
+
+    var top = rect.top - ph - 8;
+    if (top < 8) top = rect.bottom + 8; // flip below if not enough room above
+
+    var left = rect.left + rect.width / 2 - pw / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+
+    $citPopover.style.top = top + 'px';
+    $citPopover.style.left = left + 'px';
+  }
+
+  function hidePopover() {
+    $citPopover.setAttribute('hidden', '');
+  }
+
+  if ($messages) {
+    $messages.addEventListener('mouseenter', function(e) {
+      if (e.target.classList.contains('cit-ref')) {
+        if (_popoverHideTimer) { clearTimeout(_popoverHideTimer); _popoverHideTimer = null; }
+        showPopover(e.target);
+      }
+    }, true);
+
+    $messages.addEventListener('mouseleave', function(e) {
+      if (e.target.classList.contains('cit-ref')) {
+        _popoverHideTimer = setTimeout(hidePopover, 150);
+      }
+    }, true);
+
+    $messages.addEventListener('focusin', function(e) {
+      if (e.target.classList.contains('cit-ref')) {
+        if (_popoverHideTimer) { clearTimeout(_popoverHideTimer); _popoverHideTimer = null; }
+        showPopover(e.target);
+      }
+    });
+
+    $messages.addEventListener('focusout', function(e) {
+      if (e.target.classList.contains('cit-ref')) {
+        _popoverHideTimer = setTimeout(hidePopover, 150);
+      }
+    });
+  }
 
   syncSendButton();
   syncClearButton();

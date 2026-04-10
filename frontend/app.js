@@ -87,7 +87,7 @@ const TYPEAHEAD_MAP = [
    SVG Constants (no emoji anywhere — all hardcoded, not user-derived)
    ───────────────────────────────────────────────────────────── */
 
-const AVATAR_SVG_32 = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" fill="#00703C"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">N</text></svg>';
+const AVATAR_SVG_32 = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" class="msg-avatar-circle"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="15" font-weight="700" class="msg-avatar-text">N</text></svg>';
 
 const CHEVRON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
@@ -1315,6 +1315,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
   if ($sendBtn) {
     $sendBtn.addEventListener('click', handleSend);
+  }
+
+  // Theme toggle
+  var $themeBtn = document.getElementById('theme-btn');
+  if ($themeBtn) {
+    // Sync aria-label with current theme on load
+    var _syncThemeLabel = function() {
+      var current = document.documentElement.dataset.theme;
+      $themeBtn.setAttribute('aria-label',
+        current === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    _syncThemeLabel();
+    $themeBtn.addEventListener('click', function() {
+      var current = document.documentElement.dataset.theme;
+      var next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('theme', next);
+      _syncThemeLabel();
+    });
   }
 
   if ($clearBtn) {

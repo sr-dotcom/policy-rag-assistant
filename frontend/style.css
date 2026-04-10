@@ -1,7 +1,7 @@
 /* ============================================================
    UNC Charlotte Academic Policy Assistant — Design Spec Build
    GOV.UK clarity + Perplexity citation-forward + Linear craft.
-   Font: Inter (local). Brand: UNC Charlotte green #00703C.
+   Font: Inter (local). Brand: UNC Charlotte green 00703C.
    ============================================================ */
 
 /* ── Custom Properties ───────────────────────────────────── */
@@ -17,37 +17,104 @@
   --sp-24: 48px;
 
   /* Brand */
-  --brand-green:      #00703C;
-  --brand-green-dark: #005A30;
-  --brand-gold:       #B3A369;
+  --brand-green:      #00703C; /* brand primary green */
+  --brand-green-dark: #005A30; /* brand dark green */
+  --brand-gold:       #B3A369; /* brand gold */
 
   /* Neutral */
-  --gray-50:  #F7F8FA;
-  --gray-100: #F3F4F6;
-  --gray-200: #E5E7EB;
-  --gray-300: #D1D5DB;
-  --gray-400: #9CA3AF;
-  --gray-500: #6B7280;
-  --gray-600: #4B5563;
-  --gray-700: #374151;
-  --gray-800: #1F2937;
-  --gray-900: #111827;
-  --white:    #FFFFFF;
+  --gray-50:  #F7F8FA; /* lightest gray */
+  --gray-100: #F3F4F6; /* near-white */
+  --gray-200: #E5E7EB; /* light border */
+  --gray-300: #D1D5DB; /* divider */
+  --gray-400: #9CA3AF; /* muted text */
+  --gray-500: #6B7280; /* secondary text */
+  --gray-600: #4B5563; /* subdued text */
+  --gray-700: #374151; /* dark text */
+  --gray-800: #1F2937; /* primary text */
+  --gray-900: #111827; /* heading text */
+  --white:    #FFFFFF; /* white surface */
 
   /* Semantic */
-  --green-50:  #F0FDF4;
-  --green-100: #DCFCE7;
-  --green-600: #059669;
-  --amber-50:  #FFFBEB;
-  --amber-700: #B45309;
-  --red-50:    #FEF2F2;
-  --red-700:   #B91C1C;
-  --blue-50:   #EFF6FF;
-  --blue-700:  #1D4ED8;
+  --green-50:  #F0FDF4; /* success tint bg */
+  --green-100: #DCFCE7; /* success bg */
+  --green-600: #059669; /* success text */
+  --amber-50:  #FFFBEB; /* warning tint bg */
+  --amber-700: #B45309; /* warning text */
+  --red-50:    #FEF2F2; /* error tint bg */
+  --red-700:   #B91C1C; /* error text */
+  --blue-50:   #EFF6FF; /* info tint bg */
+  --blue-700:  #1D4ED8; /* info text */
+
+  /* On-brand (text/icons on colored backgrounds) */
+  --on-brand:           #FFFFFF; /* white for text on brand-green surfaces */
+  --focus-ring:         rgba(0, 112, 60, 0.08); /* brand focus halo */
+  --redirect-border:    #DBEAFE; /* redirect card border (light mode) */
+  --badge-border-green: #BBF7D0; /* upload badge border (light mode) */
 
   /* Layout */
   --content-w: 720px;
   --header-h:  56px;
+}
+
+/* ── Dark Theme Overrides ────────────────────────────────── */
+[data-theme="dark"] {
+  /* Neutral — invert semantic meaning */
+  --white:    #1F2937; /* dark: card surface */
+  --gray-50:  #111827; /* dark: page bg */
+  --gray-100: #1F2937; /* dark: surface variant */
+  --gray-200: #374151; /* dark: border */
+  --gray-300: #4B5563; /* dark: divider */
+  --gray-400: #9CA3AF; /* dark: muted */
+  --gray-500: #9CA3AF; /* dark: secondary text */
+  --gray-600: #D1D5DB; /* dark: subdued text */
+  --gray-700: #E5E7EB; /* dark: body text */
+  --gray-800: #F3F4F6; /* dark: primary text */
+  --gray-900: #F9FAFB; /* dark: heading text */
+
+  /* Semantic — dark-bg appropriate tints */
+  --green-50:  #052e16; /* dark: success tint bg */
+  --green-100: #14532d; /* dark: success bg */
+  --green-600: #4ade80; /* dark: success text */
+  --amber-50:  #451a03; /* dark: warning tint bg */
+  --amber-700: #fbbf24; /* dark: warning text */
+  --red-50:    #450a0a; /* dark: error tint bg */
+  --red-700:   #f87171; /* dark: error text */
+  --blue-50:   #1e3a8a; /* dark: info tint bg */
+  --blue-700:  #93c5fd; /* dark: info text */
+
+  /* Derived */
+  --focus-ring:         rgba(0, 112, 60, 0.25); /* dark: more visible focus halo */
+  --redirect-border:    #1e40af; /* dark: redirect card border */
+  --badge-border-green: #166534; /* dark: upload badge border */
+}
+
+/* ── Dark theme via OS preference (no-JS fallback) ────────── */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --white:    #1F2937; /* dark: card surface */
+    --gray-50:  #111827; /* dark: page bg */
+    --gray-100: #1F2937; /* dark: surface variant */
+    --gray-200: #374151; /* dark: border */
+    --gray-300: #4B5563; /* dark: divider */
+    --gray-400: #9CA3AF; /* dark: muted */
+    --gray-500: #9CA3AF; /* dark: secondary text */
+    --gray-600: #D1D5DB; /* dark: subdued text */
+    --gray-700: #E5E7EB; /* dark: body text */
+    --gray-800: #F3F4F6; /* dark: primary text */
+    --gray-900: #F9FAFB; /* dark: heading text */
+    --green-50:  #052e16; /* dark: success tint bg */
+    --green-100: #14532d; /* dark: success bg */
+    --green-600: #4ade80; /* dark: success text */
+    --amber-50:  #451a03; /* dark: warning tint bg */
+    --amber-700: #fbbf24; /* dark: warning text */
+    --red-50:    #450a0a; /* dark: error tint bg */
+    --red-700:   #f87171; /* dark: error text */
+    --blue-50:   #1e3a8a; /* dark: info tint bg */
+    --blue-700:  #93c5fd; /* dark: info text */
+    --focus-ring:         rgba(0, 112, 60, 0.25); /* dark: more visible focus halo */
+    --redirect-border:    #1e40af; /* dark: redirect card border */
+    --badge-border-green: #166534; /* dark: upload badge border */
+  }
 }
 
 /* ── Reset ───────────────────────────────────────────────── */
@@ -125,7 +192,7 @@ ul { list-style: none; }
   flex-shrink: 0;
   z-index: 100;
   height: var(--header-h);
-  background: linear-gradient(135deg, #00703C 0%, #005A30 100%);
+  background: linear-gradient(135deg, var(--brand-green) 0%, var(--brand-green-dark) 100%);
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
@@ -159,11 +226,40 @@ ul { list-style: none; }
   line-height: 1;
 }
 
+/* SVG fill classes — use CSS variables so dark mode works */
+.hdr-avatar-circle  { fill: var(--on-brand); }
+.hdr-avatar-text    { fill: var(--brand-green); }
+.empty-avatar-circle { fill: var(--brand-green); }
+.empty-avatar-text  { fill: var(--on-brand); }
+.msg-avatar-circle  { fill: var(--brand-green); }
+.msg-avatar-text    { fill: var(--on-brand); }
+
+/* Theme toggle button */
+.theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.8);
+  transition: color 150ms ease, background 150ms ease;
+  flex-shrink: 0;
+}
+.theme-btn:hover {
+  color: var(--on-brand);
+  background: rgba(255, 255, 255, 0.12);
+}
+/* Show sun icon in dark mode, moon in light mode */
+.theme-icon-sun { display: none; }
+[data-theme="dark"] .theme-icon-sun { display: block; }
+[data-theme="dark"] .theme-icon-moon { display: none; }
+
 .header-title {
   font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
-  color: #FFFFFF;
+  color: var(--on-brand);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -196,7 +292,7 @@ ul { list-style: none; }
   transition: color 150ms ease, background 150ms ease;
 }
 .clear-btn:hover {
-  color: #FFFFFF;
+  color: var(--on-brand);
   background: rgba(255, 255, 255, 0.12);
 }
 
@@ -222,7 +318,7 @@ ul { list-style: none; }
   color: var(--brand-green);
 }
 .mode-btn:not(.active):hover {
-  color: #FFFFFF;
+  color: var(--on-brand);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -357,7 +453,7 @@ ul { list-style: none; }
 .msg-user-bubble {
   max-width: 75%;
   background: var(--brand-green);
-  color: #FFFFFF;
+  color: var(--on-brand);
   font-size: 15px;
   font-weight: 400;
   line-height: 1.6;
@@ -773,7 +869,7 @@ a.citation-title:hover {
    ═══════════════════════════════════════════════════════════ */
 .redirect-card {
   background: var(--blue-50);
-  border: 1px solid #DBEAFE;
+  border: 1px solid var(--redirect-border);
   border-radius: 12px;
   padding: 20px 24px;
 }
@@ -911,7 +1007,7 @@ a.citation-title:hover {
 }
 .input-wrapper:focus-within {
   border-color: var(--brand-green);
-  box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.08);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 /* Upload badge inside input */
@@ -922,7 +1018,7 @@ a.citation-title:hover {
   align-items: center;
   gap: var(--sp-2);
   background: var(--green-100);
-  border: 1px solid #BBF7D0;
+  border: 1px solid var(--badge-border-green);
   border-radius: 6px;
   padding: var(--sp-2) var(--sp-4);
   font-size: 12px;
@@ -979,7 +1075,7 @@ a.citation-title:hover {
   min-width: 40px;
   border-radius: 50%;
   background: var(--brand-green);
-  color: #FFFFFF;
+  color: var(--on-brand);
   display: flex;
   align-items: center;
   justify-content: center;

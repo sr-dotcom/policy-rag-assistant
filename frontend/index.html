@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UNC Charlotte Academic Policy Assistant</title>
 
+  <!-- Early theme init — must run before first paint to prevent FOUC -->
+  <script>
+    (function () {
+      var stored = localStorage.getItem('theme');
+      if (stored === 'dark' || stored === 'light') {
+        document.documentElement.dataset.theme = stored;
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.dataset.theme = 'dark';
+      } else {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+
   <!-- Favicon: green "N" on rounded square -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2300703C'/><text x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='system-ui' font-size='18' font-weight='700' fill='white'>N</text></svg>">
 
@@ -20,10 +34,10 @@
       <div class="header-left">
         <span class="header-avatar" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false">
-            <circle cx="14" cy="14" r="14" fill="#FFFFFF"/>
+            <circle cx="14" cy="14" r="14" class="hdr-avatar-circle"/>
             <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
                   font-family="'Inter',system-ui,-apple-system,sans-serif"
-                  font-size="14" font-weight="700" fill="#00703C">N</text>
+                  font-size="14" font-weight="700" class="hdr-avatar-text">N</text>
           </svg>
         </span>
         <div class="header-text">
@@ -39,6 +53,29 @@
                aria-hidden="true" focusable="false">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+        <!-- Theme toggle -->
+        <button id="theme-btn" class="theme-btn" aria-label="Switch to dark mode">
+          <!-- Moon: shown in light mode (click to go dark) -->
+          <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" focusable="false">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <!-- Sun: shown in dark mode (click to go light) -->
+          <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
         </button>
         <div class="mode-toggle" role="group" aria-label="Source mode">
@@ -57,10 +94,10 @@
       <div class="empty-state" id="empty-state">
         <div class="empty-avatar" aria-hidden="true">
           <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false">
-            <circle cx="24" cy="24" r="24" fill="#00703C"/>
+            <circle cx="24" cy="24" r="24" class="empty-avatar-circle"/>
             <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
                   font-family="'Inter',system-ui,-apple-system,sans-serif"
-                  font-size="22" font-weight="700" fill="#FFFFFF">N</text>
+                  font-size="22" font-weight="700" class="empty-avatar-text">N</text>
           </svg>
         </div>
         <h2 class="empty-heading">Ask about UNC Charlotte academic policies</h2>

@@ -1074,7 +1074,7 @@ function createScrollPill() {
    ───────────────────────────────────────────────────────────── */
 
 function bindTopicCards() {
-  document.querySelectorAll('.topic-card').forEach(function(card) {
+  document.querySelectorAll('.topic-card, .category-pill').forEach(function(card) {
     card.addEventListener('click', function() {
       var question = card.dataset.question;
       if (question && !state.isStreaming) {

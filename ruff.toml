@@ -14,5 +14,3 @@ ignore = [
 "eval/*.py" = ["E402"]
 # test fixtures use late imports for isolation after sys.path setup
 "tests/*.py" = ["E402"]
-# app.py calls load_dotenv() before src imports — necessary ordering
-"app.py" = ["E402"]

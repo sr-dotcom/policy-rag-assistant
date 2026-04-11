@@ -71,3 +71,7 @@ REPO_AUDIT.md
 
 # ── GSD baseline (auto-generated) ──
 vendor/
+
+# ShipWright
+.shipwright/state/
+.archive/

@@ -142,7 +142,7 @@ def test_run_pipeline_input_too_long():
 # 5. test_context_scope_check_yes
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.get_anthropic_client")
+@patch("src.scope.get_anthropic_client")
 def test_context_scope_check_yes(mock_get_client):
     """When the model responds 'yes', the question is in scope."""
     yes_response = SimpleNamespace(
@@ -166,7 +166,7 @@ def test_context_scope_check_yes(mock_get_client):
 # 6. test_context_scope_check_no
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.get_anthropic_client")
+@patch("src.scope.get_anthropic_client")
 def test_context_scope_check_no(mock_get_client):
     """When the model responds 'no', the question is out of scope."""
     no_response = SimpleNamespace(
@@ -302,7 +302,7 @@ def test_embedding_error_returns_friendly_message(
 # 10. test_context_scope_check_returns_true_on_yes
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.get_anthropic_client")
+@patch("src.scope.get_anthropic_client")
 def test_context_scope_check_returns_true_on_yes(mock_get_client):
     """_context_scope_check returns True when the model answers 'yes'."""
     yes_response = SimpleNamespace(
@@ -324,7 +324,7 @@ def test_context_scope_check_returns_true_on_yes(mock_get_client):
 # 11. test_context_scope_check_returns_false_on_no
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.get_anthropic_client")
+@patch("src.scope.get_anthropic_client")
 def test_context_scope_check_returns_false_on_no(mock_get_client):
     """_context_scope_check returns False when the model answers 'no'."""
     no_response = SimpleNamespace(
@@ -346,7 +346,7 @@ def test_context_scope_check_returns_false_on_no(mock_get_client):
 # 12. test_context_scope_check_api_failure_returns_true
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.get_anthropic_client")
+@patch("src.scope.get_anthropic_client")
 def test_context_scope_check_api_failure_returns_true(mock_get_client):
     """When the scope-check API call fails, _context_scope_check fails open (True)."""
     import anthropic
@@ -372,7 +372,7 @@ def test_context_scope_check_api_failure_returns_true(mock_get_client):
 # 13. test_unicode_sanitization_in_scope_check
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.get_anthropic_client")
+@patch("src.scope.get_anthropic_client")
 def test_unicode_sanitization_in_scope_check(mock_get_client):
     """_context_scope_check strips dangerous Unicode (line/para separators, null)."""
     yes_response = SimpleNamespace(

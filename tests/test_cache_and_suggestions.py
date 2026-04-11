@@ -81,7 +81,7 @@ class TestRetrieveUploadChunks:
         mock_collection.count.return_value = 3
 
         with patch(
-            "src.answer_pipeline.retrieve_policy_chunks",
+            "src.context_builder.retrieve_policy_chunks",
             return_value={"chunks": chunks_from_retrieval},
         ):
             result = _retrieve_upload_chunks("query", mock_collection, "file.pdf")
@@ -212,7 +212,7 @@ class TestRetrieveUploadChunksDistanceFilter:
         mock_collection.count.return_value = 3
 
         with patch(
-            "src.answer_pipeline.retrieve_policy_chunks",
+            "src.context_builder.retrieve_policy_chunks",
             return_value={"chunks": chunks_from_retrieval},
         ):
             result = _retrieve_upload_chunks("query", mock_collection, "file.pdf")

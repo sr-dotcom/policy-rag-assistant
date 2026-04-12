@@ -8,6 +8,7 @@
 :root {
   /* Spacing scale (8px base) */
   --sp-2:  4px;
+  --sp-3:  6px;
   --sp-4:  8px;
   --sp-6:  12px;
   --sp-8:  16px;
@@ -1020,6 +1021,35 @@ a.citation-title:hover {
   color: var(--gray-400);
 }
 
+/* ── Copy button ─────────────────────────────────────────── */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gray-400);
+  background: transparent;
+  border: 1px solid var(--gray-200);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.copy-btn:hover {
+  background: var(--gray-50);
+  border-color: var(--gray-300);
+  color: var(--gray-600);
+}
+.copy-btn.copied {
+  color: var(--green-600);
+  border-color: var(--green-600);
+}
+.copy-btn svg {
+  flex-shrink: 0;
+}
+
 /* ═══════════════════════════════════════════════════════════
    REFUSAL / REDIRECT CARD
    ═══════════════════════════════════════════════════════════ */
@@ -1327,6 +1357,35 @@ a.citation-title:hover {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE — Narrow Mobile < 481px (375px target)
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  /* Header: allow controls to wrap to a second row */
+  .header { --header-h: 80px; }
+  .header-right { flex-wrap: wrap; justify-content: flex-end; }
+
+  /* Push toggles to second row; clear+theme stay on first row */
+  .audience-toggle    { order: 10; }
+  .source-mode-toggle { order: 11; }
+
+  /* Shrink pill/control font sizes */
+  .mode-btn   { font-size: 11px; padding: 2px 8px; }
+  .clear-btn  { font-size: 11px; }
+
+  /* Context bar chip overflow prevention */
+  .context-chip { font-size: 11px; }
+
+  /* Copy button */
+  .copy-btn { font-size: 11px; }
+
+  /* Step badges */
+  .step-number { width: 22px; height: 22px; font-size: 11px; }
+
+  /* Tighter assistant card padding */
+  .msg-assistant-card { padding: 12px; }
 }
 
 /* ═══════════════════════════════════════════════════════════

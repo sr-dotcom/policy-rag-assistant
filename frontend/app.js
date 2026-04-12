@@ -100,6 +100,8 @@ const THUMBS_DOWN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="n
 
 const GLOBE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
 
+const CLIPBOARD_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="1" width="8" height="11" rx="1"/><path d="M5 4H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2"/></svg>';
+
 var POLICY_TYPE_LABELS = {
   grading: 'Grading Policy',
   enrollment: 'Enrollment & Registration',
@@ -888,6 +890,64 @@ function createAssistantBubble() {
     card.insertBefore(alertEl, answerEl);
   }
 
+  /** Copy-to-clipboard button — shown only for answer responses */
+  function showCopyButton(text, citations) {
+    var btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.setAttribute('type', 'button');
+    btn.setAttribute('aria-label', 'Copy answer to clipboard');
+    setTrustedHTML(btn, CLIPBOARD_SVG);  // hardcoded SVG constant
+    var labelSpan = createEl('span', 'copy-btn-label', 'Copy');
+    btn.appendChild(labelSpan);
+
+    btn.addEventListener('click', function() {
+      var copyText = text;
+      if (citations && citations.length > 0) {
+        copyText += '\n\nSources:\n' + citations.map(function(c) {
+          return '- ' + c.source_title + (c.section ? ' > ' + c.section : '');
+        }).join('\n');
+      }
+
+      function onSuccess() {
+        labelSpan.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function() {
+          labelSpan.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 1500);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(copyText).then(onSuccess).catch(function() {
+          fallbackCopy(copyText, onSuccess);
+        });
+      } else {
+        fallbackCopy(copyText, onSuccess);
+      }
+    });
+
+    card.appendChild(btn);
+    scrollToBottom();
+  }
+
+  function fallbackCopy(text, onSuccess) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      onSuccess();
+    } catch (e) {
+      // silent failure — copy not supported
+    }
+    document.body.removeChild(ta);
+  }
+
   return {
     el: row, card: card, setStreaming: setStreaming, appendToken: appendToken,
     finalizeAnswer: finalizeAnswer, showSourceChips: showSourceChips,
@@ -896,6 +956,7 @@ function createAssistantBubble() {
     showMultiPolicyAlert: showMultiPolicyAlert,
     showSuggestions: showSuggestions, showFeedback: showFeedback,
     showRedirectCard: showRedirectCard, showNotFound: showNotFound,
+    showCopyButton: showCopyButton,
   };
 }
 
@@ -1000,6 +1061,7 @@ async function streamQuestion(question) {
           }
           bubble.showSuggestions(chunk.suggestions || []);
           bubble.showFeedback(rid);
+          if (doneType === 'answer') { bubble.showCopyButton(fullAnswer, pendingCitations); }
           state.conversationHistory.push({ role: 'user', content: question });
           state.conversationHistory.push({ role: 'assistant', content: fullAnswer });
           state.answerCount += 1;

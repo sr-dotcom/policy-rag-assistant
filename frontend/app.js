@@ -450,14 +450,14 @@ function createAssistantBubble() {
 
   var card = createEl('div', 'msg-assistant-card');
 
-  // Typing dots
-  var typing = createEl('div', 'typing-dots');
-  var d1 = createEl('span', 'typing-dot');
-  var d2 = createEl('span', 'typing-dot');
-  var d3 = createEl('span', 'typing-dot');
-  typing.appendChild(d1);
-  typing.appendChild(d2);
-  typing.appendChild(d3);
+  // Skeleton shimmer loader (replaces typing dots)
+  var typing = createEl('div', 'skeleton-loader');
+  var sl1 = createEl('div', 'skeleton-line');
+  var sl2 = createEl('div', 'skeleton-line skeleton-line--md');
+  var sl3 = createEl('div', 'skeleton-line skeleton-line--sm');
+  typing.appendChild(sl1);
+  typing.appendChild(sl2);
+  typing.appendChild(sl3);
   card.appendChild(typing);
 
   row.appendChild(avatar);
@@ -915,11 +915,11 @@ async function streamQuestion(question) {
   appendUserMessage(question);
 
   var bubble = createAssistantBubble();
-  bubble.setStreaming();
 
   var pendingCitations = [];
   var pendingMeta = null;
   var pendingServerConf = null;
+  var streamingStarted = false;
 
   var reqBody = {
     question: question,
@@ -980,6 +980,7 @@ async function streamQuestion(question) {
           // response_type yet (not_found streams meta then done)
 
         } else if (type === 'token') {
+          if (!streamingStarted) { bubble.setStreaming(); streamingStarted = true; }
           bubble.appendToken(chunk.text || '');
           fullAnswer += chunk.text || '';
 

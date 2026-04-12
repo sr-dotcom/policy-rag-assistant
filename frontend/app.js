@@ -102,6 +102,8 @@ const GLOBE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 
 const CLIPBOARD_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="1" width="8" height="11" rx="1"/><path d="M5 4H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2"/></svg>';
 
+const PRINTER_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6V2h8v4"/><rect x="1" y="6" width="14" height="7" rx="1"/><path d="M4 10h8M4 13h8"/><rect x="4" y="10" width="8" height="5" rx="0"/></svg>';
+
 var POLICY_TYPE_LABELS = {
   grading: 'Grading Policy',
   enrollment: 'Enrollment & Registration',
@@ -948,6 +950,23 @@ function createAssistantBubble() {
     document.body.removeChild(ta);
   }
 
+  /** Print button — shown only for answer responses; triggers browser print dialog */
+  function showPrintButton() {
+    var btn = document.createElement('button');
+    btn.className = 'print-btn';
+    btn.setAttribute('type', 'button');
+    btn.setAttribute('aria-label', 'Print answer');
+    setTrustedHTML(btn, PRINTER_SVG);
+    var labelSpan = createEl('span', 'print-btn-label', 'Print');
+    btn.appendChild(labelSpan);
+
+    btn.addEventListener('click', function() {
+      window.print();
+    });
+
+    card.appendChild(btn);
+  }
+
   return {
     el: row, card: card, setStreaming: setStreaming, appendToken: appendToken,
     finalizeAnswer: finalizeAnswer, showSourceChips: showSourceChips,
@@ -957,6 +976,7 @@ function createAssistantBubble() {
     showSuggestions: showSuggestions, showFeedback: showFeedback,
     showRedirectCard: showRedirectCard, showNotFound: showNotFound,
     showCopyButton: showCopyButton,
+    showPrintButton: showPrintButton,
   };
 }
 
@@ -1061,7 +1081,7 @@ async function streamQuestion(question) {
           }
           bubble.showSuggestions(chunk.suggestions || []);
           bubble.showFeedback(rid);
-          if (doneType === 'answer') { bubble.showCopyButton(fullAnswer, pendingCitations); }
+          if (doneType === 'answer') { bubble.showCopyButton(fullAnswer, pendingCitations); bubble.showPrintButton(); }
           state.conversationHistory.push({ role: 'user', content: question });
           state.conversationHistory.push({ role: 'assistant', content: fullAnswer });
           state.answerCount += 1;

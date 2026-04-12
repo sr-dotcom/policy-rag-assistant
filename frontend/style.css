@@ -1049,6 +1049,30 @@ a.citation-title:hover {
 .copy-btn svg {
   flex-shrink: 0;
 }
+.print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  margin-left: var(--sp-2);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gray-400);
+  background: transparent;
+  border: 1px solid var(--gray-200);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.print-btn:hover {
+  background: var(--gray-50);
+  border-color: var(--gray-300);
+  color: var(--gray-600);
+}
+.print-btn svg {
+  flex-shrink: 0;
+}
 
 /* ═══════════════════════════════════════════════════════════
    REFUSAL / REDIRECT CARD
@@ -1565,4 +1589,56 @@ a.citation-title:hover {
   font-size: 13px;
   color: var(--gray-400);
   font-style: italic;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRINT STYLESHEET
+   ═══════════════════════════════════════════════════════════ */
+@media print {
+  @page { margin: 2cm; }
+
+  body {
+    font-family: Georgia, serif;
+    font-size: 12pt;
+    background: white !important;
+    color: black !important;
+  }
+
+  .header,
+  .input-area,
+  .empty-state,
+  .feedback-row,
+  .copy-btn,
+  .print-btn,
+  .suggestion-chips,
+  .context-bar,
+  .multi-policy-alert,
+  .scroll-pill,
+  .source-mode-toggle,
+  .audience-toggle,
+  #typeahead-dropdown,
+  #cit-popover {
+    display: none !important;
+  }
+
+  .msg-assistant-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: white !important;
+    color: black !important;
+  }
+
+  .source-chips { break-inside: avoid; }
+  .step-item { break-inside: avoid; }
+
+  .policy-checklist input[type="checkbox"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+
+  .msg-user-bubble {
+    background: #f0f0f0 !important;
+    color: black !important;
+  }
 }

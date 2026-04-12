@@ -71,7 +71,7 @@ docker compose up --build
 - Eval runners in `eval/` ARE allowed to call live APIs (they test the real pipeline)
 
 ## Known Issues
-- answer_pipeline.py (877L) and api/main.py (793L) are oversized — refactor candidates
+- api/main.py (793L) is oversized — refactor candidate (answer_pipeline.py refactor landed 2026-04-11)
 - PolicyAgent.stream() skips the assess-decide-act loop (diverges from .run())
 - Chunking constants duplicated between ingest.py and pdf_utils.py
 - Eval runners share copy-pasted patterns (citation regex, report formatting)

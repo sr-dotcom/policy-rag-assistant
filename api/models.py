@@ -75,6 +75,13 @@ class QueryRequest(BaseModel):
             "Required when mode='upload'; ignored otherwise."
         ),
     )
+    audience: Literal["undergraduate", "graduate"] | None = Field(
+        default=None,
+        description=(
+            "Explicit audience filter. When set, overrides auto-detection. "
+            "Null (default) preserves existing auto-detect behavior."
+        ),
+    )
 
 
 class FeedbackRequest(BaseModel):

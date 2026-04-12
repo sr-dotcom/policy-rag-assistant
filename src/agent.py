@@ -183,6 +183,7 @@ class PolicyAgent:
         upload_filename: str = "",
         mode: str = "official",
         conversation_history: list[dict] | None = None,
+        audience_where: dict | None = None,
     ) -> dict:
         """Run the Assess-Decide-Act loop and return a response dict."""
         _rid = new_request_id()
@@ -242,6 +243,7 @@ class PolicyAgent:
                     upload_collection=upload_collection,
                     upload_filename=upload_filename,
                     retrieve_upload_fn=_retrieve_upload_chunks,
+                    audience_where=audience_where,
                 )
             except EmbeddingError as e:
                 logger.error("Agent | rid=%s embedding error: %s", _rid, e)
@@ -413,6 +415,7 @@ class PolicyAgent:
         upload_filename: str = "",
         mode: str = "official",
         conversation_history: list[dict] | None = None,
+        audience_where: dict | None = None,
     ) -> Generator[dict, None, None]:
         """Stream the pipeline response. Yields dicts with type key.
 
@@ -433,6 +436,7 @@ class PolicyAgent:
                 upload_filename=upload_filename,
                 mode=mode,
                 conversation_history=conversation_history,
+                audience_where=audience_where,
             )
         except Exception:
             logger.exception("PolicyAgent.stream failed")

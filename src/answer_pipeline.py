@@ -94,6 +94,7 @@ def run_pipeline(
     upload_filename: str = "",
     mode: str = "official",
     conversation_history: list[dict] | None = None,
+    audience_where: dict | None = None,
 ) -> dict:
     """Run the full RAG answer pipeline: scope gate, tool selection,
     retrieval (with optional two-round refinement), and answer generation.
@@ -153,6 +154,7 @@ def run_pipeline(
             upload_collection=upload_collection,
             upload_filename=upload_filename,
             retrieve_upload_fn=_retrieve_upload_chunks,
+            audience_where=audience_where,
         )
     except EmbeddingError as e:
         logger.error("Embedding service unavailable: %s", e)
@@ -289,6 +291,7 @@ def run_pipeline_streaming(
     upload_filename: str = "",
     mode: str = "official",
     conversation_history: list[dict] | None = None,
+    audience_where: dict | None = None,
 ) -> Generator[dict, None, None]:
     """Streaming variant of run_pipeline(). A generator that yields dicts.
 
@@ -355,6 +358,7 @@ def run_pipeline_streaming(
             upload_collection=upload_collection,
             upload_filename=upload_filename,
             retrieve_upload_fn=_retrieve_upload_chunks,
+            audience_where=audience_where,
         )
     except EmbeddingError as e:
         logger.error("Embedding service unavailable (streaming): %s", e)

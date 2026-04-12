@@ -441,6 +441,21 @@ async def upload(
 
 
 # ---------------------------------------------------------------------------
+# Audience filter helper
+# ---------------------------------------------------------------------------
+
+
+def _audience_to_where(audience: str | None) -> dict | None:
+    """Convert explicit audience selection to a Chroma where-filter.
+
+    Returns a filter dict when audience is set, None to preserve auto-detection.
+    """
+    if audience is None:
+        return None
+    return {"applies_to": {"$in": [audience, "both"]}}
+
+
+# ---------------------------------------------------------------------------
 # Sync query endpoint
 # ---------------------------------------------------------------------------
 
@@ -494,6 +509,7 @@ async def query(request: Request, body: QueryRequest) -> QueryResponse:
         else None
     )
 
+    audience_where = _audience_to_where(body.audience)
     result = request.app.state.agent.run(
         question=body.question,
         collection=request.app.state.collection if body.mode == "official" else None,
@@ -502,6 +518,7 @@ async def query(request: Request, body: QueryRequest) -> QueryResponse:
         upload_filename=upload_filename,
         mode=body.mode,
         conversation_history=conversation_history,
+        audience_where=audience_where,
     )
 
     response = _build_query_response(result)
@@ -586,6 +603,7 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
         if body.conversation_history
         else None
     )
+    audience_where = _audience_to_where(body.audience)
 
     # Bridge: synchronous generator → asyncio.Queue
     queue: asyncio.Queue[dict | object] = asyncio.Queue()
@@ -607,6 +625,7 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
                 upload_filename=upload_filename,
                 mode=body.mode,
                 conversation_history=conversation_history,
+                audience_where=audience_where,
             ):
                 if stop_event.is_set():
                     break

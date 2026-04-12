@@ -270,6 +270,7 @@ def test_policy_agent_stream(_run_streaming):
         upload_filename="",
         mode="official",
         conversation_history=None,
+        audience_where=None,
     )
     assert len(results) == 1
     assert results[0]["type"] == "complete"

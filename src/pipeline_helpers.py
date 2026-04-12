@@ -348,6 +348,7 @@ def retrieve_chunks_for_query(
     upload_collection: Any | None,
     upload_filename: str,
     retrieve_upload_fn: Any,
+    audience_where: dict | None = None,
 ) -> tuple[list[dict], dict, str]:
     """Run retrieval for the given query, with two-round fallback for official mode.
 
@@ -379,12 +380,15 @@ def retrieve_chunks_for_query(
         effective_top_k = min(_raw_top_k, MAX_RETRIEVAL_TOP_K)
         if effective_top_k != _raw_top_k:
             logger.debug("top_k capped: %d → %d", _raw_top_k, effective_top_k)
-        retrieval_result = retrieve_policy_chunks_hybrid(
+        hybrid_kwargs: dict = dict(
             query=retrieval_query,
             top_k=effective_top_k,
             collection=collection,
             embedding_cache=embedding_cache,
         )
+        if audience_where is not None:
+            hybrid_kwargs["where"] = audience_where
+        retrieval_result = retrieve_policy_chunks_hybrid(**hybrid_kwargs)
         chunks = retrieval_result.get("chunks", [])
         for chunk in chunks:
             chunk["source_type"] = "official"

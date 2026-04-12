@@ -795,6 +795,30 @@ a.citation-title:hover {
   color: var(--brand-green-dark);
 }
 
+/* ── Context bar (related policy areas) ─────────────────── */
+.context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-8);
+}
+
+.context-bar-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+
+.context-chip {
+  font-size: 12px;
+  color: var(--gray-600);
+  background: transparent;
+  border: 1px solid var(--gray-300);
+  border-radius: 12px;
+  padding: 2px 10px;
+}
+
 /* ── Suggestion chips ────────────────────────────────────── */
 .suggestion-chips {
   display: flex;

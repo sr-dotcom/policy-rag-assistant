@@ -100,6 +100,16 @@ const THUMBS_DOWN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="n
 
 const GLOBE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
 
+var POLICY_TYPE_LABELS = {
+  grading: 'Grading Policy',
+  enrollment: 'Enrollment & Registration',
+  standing: 'Academic Standing',
+  graduation: 'Graduation Requirements',
+  conduct: 'Academic Conduct',
+  transfer: 'Transfer Credit',
+  calendar: 'Academic Calendar'
+};
+
 /* ─────────────────────────────────────────────────────────────
    DOM refs
    ───────────────────────────────────────────────────────────── */
@@ -690,10 +700,36 @@ function createAssistantBubble() {
     scrollToBottom();
   }
 
+  /** Context bar — related policy area chips */
+  function showContextBar(citations) {
+    var types = [];
+    (citations || []).forEach(function(c) {
+      var pt = c.policy_type;
+      if (pt && pt !== '' && types.indexOf(pt) === -1) {
+        types.push(pt);
+      }
+    });
+    if (types.length < 2) return;
+
+    var bar = createEl('div', 'context-bar');
+    var lbl = createEl('span', 'context-bar-label', 'Related areas:');
+    bar.appendChild(lbl);
+
+    types.forEach(function(pt) {
+      var display = POLICY_TYPE_LABELS[pt] || (pt.charAt(0).toUpperCase() + pt.slice(1));
+      var chip = createEl('span', 'context-chip', display);
+      bar.appendChild(chip);
+    });
+
+    card.appendChild(bar);
+    scrollToBottom();
+  }
+
   return {
     el: row, card: card, setStreaming: setStreaming, appendToken: appendToken,
     finalizeAnswer: finalizeAnswer, showSourceChips: showSourceChips,
     showSources: showSources,
+    showContextBar: showContextBar,
     showSuggestions: showSuggestions, showFeedback: showFeedback,
     showRedirectCard: showRedirectCard, showNotFound: showNotFound,
   };
@@ -794,6 +830,7 @@ async function streamQuestion(question) {
           bubble.finalizeAnswer(fullAnswer, doneType === 'answer' ? pendingCitations : []);
           if (doneType === 'answer') {
             bubble.showSources(pendingCitations, pendingMeta, serverConf);
+            bubble.showContextBar(pendingCitations);
           }
           bubble.showSuggestions(chunk.suggestions || []);
           bubble.showFeedback(rid);

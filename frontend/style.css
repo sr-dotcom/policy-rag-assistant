@@ -965,6 +965,17 @@ a.citation-title:hover {
   background: var(--green-50);
 }
 
+.multi-policy-alert {
+  background: var(--blue-50);
+  color: var(--blue-700);
+  border: 1px solid var(--blue-700);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
 /* ═══════════════════════════════════════════════════════════
    NOT FOUND
    ═══════════════════════════════════════════════════════════ */

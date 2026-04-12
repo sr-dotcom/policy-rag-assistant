@@ -725,11 +725,30 @@ function createAssistantBubble() {
     scrollToBottom();
   }
 
+  /** Multi-policy alert banner — shown when answer cites 2+ distinct official policies */
+  function showMultiPolicyAlert(citations) {
+    var officialCitations = (citations || []).filter(function(c) {
+      return c.source_type !== 'user_upload';
+    });
+    var seen = [];
+    officialCitations.forEach(function(c) {
+      if (c.source_title && seen.indexOf(c.source_title) === -1) {
+        seen.push(c.source_title);
+      }
+    });
+    if (seen.length < 2) return;
+
+    var alertEl = createEl('div', 'multi-policy-alert');
+    alertEl.textContent = 'This answer references multiple policies: ' + seen.join(', ') + '.';
+    card.insertBefore(alertEl, answerEl);
+  }
+
   return {
     el: row, card: card, setStreaming: setStreaming, appendToken: appendToken,
     finalizeAnswer: finalizeAnswer, showSourceChips: showSourceChips,
     showSources: showSources,
     showContextBar: showContextBar,
+    showMultiPolicyAlert: showMultiPolicyAlert,
     showSuggestions: showSuggestions, showFeedback: showFeedback,
     showRedirectCard: showRedirectCard, showNotFound: showNotFound,
   };
@@ -825,6 +844,7 @@ async function streamQuestion(question) {
           var doneType = chunk.response_type || 'answer';
           // Only show source chips + sources for actual answers
           if (doneType === 'answer' && pendingCitations.length > 0) {
+            bubble.showMultiPolicyAlert(pendingCitations);
             bubble.showSourceChips(pendingCitations);
           }
           bubble.finalizeAnswer(fullAnswer, doneType === 'answer' ? pendingCitations : []);

@@ -12,7 +12,7 @@
 
 ### 1.1 What We Built
 
-A citation-first Retrieval-Augmented Generation (RAG) Q&A system that answers student questions about UNC Charlotte academic policies. Every answer is grounded in retrieved evidence from 15 official university policy documents, with structured citations that are guaranteed accurate — built from chunk metadata, never parsed from model output. The system operates in two modes: **Official Policies** searches the approved corpus, and **Uploaded PDF** lets users query an uploaded UNC Charlotte document.
+A citation-first Retrieval-Augmented Generation (RAG) Q&A system that answers student questions about UNC Charlotte academic policies. Every answer is grounded in retrieved evidence from 21 official university policy documents, with structured citations that are guaranteed accurate — built from chunk metadata, never parsed from model output. The system operates in two modes: **Official Policies** searches the approved corpus, and **Uploaded PDF** lets users query an uploaded UNC Charlotte document.
 
 ### 1.2 The Problem
 
@@ -36,12 +36,12 @@ A conversational interface at **https://policy.gnsr.dev** where students type na
 | In-scope accuracy | 100% (24/24) | `eval/run_golden_tests.py` |
 | Out-of-scope rejection | 100% (10/10) | M5 (5) + M8 upload-scope (5) |
 | Security (red team) | 9/9 attacks blocked | `docs/security_audit.md` |
-| Unit tests | 282 (all mocked, <2s) | `tests/` |
+| Unit tests | 309 (all mocked, <2s) | `tests/` |
 | Integration tests | 154 across 6 runners | `eval/` (6 runners) |
-| Codebase | 3,154 lines across 14 Python files | `src/` + `app.py` |
-| Test code | 1,719 lines | `tests/` |
+| Codebase | ~4,665 lines across 20 Python files | `src/` + `api/` |
+| Test code | ~4,400 lines across 24 test files | `tests/` |
 | Eval code | 2,468 lines | `eval/` |
-| Commits | 56 | `git log` |
+| Commits | 172 | `git log` |
 
 ---
 
@@ -51,7 +51,7 @@ A conversational interface at **https://policy.gnsr.dev** where students type na
 
 ```mermaid
 flowchart TD
-    User([User Query]) --> App[app.py — Streamlit UI]
+    User([User Query]) --> App[FastAPI POST /api/query/stream]
     App --> Agent[PolicyAgent — src/agent.py]
     Agent --> SG{Scope Gate}
 
@@ -92,6 +92,8 @@ flowchart TD
     Greeting --> App
     Clarify --> App
     Stream --> App
+
+    App --> Frontend[Vanilla JS SPA — frontend/]
 ```
 
 ### 2.2 Technology Stack
@@ -101,7 +103,8 @@ flowchart TD
 | LLM | Claude Sonnet 4 (`claude-sonnet-4-20250514`) | Best citation accuracy at temperature=0; forced tool calling eliminates hallucinated answers |
 | Embeddings | OpenAI `text-embedding-3-small` (1536-dim) | Cost-effective ($0.02/1M tokens), strong semantic quality |
 | Vector store | ChromaDB (in-process, `PersistentClient`) | Lightweight, no server overhead, ships inside Docker image |
-| UI | Streamlit | Rapid prototyping, built-in streaming, session state management |
+| Backend API | FastAPI + uvicorn | Async, SSE streaming, OpenAPI auto-docs, lifespan resource management |
+| Frontend UI | Vanilla JS SPA (`frontend/`) | No build tooling, instant load, dark mode, SSE streaming, mobile-responsive |
 | Deployment | Docker + Cloudflare Tunnel | Reproducible environment, HTTPS, custom domain, zero port forwarding |
 | PDF extraction | PyMuPDF (`pymupdf`) | Fast, reliable text extraction with page-level segmentation |
 
@@ -109,8 +112,9 @@ flowchart TD
 
 | Module | Lines | Purpose |
 |--------|:-----:|---------|
-| `app.py` | 606 | Streamlit UI, session state, CSS, health check sidebar |
-| `src/answer_pipeline.py` | 848 | Scope gate, pipeline orchestration, answer generation, streaming |
+| `api/main.py` | ~800 | FastAPI entrypoint, routes, SSE streaming, lifespan, upload handling |
+| `frontend/` | — | Vanilla JS SPA: chat UI, SSE streaming, dark mode, typeahead, print/export |
+| `src/answer_pipeline.py` | ~444 | Scope gate, pipeline orchestration, answer generation, streaming |
 | `src/pipeline_helpers.py` | 366 | Shared helpers: scope gate, tool parsing, retrieval, message building |
 | `src/retrieval.py` | 147 | ChromaDB vector search + OpenAI embeddings with retry |
 | `src/ingest.py` | 387 | Source text → paragraph chunks → embeddings → ChromaDB index |
@@ -118,6 +122,10 @@ flowchart TD
 | `src/constants.py` | 171 | All named constants and thresholds |
 | `src/agent.py` | 84 | PolicyAgent — centralized logging and error boundary |
 | Other src modules | 346 | clients.py, bounded_cache.py, exceptions.py, logging_config.py, tool_schema.py |
+
+### 2.4 Shipped UI Features (M001 Sprint)
+
+The Vanilla JS SPA (`frontend/`) shipped the following user-facing features during the M001 sprint: **audience toggle** (undergraduate / graduate / auto-detect mode that filters retrieval by the `applies_to` field); **smart context bar** showing policy-area chips derived from retrieved chunk metadata; **cross-policy alert banner** that surfaces when a query spans multiple conflicting policy areas; **visual step indicator** showing retrieval → generation → citations pipeline progress; **interactive sessionStorage-backed checklists** that render Markdown checklist syntax as toggleable checkboxes persisted for the session; **copy-to-clipboard** button on every answer; **print/export** via `window.print()` with `@media print` styles; **skeleton shimmer loader** replacing the typing-dots indicator during streaming; and a **375px mobile breakpoint** ensuring usability on phones.
 
 ---
 
@@ -155,9 +163,9 @@ We accepted a scope gate configuration that misses 4 in-scope questions to maint
 
 ### 3.5 Self-Hosted Docker Deployment
 
-Docker + Cloudflare Tunnel on a homelab server instead of Streamlit Community Cloud.
+Docker + Cloudflare Tunnel on a homelab server instead of managed cloud hosting.
 
-**Why:** UNC Charlotte's campus network blocks `*.streamlit.app` domains via SSL inspection proxy with HSTS enforcement. Self-hosting with a custom domain (`policy.gnsr.dev`) bypasses this restriction.
+**Why:** UNC Charlotte's campus network blocks `*.streamlit.app` domains via SSL inspection proxy with HSTS enforcement. Self-hosting a FastAPI+Vanilla JS SPA with a custom domain (`policy.gnsr.dev`) bypasses this restriction entirely.
 
 **Trade-off:** Requires server maintenance; no auto-scaling.
 
@@ -202,7 +210,7 @@ Docker + Cloudflare Tunnel on a homelab server instead of Streamlit Community Cl
 | M8 upload tests | 23/23 | Upload mode correctness | `eval/run_m8_tests.py` |
 | Agent multi-turn tests | 16/16 | Pronoun resolution, OOS injection | `eval/run_agent_tests.py` |
 | Security red team | 9/9 | Attack vectors blocked | `docs/security_audit.md` |
-| Unit tests | 100/100 | All mocked, <2s runtime | `tests/` |
+| Unit tests | 309/309 | All mocked, <2s runtime | `tests/` |
 
 ### 5.2 Load Test Results
 
@@ -240,7 +248,7 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 
 2. **OOS safety is harder than accuracy.** Every prompt tweak to improve in-scope recall leaked OOS answers. The discipline to accept 26/30 and protect 10/10 was the critical engineering decision.
 
-3. **Caching > model optimization.** `BoundedEmbeddingCache`, `lru_cache` on API clients, and `@st.cache_resource` on Chroma saved more latency than any prompt change.
+3. **Caching > model optimization.** `BoundedEmbeddingCache`, `lru_cache` on API clients, and the FastAPI lifespan handler for Chroma collection caching saved more latency than any prompt change.
 
 4. **Structural guarantees beat probabilistic ones.** Building citations from metadata rather than parsing model output made citation accuracy a guarantee, not a hope.
 
@@ -248,7 +256,7 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 
 1. **Test-driven development catches regressions.** 100 unit tests caught multiple regressions during prompt experiments and architecture refactors.
 
-2. **Sequential verification.** Every change was tested before commit. 56 commits with category prefixes (`Docs:`, `Tests:`, `Refactor:`, `Security:`) make the engineering journey visible.
+2. **Sequential verification.** Every change was tested before commit. 172 commits with category prefixes (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`) make the engineering journey visible.
 
 3. **Defense in depth.** Five independent security layers (input validation → scope gate → forced tool calling → retrieval thresholds → citation from metadata) mean no single failure compromises the system.
 
@@ -268,9 +276,9 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 
 1. **Model routing** — Haiku for simple factual queries, Sonnet for complex; estimated ~25% cost reduction
 2. **Response caching** — cache answers for common questions with TTL; invalidate on corpus update
-3. **Horizontal scaling** — shared ChromaDB, load balancer, multiple app containers
+3. **Horizontal scaling** — shared ChromaDB, load balancer, multiple FastAPI containers
 4. **Anthropic prompt caching** — cache system prompt prefix across requests; ~30% input token savings
-5. **React/Next.js frontend** — replace Streamlit for better UX control and mobile responsiveness
+5. **OpenTelemetry integration** — distributed tracing across pipeline stages for production observability
 
 ---
 
@@ -292,23 +300,30 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 ## Appendix: Repository Structure
 
 ```
-├── app.py                          # Streamlit UI entry point (606 lines)
-├── src/                            # Core pipeline (13 modules, 3,154 lines)
+├── api/                            # FastAPI entrypoint (~800 lines)
+│   ├── main.py                     # Routes, SSE streaming, lifespan, upload handling
+│   ├── models.py                   # Pydantic request/response models
+│   └── sessions.py                 # In-memory session manager
+├── frontend/                       # Vanilla JS SPA (no build tooling)
+│   ├── index.html                  # SPA shell with OG/Twitter Card meta tags
+│   ├── app.js                      # SSE streaming, chat UI, dark mode, typeahead
+│   └── style.css                   # CSS variable theme system, @media print, mobile
+├── src/                            # Core pipeline (~20 modules, ~4,665 lines)
 │   ├── agent.py                    # PolicyAgent — logging + error boundary
 │   ├── answer_pipeline.py          # Scope gate, RAG pipeline, streaming
 │   ├── pipeline_helpers.py         # Shared helpers: scope, tool parsing, retrieval
 │   ├── retrieval.py                # ChromaDB search + OpenAI embeddings
 │   ├── ingest.py                   # Source text → chunks → embeddings → ChromaDB
 │   ├── pdf_utils.py                # PDF extraction + UNC Charlotte validation
-│   ├── constants.py                # All configuration constants (171 lines)
+│   ├── constants.py                # All configuration constants
 │   ├── clients.py                  # Cached API client constructors (lru_cache)
 │   ├── bounded_cache.py            # LRU-bounded embedding cache (500 entries)
 │   ├── logging_config.py           # Plain text + JSON log formatters
 │   ├── exceptions.py               # Custom exception hierarchy
 │   └── tool_schema.py              # Anthropic tool definitions
 ├── prompts/system_policy.txt       # System prompt with citation rules
-├── tests/                          # 10 files, 100 tests, all mocked, <2s
-├── eval/                           # 6 runners, 154 integration tests
+├── tests/                          # 24 files, 309 tests, all mocked, <2s
+├── eval/                           # 9 runners, 154 integration tests
 │   ├── run_golden_tests.py         # 24 regression tests
 │   ├── run_m6_tests.py             # 8 new-source validation tests
 │   ├── run_m8_tests.py             # 23 upload tests
@@ -320,7 +335,7 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 ├── docs/                           # Architecture, security, milestone reports
 ├── data/sources/                   # 21 cleaned policy text files
 ├── index/chroma/                   # Pre-built vector index (346 chunks)
-├── Dockerfile                      # python:3.12-slim with HEALTHCHECK
-├── docker-compose.yml              # Two services: policy-assistant + cloudflared
+├── Dockerfile                      # Multi-stage python:3.12-slim with HEALTHCHECK
+├── docker-compose.yml              # Two services: policy-api + cloudflared
 └── requirements.txt                # Pinned dependencies with upper bounds
 ```

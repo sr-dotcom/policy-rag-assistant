@@ -43,13 +43,13 @@ Internet
 │  (cloudflare/cloudflared:latest)           │
 │  network_mode: host                        │
 └────────────────────────────────────────────┘
-  │ localhost:8501
+  │ localhost:8000
   ▼
 ┌────────────────────────────────────────────┐
-│  policy-assistant container                │
-│  Streamlit app on port 8501                │
+│  policy-api container                      │
+│  FastAPI + Vanilla JS SPA on port 8000     │
 │  ┌──────────────────────────────────────┐  │
-│  │  app.py → PolicyAgent → Pipeline    │  │
+│  │  api/main.py → PolicyAgent → Pipeline│  │
 │  │    ├─ Scope Gate (deterministic)     │  │
 │  │    ├─ Anthropic API (Claude Sonnet 4)│  │
 │  │    ├─ OpenAI API (embeddings)        │  │
@@ -60,63 +60,92 @@ Internet
 
 ### 1.2 Dockerfile
 
-The Dockerfile builds a single-stage container image:
+The Dockerfile uses a multi-stage build to keep the production image lean:
 
 ```dockerfile
+# ── Stage 1: builder — install all Python deps (including dev/eval) ──────────
+FROM python:3.12-slim AS builder
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# ── Stage 2: production — runtime only, no dev tools baked in ────────────────
 FROM python:3.12-slim
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends gcc curl \
-    && rm -rf /var/lib/apt/lists/*
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-EXPOSE 8501
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /install /usr/local
+COPY src/ src/
+COPY api/ api/
+COPY frontend/ frontend/
+COPY prompts/ prompts/
+COPY data/ data/
+COPY .env.example .
+RUN useradd -m -u 1000 appuser && chown -R appuser /app
+USER appuser
+EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-    CMD curl -f http://localhost:8501/_stcore/health || exit 1
-ENTRYPOINT ["streamlit", "run", "app.py", \
-    "--server.port=8501", "--server.headless=true", \
-    "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+  CMD curl -f http://localhost:8000/api/health || exit 1
+ENTRYPOINT ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--access-log"]
 ```
 
-**Line-by-line:**
+**Key design points:**
 
 | Line | Purpose |
 |------|---------|
-| `FROM python:3.12-slim` | Minimal Python 3.12 base image (~150MB) |
-| `WORKDIR /app` | All subsequent operations in `/app` |
-| `RUN apt-get...` | Install `gcc` (needed for some pip packages) and `curl` (needed for HEALTHCHECK) |
-| `COPY requirements.txt` + `RUN pip install` | Install Python dependencies first for Docker layer caching |
-| `COPY . .` | Copy application code, data, and Chroma index |
-| `EXPOSE 8501` | Document the Streamlit port |
-| `HEALTHCHECK` | Docker monitors Streamlit's built-in health endpoint every 30s; restarts after 3 consecutive failures |
-| `ENTRYPOINT` | Run Streamlit in headless mode with telemetry disabled (`--browser.gatherUsageStats=false`) |
+| `Stage 1 (builder)` | Installs all Python deps into `/install` using `gcc` for compiled packages |
+| `Stage 2 (production)` | Starts from a fresh `python:3.12-slim`; copies only the installed packages and app source |
+| `COPY src/ api/ frontend/ ...` | Copies only the directories needed at runtime (no dev tooling) |
+| `useradd appuser` | Runs as a non-root user for security |
+| `EXPOSE 8000` | Documents the FastAPI port |
+| `HEALTHCHECK` | Docker monitors the `/api/health` endpoint every 30s; restarts after 3 consecutive failures |
+| `ENTRYPOINT` | Launches the FastAPI app via uvicorn with access logging enabled |
 
 ### 1.3 Docker Compose Configuration
 
 ```yaml
 services:
+  policy-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: policy-api:latest
+    container_name: policy-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - chroma_data:/app/index
+      - logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
     restart: unless-stopped
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
     network_mode: host
+    depends_on:
+      policy-api:
+        condition: service_healthy
 
-  policy-assistant:
-    image: policy-assistant:latest
-    container_name: policy-assistant
-    restart: unless-stopped
-    ports:
-      - "8501:8501"
-    env_file:
-      - .env
+volumes:
+  chroma_data:
+  logs:
 ```
 
 **Two services:**
 
-1. **cloudflared** — Cloudflare's tunnel daemon. Connects to Cloudflare's network using the `CLOUDFLARE_TUNNEL_TOKEN` from `.env`. `network_mode: host` gives it direct access to localhost:8501 without Docker networking overhead. `--no-autoupdate` prevents automatic binary updates in production.
+1. **policy-api** — The FastAPI + Vanilla JS SPA application. Built from the local multi-stage Dockerfile. Loads API keys from `.env` via `env_file` (keys never baked into the image). Port 8000 is mapped for local access and for the cloudflared tunnel to reach. Named volumes persist the Chroma index and log files across container restarts.
 
-2. **policy-assistant** — The Streamlit application. Loads API keys from `.env` via `env_file` (keys never baked into the image). Port 8501 is mapped for local access and for the cloudflared tunnel to reach.
+2. **cloudflared** — Cloudflare's tunnel daemon. Connects to Cloudflare's network using the `CLOUDFLARE_TUNNEL_TOKEN` from `.env`. `network_mode: host` gives it direct access to localhost:8000 without Docker networking overhead. `--no-autoupdate` prevents automatic binary updates in production. Starts only after `policy-api` passes its health check.
 
 **Environment handling:** All secrets are in `.env` (gitignored). The `env_file` directive passes them to the container at runtime. No secrets exist in the Docker image, commit history, or Dockerfile.
 
@@ -137,13 +166,12 @@ services:
 
 3. **Build and start containers:**
    ```bash
-   docker build -t policy-assistant:latest .
-   docker-compose up -d
+   docker compose up --build -d
    ```
 
-4. **Configure Cloudflare Tunnel** — in the Cloudflare Zero Trust dashboard, create a tunnel routing `policy.gnsr.dev` to `http://localhost:8501`. The tunnel token is stored in `.env`.
+4. **Configure Cloudflare Tunnel** — in the Cloudflare Zero Trust dashboard, create a tunnel routing `policy.gnsr.dev` to `http://localhost:8000`. The tunnel token is stored in `.env`.
 
-5. **Verify** — navigate to https://policy.gnsr.dev; check sidebar health indicators (Anthropic API, OpenAI API, Policy Index all green).
+5. **Verify** — navigate to https://policy.gnsr.dev; confirm the chat UI loads and `GET /api/health` returns 200.
 
 ### 1.5 Why This Architecture
 
@@ -153,7 +181,7 @@ services:
 
 | Option | Pros | Cons | Decision |
 |--------|------|------|----------|
-| Streamlit Cloud | Zero-config, free tier | Blocked on campus, cold starts, no custom domain | Rejected |
+| Streamlit Cloud | Zero-config, free tier | Blocked on campus (`*.streamlit.app` blocked by campus SSL proxy), cold starts, no custom domain | Rejected |
 | Heroku / Railway | Managed hosting | Cost, limited free tier, no custom domain on free | Rejected |
 | Self-hosted + Cloudflare Tunnel | Full control, custom domain, no campus blocking | Requires server maintenance | **Selected** |
 
@@ -175,7 +203,7 @@ The application uses Python's standard `logging` module with 7 logger instances 
 
 | Module | Logger | Primary Use |
 |--------|--------|-------------|
-| `app.py` | `logging.getLogger(__name__)` | Chroma collection loading, index health checks |
+| `api/main.py` | `logging.getLogger(__name__)` | Server startup, lifespan events, request routing |
 | `src/agent.py` | `logging.getLogger(__name__)` | Request entry/exit, total latency, error boundary |
 | `src/answer_pipeline.py` | `logging.getLogger(__name__)` | Scope gate, retrieval, answer generation, pipeline timing |
 | `src/pipeline_helpers.py` | `logging.getLogger(__name__)` | Scope classification, tool selection, two-round retrieval |
@@ -237,7 +265,7 @@ Additionally, `PolicyAgent.run()` (`src/agent.py`) logs total request latency in
 Agent complete latency=9.450s q=What is academic probation?
 ```
 
-These metrics are available in both the Streamlit UI (via `time.perf_counter()` in `app.py`) and the backend pipeline logs, enabling latency analysis from either container logs or the UI's response time display.
+These metrics are available in both the browser frontend (SSE streaming includes timing metadata) and the backend pipeline logs, enabling latency analysis from either container logs or network DevTools.
 
 ### 2.3 Docker Health Check
 
@@ -245,22 +273,22 @@ These metrics are available in both the Streamlit UI (via `time.perf_counter()` 
 
 ```dockerfile
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-    CMD curl -f http://localhost:8501/_stcore/health || exit 1
+  CMD curl -f http://localhost:8000/api/health || exit 1
 ```
 
-Docker checks Streamlit's built-in health endpoint every 30 seconds. If 3 consecutive checks fail (timeout 10s each), Docker marks the container as unhealthy and the `unless-stopped` restart policy restarts it.
+Docker checks the FastAPI `/api/health` endpoint every 30 seconds. If 3 consecutive checks fail (timeout 10s each), Docker marks the container as unhealthy and the `unless-stopped` restart policy restarts it.
 
-**Application-level health indicators** in the Streamlit sidebar (`app.py:278–286`):
+**Application-level health check** — `GET /api/health`:
 
 | Indicator | Check | Failure Behavior |
 |-----------|-------|-----------------|
-| Anthropic API | `os.getenv("ANTHROPIC_API_KEY")` exists | App halts at startup with error message |
-| OpenAI API | `os.getenv("OPENAI_API_KEY")` exists | App halts at startup with error message |
-| Policy Index | Chroma collection exists and is non-empty | App halts with "run ingest" instruction |
+| Anthropic API | `os.getenv("ANTHROPIC_API_KEY")` exists | Startup error logged; service refuses to start |
+| OpenAI API | `os.getenv("OPENAI_API_KEY")` exists | Startup error logged; service refuses to start |
+| Policy Index | Chroma collection exists and is non-empty | Startup error logged; service refuses to start |
 
 ### 2.4 Container Monitoring
 
-- **Container logs:** `docker logs policy-assistant` or `docker logs -f policy-assistant` for real-time tailing
+- **Container logs:** `docker logs policy-api` or `docker logs -f policy-api` for real-time tailing
 - **Portainer dashboard:** Web UI providing container status, CPU/memory graphs, restart history, and a built-in log viewer
 - **Cloudflare Tunnel health:** Cloudflare automatically monitors tunnel connectivity and reconnects on network disruptions. Tunnel status is visible in the Cloudflare Zero Trust dashboard.
 
@@ -288,7 +316,7 @@ For the current course-project deployment, Portainer + Docker logs + application
 
 **Tool:** Custom Python load test (`eval/run_load_test.py`) using `concurrent.futures.ThreadPoolExecutor` — no external dependencies.
 
-**Method:** Direct calls to `run_pipeline()`, bypassing the Streamlit UI. This isolates backend pipeline performance from UI rendering overhead and WebSocket latency.
+**Method:** Direct calls to `run_pipeline()`, bypassing the browser frontend (direct API calls). This isolates backend pipeline performance from UI rendering overhead and SSE streaming latency.
 
 **Test set:** 10 representative queries covering all response types:
 
@@ -444,16 +472,15 @@ With standard log analysis tools (`grep`, `awk`, or a log aggregation service), 
 
 - [x] App accessible at https://policy.gnsr.dev
 - [x] HTTPS certificate valid (Cloudflare-managed, auto-renewal)
-- [x] Docker containers running (`policy-assistant` + `cloudflared`)
+- [x] Docker containers running (`policy-api` + `cloudflared`)
 - [x] Containers restart on failure (`unless-stopped` policy)
 - [x] API keys loaded from `.env` (not hardcoded in image or code)
 - [x] Chroma index loaded from container filesystem (346 chunks)
-- [x] Streamlit sidebar health check shows green for all 3 indicators
+- [x] `GET /api/health` returns 200
 - [x] Example questions produce cited answers with source links
 - [x] Out-of-scope questions correctly rejected with redirect links
 - [x] Upload mode functional (accepts UNC Charlotte PDFs, rejects others)
-- [x] Docker HEALTHCHECK passing (curl to `/_stcore/health`)
-- [x] `--browser.gatherUsageStats=false` disables Streamlit telemetry
+- [x] Docker HEALTHCHECK passing (curl to `/api/health`)
 
 ## Appendix B: Load Test Raw Data
 
@@ -507,38 +534,68 @@ With standard log analysis tools (`grep`, `awk`, or a log aggregation service), 
 ### Dockerfile
 
 ```dockerfile
+# ── Stage 1: builder — install all Python deps (including dev/eval) ──────────
+FROM python:3.12-slim AS builder
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends gcc && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+# ── Stage 2: production — runtime only, no dev tools baked in ────────────────
 FROM python:3.12-slim
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends gcc curl \
-    && rm -rf /var/lib/apt/lists/*
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-EXPOSE 8501
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /install /usr/local
+COPY src/ src/
+COPY api/ api/
+COPY frontend/ frontend/
+COPY prompts/ prompts/
+COPY data/ data/
+COPY .env.example .
+RUN useradd -m -u 1000 appuser && chown -R appuser /app
+USER appuser
+EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-    CMD curl -f http://localhost:8501/_stcore/health || exit 1
-ENTRYPOINT ["streamlit", "run", "app.py", \
-    "--server.port=8501", "--server.headless=true", \
-    "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+  CMD curl -f http://localhost:8000/api/health || exit 1
+ENTRYPOINT ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--access-log"]
 ```
 
 ### docker-compose.yml
 
 ```yaml
 services:
+  policy-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: policy-api:latest
+    container_name: policy-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - chroma_data:/app/index
+      - logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     container_name: cloudflared
     restart: unless-stopped
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
     network_mode: host
+    depends_on:
+      policy-api:
+        condition: service_healthy
 
-  policy-assistant:
-    image: policy-assistant:latest
-    container_name: policy-assistant
-    restart: unless-stopped
-    ports:
-      - "8501:8501"
-    env_file:
-      - .env
+volumes:
+  chroma_data:
+  logs:
 ```

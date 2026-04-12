@@ -87,7 +87,7 @@ async def lifespan(app: FastAPI):
     yield
 ```
 
-The Chroma collection handle (which loads the 346-chunk index from disk) is created once per process inside the FastAPI lifespan handler and stored on `app.state.collection`. Every request handler reads from `request.app.state.collection`. Without this, each request would re-open the Chroma database (~50ms overhead per query).
+The Chroma collection handle (which loads the 346-chunk index from disk) is created once per process inside the FastAPI lifespan handler (`api/main.py`) and stored on `app.state.collection`. Every request handler reads from `request.app.state.collection`. Without this, each request would re-open the Chroma database (~50ms overhead per query).
 
 **e) PolicyAgent Caching**
 
@@ -312,7 +312,7 @@ Cost per query decreases at scale because infrastructure is amortized. API costs
 | Bottleneck | Current Limit | Impact | Mitigation |
 |-----------|:------------:|--------|-----------|
 | **Anthropic API rate limit** | Tier-dependent (requests per minute) | Caps concurrent users; 3-user P95 spike to 65s in load test suggests rate limit backpressure | API key pooling, request queuing with backoff |
-| **Single-container architecture** | 1 Streamlit instance | ~5 concurrent users max (from load test: 5-user throughput = 0.432 req/s) | Horizontal scaling with load balancer |
+| **Single-container architecture** | 1 FastAPI+Vanilla JS SPA instance | ~5 concurrent users max (from load test: 5-user throughput = 0.432 req/s) | Horizontal scaling with load balancer |
 | **In-container ChromaDB** | Not shared across containers | Can't scale horizontally — each container has its own index copy | External ChromaDB server or managed vector DB (Pinecone, Weaviate) |
 | **Embedding cache per-process** | Not shared across containers | Cache misses when a new container starts; duplicate caching across containers | Redis-backed embedding cache |
 | **No response caching** | Every identical question = full pipeline | Wasteful for repeated common questions (registration deadlines, GPA calculation) | Response cache with TTL (invalidate on corpus update) |
@@ -333,7 +333,7 @@ Cost per query decreases at scale because infrastructure is amortized. API costs
 
 **Phase 3 — University scale (≤ 500 concurrent users):**
 - External ChromaDB server (shared across app containers)
-- Multiple Streamlit containers behind nginx load balancer
+- Multiple FastAPI containers behind nginx load balancer
 - Redis-backed embedding + response cache (shared)
 - API key pooling across multiple Anthropic accounts
 - Anthropic prompt caching (beta) for system prompt
@@ -378,8 +378,8 @@ Cost per query decreases at scale because infrastructure is amortized. API costs
 | API clients | `Anthropic()` + `OpenAI()` instances | 1 each | ~1 KB | 100% (after first call) | `src/clients.py:9,19` |
 | System prompt | `prompts/system_policy.txt` content | 1 | ~1.6 KB | 100% (after first call) | `src/answer_pipeline.py:73` |
 | Embedding cache | query string → 1536-dim float32 vector | 500 entries | ~2.9 MB | 20–40% (session-dependent) | `src/bounded_cache.py:8` |
-| Chroma collection | Collection handle (index in memory) | 1 | ~50 MB | 100% (per session) | `app.py:69` |
-| PolicyAgent | Agent instance | 1 | ~1 KB | 100% (per session) | `app.py:63` |
+| Chroma collection | Collection handle (index in memory) | 1 | ~50 MB | 100% (per session) | `api/main.py` lifespan handler |
+| PolicyAgent | Agent instance | 1 | ~1 KB | 100% (per session) | `api/main.py` lifespan handler |
 
 **Total cache memory footprint:** ~53 MB (dominated by the Chroma index).
 

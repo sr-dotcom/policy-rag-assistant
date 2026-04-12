@@ -68,6 +68,7 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
                 "source_type": "user_upload",
                 "filename": chunk.get("filename", ""),
                 "source_text": chunk.get("text", ""),
+                "policy_type": "",
                 "citation": (
                     f"User Upload \u2014 "
                     f"{chunk.get('filename', '')} \u2014 "
@@ -82,6 +83,7 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
                 "section": chunk["section"],
                 "page_or_anchor": chunk["page_or_anchor"],
                 "source_type": "official",
+                "policy_type": chunk.get("policy_type", ""),
                 "source_text": chunk.get("text", ""),
                 "citation": (
                     f"{chunk['source_title']} \u2014 "

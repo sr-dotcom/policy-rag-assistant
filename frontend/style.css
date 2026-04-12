@@ -326,6 +326,14 @@ ul { list-style: none; }
   color: var(--on-brand);
 }
 
+/* Audience toggle — visually separated from source-mode toggle */
+.audience-toggle {
+  margin-right: var(--sp-3);
+}
+.audience-toggle.hidden {
+  display: none;
+}
+
 /* ═══════════════════════════════════════════════════════════
    MAIN — scrollable area between header and input
    ═══════════════════════════════════════════════════════════ */

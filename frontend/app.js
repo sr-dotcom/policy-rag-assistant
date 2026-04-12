@@ -18,6 +18,7 @@
 
 const state = {
   mode: 'official',
+  audience: null,
   conversationHistory: [],
   uploadSessionId: null,
   uploadFilename: null,
@@ -727,6 +728,7 @@ async function streamQuestion(question) {
       return { role: t.role, content: t.content };
     }),
     upload_session_id: state.mode === 'upload' ? state.uploadSessionId : undefined,
+    audience: state.audience || undefined,
   };
 
   var abortCtrl = new AbortController();
@@ -971,17 +973,39 @@ function clearAttachment() {
    Mode Toggle
    ───────────────────────────────────────────────────────────── */
 
+function audienceToggle(newAudience) {
+  // newAudience is the data-audience value: 'undergraduate', 'auto', 'graduate'
+  // state.audience: null for 'auto', otherwise the string value
+  state.audience = newAudience === 'auto' ? null : newAudience;
+  localStorage.setItem('audienceFilter', newAudience);
+
+  var $audienceToggle = document.getElementById('audience-toggle');
+  if ($audienceToggle) {
+    $audienceToggle.querySelectorAll('.mode-btn').forEach(function(btn) {
+      var isActive = btn.dataset.audience === newAudience;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+  }
+}
+
 function modeToggle(newMode) {
   if (state.mode === newMode) return;
   state.mode = newMode;
 
-  document.querySelectorAll('.mode-btn').forEach(function(btn) {
+  document.querySelectorAll('.mode-toggle:not(#audience-toggle) .mode-btn').forEach(function(btn) {
     var isActive = btn.dataset.mode === newMode;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-pressed', String(isActive));
   });
 
   clearAttachment();
+
+  // Hide audience toggle for upload mode — upload collections have no applies_to metadata
+  var $audienceToggle = document.getElementById('audience-toggle');
+  if ($audienceToggle) {
+    $audienceToggle.classList.toggle('hidden', newMode === 'upload');
+  }
 
   if ($uploadPanel) {
     var show = newMode === 'upload';
@@ -1340,9 +1364,22 @@ document.addEventListener('DOMContentLoaded', function() {
     $clearBtn.addEventListener('click', clearConversation);
   }
 
-  document.querySelectorAll('.mode-btn').forEach(function(btn) {
+  document.querySelectorAll('.mode-toggle:not(#audience-toggle) .mode-btn').forEach(function(btn) {
     btn.addEventListener('click', function() { modeToggle(btn.dataset.mode); });
   });
+
+  // Audience toggle handlers
+  var $audienceToggle = document.getElementById('audience-toggle');
+  if ($audienceToggle) {
+    $audienceToggle.querySelectorAll('.mode-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() { audienceToggle(btn.dataset.audience); });
+    });
+    // Restore from localStorage
+    var storedAudience = localStorage.getItem('audienceFilter');
+    if (storedAudience === 'undergraduate' || storedAudience === 'graduate' || storedAudience === 'auto') {
+      audienceToggle(storedAudience);
+    }
+  }
 
   bindTopicCards();
 

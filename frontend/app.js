@@ -293,6 +293,69 @@ function appendUserMessage(text) {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   Answer Body Transforms — Timeline / Step Indicator (S04)
+   ───────────────────────────────────────────────────────────── */
+
+var PROCESS_VERB_RE = /submit|complet|contact|obtain|request|schedul|provid|fil[ei]|meet|visit|drop|add|log in|sign|pay|receiv|approv/i;
+var REQUIREMENT_RE  = /\d+\.\d+.*gpa|credit hour|minimum grade/i;
+
+function detectTimeline(ol) {
+  var items = ol.querySelectorAll(':scope > li');
+  if (items.length < 3) return false;
+  var total = items.length;
+  var processHits = 0;
+  var reqHits = 0;
+  items.forEach(function(li) {
+    var text = li.textContent || '';
+    if (PROCESS_VERB_RE.test(text)) processHits++;
+    if (REQUIREMENT_RE.test(text))  reqHits++;
+  });
+  if (reqHits / total >= 0.5) return false;
+  return (processHits / total) >= 0.4;
+}
+
+function renderStepIndicator(ol) {
+  var items = ol.querySelectorAll(':scope > li');
+  var container = document.createElement('div');
+  container.className = 'step-indicator';
+  var idx = 0;
+  items.forEach(function(li) {
+    idx++;
+    var stepItem = document.createElement('div');
+    stepItem.className = 'step-item';
+
+    var numSpan = document.createElement('span');
+    numSpan.className = 'step-number';
+    numSpan.textContent = String(idx);
+
+    var textSpan = document.createElement('span');
+    textSpan.className = 'step-text';
+    Array.from(li.childNodes).forEach(function(node) {
+      textSpan.appendChild(node.cloneNode(true));
+    });
+
+    stepItem.appendChild(numSpan);
+    stepItem.appendChild(textSpan);
+    container.appendChild(stepItem);
+  });
+  ol.parentNode.replaceChild(container, ol);
+}
+
+function transformAnswerBody(answerEl, answerId) {
+  if (!answerEl) return;
+  var found = false;
+  answerEl.querySelectorAll('ol').forEach(function(ol) {
+    if (detectTimeline(ol)) {
+      renderStepIndicator(ol);
+      found = true;
+    }
+  });
+  if (found) {
+    console.log('[S04 timeline detected]', answerId);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
    Message Rendering — Assistant Bubble API
    ───────────────────────────────────────────────────────────── */
 
@@ -364,6 +427,7 @@ function createAssistantBubble() {
       setTrustedHTML(answerEl, sanitized);
     }
     scrollToBottom();
+    transformAnswerBody(answerEl, state.answerCount);
   }
 
   /** Source chips — shown during streaming (on meta event) */

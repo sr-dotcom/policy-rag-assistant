@@ -610,6 +610,54 @@ a.source-chip:hover::after {
   list-style: decimal;
 }
 
+/* Step indicator (S04 timeline transform) */
+.step-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 0;
+  margin-bottom: var(--sp-6);
+}
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  position: relative;
+  padding-bottom: var(--sp-6);
+}
+.step-item::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: var(--gray-300);
+}
+.step-item:last-child::before {
+  display: none;
+}
+.step-number {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-green);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+  position: relative;
+  z-index: 1;
+}
+.step-text {
+  flex: 1;
+  padding-top: 3px;
+  line-height: 1.5;
+}
+
 /* Streaming cursor */
 .streaming-cursor::after {
   content: '';

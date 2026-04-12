@@ -658,6 +658,46 @@ a.source-chip:hover::after {
   line-height: 1.5;
 }
 
+/* Checklist (S04 requirement transform) */
+.policy-checklist {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: var(--sp-6);
+}
+.policy-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--gray-200);
+}
+.policy-checklist li:last-child {
+  border-bottom: none;
+}
+.checklist-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  cursor: pointer;
+  flex: 1;
+}
+.policy-checklist input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--brand-green);
+  cursor: pointer;
+}
+.checklist-text {
+  flex: 1;
+  line-height: 1.5;
+}
+.policy-checklist input[type="checkbox"]:checked + .checklist-text {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+
 /* Streaming cursor */
 .streaming-cursor::after {
   content: '';

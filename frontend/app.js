@@ -341,17 +341,98 @@ function renderStepIndicator(ol) {
   ol.parentNode.replaceChild(container, ol);
 }
 
+function detectChecklist(listEl) {
+  var items = listEl.querySelectorAll(':scope > li');
+  if (items.length < 2) return false;
+  var total = items.length;
+  var processHits = 0;
+  items.forEach(function(li) {
+    if (PROCESS_VERB_RE.test(li.textContent || '')) processHits++;
+  });
+  return (processHits / total) < 0.4;
+}
+
+function renderChecklist(listEl, answerId, listIdx) {
+  var items = listEl.querySelectorAll(':scope > li');
+  var ul = document.createElement('ul');
+  ul.className = 'policy-checklist';
+  ul.setAttribute('data-answer-id', String(answerId));
+  var itemIdx = 0;
+  items.forEach(function(li) {
+    var newLi = document.createElement('li');
+    var label = document.createElement('label');
+    label.className = 'checklist-label';
+
+    var checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.setAttribute('data-answer-id', String(answerId));
+    checkbox.setAttribute('data-item-idx', listIdx + '-' + itemIdx);
+    (function(cb, key) {
+      cb.addEventListener('change', function() {
+        if (cb.checked) {
+          sessionStorage.setItem(key, '1');
+        } else {
+          sessionStorage.removeItem(key);
+        }
+      });
+    })(checkbox, 'chk:' + answerId + ':' + listIdx + '-' + itemIdx);
+
+    var textSpan = document.createElement('span');
+    textSpan.className = 'checklist-text';
+    Array.from(li.childNodes).forEach(function(node) {
+      textSpan.appendChild(node.cloneNode(true));
+    });
+
+    label.appendChild(checkbox);
+    label.appendChild(textSpan);
+    newLi.appendChild(label);
+    ul.appendChild(newLi);
+    itemIdx++;
+  });
+  listEl.parentNode.replaceChild(ul, listEl);
+}
+
+function restoreChecklistState(answerEl, answerId) {
+  answerEl.querySelectorAll('input[type="checkbox"][data-answer-id="' + answerId + '"]').forEach(function(cb) {
+    var key = 'chk:' + answerId + ':' + cb.dataset.itemIdx;
+    if (sessionStorage.getItem(key)) {
+      cb.checked = true;
+    }
+  });
+}
+
 function transformAnswerBody(answerEl, answerId) {
   if (!answerEl) return;
-  var found = false;
+  var timelineFound = false;
+  // First pass: detect and replace timelines (ol only)
   answerEl.querySelectorAll('ol').forEach(function(ol) {
     if (detectTimeline(ol)) {
       renderStepIndicator(ol);
-      found = true;
+      timelineFound = true;
     }
   });
-  if (found) {
+  if (timelineFound) {
     console.log('[S04 timeline detected]', answerId);
+  }
+  // Second pass: detect and replace checklists (ul and ol not already replaced)
+  var checklistFound = false;
+  var listIdx = 0;
+  answerEl.querySelectorAll('ul, ol').forEach(function(listEl) {
+    // Skip nested lists (inside a <li>)
+    if (listEl.parentElement && listEl.parentElement.tagName === 'LI') return;
+    // Skip already-transformed step indicators
+    if (listEl.classList && listEl.classList.contains('policy-checklist')) return;
+    if (detectChecklist(listEl)) {
+      renderChecklist(listEl, answerId, listIdx);
+      checklistFound = true;
+      listIdx++;
+    }
+  });
+  if (checklistFound) {
+    console.log('[S04 checklist detected]', answerId);
+  }
+  if (checklistFound) {
+    restoreChecklistState(answerEl, answerId);
   }
 }
 

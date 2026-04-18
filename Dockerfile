@@ -21,14 +21,17 @@ COPY api/ api/
 COPY frontend/ frontend/
 COPY prompts/ prompts/
 COPY data/ data/
-COPY .env.example .
+
+# Bake the Chroma index into the image so every deploy serves the same
+# corpus — avoids re-embedding at startup and keeps deploys deterministic.
+COPY index/chroma/ /app/index/chroma/
 
 # Non-root user for security
 RUN useradd -m -u 1000 appuser && chown -R appuser /app
 USER appuser
 
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
   CMD curl -f http://localhost:8000/api/health || exit 1
 
 ENTRYPOINT ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--access-log"]

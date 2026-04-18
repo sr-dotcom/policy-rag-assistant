@@ -595,7 +595,7 @@ function createAssistantBubble() {
     var toggle = document.createElement('button');
     toggle.className = 'sources-toggle';
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'View ' + citCount + ' source details');
+    toggle.setAttribute('aria-label', 'View ' + citations.length + ' source details');
 
     var toggleLeft = createEl('span', 'sources-toggle-left');
     setTrustedHTML(toggleLeft, DOC_SVG);  // hardcoded SVG constant

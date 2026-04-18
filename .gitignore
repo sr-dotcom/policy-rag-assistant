@@ -75,3 +75,6 @@ vendor/
 # ShipWright
 .shipwright/state/
 .archive/
+*:Zone.Identifier
+.graphifyignore
+graphify-out/

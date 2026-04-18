@@ -25,8 +25,8 @@ Thumbs.db
 CLAUDE.md
 UPGRADE_PROMPT*.md
 QA_TEST_PROMPT.md
-# Chroma index (rebuilt by: python -m src.ingest)
-index/chroma/
+# Chroma index — committed for reproducible Docker builds (see Dockerfile COPY)
+# index/chroma/
 # Generated chunk metadata (rebuilt at ingest time)
 data/chunks_metadata_build.json
 # BM25 text cache (rebuilt at ingest time, not committed)

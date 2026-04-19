@@ -24,7 +24,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import anthropic
-
 from dotenv import load_dotenv
 
 if TYPE_CHECKING:
@@ -60,7 +59,6 @@ from src.pipeline_helpers import (
 from src.scope import (
     GREETING_RESPONSE,
     REDIRECT_CATALOG,
-    _context_scope_check,
     classify_query_scope,
 )
 
@@ -88,9 +86,9 @@ def _load_system_prompt() -> str:
 def run_pipeline(
     question: str,
     top_k_override: int | None = None,
-    collection: "chromadb.Collection | None" = None,
+    collection: chromadb.Collection | None = None,
     embedding_cache: dict[str, list[float]] | None = None,
-    upload_collection: "chromadb.Collection | None" = None,
+    upload_collection: chromadb.Collection | None = None,
     upload_filename: str = "",
     mode: str = "official",
     conversation_history: list[dict] | None = None,
@@ -285,9 +283,9 @@ def generate_follow_up_suggestions(
 def run_pipeline_streaming(
     question: str,
     top_k_override: int | None = None,
-    collection: "chromadb.Collection | None" = None,
+    collection: chromadb.Collection | None = None,
     embedding_cache: dict[str, list[float]] | None = None,
-    upload_collection: "chromadb.Collection | None" = None,
+    upload_collection: chromadb.Collection | None = None,
     upload_filename: str = "",
     mode: str = "official",
     conversation_history: list[dict] | None = None,

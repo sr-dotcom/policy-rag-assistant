@@ -17,7 +17,6 @@ from api.models import QueryRequest
 from src.answer_pipeline import answer_question
 from src.pipeline_helpers import retrieve_chunks_for_query
 
-
 # ---------------------------------------------------------------------------
 # _audience_to_where
 # ---------------------------------------------------------------------------

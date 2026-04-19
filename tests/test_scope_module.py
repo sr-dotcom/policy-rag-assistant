@@ -1,4 +1,4 @@
-from src.scope import classify_query_scope, GREETING_RESPONSE, REDIRECT_CATALOG
+from src.scope import GREETING_RESPONSE, REDIRECT_CATALOG, classify_query_scope
 
 
 def test_classify_greeting():

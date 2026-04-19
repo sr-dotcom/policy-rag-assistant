@@ -96,7 +96,7 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
 
 def _retrieve_upload_chunks(
     query: str,
-    upload_collection: "chromadb.Collection | None",
+    upload_collection: chromadb.Collection | None,
     upload_filename: str,
     embedding_cache: dict[str, list[float]] | None = None,
 ) -> list[dict]:

@@ -78,3 +78,8 @@ vendor/
 *:Zone.Identifier
 .graphifyignore
 graphify-out/
+
+# Local audit scratch
+/audit/
+/audit-codebase/
+/audit-rerun/

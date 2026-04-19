@@ -83,3 +83,6 @@ graphify-out/
 /audit/
 /audit-codebase/
 /audit-rerun/
+
+# Verification screenshots (local dev artifacts)
+verify-*.png

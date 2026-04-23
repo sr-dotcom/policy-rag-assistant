@@ -500,6 +500,7 @@ function createAssistantBubble() {
 
   function finalizeAnswer(fullText, citations) {
     if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+    typing.remove();
     var content = fullText || rawTokens;
     if (answerEl) {
       answerEl.classList.remove('streaming-cursor');
@@ -668,6 +669,13 @@ function createAssistantBubble() {
       cardsWrap.appendChild(buildCitCard(cit));
     });
 
+    var legend = createEl('div', 'confidence-legend');
+    setTrustedHTML(legend,
+      'Confidence: ' +
+      '<span class="legend-swatch legend-high"></span> high · ' +
+      '<span class="legend-swatch legend-good"></span> medium · ' +
+      '<span class="legend-swatch legend-low"></span> low');
+    content.appendChild(legend);
     content.appendChild(cardsWrap);
 
     if (hidden.length > 0) {
@@ -1495,35 +1503,33 @@ function initTypeahead($typeahead) {
     $input.removeAttribute('aria-activedescendant');
 
     if (matches.length === 0) {
-      var empty = document.createElement('div');
-      empty.className = 'typeahead-empty';
-      empty.textContent = 'No suggestions found';
-      $typeahead.appendChild(empty);
-    } else {
-      matches.forEach(function(entry, i) {
-        var item = document.createElement('div');
-        item.className = 'typeahead-item';
-        item.setAttribute('role', 'option');
-        item.id = 'typeahead-opt-' + i;
-        item.dataset.question = entry.question;
-        item.setAttribute('aria-selected', 'false');
-
-        // Bold the matched portion in the question display
-        var display = escapeHtml(entry.question);
-        var typedEsc = escapeHtml(typed);
-        // Case-insensitive highlight in the display text
-        var re = new RegExp('(' + typedEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-        display = display.replace(re, '<mark>$1</mark>');
-        setTrustedHTML(item, display);
-
-        item.addEventListener('mousedown', function(e) {
-          // Use mousedown to fire before blur hides the dropdown
-          e.preventDefault();
-          selectItem(entry.question);
-        });
-        $typeahead.appendChild(item);
-      });
+      hideTypeahead();
+      return;
     }
+
+    matches.forEach(function(entry, i) {
+      var item = document.createElement('div');
+      item.className = 'typeahead-item';
+      item.setAttribute('role', 'option');
+      item.id = 'typeahead-opt-' + i;
+      item.dataset.question = entry.question;
+      item.setAttribute('aria-selected', 'false');
+
+      // Bold the matched portion in the question display
+      var display = escapeHtml(entry.question);
+      var typedEsc = escapeHtml(typed);
+      // Case-insensitive highlight in the display text
+      var re = new RegExp('(' + typedEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+      display = display.replace(re, '<mark>$1</mark>');
+      setTrustedHTML(item, display);
+
+      item.addEventListener('mousedown', function(e) {
+        // Use mousedown to fire before blur hides the dropdown
+        e.preventDefault();
+        selectItem(entry.question);
+      });
+      $typeahead.appendChild(item);
+    });
 
     showTypeahead();
   }

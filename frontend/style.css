@@ -218,7 +218,8 @@ ul { list-style: none; }
   display: flex;
   align-items: center;
   gap: var(--sp-6);
-  min-width: 0;
+  flex-shrink: 0;
+  min-width: 270px;
 }
 
 .header-text {
@@ -473,6 +474,7 @@ ul { list-style: none; }
   line-height: 1.6;
   padding: var(--sp-6) var(--sp-8);
   border-radius: 18px 18px 4px 18px;
+  opacity: 1;
 }
 
 /* ── Assistant message ───────────────────────────────────── */
@@ -829,6 +831,29 @@ a.source-chip:hover::after {
   padding-top: var(--sp-4);
 }
 
+/* ── Confidence legend (inside sources expander) ─────────── */
+.confidence-legend {
+  font-size: 11px;
+  color: var(--gray-400);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: var(--sp-4) 0 var(--sp-2);
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legend-high { background: var(--green-600); }
+.legend-good { background: var(--amber-700); }
+.legend-low  { background: var(--red-700); }
+
 .sources-show-all {
   background: none;
   border: none;
@@ -984,6 +1009,9 @@ a.citation-title:hover {
 .msg-assistant:hover + .feedback-row,
 .feedback-row:hover {
   opacity: 1;
+}
+.feedback-row + .msg-user {
+  margin-top: -12px;
 }
 
 .feedback-label {

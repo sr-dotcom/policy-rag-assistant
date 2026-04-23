@@ -1,0 +1,11 @@
+{
+  "name": "policy-bot-e2e",
+  "private": true,
+  "scripts": {
+    "test:e2e": "playwright test tests/e2e/ui-audit.spec.ts",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1"
+  }
+}

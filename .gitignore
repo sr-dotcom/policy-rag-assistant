@@ -89,3 +89,8 @@ verify-*.png
 
 # ── GSD baseline (auto-generated) ──
 .mcp.json
+
+# Playwright audit screenshots (generated artifacts, not tracked)
+tests/e2e/screenshots/
+playwright-report/
+test-results/

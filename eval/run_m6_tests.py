@@ -93,7 +93,8 @@ def main():
     tests = data["tests"]
     total = len(tests)
 
-    from src.answer_pipeline import run_pipeline  # noqa: E402
+    from eval._pipeline_drain import drain
+    from src.pipeline import answer
 
     print("M6 New-Source Evaluation Runner")
     print(f"Tests: {total}")
@@ -107,7 +108,7 @@ def main():
 
         start = time.monotonic()
         try:
-            res = run_pipeline(question, top_k_override=8)
+            res = drain(answer(question, top_k_override=8))
         except Exception as exc:
             res = {"answer": f"ERROR: {exc}", "citations": [], "tool_calls": []}
         latency = round(time.monotonic() - start, 2)

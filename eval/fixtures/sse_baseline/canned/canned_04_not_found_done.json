@@ -1,0 +1,44 @@
+{
+  "query": "What is the policy on retroactive grade changes after five years?",
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "ugac",
+          "source_title": "Undergraduate Academic Catalog",
+          "official_url": "https://catalog.uncc.edu/content.php?catoid=38",
+          "section": "Grading System",
+          "page_or_anchor": "#grading-system",
+          "source_type": "official",
+          "policy_type": "undergraduate",
+          "source_text": "Grades submitted after the deadline are subject to review by the Registrar.",
+          "citation": "Undergraduate Academic Catalog \u2014 Grading System \u2014 #grading-system"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "retroactive grade change policy five years",
+        "chunk_count": 1,
+        "chunk_distances": [0.95],
+        "sources_used": ["Undergraduate Academic Catalog"],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {"query": "retroactive grade change policy five years", "top_k": 6},
+          "id": "toolu_04DEF456fixture"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "done",
+      "full_answer": "Not Found in official sources.",
+      "response_type": "not_found",
+      "citations": []
+    }
+  ]
+}

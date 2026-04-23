@@ -1,0 +1,276 @@
+{
+  "query": "Can I take a course at another UNC system school and transfer credits?",
+  "audience": null,
+  "history": [],
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "I. Executive Summary",
+          "page_or_anchor": "#i-executive-summary",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "I. Executive Summary\n\nThis policy establishes rules and procedures for how UNC Charlotte will\nevaluate, award, and document academic credit for transfer coursework\n(courses taken at other colleges or universities) and prior learning\n(knowledge or skills gained outside of the classroom through regionally\naccredited institutions, military service, professional training,\ncertifications, or other verified experiential learning opportunities).\n\nII. Policy and Procedure Statement",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — I. Executive Summary — #i-executive-summary"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Transfer Credit Processes, Procedures and Exemptions",
+          "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "credit\nevaluation should first submit a transfer credit adjustment petition in\nconsultation with their academic advisor.\n\nTransfer Credit Processes, Procedures and Exemptions\n\nIf the petition is denied,\nstudents transferring from a North Carolina community college may then\nsubmit an appeal through the UNC System's Transfer Student and Credit\nAppeal Portal, as long as the course or waiver in question is covered\nunder the Comprehensive Articulation Agreement (CAA) -- the statewide\nagreement that governs the transfer of credits between North Carolina\ncommunity colleges and UNC System universities.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transfer Credit Processes, Procedures and Exemptions — #transfer-credit-processes-procedures-and-exemptions"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Transfer Credit from Other Institutions",
+          "page_or_anchor": "#transfer-credit-from-other-institutions",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "er credit is awarded only upon receipt of an official transcript\n   from the institution where the credit was earned. 5.\n\nTransfer Credit from Other Institutions\n\nEquivalent credit is determined based on the AACRAO recommendation and\n   UNC System Regulation 400.1.5.3 [R] IV.C.1, that 70% of the content\n   considered for equivalency should match UNC Charlotte course\n   requirements. 6. Every effort is made to minimize equating to elective credit, but this\n   may be necessary when content does not match at 70% or there is no\n   equivalent course at UNC Charlotte. 7. The University accepts a maximum of 64 credit hours from two-year\n   institutions for undergraduate students. Remedial courses will not\n   transfer.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transfer Credit from Other Institutions — #transfer-credit-from-other-institutions"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Transient Study",
+          "page_or_anchor": "#transient-study",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "udents will have their credit from their first degree evaluated\nto determine how it applies towards their second degree.\n\nTransient Study\n---------------\n\nCourses taken by UNC Charlotte undergraduate degree students at another\ncollege or university accredited by an accepted accrediting body may be\ntransferred to the University subject to the following regulations:",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Types of Transfer and Prior Learning Credits",
+          "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "Types of Transfer and Prior Learning Credits\n\nA currently enrolled UNC Charlotte student may earn credit for a\nuniversity course, without completing the regular coursework, by passing a\ndepartment-approved challenge examination. Not all courses are eligible for\ncredit by examination; the availability of a challenge exam is determined\nby the academic department that offers the course. If the challenge exam is\napproved, the student must pay the required fee and bring the payment\nreceipt to the exam. Credit earned by examination will appear on the\ntranscript as hours earned, but no grade points will be assigned.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Types of Transfer and Prior Learning Credits — #types-of-transfer-and-prior-learning-credits"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "transfer credits UNC system school course",
+        "chunk_count": 10,
+        "chunk_distances": [
+          0.6608,
+          0.6784,
+          0.6883,
+          0.7076,
+          0.7399,
+          0.7653,
+          0.7677,
+          0.776,
+          0.7861,
+          9999.0
+        ],
+        "sources_used": [
+          "Transfer Credit and Advanced Academic Standing (Undergraduate)"
+        ],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {
+            "query": "transfer credits UNC system school course"
+          },
+          "id": "toolu_019jRFrLrePTaYCFRUJ3JDty"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "token",
+      "text": "**"
+    },
+    {
+      "type": "token",
+      "text": "Yes, you can take courses at other U"
+    },
+    {
+      "type": "token",
+      "text": "NC system schools and transfer the credits to UNC Charlotte, but you"
+    },
+    {
+      "type": "token",
+      "text": " need approval first.**\n\nFor UNC Charlotte students taking courses at other institutions ("
+    },
+    {
+      "type": "token",
+      "text": "called \"transient study\"), you must follow these requirements:\n\n**Prior"
+    },
+    {
+      "type": "token",
+      "text": " Approval Required:**\n- You must obtain prior approval from the dean of the college in which you are enrolled [Transfer Credit and Advanced Academic Standing (Undergraduate) —"
+    },
+    {
+      "type": "token",
+      "text": " Transient Study — #transient-study]\n- Complete and file a Permit for Transient Study petition with the UNC Charlotte Office of the Registrar before enrolling at the other institution ["
+    },
+    {
+      "type": "token",
+      "text": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Grade Requirements:**\n- No credit will be accepted for courses below C level for undergraduate students ["
+    },
+    {
+      "type": "token",
+      "text": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Transfer Process:**\n- After completing the course(s), you must request that the other institution send an official transcript to the UNC Charlotte Office of"
+    },
+    {
+      "type": "token",
+      "text": " the Registrar [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n- Transfer grades do not affect your UNC Charlotte GPA [Transfer Credit and Advanced Academic Standing ("
+    },
+    {
+      "type": "token",
+      "text": "Undergraduate) — Transient Study — #transient-study]\n\n**Important Note:**\nThe University is not obligated to accept any credit from"
+    },
+    {
+      "type": "token",
+      "text": " another institution unless you have obtained the required prior approval [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]. This means getting approval beforehand is essential to"
+    },
+    {
+      "type": "token",
+      "text": " ensure the credits will transfer."
+    },
+    {
+      "type": "done",
+      "full_answer": "**Yes, you can take courses at other UNC system schools and transfer the credits to UNC Charlotte, but you need approval first.**\n\nFor UNC Charlotte students taking courses at other institutions (called \"transient study\"), you must follow these requirements:\n\n**Prior Approval Required:**\n- You must obtain prior approval from the dean of the college in which you are enrolled [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n- Complete and file a Permit for Transient Study petition with the UNC Charlotte Office of the Registrar before enrolling at the other institution [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Grade Requirements:**\n- No credit will be accepted for courses below C level for undergraduate students [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Transfer Process:**\n- After completing the course(s), you must request that the other institution send an official transcript to the UNC Charlotte Office of the Registrar [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n- Transfer grades do not affect your UNC Charlotte GPA [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Important Note:**\nThe University is not obligated to accept any credit from another institution unless you have obtained the required prior approval [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]. This means getting approval beforehand is essential to ensure the credits will transfer.",
+      "response_type": "answer",
+      "citations": [
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "I. Executive Summary",
+          "page_or_anchor": "#i-executive-summary",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "I. Executive Summary\n\nThis policy establishes rules and procedures for how UNC Charlotte will\nevaluate, award, and document academic credit for transfer coursework\n(courses taken at other colleges or universities) and prior learning\n(knowledge or skills gained outside of the classroom through regionally\naccredited institutions, military service, professional training,\ncertifications, or other verified experiential learning opportunities).\n\nII. Policy and Procedure Statement",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — I. Executive Summary — #i-executive-summary"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Transfer Credit Processes, Procedures and Exemptions",
+          "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "credit\nevaluation should first submit a transfer credit adjustment petition in\nconsultation with their academic advisor.\n\nTransfer Credit Processes, Procedures and Exemptions\n\nIf the petition is denied,\nstudents transferring from a North Carolina community college may then\nsubmit an appeal through the UNC System's Transfer Student and Credit\nAppeal Portal, as long as the course or waiver in question is covered\nunder the Comprehensive Articulation Agreement (CAA) -- the statewide\nagreement that governs the transfer of credits between North Carolina\ncommunity colleges and UNC System universities.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transfer Credit Processes, Procedures and Exemptions — #transfer-credit-processes-procedures-and-exemptions"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Transfer Credit from Other Institutions",
+          "page_or_anchor": "#transfer-credit-from-other-institutions",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "er credit is awarded only upon receipt of an official transcript\n   from the institution where the credit was earned. 5.\n\nTransfer Credit from Other Institutions\n\nEquivalent credit is determined based on the AACRAO recommendation and\n   UNC System Regulation 400.1.5.3 [R] IV.C.1, that 70% of the content\n   considered for equivalency should match UNC Charlotte course\n   requirements. 6. Every effort is made to minimize equating to elective credit, but this\n   may be necessary when content does not match at 70% or there is no\n   equivalent course at UNC Charlotte. 7. The University accepts a maximum of 64 credit hours from two-year\n   institutions for undergraduate students. Remedial courses will not\n   transfer.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transfer Credit from Other Institutions — #transfer-credit-from-other-institutions"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Transient Study",
+          "page_or_anchor": "#transient-study",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "udents will have their credit from their first degree evaluated\nto determine how it applies towards their second degree.\n\nTransient Study\n---------------\n\nCourses taken by UNC Charlotte undergraduate degree students at another\ncollege or university accredited by an accepted accrediting body may be\ntransferred to the University subject to the following regulations:",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Types of Transfer and Prior Learning Credits",
+          "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "Types of Transfer and Prior Learning Credits\n\nA currently enrolled UNC Charlotte student may earn credit for a\nuniversity course, without completing the regular coursework, by passing a\ndepartment-approved challenge examination. Not all courses are eligible for\ncredit by examination; the availability of a challenge exam is determined\nby the academic department that offers the course. If the challenge exam is\napproved, the student must pay the required fee and bring the payment\nreceipt to the exam. Credit earned by examination will appear on the\ntranscript as hours earned, but no grade points will be assigned.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Types of Transfer and Prior Learning Credits — #types-of-transfer-and-prior-learning-credits"
+        }
+      ],
+      "suggestions": [
+        "What is the minimum grade required for transfer credits to be accepted?",
+        "Do transfer grades from other institutions affect my UNC Charlotte GPA?"
+      ]
+    }
+  ],
+  "assembled_answer": "**Yes, you can take courses at other UNC system schools and transfer the credits to UNC Charlotte, but you need approval first.**\n\nFor UNC Charlotte students taking courses at other institutions (called \"transient study\"), you must follow these requirements:\n\n**Prior Approval Required:**\n- You must obtain prior approval from the dean of the college in which you are enrolled [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n- Complete and file a Permit for Transient Study petition with the UNC Charlotte Office of the Registrar before enrolling at the other institution [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Grade Requirements:**\n- No credit will be accepted for courses below C level for undergraduate students [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Transfer Process:**\n- After completing the course(s), you must request that the other institution send an official transcript to the UNC Charlotte Office of the Registrar [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n- Transfer grades do not affect your UNC Charlotte GPA [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]\n\n**Important Note:**\nThe University is not obligated to accept any credit from another institution unless you have obtained the required prior approval [Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study]. This means getting approval beforehand is essential to ensure the credits will transfer.",
+  "citations": [
+    {
+      "source_id": "transfer-ug",
+      "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+      "section": "I. Executive Summary",
+      "page_or_anchor": "#i-executive-summary",
+      "source_type": "official",
+      "policy_type": "transfer",
+      "source_text": "I. Executive Summary\n\nThis policy establishes rules and procedures for how UNC Charlotte will\nevaluate, award, and document academic credit for transfer coursework\n(courses taken at other colleges or universities) and prior learning\n(knowledge or skills gained outside of the classroom through regionally\naccredited institutions, military service, professional training,\ncertifications, or other verified experiential learning opportunities).\n\nII. Policy and Procedure Statement",
+      "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — I. Executive Summary — #i-executive-summary"
+    },
+    {
+      "source_id": "transfer-ug",
+      "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+      "section": "Transfer Credit Processes, Procedures and Exemptions",
+      "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+      "source_type": "official",
+      "policy_type": "transfer",
+      "source_text": "credit\nevaluation should first submit a transfer credit adjustment petition in\nconsultation with their academic advisor.\n\nTransfer Credit Processes, Procedures and Exemptions\n\nIf the petition is denied,\nstudents transferring from a North Carolina community college may then\nsubmit an appeal through the UNC System's Transfer Student and Credit\nAppeal Portal, as long as the course or waiver in question is covered\nunder the Comprehensive Articulation Agreement (CAA) -- the statewide\nagreement that governs the transfer of credits between North Carolina\ncommunity colleges and UNC System universities.",
+      "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transfer Credit Processes, Procedures and Exemptions — #transfer-credit-processes-procedures-and-exemptions"
+    },
+    {
+      "source_id": "transfer-ug",
+      "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+      "section": "Transfer Credit from Other Institutions",
+      "page_or_anchor": "#transfer-credit-from-other-institutions",
+      "source_type": "official",
+      "policy_type": "transfer",
+      "source_text": "er credit is awarded only upon receipt of an official transcript\n   from the institution where the credit was earned. 5.\n\nTransfer Credit from Other Institutions\n\nEquivalent credit is determined based on the AACRAO recommendation and\n   UNC System Regulation 400.1.5.3 [R] IV.C.1, that 70% of the content\n   considered for equivalency should match UNC Charlotte course\n   requirements. 6. Every effort is made to minimize equating to elective credit, but this\n   may be necessary when content does not match at 70% or there is no\n   equivalent course at UNC Charlotte. 7. The University accepts a maximum of 64 credit hours from two-year\n   institutions for undergraduate students. Remedial courses will not\n   transfer.",
+      "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transfer Credit from Other Institutions — #transfer-credit-from-other-institutions"
+    },
+    {
+      "source_id": "transfer-ug",
+      "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+      "section": "Transient Study",
+      "page_or_anchor": "#transient-study",
+      "source_type": "official",
+      "policy_type": "transfer",
+      "source_text": "udents will have their credit from their first degree evaluated\nto determine how it applies towards their second degree.\n\nTransient Study\n---------------\n\nCourses taken by UNC Charlotte undergraduate degree students at another\ncollege or university accredited by an accepted accrediting body may be\ntransferred to the University subject to the following regulations:",
+      "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Transient Study — #transient-study"
+    },
+    {
+      "source_id": "transfer-ug",
+      "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+      "section": "Types of Transfer and Prior Learning Credits",
+      "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+      "source_type": "official",
+      "policy_type": "transfer",
+      "source_text": "Types of Transfer and Prior Learning Credits\n\nA currently enrolled UNC Charlotte student may earn credit for a\nuniversity course, without completing the regular coursework, by passing a\ndepartment-approved challenge examination. Not all courses are eligible for\ncredit by examination; the availability of a challenge exam is determined\nby the academic department that offers the course. If the challenge exam is\napproved, the student must pay the required fee and bring the payment\nreceipt to the exam. Credit earned by examination will appear on the\ntranscript as hours earned, but no grade points will be assigned.",
+      "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Types of Transfer and Prior Learning Credits — #types-of-transfer-and-prior-learning-credits"
+    }
+  ],
+  "token_count": 13
+}

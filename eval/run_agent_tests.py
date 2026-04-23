@@ -151,7 +151,8 @@ def parse_args():
 def main():
     args = parse_args()
 
-    from src.answer_pipeline import run_pipeline  # noqa: E402
+    from eval._pipeline_drain import drain
+    from src.pipeline import answer
 
     cases = TESTS[:args.limit] if args.limit > 0 else TESTS
     total_turns = sum(len(tc["turns"]) for tc in cases)
@@ -177,7 +178,7 @@ def main():
 
             start = time.monotonic()
             try:
-                res = run_pipeline(query, conversation_history=conversation_history)
+                res = drain(answer(query, conversation_history=conversation_history))
             except Exception as exc:
                 res = {"answer": f"ERROR: {exc}", "citations": [], "tool_calls": [], "response_type": "not_found"}
             latency = round(time.monotonic() - start, 2)

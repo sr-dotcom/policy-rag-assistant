@@ -1,0 +1,11 @@
+{
+  "query": "What does this document say about grade appeals?",
+  "audience": null,
+  "history": [],
+  "events": [],
+  "assembled_answer": "",
+  "citations": [],
+  "token_count": 0,
+  "_skipped": true,
+  "_skip_reason": "No upload collection available at baseline capture time"
+}

@@ -120,7 +120,8 @@ def parse_args():
 def main():
     args = parse_args()
 
-    from src.answer_pipeline import run_pipeline  # noqa: E402
+    from eval._pipeline_drain import drain
+    from src.pipeline import answer
     from src.retrieval import retrieve_policy_chunks  # noqa: E402
 
     cases = EVAL_CASES[:args.limit] if args.limit > 0 else EVAL_CASES
@@ -142,8 +143,8 @@ def main():
 
         start = time.monotonic()
         try:
-            result = run_pipeline(q, mode="official")
-            answer = result.get("answer", "")
+            result = drain(answer(q, mode="official"))
+            answer_text = result.get("answer", "")
 
             # Get retrieved chunks for context — use the retrieval query from pipeline
             rmeta = result.get("retrieval_meta", {})
@@ -151,14 +152,14 @@ def main():
             retrieval_result = retrieve_policy_chunks(query=rquery, top_k=6)
             chunk_texts = [c["text"] for c in retrieval_result.get("chunks", [])]
         except Exception as exc:
-            answer = f"ERROR: {exc}"
+            answer_text = f"ERROR: {exc}"
             chunk_texts = []
 
         latency = round(time.monotonic() - start, 2)
         print(f"{latency}s | {result.get('response_type', 'unknown')}")
 
         questions.append(q)
-        answers.append(answer)
+        answers.append(answer_text)
         contexts.append(chunk_texts)
         references.append(case["reference"])
 

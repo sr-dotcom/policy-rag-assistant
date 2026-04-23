@@ -1,18 +1,18 @@
-"""Tests for run_pipeline_streaming() and PolicyAgent.
+"""Tests for the canonical answer() streaming pipeline.
 
+PolicyAgent tests removed in M002 S05 — canonical single-path via answer().
 Every Anthropic and OpenAI call is mocked — no live API traffic.
 """
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from src.exceptions import EmbeddingError
 
 # ---------------------------------------------------------------------------
 # Helpers — reusable mock factories
 # ---------------------------------------------------------------------------
+
 
 def _make_tool_use_block(query="GPA calculation", top_k=4):
     """Return a mock tool_use block for retrieve_policy_chunks."""
@@ -61,233 +61,157 @@ def _make_retrieval_meta(chunks=None):
     }
 
 
+def _make_retrieve_gen(chunks, meta, tool_call_info):
+    """Return a callable producing a generator that yields MetaEvent then RetrieveResult."""
+    from src.context_builder import _build_citations
+    from src.pipeline.emit import MetaEvent
+    from src.pipeline.retrieve import RetrieveResult
+
+    def _gen(*args, **kwargs):
+        if chunks:
+            yield MetaEvent(
+                citations=_build_citations(chunks),
+                retrieval_meta=meta,
+                tool_calls=[tool_call_info],
+                response_type="answer",
+            )
+        return RetrieveResult(
+            chunks=chunks, retrieval_meta=meta,
+            prompt_addendum="", tool_call_info=tool_call_info,
+        )
+    return _gen
+
+
+def _make_stream_mock(tokens):
+    """Return a context-manager mock with .text_stream = iter(tokens)."""
+    m = MagicMock()
+    m.__enter__ = MagicMock(return_value=m)
+    m.__exit__ = MagicMock(return_value=False)
+    m.text_stream = iter(tokens)
+    return m
+
+
 # ---------------------------------------------------------------------------
-# 1. Streaming happy path
+# 1. Streaming happy path — meta → tokens → done
 # ---------------------------------------------------------------------------
 
-_STREAM_PATCHES = "src.answer_pipeline"
-
-
-@patch(f"{_STREAM_PATCHES}.generate_follow_up_suggestions", return_value=[])
-@patch(f"{_STREAM_PATCHES}.get_anthropic_client")
-@patch(f"{_STREAM_PATCHES}.retrieve_chunks_for_query")
-@patch(f"{_STREAM_PATCHES}.parse_tool_response")
-@patch(f"{_STREAM_PATCHES}.make_tool_selection_call")
-@patch(f"{_STREAM_PATCHES}.check_scope_gate", return_value=None)
-def test_streaming_happy_path(
-    _scope, _tool_sel, _parse, _retrieve, _get_client, _suggestions
-):
-    """Full streaming path: meta -> tokens -> done."""
-    from src.answer_pipeline import run_pipeline_streaming
+@patch("src.pipeline.generate.generate_follow_up_suggestions", return_value=[])
+@patch("src.pipeline.generate.get_anthropic_client")
+@patch("src.pipeline.answer.retrieve")
+@patch("src.pipeline.answer.parse_tool_response")
+@patch("src.pipeline.answer.make_tool_selection_call")
+@patch("src.pipeline.answer.scope", return_value=None)
+def test_streaming_happy_path(_scope, _tool_sel, _parse, _retrieve, _get_client, _suggestions):
+    """Full streaming path: MetaEvent → TokenEvents → DoneEvent."""
+    from src.pipeline import answer
+    from src.pipeline.emit import DoneEvent, MetaEvent, TokenEvent
 
     block = _make_tool_use_block()
     info = _make_tool_call_info(block)
     chunks = _make_chunks()
+    meta = _make_retrieval_meta(chunks)
 
-    _tool_sel.return_value = MagicMock()  # raw API response (unused after parse)
+    _tool_sel.return_value = MagicMock()
     _parse.return_value = (block, info)
-    _retrieve.return_value = (chunks, _make_retrieval_meta(chunks), "")
+    _retrieve.side_effect = _make_retrieve_gen(chunks, meta, info)
 
-    # Build a streaming context-manager mock
-    mock_stream = MagicMock()
-    mock_stream.__enter__ = MagicMock(return_value=mock_stream)
-    mock_stream.__exit__ = MagicMock(return_value=False)
-    mock_stream.text_stream = iter(["Answer ", "text ", "here."])
+    mock_stream = _make_stream_mock(["Answer ", "text ", "here."])
+    mock_client = MagicMock()
+    mock_client.messages.stream.return_value = mock_stream
+    _get_client.return_value = mock_client
 
-    client = MagicMock()
-    client.messages.stream.return_value = mock_stream
-    _get_client.return_value = client
+    events = list(answer("What is GPA?"))
 
-    results = list(run_pipeline_streaming("What is GPA?"))
+    # First event must be MetaEvent
+    assert isinstance(events[0], MetaEvent)
+    assert "citations" in events[0].to_dict()
+    assert events[0].response_type == "answer"
 
-    # First yield must be meta
-    assert results[0]["type"] == "meta"
-    assert "citations" in results[0]
-    assert results[0]["response_type"] == "answer"
+    # Middle events are TokenEvents
+    token_events = [e for e in events if isinstance(e, TokenEvent)]
+    assert len(token_events) == 3
+    assert token_events[0].text == "Answer "
+    assert token_events[1].text == "text "
+    assert token_events[2].text == "here."
 
-    # Middle yields are tokens
-    token_results = [r for r in results if r["type"] == "token"]
-    assert len(token_results) == 3
-    assert token_results[0]["text"] == "Answer "
-    assert token_results[1]["text"] == "text "
-    assert token_results[2]["text"] == "here."
-
-    # Last yield is done
-    assert results[-1]["type"] == "done"
-    assert results[-1]["full_answer"] == "Answer text here."
-    assert results[-1]["response_type"] == "answer"
+    # Last event is DoneEvent
+    assert isinstance(events[-1], DoneEvent)
+    assert events[-1].full_answer == "Answer text here."
+    assert events[-1].response_type == "answer"
 
 
 # ---------------------------------------------------------------------------
-# 2. Streaming greeting (early exit, no mocking needed for scope gate)
+# 2. Streaming greeting (early exit — scope gate returns CompleteEvent)
 # ---------------------------------------------------------------------------
 
 def test_streaming_greeting():
-    """Greeting input yields a single 'complete' dict with response_type='greeting'."""
-    from src.answer_pipeline import run_pipeline_streaming
+    """Greeting input yields a single CompleteEvent with response_type='greeting'."""
+    from src.pipeline import answer
+    from src.pipeline.emit import CompleteEvent
 
-    results = list(run_pipeline_streaming("Hello"))
+    events = list(answer("Hello"))
 
-    assert len(results) == 1
-    assert results[0]["type"] == "complete"
-    assert results[0]["response_type"] == "greeting"
-    assert "answer" in results[0]
-    assert results[0]["citations"] == []
+    assert len(events) == 1
+    assert isinstance(events[0], CompleteEvent)
+    assert events[0].response_type == "greeting"
+    assert events[0].answer
+    assert events[0].citations == []
 
 
 # ---------------------------------------------------------------------------
-# 3. Streaming error fallback
+# 3. Streaming error fallback — pre-meta stream exception → CompleteEvent
 # ---------------------------------------------------------------------------
 
-@patch(f"{_STREAM_PATCHES}.run_pipeline")
-@patch(f"{_STREAM_PATCHES}.get_anthropic_client")
-@patch(f"{_STREAM_PATCHES}.retrieve_chunks_for_query")
-@patch(f"{_STREAM_PATCHES}.parse_tool_response")
-@patch(f"{_STREAM_PATCHES}.make_tool_selection_call")
-@patch(f"{_STREAM_PATCHES}.check_scope_gate", return_value=None)
+@patch("src.pipeline.generate._sync_fallback_generate",
+       return_value=("GPA is calculated by dividing quality points by credit hours.", "answer"))
+@patch("src.pipeline.generate.generate_follow_up_suggestions", return_value=[])
+@patch("src.pipeline.generate.get_anthropic_client")
+@patch("src.pipeline.answer.retrieve")
+@patch("src.pipeline.answer.parse_tool_response")
+@patch("src.pipeline.answer.make_tool_selection_call")
+@patch("src.pipeline.answer.scope", return_value=None)
 def test_streaming_error_fallback(
-    _scope, _tool_sel, _parse, _retrieve, _get_client, _run_pipeline
+    _scope, _tool_sel, _parse, _retrieve, _get_client, _suggestions, _fallback,
 ):
-    """When streaming raises, the generator falls back to run_pipeline()."""
-    from src.answer_pipeline import run_pipeline_streaming
+    """When streaming raises pre-meta, answer() yields MetaEvent then CompleteEvent fallback."""
+    from src.pipeline import answer
+    from src.pipeline.emit import CompleteEvent, MetaEvent
 
     block = _make_tool_use_block()
     info = _make_tool_call_info(block)
     chunks = _make_chunks()
+    meta = _make_retrieval_meta(chunks)
 
     _tool_sel.return_value = MagicMock()
     _parse.return_value = (block, info)
-    _retrieve.return_value = (chunks, _make_retrieval_meta(chunks), "")
+    _retrieve.side_effect = _make_retrieve_gen(chunks, meta, info)
 
-    # Make client.messages.stream raise an Exception
-    client = MagicMock()
-    client.messages.stream.side_effect = Exception("API connection lost")
-    _get_client.return_value = client
+    # Make client.messages.stream raise before _stream_started flips
+    mock_client = MagicMock()
+    mock_client.messages.stream.side_effect = Exception("API connection lost")
+    _get_client.return_value = mock_client
 
-    # Fallback run_pipeline returns a valid dict
-    fallback_response = {
-        "answer": "GPA is calculated by dividing quality points by credit hours.",
-        "citations": [{"source_title": "Grading Policy", "section": "GPA", "page_or_anchor": "2", "citation": "Grading Policy - GPA - 2"}],
-        "tool_calls": [info],
-        "redirect": None,
-        "response_type": "answer",
-        "retrieval_meta": _make_retrieval_meta(chunks),
-        "suggestions": [],
-    }
-    _run_pipeline.return_value = fallback_response
+    events = list(answer("What is GPA?"))
 
-    # Generator must NOT raise — it should yield a "complete" dict
-    results = list(run_pipeline_streaming("What is GPA?"))
-
-    assert len(results) == 1
-    assert results[0]["type"] == "complete"
-    assert results[0]["response_type"] == "answer"
-    assert "answer" in results[0]
-    _run_pipeline.assert_called_once()
+    # answer() yields: MetaEvent (from retrieve) → CompleteEvent (sync fallback)
+    assert any(isinstance(e, MetaEvent) for e in events)
+    complete_events = [e for e in events if isinstance(e, CompleteEvent)]
+    assert len(complete_events) == 1
+    assert complete_events[0].response_type == "answer"
+    assert "GPA" in complete_events[0].answer
 
 
 # ---------------------------------------------------------------------------
-# 4. PolicyAgent.run() — Assess-Decide-Act loop
+# 4. Streaming — EmbeddingError during retrieval → single ErrorEvent
 # ---------------------------------------------------------------------------
 
-@patch("src.agent.check_scope_gate", return_value=None)
-@patch("src.agent.make_tool_selection_call")
-@patch("src.agent.parse_tool_response")
-@patch("src.agent.retrieve_chunks_for_query")
-@patch("src.agent._generate_answer", return_value="Test answer from policy.")
-@patch("src.agent.generate_follow_up_suggestions", return_value=[])
-def test_policy_agent_run(
-    _sugg, _gen, _retrieve, _parse, _tool_sel, _scope
-):
-    """PolicyAgent.run() runs the Assess-Decide-Act loop and returns a valid dict."""
-    from types import SimpleNamespace
-
-    from src.agent import PolicyAgent
-
-    # High-confidence chunks (best distance < 0.85)
-    chunks = [
-        {
-            "text": "Test policy text.",
-            "source_title": "Academic Policy",
-            "source_id": "ap",
-            "source_type": "official",
-            "official_url": "https://provost.charlotte.edu/test",
-            "section": "Section 1",
-            "page_or_anchor": "1",
-            "distance": 0.45,
-        }
-    ]
-    meta = {
-        "retrieval_query": "test", "chunk_count": 1,
-        "chunk_distances": [0.45], "sources_used": ["Academic Policy"],
-        "model": "claude-sonnet-4-20250514", "embedding_model": "text-embedding-3-small",
-    }
-    block = SimpleNamespace(
-        type="tool_use", name="retrieve_policy_chunks",
-        id="t1", input={"query": "test question", "top_k": 4},
-    )
-    _tool_sel.return_value = MagicMock()
-    _parse.return_value = (block, {"name": block.name, "input": block.input, "id": block.id})
-    _retrieve.return_value = (chunks, meta, "")
-
-    agent = PolicyAgent()
-    result = agent.run("test question")
-
-    assert result["response_type"] == "answer"
-    assert result["answer"] == "Test answer from policy."
-    assert result["confidence"] == "high"
-
-
-# ---------------------------------------------------------------------------
-# 5. PolicyAgent.stream()
-# ---------------------------------------------------------------------------
-
-@patch("src.agent.run_pipeline_streaming")
-def test_policy_agent_stream(_run_streaming):
-    """PolicyAgent.stream() delegates to run_pipeline_streaming and yields its output."""
-    from src.agent import PolicyAgent
-
-    mock_output = [
-        {
-            "type": "complete",
-            "answer": "test",
-            "response_type": "greeting",
-            "citations": [],
-            "tool_calls": [],
-            "redirect": None,
-        },
-    ]
-    _run_streaming.return_value = iter(mock_output)
-
-    agent = PolicyAgent()
-    results = list(agent.stream("Hello"))
-
-    _run_streaming.assert_called_once_with(
-        "Hello",
-        collection=None,
-        embedding_cache=None,
-        upload_collection=None,
-        upload_filename="",
-        mode="official",
-        conversation_history=None,
-        audience_where=None,
-    )
-    assert len(results) == 1
-    assert results[0]["type"] == "complete"
-    assert results[0]["response_type"] == "greeting"
-
-
-# ---------------------------------------------------------------------------
-# 6. Streaming — EmbeddingError during retrieval
-# ---------------------------------------------------------------------------
-
-@patch(f"{_STREAM_PATCHES}.retrieve_chunks_for_query", side_effect=EmbeddingError("fail"))
-@patch(f"{_STREAM_PATCHES}.parse_tool_response")
-@patch(f"{_STREAM_PATCHES}.make_tool_selection_call")
-@patch(f"{_STREAM_PATCHES}.check_scope_gate", return_value=None)
-def test_streaming_embedding_error(_scope, _tool_sel, _parse, _retrieve):
-    """EmbeddingError during retrieval yields a single 'complete' not_found with embedding message."""
-    from src.answer_pipeline import run_pipeline_streaming
+@patch("src.pipeline.answer.parse_tool_response")
+@patch("src.pipeline.answer.make_tool_selection_call")
+@patch("src.pipeline.answer.scope", return_value=None)
+def test_streaming_embedding_error(_scope, _tool_sel, _parse):
+    """EmbeddingError during retrieval yields a single ErrorEvent."""
+    from src.pipeline import answer
+    from src.pipeline.emit import ErrorEvent
 
     block = _make_tool_use_block()
     info = _make_tool_call_info(block)
@@ -295,85 +219,45 @@ def test_streaming_embedding_error(_scope, _tool_sel, _parse, _retrieve):
     _tool_sel.return_value = MagicMock()
     _parse.return_value = (block, info)
 
-    results = list(run_pipeline_streaming("What is GPA?"))
+    def _embedding_error_gen(*args, **kwargs):
+        raise EmbeddingError("Embedding API connection failed")
+        yield  # makes this a generator function
 
-    assert len(results) == 1
-    assert results[0]["type"] == "complete"
-    assert results[0]["response_type"] == "not_found"
-    assert "embedding service" in results[0]["answer"].lower()
+    with patch("src.pipeline.answer.retrieve", side_effect=_embedding_error_gen):
+        events = list(answer("What is GPA?"))
+
+    assert len(events) == 1
+    assert isinstance(events[0], ErrorEvent)
+    assert "embedding" in events[0].error.lower()
 
 
 # ---------------------------------------------------------------------------
-# 7. Streaming — scope gate refusal (financial aid, deterministic)
+# 5. Streaming — scope gate refusal (financial aid, deterministic)
 # ---------------------------------------------------------------------------
 
 def test_streaming_scope_gate_refusal():
     """Financial aid question triggers scope gate refusal — no mocking needed."""
-    from src.answer_pipeline import run_pipeline_streaming
+    from src.pipeline import answer
+    from src.pipeline.emit import CompleteEvent
 
-    results = list(run_pipeline_streaming("How do I apply for financial aid?"))
+    events = list(answer("How do I apply for financial aid?"))
 
-    assert len(results) == 1
-    assert results[0]["type"] == "complete"
-    assert results[0]["response_type"] == "refusal"
+    assert len(events) == 1
+    assert isinstance(events[0], CompleteEvent)
+    assert events[0].response_type == "refusal"
 
 
 # ---------------------------------------------------------------------------
-# 8. Streaming — scope gate input_invalid (over 500 chars)
+# 6. Streaming — scope gate input_invalid (over 500 chars)
 # ---------------------------------------------------------------------------
 
 def test_streaming_scope_gate_input_invalid():
-    """Question exceeding MAX_QUESTION_CHARS triggers input_invalid."""
-    from src.answer_pipeline import run_pipeline_streaming
+    """Question exceeding MAX_QUESTION_CHARS triggers input_invalid CompleteEvent."""
+    from src.pipeline import answer
+    from src.pipeline.emit import CompleteEvent
 
-    results = list(run_pipeline_streaming("x" * 600))
+    events = list(answer("x" * 600))
 
-    assert len(results) == 1
-    assert results[0]["type"] == "complete"
-    assert results[0]["response_type"] == "input_invalid"
-
-
-# ---------------------------------------------------------------------------
-# PolicyAgent logging and error boundary tests
-# ---------------------------------------------------------------------------
-
-@patch("src.agent.check_scope_gate")
-def test_policy_agent_run_logs(mock_scope):
-    """Verify PolicyAgent.run() logs the question (scope gate short-circuit path)."""
-    from src.agent import PolicyAgent
-    mock_scope.return_value = {
-        "answer": "Hello!", "citations": [], "tool_calls": [],
-        "redirect": None, "response_type": "greeting",
-    }
-    agent = PolicyAgent()
-    with patch("src.agent.logger") as mock_logger:
-        agent.run("What is GPA?")
-        mock_logger.info.assert_called()
-        log_msg = mock_logger.info.call_args_list[0][0][0]
-        assert "PolicyAgent.run" in log_msg
-
-
-@patch("src.agent.check_scope_gate")
-def test_policy_agent_run_reraises(mock_scope):
-    """Verify PolicyAgent.run() re-raises exceptions after logging them."""
-    from src.agent import PolicyAgent
-    mock_scope.side_effect = ValueError("boom")
-    agent = PolicyAgent()
-    with patch("src.agent.logger") as mock_logger:
-        with pytest.raises(ValueError, match="boom"):
-            agent.run("test")
-        mock_logger.exception.assert_called_once()
-        assert "PolicyAgent.run failed" in mock_logger.exception.call_args[0][0]
-
-
-@patch("src.agent.run_pipeline_streaming")
-def test_policy_agent_stream_logs(mock_rps):
-    """Verify PolicyAgent.stream() logs the question before streaming."""
-    from src.agent import PolicyAgent
-    mock_rps.return_value = iter([{"type": "complete", "answer": "hi", "response_type": "greeting", "citations": [], "tool_calls": [], "redirect": None}])
-    agent = PolicyAgent()
-    with patch("src.agent.logger") as mock_logger:
-        list(agent.stream("Hello"))
-        mock_logger.info.assert_called()
-        log_msg = mock_logger.info.call_args[0][0]
-        assert "PolicyAgent.stream" in log_msg
+    assert len(events) == 1
+    assert isinstance(events[0], CompleteEvent)
+    assert events[0].response_type == "input_invalid"

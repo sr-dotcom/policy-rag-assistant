@@ -1,13 +1,9 @@
 """Shared helper functions for the RAG pipeline.
 
-Extracted from the duplicated logic between run_pipeline() and
-run_pipeline_streaming() in answer_pipeline.py. Each function
-handles one stage of the pipeline and is testable in isolation.
+Each function handles one stage of the pipeline and is testable in isolation.
 """
 
-import hashlib
 import logging
-import math
 import re
 from typing import Any
 
@@ -15,47 +11,22 @@ import anthropic
 
 from src.clients import get_anthropic_client
 from src.constants import (
-    BOOSTED_TOP_K,
     COLLOQUIAL_SOURCE_MAP,
     DISTANCE_SENTINEL,
-    EMBEDDING_MODEL,
-    FALLBACK_TOP_K,
     GENERATION_MODEL,
     HISTORY_ANSWER_GENERATION,
     HISTORY_TOOL_SELECTION,
-    LOG_TRUNCATION_LEN,
-    MAX_RETRIEVAL_TOP_K,
-    NOT_FOUND_RESPONSE,
-    NOT_FOUND_UPLOAD_RESPONSE,
-    REFINEMENT_MAX_TOKENS,
     SOURCE_TITLE_BOOST,
     SOURCE_TITLE_STOP_WORDS,
     TOOL_SELECTION_MAX_TOKENS,
-    WEAK_RETRIEVAL_THRESHOLD,
 )
 from src.exceptions import APIAuthenticationError, APIServiceError
 from src.logging_utils import log_api_usage
-from src.retrieval import retrieve_policy_chunks, retrieve_policy_chunks_hybrid
 from src.tool_schema import TOOLS
 
 logger = logging.getLogger(__name__)
 
 _GENERATION_MODEL = GENERATION_MODEL
-_EMBEDDING_MODEL = EMBEDDING_MODEL
-
-NOT_FOUND = NOT_FOUND_RESPONSE
-NOT_FOUND_UPLOAD = NOT_FOUND_UPLOAD_RESPONSE
-
-# JSON does not support Infinity — clamp sentinel distances to a large finite value.
-_DISTANCE_JSON_MAX: float = 9999.0
-
-
-def _safe_distance(d: float) -> float:
-    """Return d clamped to _DISTANCE_JSON_MAX when infinite or NaN."""
-    if math.isinf(d) or math.isnan(d):
-        return _DISTANCE_JSON_MAX
-    return d
-
 
 _UPLOAD_ONLY_PROMPT_ADDENDUM: str = (
     "\n\nYou are answering from a user-uploaded UNC Charlotte PDF only. "
@@ -64,61 +35,6 @@ _UPLOAD_ONLY_PROMPT_ADDENDUM: str = (
     "If the uploaded document does not contain sufficient information to answer, "
     "respond with exactly: Not Found in uploaded PDF."
 )
-
-
-# ---------------------------------------------------------------------------
-# 2a. Scope gate
-# ---------------------------------------------------------------------------
-
-def check_scope_gate(
-    question: str,
-    mode: str,
-    conversation_history: list[dict] | None,
-    classify_fn: Any,
-    greeting_response: str,
-    redirect_catalog: dict[str, dict[str, str]],
-) -> dict | None:
-    """Run the scope gate and return a short-circuit response dict, or None if allowed.
-
-    Returns a dict matching run_pipeline() shape for greeting/not_found/refusal,
-    or None when the question passes the gate and retrieval should proceed.
-    The classify_fn parameter avoids importing classify_query_scope directly,
-    which would create a circular import.
-    """
-    not_found_str = NOT_FOUND if mode == "official" else NOT_FOUND_UPLOAD
-    scope, refusal_msg, catalog_key = classify_fn(
-        question, conversation_history=conversation_history,
-    )
-    if scope == "greeting":
-        logger.info("Scope gate: greeting for question: %s", question[:LOG_TRUNCATION_LEN])
-        return {
-            "answer": greeting_response,
-            "citations": [], "tool_calls": [], "redirect": None,
-            "response_type": "greeting",
-        }
-    if scope == "not_found_topic":
-        logger.info("Scope gate: not_found_topic for question: %s", question[:LOG_TRUNCATION_LEN])
-        return {
-            "answer": not_found_str,
-            "citations": [], "tool_calls": [], "redirect": None,
-            "response_type": "not_found",
-        }
-    if scope == "out_of_scope_refusal":
-        logger.info("Scope gate: out_of_scope_refusal for question: %s", question[:LOG_TRUNCATION_LEN])
-        redirect = redirect_catalog.get(catalog_key) if catalog_key else None
-        return {
-            "answer": refusal_msg,
-            "citations": [], "tool_calls": [], "redirect": redirect,
-            "response_type": "refusal",
-        }
-    if scope == "input_invalid":
-        logger.info("Scope gate: input_invalid for question: %s", question[:LOG_TRUNCATION_LEN])
-        return {
-            "answer": refusal_msg,
-            "citations": [], "tool_calls": [], "redirect": None,
-            "response_type": "input_invalid",
-        }
-    return None
 
 
 # ---------------------------------------------------------------------------
@@ -193,25 +109,6 @@ def parse_tool_response(response: Any) -> tuple[Any | None, dict | None]:
         "id": tool_use_block.id,
     }
     return tool_use_block, tool_call_info
-
-
-# ---------------------------------------------------------------------------
-# 2d. Clarification dispatch
-# ---------------------------------------------------------------------------
-
-def handle_clarification_tool(
-    tool_input: dict,
-    tool_call_info: dict,
-) -> dict:
-    """Build a response dict for the clarify_question tool."""
-    clarification = tool_input.get("clarification", "")
-    return {
-        "answer": clarification,
-        "citations": [],
-        "tool_calls": [tool_call_info],
-        "redirect": None,
-        "response_type": "clarification",
-    }
 
 
 # ---------------------------------------------------------------------------
@@ -332,172 +229,6 @@ def _build_refinement_prompt(
         f"official UNC Charlotte academic policy documents. "
         f"Return only the rewritten query, no explanation."
     )
-
-
-# ---------------------------------------------------------------------------
-# 2e. Retrieve chunks (upload or official, with two-round fallback)
-# ---------------------------------------------------------------------------
-
-def retrieve_chunks_for_query(
-    retrieval_query: str,
-    mode: str,
-    top_k_override: int | None,
-    tool_input_top_k: int,
-    collection: Any | None,
-    embedding_cache: dict | None,
-    upload_collection: Any | None,
-    upload_filename: str,
-    retrieve_upload_fn: Any,
-    audience_where: dict | None = None,
-) -> tuple[list[dict], dict, str]:
-    """Run retrieval for the given query, with two-round fallback for official mode.
-
-    Parameters mirror the retrieval section of run_pipeline(). The
-    retrieve_upload_fn parameter avoids a circular import from
-    answer_pipeline._retrieve_upload_chunks.
-
-    Returns (all_chunks, retrieval_meta, active_prompt_addendum) where
-    active_prompt_addendum is either "" for official or the upload addendum string.
-    The retrieval_query inside retrieval_meta may differ from the input if
-    round 2 fired and produced better results.
-    """
-    if mode == "upload":
-        upload_chunks = retrieve_upload_fn(
-            retrieval_query, upload_collection, upload_filename, embedding_cache,
-        )
-        retrieval_meta = {
-            "retrieval_query": retrieval_query,
-            "chunk_count": len(upload_chunks),
-            "chunk_distances": [round(_safe_distance(uc.get("distance", 0.0)), 4) for uc in upload_chunks],
-            "sources_used": [upload_filename] if upload_chunks else [],
-            "model": _GENERATION_MODEL,
-            "embedding_model": _EMBEDDING_MODEL,
-        }
-        return upload_chunks, retrieval_meta, _UPLOAD_ONLY_PROMPT_ADDENDUM
-    else:
-        # Official mode — cap top_k to MAX_RETRIEVAL_TOP_K regardless of tool input
-        _raw_top_k = top_k_override if top_k_override is not None else tool_input_top_k
-        effective_top_k = min(_raw_top_k, MAX_RETRIEVAL_TOP_K)
-        if effective_top_k != _raw_top_k:
-            logger.debug("top_k capped: %d → %d", _raw_top_k, effective_top_k)
-        hybrid_kwargs: dict = dict(
-            query=retrieval_query,
-            top_k=effective_top_k,
-            collection=collection,
-            embedding_cache=embedding_cache,
-        )
-        if audience_where is not None:
-            hybrid_kwargs["where"] = audience_where
-        retrieval_result = retrieve_policy_chunks_hybrid(**hybrid_kwargs)
-        chunks = retrieval_result.get("chunks", [])
-        for chunk in chunks:
-            chunk["source_type"] = "official"
-
-        if logger.isEnabledFor(logging.DEBUG):
-            logger.debug("Official retrieval | query=%r top_k=%d chunks=%d",
-                         retrieval_query, effective_top_k, len(chunks))
-            for _i, _c in enumerate(chunks):
-                logger.debug(
-                    "  chunk[%d] dist=%.4f | %s / %s / %s",
-                    _i, _c.get("distance", float("nan")),
-                    _c.get("source_title", ""),
-                    _c.get("section", ""),
-                    _c.get("page_or_anchor", ""),
-                )
-
-        # Source-title keyword boosting: when the query mentions a source
-        # by name (e.g. "integrity"), do a targeted secondary retrieval
-        # filtered to that source, merge with general results, then re-rank.
-        boosted_titles = _detect_boosted_titles(chunks, retrieval_query)
-        if boosted_titles:
-            def _chunk_hash(text: str) -> str:
-                return hashlib.md5(text.encode(), usedforsecurity=False).hexdigest()
-
-            existing_ids = {_chunk_hash(c.get("text", "")) for c in chunks}
-            for title in boosted_titles:
-                targeted = retrieve_policy_chunks(
-                    query=retrieval_query,
-                    top_k=effective_top_k * 2,
-                    collection=collection,
-                    embedding_cache=embedding_cache,
-                    where={"title": title},
-                )
-                for tc in targeted.get("chunks", []):
-                    _h = _chunk_hash(tc.get("text", ""))
-                    if _h not in existing_ids:
-                        tc["source_type"] = "official"
-                        chunks.append(tc)
-                        existing_ids.add(_h)
-            logger.debug(
-                "Targeted retrieval for %s added %d chunks (total=%d)",
-                boosted_titles, len(chunks) - effective_top_k, len(chunks),
-            )
-
-        chunks = _boost_by_source_title(chunks, boosted_titles)
-        result_top_k = BOOSTED_TOP_K if boosted_titles else effective_top_k
-        chunks = chunks[:result_top_k]
-
-        retrieval_meta = {
-            "retrieval_query": retrieval_query,
-            "chunk_count": len(chunks),
-            "chunk_distances": [round(_safe_distance(c.get("distance", 0.0)), 4) for c in chunks],
-            "sources_used": list(dict.fromkeys(c.get("source_title", "") for c in chunks)),
-            "model": _GENERATION_MODEL,
-            "embedding_model": _EMBEDDING_MODEL,
-        }
-
-        if not chunks:
-            return chunks, retrieval_meta, ""
-
-        # Two-round retrieval: reformulate query when best distance is weak.
-        # Uses a context-aware prompt that tells the model WHAT was retrieved
-        # and HOW weak the match was, enabling informed vocabulary correction
-        # rather than blind paraphrasing.
-        best_distance = min(
-            (c.get("distance", DISTANCE_SENTINEL) for c in chunks), default=DISTANCE_SENTINEL
-        )
-        if best_distance > WEAK_RETRIEVAL_THRESHOLD and len(chunks) > 0:
-            client = get_anthropic_client()
-            refinement_prompt = _build_refinement_prompt(retrieval_query, chunks, best_distance)
-            refinement = client.messages.create(
-                model=_GENERATION_MODEL,
-                max_tokens=REFINEMENT_MAX_TOKENS,
-                temperature=0,
-                messages=[{"role": "user", "content": refinement_prompt}]
-            )
-            log_api_usage(refinement, call_type="query_refinement")
-            refined_query = refinement.content[0].text.strip()
-            fallback_result = retrieve_policy_chunks(
-                query=refined_query,
-                top_k=FALLBACK_TOP_K,
-                collection=collection,
-                embedding_cache=embedding_cache,
-            )
-            fallback_chunks = fallback_result.get("chunks", [])
-            fallback_best = min(
-                (c.get("distance", DISTANCE_SENTINEL) for c in fallback_chunks),
-                default=DISTANCE_SENTINEL
-            )
-            if fallback_best < best_distance:
-                chunks = fallback_chunks
-                for chunk in chunks:
-                    chunk["source_type"] = "official"
-                retrieval_meta["retrieval_query"] = refined_query
-                retrieval_meta["chunk_count"] = len(chunks)
-                retrieval_meta["chunk_distances"] = [
-                    round(_safe_distance(c.get("distance", 0.0)), 4) for c in chunks
-                ]
-                retrieval_meta["sources_used"] = list(
-                    dict.fromkeys(c.get("source_title", "") for c in chunks)
-                )
-                logger.info(
-                    "retrieval: round 2 used (%.3f < %.3f)",
-                    fallback_best, best_distance
-                )
-
-        # Group by source document, preserving relevance order
-        chunks = group_chunks_by_source(chunks)
-        return chunks, retrieval_meta, ""
 
 
 # ---------------------------------------------------------------------------

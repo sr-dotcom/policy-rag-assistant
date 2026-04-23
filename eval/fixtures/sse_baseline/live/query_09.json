@@ -1,0 +1,21 @@
+{
+  "query": "How does the academic calendar affect add/drop deadlines and financial aid?",
+  "audience": null,
+  "history": [],
+  "events": [
+    {
+      "type": "complete",
+      "answer": "This question is outside the scope of this academic policy assistant. For financial aid inquiries, please contact the Office of Financial Aid.",
+      "citations": [],
+      "tool_calls": [],
+      "redirect": {
+        "office": "Office of Financial Aid",
+        "url": "https://financialaid.charlotte.edu/"
+      },
+      "response_type": "refusal"
+    }
+  ],
+  "assembled_answer": "",
+  "citations": [],
+  "token_count": 0
+}

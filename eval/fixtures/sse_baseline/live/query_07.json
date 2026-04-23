@@ -1,0 +1,166 @@
+{
+  "query": "What are the requirements for maintaining graduate assistantship eligibility?",
+  "audience": "graduate",
+  "history": [],
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "degree-req-phd",
+          "source_title": "Doctoral (PhD) Degree Requirements",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+          "section": "II. Policy Statement",
+          "page_or_anchor": "#ii-policy-statement",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "ntial residency with sustained contact with graduate faculty, specified in program descriptions.\n\nQualifying Examination\n\nII. Policy Statement\n\nEach student must complete a qualifying examination. Typically, students from baccalaureate entry sit before the end of their third post-baccalaureate year; those from master's programs sit before the end of their first doctoral year. Minimum 3.0 GPA required. Failures may result in termination. Students may retake once; a second failure permits a single third attempt within four months with program documentation and unanimous committee support. No fourth attempt allowed.",
+          "citation": "Doctoral (PhD) Degree Requirements — II. Policy Statement — #ii-policy-statement"
+        },
+        {
+          "source_id": "degree-req-phd",
+          "source_title": "Doctoral (PhD) Degree Requirements",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+          "section": "III. Definitions",
+          "page_or_anchor": "#iii-definitions",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "ndards — must hold tenure, have prior committee experience, and come from a different department than student and chair.\n\nIII. Definitions\n\nPh.D.: Doctor of Philosophy awarded after completing studies beyond bachelor's/master's degrees, demonstrating academic ability through examinations and original dissertation research.\n\nResidence: Required credits completed through the University to graduate.",
+          "citation": "Doctoral (PhD) Degree Requirements — III. Definitions — #iii-definitions"
+        },
+        {
+          "source_id": "degree-req-masters",
+          "source_title": "Master's Degree Requirements",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+          "section": "II. Policy Statement",
+          "page_or_anchor": "#ii-policy-statement",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "n administered by Graduate Faculty, with prior departmental and Dean approval for coursework at accredited institutions.\n\nII. Policy Statement\n\nAdvisory Committee\n\nAll master's students require a graduate advisor who is a regular Graduate Faculty member in their major, approved by the Graduate Program Director and Graduate School. Students completing theses must establish advisory committees of at least three graduate faculty with one designated chair. Non-thesis programs may require committees for projects or oral examinations. Master's thesis committees require Graduate School approval before proposal defense.\n\nProgram Approval",
+          "citation": "Master's Degree Requirements — II. Policy Statement — #ii-policy-statement"
+        },
+        {
+          "source_id": "degree-req-masters",
+          "source_title": "Master's Degree Requirements",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+          "section": "III. Definitions",
+          "page_or_anchor": "#iii-definitions",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "y listings, and course descriptions.\n\nEmbargo: Restriction temporarily withholding thesis/dissertation from publication.\n\nIII. Definitions\n\nGraduate Faculty Representative: Doctoral committee member ensuring fair, impartial treatment and University standard compliance.\n\nMaster's Degree: Advanced degree (M.A., M.S.) awarded after bachelor's completion.\n\nResidence: Credit requirement indicating coursework completed through the University.\n\nThesis: Extended personal research essay submitted for graduate degree candidacy.\n\nIV. Policy Contact(s)\n\nAuthority: Faculty Academic Policy and Standards Committee (FAPSC)\n\nResponsible Office: The Graduate School; Office of the Provost and Vice Chancellor for Academic Affairs",
+          "citation": "Master's Degree Requirements — III. Definitions — #iii-definitions"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Early Entry to Graduate Programs",
+          "page_or_anchor": "#early-entry-to-graduate-programs",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "tudent must submit a completed\napplication via the Graduate School's admissions system and provide\nsupporting documents.\n\nEarly Entry to Graduate Programs\n\nWhile students admitted to an Early Entry Program are not eligible to hold\na graduate assistantship since they have not completed a baccalaureate\ndegree, they may be considered for a Student Temporary Wage position.\nStudents admitted into an Early Entry Program pay undergraduate fees and\nundergraduate tuition for all courses (graduate and undergraduate) for\nwhich they register until such time that the baccalaureate degree is\ncompleted (typically within two semesters).",
+          "citation": "Registration (Graduate) — Early Entry to Graduate Programs — #early-entry-to-graduate-programs"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "graduate assistantship eligibility requirements maintain",
+        "chunk_count": 10,
+        "chunk_distances": [
+          0.9598,
+          1.0784,
+          1.0883,
+          1.1002,
+          1.1164,
+          1.1186,
+          1.1225,
+          1.131,
+          0.8354,
+          1.1382
+        ],
+        "sources_used": [
+          "Doctoral (PhD) Degree Requirements",
+          "Master's Degree Requirements",
+          "Registration (Graduate)"
+        ],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {
+            "query": "graduate assistantship eligibility requirements maintain"
+          },
+          "id": "toolu_01HwoRhKz2HV4YJRFcsHMWM3"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "done",
+      "full_answer": "Not Found in official sources.",
+      "response_type": "not_found",
+      "citations": []
+    }
+  ],
+  "assembled_answer": "",
+  "citations": [
+    {
+      "source_id": "degree-req-phd",
+      "source_title": "Doctoral (PhD) Degree Requirements",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+      "section": "II. Policy Statement",
+      "page_or_anchor": "#ii-policy-statement",
+      "source_type": "official",
+      "policy_type": "graduation",
+      "source_text": "ntial residency with sustained contact with graduate faculty, specified in program descriptions.\n\nQualifying Examination\n\nII. Policy Statement\n\nEach student must complete a qualifying examination. Typically, students from baccalaureate entry sit before the end of their third post-baccalaureate year; those from master's programs sit before the end of their first doctoral year. Minimum 3.0 GPA required. Failures may result in termination. Students may retake once; a second failure permits a single third attempt within four months with program documentation and unanimous committee support. No fourth attempt allowed.",
+      "citation": "Doctoral (PhD) Degree Requirements — II. Policy Statement — #ii-policy-statement"
+    },
+    {
+      "source_id": "degree-req-phd",
+      "source_title": "Doctoral (PhD) Degree Requirements",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+      "section": "III. Definitions",
+      "page_or_anchor": "#iii-definitions",
+      "source_type": "official",
+      "policy_type": "graduation",
+      "source_text": "ndards — must hold tenure, have prior committee experience, and come from a different department than student and chair.\n\nIII. Definitions\n\nPh.D.: Doctor of Philosophy awarded after completing studies beyond bachelor's/master's degrees, demonstrating academic ability through examinations and original dissertation research.\n\nResidence: Required credits completed through the University to graduate.",
+      "citation": "Doctoral (PhD) Degree Requirements — III. Definitions — #iii-definitions"
+    },
+    {
+      "source_id": "degree-req-masters",
+      "source_title": "Master's Degree Requirements",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+      "section": "II. Policy Statement",
+      "page_or_anchor": "#ii-policy-statement",
+      "source_type": "official",
+      "policy_type": "graduation",
+      "source_text": "n administered by Graduate Faculty, with prior departmental and Dean approval for coursework at accredited institutions.\n\nII. Policy Statement\n\nAdvisory Committee\n\nAll master's students require a graduate advisor who is a regular Graduate Faculty member in their major, approved by the Graduate Program Director and Graduate School. Students completing theses must establish advisory committees of at least three graduate faculty with one designated chair. Non-thesis programs may require committees for projects or oral examinations. Master's thesis committees require Graduate School approval before proposal defense.\n\nProgram Approval",
+      "citation": "Master's Degree Requirements — II. Policy Statement — #ii-policy-statement"
+    },
+    {
+      "source_id": "degree-req-masters",
+      "source_title": "Master's Degree Requirements",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+      "section": "III. Definitions",
+      "page_or_anchor": "#iii-definitions",
+      "source_type": "official",
+      "policy_type": "graduation",
+      "source_text": "y listings, and course descriptions.\n\nEmbargo: Restriction temporarily withholding thesis/dissertation from publication.\n\nIII. Definitions\n\nGraduate Faculty Representative: Doctoral committee member ensuring fair, impartial treatment and University standard compliance.\n\nMaster's Degree: Advanced degree (M.A., M.S.) awarded after bachelor's completion.\n\nResidence: Credit requirement indicating coursework completed through the University.\n\nThesis: Extended personal research essay submitted for graduate degree candidacy.\n\nIV. Policy Contact(s)\n\nAuthority: Faculty Academic Policy and Standards Committee (FAPSC)\n\nResponsible Office: The Graduate School; Office of the Provost and Vice Chancellor for Academic Affairs",
+      "citation": "Master's Degree Requirements — III. Definitions — #iii-definitions"
+    },
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "Early Entry to Graduate Programs",
+      "page_or_anchor": "#early-entry-to-graduate-programs",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "tudent must submit a completed\napplication via the Graduate School's admissions system and provide\nsupporting documents.\n\nEarly Entry to Graduate Programs\n\nWhile students admitted to an Early Entry Program are not eligible to hold\na graduate assistantship since they have not completed a baccalaureate\ndegree, they may be considered for a Student Temporary Wage position.\nStudents admitted into an Early Entry Program pay undergraduate fees and\nundergraduate tuition for all courses (graduate and undergraduate) for\nwhich they register until such time that the baccalaureate degree is\ncompleted (typically within two semesters).",
+      "citation": "Registration (Graduate) — Early Entry to Graduate Programs — #early-entry-to-graduate-programs"
+    }
+  ],
+  "token_count": 0
+}

@@ -1,0 +1,44 @@
+{
+  "query": "What are the graduation requirements for undergraduate students?",
+  "_comment": "Documents the pre-meta fallback event shape: run_pipeline_streaming() streaming fails before meta is yielded, fallback calls run_pipeline() synchronously, and yields {type:complete, **_fallback}. Key structural differences from scope-gate complete events: (1) retrieval_meta is present between redirect and response_type, (2) suggestions key is present (not in CompleteEvent dataclass). No generator test runs against this fixture in S01 or S05; corresponding test is skipped until S03.",
+  "events": [
+    {
+      "type": "complete",
+      "answer": "Undergraduate students must complete a minimum of 120 credit hours to graduate, including general education requirements and all major requirements as specified by their department.",
+      "citations": [
+        {
+          "source_id": "ugac",
+          "source_title": "Undergraduate Academic Catalog",
+          "official_url": "https://catalog.uncc.edu/content.php?catoid=38",
+          "section": "Graduation Requirements",
+          "page_or_anchor": "#graduation-requirements",
+          "source_type": "official",
+          "policy_type": "undergraduate",
+          "source_text": "A minimum of 120 credit hours is required for baccalaureate degree completion.",
+          "citation": "Undergraduate Academic Catalog \u2014 Graduation Requirements \u2014 #graduation-requirements"
+        }
+      ],
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {"query": "graduation requirements undergraduate", "top_k": 6},
+          "id": "toolu_05GHI789fixture"
+        }
+      ],
+      "redirect": null,
+      "retrieval_meta": {
+        "retrieval_query": "graduation requirements undergraduate",
+        "chunk_count": 2,
+        "chunk_distances": [0.4, 0.7],
+        "sources_used": ["Undergraduate Academic Catalog"],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "response_type": "answer",
+      "suggestions": [
+        "What is the minimum GPA required to graduate?",
+        "Can I substitute a required course with an elective?"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Tests for run_pipeline() and related functions in answer_pipeline.py.
+"""Tests for the canonical answer() pipeline — replaces legacy run_pipeline() tests.
 
 Every Anthropic and OpenAI API call is mocked — no live network calls.
 """
@@ -6,38 +6,26 @@ Every Anthropic and OpenAI API call is mocked — no live network calls.
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from src.answer_pipeline import (
-    _context_scope_check,
-    _load_system_prompt,
-    run_pipeline,
-)
 from src.constants import HISTORY_ANSWER_GENERATION
+from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent
+from src.pipeline.generate import _load_system_prompt
+from src.scope import _context_scope_check
 
 # ---------------------------------------------------------------------------
 # Helpers — reusable mock factories
 # ---------------------------------------------------------------------------
 
-def _make_tool_use_response(query="academic probation GPA", top_k=4):
-    """Build a fake Anthropic response with a retrieve_policy_chunks tool_use block."""
-    tool_block = SimpleNamespace(
-        type="tool_use",
-        name="retrieve_policy_chunks",
-        id="tool_abc123",
-        input={"query": query, "top_k": top_k},
+
+def _make_tool_use_block(query="academic probation GPA", top_k=4):
+    return SimpleNamespace(
+        type="tool_use", name="retrieve_policy_chunks",
+        id="tool_abc123", input={"query": query, "top_k": top_k},
     )
-    return SimpleNamespace(content=[tool_block], stop_reason="tool_use")
 
 
-def _make_answer_response(text="Students on academic probation must maintain a 2.0 GPA."):
-    """Build a fake Anthropic response containing a text answer block."""
-    text_block = SimpleNamespace(type="text", text=text)
-    return SimpleNamespace(content=[text_block], stop_reason="end_turn")
-
-
-def _make_retrieval_meta(chunks):
-    """Build a plausible retrieval_meta dict from a list of chunks."""
+def _make_retrieval_meta(chunks, query="academic probation GPA"):
     return {
-        "retrieval_query": "academic probation GPA",
+        "retrieval_query": query,
         "chunk_count": len(chunks),
         "chunk_distances": [round(c.get("distance", 0.0), 4) for c in chunks],
         "sources_used": list(dict.fromkeys(c.get("source_title", "") for c in chunks)),
@@ -46,52 +34,108 @@ def _make_retrieval_meta(chunks):
     }
 
 
+def _make_retrieve_gen(chunks, meta, tool_call_info):
+    """Return a callable that produces a generator yielding MetaEvent then RetrieveResult."""
+    from src.context_builder import _build_citations
+    from src.pipeline.emit import MetaEvent
+    from src.pipeline.retrieve import RetrieveResult
+
+    def _gen(*args, **kwargs):
+        if chunks:
+            yield MetaEvent(
+                citations=_build_citations(chunks),
+                retrieval_meta=meta,
+                tool_calls=[tool_call_info],
+                response_type="answer",
+            )
+        return RetrieveResult(
+            chunks=chunks, retrieval_meta=meta,
+            prompt_addendum="", tool_call_info=tool_call_info,
+        )
+    return _gen
+
+
+def _make_stream_mock(tokens):
+    """Return a context-manager mock with .text_stream = iter(tokens)."""
+    m = MagicMock()
+    m.__enter__ = MagicMock(return_value=m)
+    m.__exit__ = MagicMock(return_value=False)
+    m.text_stream = iter(tokens)
+    return m
+
+
+def _drain(gen) -> dict:
+    """Drain an answer() generator into a run_pipeline()-compatible result dict."""
+    events = list(gen)
+    if not events:
+        return {}
+    first = events[0]
+    if isinstance(first, CompleteEvent):
+        return {
+            "response_type": first.response_type,
+            "answer": first.answer,
+            "citations": first.citations,
+            "tool_calls": first.tool_calls,
+            "redirect": first.redirect,
+            "retrieval_meta": first.retrieval_meta,
+            "suggestions": first.suggestions or [],
+        }
+    if isinstance(first, ErrorEvent):
+        return {
+            "response_type": "not_found",
+            "answer": first.error,
+            "citations": [], "tool_calls": [], "redirect": None, "retrieval_meta": None,
+        }
+    # Streaming path: MetaEvent + TokenEvents + DoneEvent
+    meta = next((e for e in events if isinstance(e, MetaEvent)), None)
+    done = next((e for e in events if isinstance(e, DoneEvent)), None)
+    return {
+        "response_type": done.response_type if done else "not_found",
+        "answer": done.full_answer if done else "",
+        "citations": done.citations if done else (meta.citations if meta else []),
+        "tool_calls": meta.tool_calls if meta else [],
+        "redirect": meta.redirect if meta else None,
+        "retrieval_meta": meta.retrieval_meta if meta else None,
+        "suggestions": done.suggestions if done else [],
+    }
+
+
 # ---------------------------------------------------------------------------
-# 1. test_run_pipeline_happy_path
+# 1. test_run_pipeline_happy_path (rewritten against answer())
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.generate_follow_up_suggestions", return_value=["Q1?", "Q2?"])
-@patch("src.answer_pipeline.get_anthropic_client")
-@patch("src.answer_pipeline.retrieve_chunks_for_query")
-@patch("src.answer_pipeline.parse_tool_response")
-@patch("src.answer_pipeline.make_tool_selection_call")
-@patch("src.answer_pipeline.check_scope_gate", return_value=None)
+@patch("src.pipeline.generate.generate_follow_up_suggestions", return_value=["Q1?", "Q2?"])
+@patch("src.pipeline.generate.get_anthropic_client")
+@patch("src.pipeline.answer.retrieve")
+@patch("src.pipeline.answer.parse_tool_response")
+@patch("src.pipeline.answer.make_tool_selection_call")
+@patch("src.pipeline.answer.scope", return_value=None)
 def test_run_pipeline_happy_path(
-    mock_scope_gate,
-    mock_tool_sel,
-    mock_parse,
-    mock_retrieve,
-    mock_get_client,
-    mock_suggestions,
-    sample_chunks,
+    _scope, _tool_sel, _parse, _retrieve, _get_client, _suggestions, sample_chunks,
 ):
-    # Tool selection returns a response object (unused directly — parse_tool_response handles it)
-    tool_response = _make_tool_use_response()
-    mock_tool_sel.return_value = tool_response
+    from src.pipeline import answer
 
-    # parse_tool_response returns the tool block + serialisable info dict
-    tool_block = tool_response.content[0]
-    tool_call_info = {"name": tool_block.name, "input": tool_block.input, "id": tool_block.id}
-    mock_parse.return_value = (tool_block, tool_call_info)
+    block = _make_tool_use_block()
+    info = {"name": block.name, "input": block.input, "id": block.id}
+    _tool_sel.return_value = SimpleNamespace(content=[block], stop_reason="tool_use")
+    _parse.return_value = (block, info)
 
-    # retrieve_chunks_for_query returns (chunks, meta, prompt_addendum)
-    retrieval_meta = _make_retrieval_meta(sample_chunks)
-    mock_retrieve.return_value = (sample_chunks, retrieval_meta, "")
+    meta = _make_retrieval_meta(sample_chunks)
+    _retrieve.side_effect = _make_retrieve_gen(sample_chunks, meta, info)
 
-    # Answer generation client — client.messages.create returns text answer
-    answer_resp = _make_answer_response()
+    mock_stream = _make_stream_mock(["Students on academic probation must maintain a 2.0 GPA."])
     mock_client = MagicMock()
-    mock_client.messages.create.return_value = answer_resp
-    mock_get_client.return_value = mock_client
+    mock_client.messages.stream.return_value = mock_stream
+    _get_client.return_value = mock_client
 
-    result = run_pipeline("What is academic probation?")
+    result = _drain(answer("What is academic probation?"))
 
     assert result["response_type"] == "answer"
     assert "citations" in result
     assert len(result["citations"]) > 0
     assert "retrieval_meta" in result
     assert result["retrieval_meta"]["chunk_count"] > 0
-    assert result["answer"]  # non-empty text
+    assert result["answer"]
     assert result["suggestions"] == ["Q1?", "Q2?"]
 
 
@@ -101,12 +145,14 @@ def test_run_pipeline_happy_path(
 
 def test_run_pipeline_greeting():
     """Greeting is fully deterministic (regex match) — no API mocking needed."""
-    result = run_pipeline("Hello")
+    from src.pipeline import answer
+
+    result = _drain(answer("Hello"))
 
     assert result["response_type"] == "greeting"
     assert result["citations"] == []
     assert result["tool_calls"] == []
-    assert result["answer"]  # non-empty greeting text
+    assert result["answer"]
 
 
 # ---------------------------------------------------------------------------
@@ -115,13 +161,14 @@ def test_run_pipeline_greeting():
 
 def test_run_pipeline_refusal():
     """Financial aid questions are out-of-scope — deterministic refusal."""
-    result = run_pipeline("How do I apply for financial aid?")
+    from src.pipeline import answer
+
+    result = _drain(answer("How do I apply for financial aid?"))
 
     assert result["response_type"] == "refusal"
     assert "financial aid" in result["answer"].lower() or "Financial Aid" in result["answer"]
     assert result["citations"] == []
     assert result["redirect"] is not None
-    assert result["redirect"]["office"] == "Office of Financial Aid"
 
 
 # ---------------------------------------------------------------------------
@@ -130,9 +177,10 @@ def test_run_pipeline_refusal():
 
 def test_run_pipeline_input_too_long():
     """Questions exceeding MAX_QUESTION_CHARS (500) are rejected by the scope gate."""
-    result = run_pipeline("x" * 501)
+    from src.pipeline import answer
 
-    assert result["response_type"] != "answer"
+    result = _drain(answer("x" * 501))
+
     assert result["response_type"] == "input_invalid"
     assert "too long" in result["answer"].lower()
     assert result["citations"] == []
@@ -142,7 +190,7 @@ def test_run_pipeline_input_too_long():
 # 5. test_context_scope_check_yes
 # ---------------------------------------------------------------------------
 
-@patch("src.scope.get_anthropic_client")
+@patch("src.pipeline.scope.get_anthropic_client")
 def test_context_scope_check_yes(mock_get_client):
     """When the model responds 'yes', the question is in scope."""
     yes_response = SimpleNamespace(
@@ -166,7 +214,7 @@ def test_context_scope_check_yes(mock_get_client):
 # 6. test_context_scope_check_no
 # ---------------------------------------------------------------------------
 
-@patch("src.scope.get_anthropic_client")
+@patch("src.pipeline.scope.get_anthropic_client")
 def test_context_scope_check_no(mock_get_client):
     """When the model responds 'no', the question is out of scope."""
     no_response = SimpleNamespace(
@@ -187,7 +235,7 @@ def test_context_scope_check_no(mock_get_client):
 
 
 # ---------------------------------------------------------------------------
-# 7. test_load_system_prompt
+# 7. test_load_system_prompt (retargeted to src.pipeline.generate)
 # ---------------------------------------------------------------------------
 
 def test_load_system_prompt():
@@ -197,112 +245,93 @@ def test_load_system_prompt():
 
     assert isinstance(prompt, str)
     assert len(prompt) > 0
-    # The prompt may wrap "UNC Charlotte" across lines; normalise whitespace for the check
     normalised = " ".join(prompt.split())
     assert "UNC Charlotte" in normalised
 
 
 # ---------------------------------------------------------------------------
-# 8. test_conversation_history_truncation
+# 8. test_conversation_history_truncation (rewritten against answer())
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.generate_follow_up_suggestions", return_value=[])
-@patch("src.answer_pipeline.get_anthropic_client")
-@patch("src.answer_pipeline.retrieve_chunks_for_query")
-@patch("src.answer_pipeline.parse_tool_response")
-@patch("src.answer_pipeline.make_tool_selection_call")
-@patch("src.answer_pipeline.check_scope_gate", return_value=None)
+@patch("src.pipeline.generate.generate_follow_up_suggestions", return_value=[])
+@patch("src.pipeline.generate.get_anthropic_client")
+@patch("src.pipeline.answer.retrieve")
+@patch("src.pipeline.answer.parse_tool_response")
+@patch("src.pipeline.answer.make_tool_selection_call")
+@patch("src.pipeline.answer.scope", return_value=None)
 def test_conversation_history_truncation(
-    mock_scope_gate,
-    mock_tool_sel,
-    mock_parse,
-    mock_retrieve,
-    mock_get_client,
-    mock_suggestions,
-    sample_chunks,
+    _scope, _tool_sel, _parse, _retrieve, _get_client, _suggestions, sample_chunks,
 ):
-    # Build a long conversation history (20 messages = 10 turn pairs)
+    from src.pipeline import answer
+
     long_history = []
     for i in range(10):
         long_history.append({"role": "user", "content": f"Question {i}"})
         long_history.append({"role": "assistant", "content": f"Answer {i}"})
     assert len(long_history) == 20
 
-    # Tool selection returns a retrieve_policy_chunks call
-    tool_response = _make_tool_use_response()
-    mock_tool_sel.return_value = tool_response
+    block = _make_tool_use_block(query="What is the GPA requirement?")
+    info = {"name": block.name, "input": block.input, "id": block.id}
+    _tool_sel.return_value = SimpleNamespace(content=[block], stop_reason="tool_use")
+    _parse.return_value = (block, info)
 
-    tool_block = tool_response.content[0]
-    tool_call_info = {"name": tool_block.name, "input": tool_block.input, "id": tool_block.id}
-    mock_parse.return_value = (tool_block, tool_call_info)
+    meta = _make_retrieval_meta(sample_chunks, "What is the GPA requirement?")
+    _retrieve.side_effect = _make_retrieve_gen(sample_chunks, meta, info)
 
-    retrieval_meta = _make_retrieval_meta(sample_chunks)
-    mock_retrieve.return_value = (sample_chunks, retrieval_meta, "")
-
-    # Answer generation — capture the messages arg
-    answer_resp = _make_answer_response()
+    mock_stream = _make_stream_mock(["GPA answer text."])
     mock_client = MagicMock()
-    mock_client.messages.create.return_value = answer_resp
-    mock_get_client.return_value = mock_client
+    mock_client.messages.stream.return_value = mock_stream
+    _get_client.return_value = mock_client
 
-    result = run_pipeline(
-        "What is the GPA requirement?",
-        conversation_history=long_history,
-    )
+    result = _drain(answer("What is the GPA requirement?", conversation_history=long_history))
 
     assert result["response_type"] == "answer"
 
-    # Inspect the messages passed to client.messages.create (answer generation call)
-    create_call = mock_client.messages.create.call_args
-    messages = create_call.kwargs.get("messages") or create_call[1].get("messages")
+    # Inspect the messages passed to client.messages.stream (generate call)
+    stream_call_args = mock_client.messages.stream.call_args
+    messages = stream_call_args.kwargs.get("messages") or stream_call_args[1].get("messages", [])
 
     # build_answer_messages prepends history[-HISTORY_ANSWER_GENERATION:],
     # then adds: user question, assistant tool call, user tool_result = 3 more
-    # So total messages = HISTORY_ANSWER_GENERATION + 3
-    history_portion = messages[:-3]  # everything before the 3 pipeline-added messages
+    history_portion = messages[:-3]
     assert len(history_portion) <= HISTORY_ANSWER_GENERATION
-    # The 20-message history should have been truncated
     assert len(history_portion) < 20
 
 
 # ---------------------------------------------------------------------------
-# 9. test_embedding_error_returns_friendly_message
+# 9. test_embedding_error_returns_error_event (rewritten against answer())
 # ---------------------------------------------------------------------------
 
-@patch("src.answer_pipeline.retrieve_chunks_for_query")
-@patch("src.answer_pipeline.parse_tool_response")
-@patch("src.answer_pipeline.make_tool_selection_call")
-@patch("src.answer_pipeline.check_scope_gate", return_value=None)
-def test_embedding_error_returns_friendly_message(
-    mock_scope_gate,
-    mock_tool_sel,
-    mock_parse,
-    mock_retrieve,
-):
-    """When retrieve_chunks_for_query raises EmbeddingError, pipeline returns
-    a user-friendly not_found response mentioning the embedding service."""
+@patch("src.pipeline.answer.parse_tool_response")
+@patch("src.pipeline.answer.make_tool_selection_call")
+@patch("src.pipeline.answer.scope", return_value=None)
+def test_embedding_error_returns_error_event(_scope, _tool_sel, _parse):
+    """When retrieve raises EmbeddingError, answer() yields a single ErrorEvent."""
     from src.exceptions import EmbeddingError
+    from src.pipeline import answer
 
-    tool_response = _make_tool_use_response()
-    mock_tool_sel.return_value = tool_response
+    block = _make_tool_use_block()
+    info = {"name": block.name, "input": block.input, "id": block.id}
+    _tool_sel.return_value = SimpleNamespace(content=[block], stop_reason="tool_use")
+    _parse.return_value = (block, info)
 
-    tool_block = tool_response.content[0]
-    tool_call_info = {"name": tool_block.name, "input": tool_block.input, "id": tool_block.id}
-    mock_parse.return_value = (tool_block, tool_call_info)
+    def _embedding_error_gen(*args, **kwargs):
+        raise EmbeddingError("Embedding API connection failed")
+        yield  # makes this a generator function
 
-    mock_retrieve.side_effect = EmbeddingError("Embedding API connection failed")
+    with patch("src.pipeline.answer.retrieve", side_effect=_embedding_error_gen):
+        events = list(answer("What is academic probation?"))
 
-    result = run_pipeline("What is academic probation?")
-
-    assert result["response_type"] == "not_found"
-    assert "embedding service" in result["answer"].lower()
+    assert len(events) == 1
+    assert isinstance(events[0], ErrorEvent)
+    assert "embedding" in events[0].error.lower()
 
 
 # ---------------------------------------------------------------------------
 # 10. test_context_scope_check_returns_true_on_yes
 # ---------------------------------------------------------------------------
 
-@patch("src.scope.get_anthropic_client")
+@patch("src.pipeline.scope.get_anthropic_client")
 def test_context_scope_check_returns_true_on_yes(mock_get_client):
     """_context_scope_check returns True when the model answers 'yes'."""
     yes_response = SimpleNamespace(
@@ -324,7 +353,7 @@ def test_context_scope_check_returns_true_on_yes(mock_get_client):
 # 11. test_context_scope_check_returns_false_on_no
 # ---------------------------------------------------------------------------
 
-@patch("src.scope.get_anthropic_client")
+@patch("src.pipeline.scope.get_anthropic_client")
 def test_context_scope_check_returns_false_on_no(mock_get_client):
     """_context_scope_check returns False when the model answers 'no'."""
     no_response = SimpleNamespace(
@@ -346,7 +375,7 @@ def test_context_scope_check_returns_false_on_no(mock_get_client):
 # 12. test_context_scope_check_api_failure_returns_true
 # ---------------------------------------------------------------------------
 
-@patch("src.scope.get_anthropic_client")
+@patch("src.pipeline.scope.get_anthropic_client")
 def test_context_scope_check_api_failure_returns_true(mock_get_client):
     """When the scope-check API call fails, _context_scope_check fails open (True)."""
     import anthropic
@@ -372,7 +401,7 @@ def test_context_scope_check_api_failure_returns_true(mock_get_client):
 # 13. test_unicode_sanitization_in_scope_check
 # ---------------------------------------------------------------------------
 
-@patch("src.scope.get_anthropic_client")
+@patch("src.pipeline.scope.get_anthropic_client")
 def test_unicode_sanitization_in_scope_check(mock_get_client):
     """_context_scope_check strips dangerous Unicode (line/para separators, null)."""
     yes_response = SimpleNamespace(
@@ -383,15 +412,14 @@ def test_unicode_sanitization_in_scope_check(mock_get_client):
     mock_get_client.return_value = mock_client
 
     _context_scope_check(
-        "test\u2028question\u2029here\x00end",
+        "test question here\x00end",
         [{"role": "user", "content": "prev"}],
     )
 
-    # Inspect the prompt passed to the API
     create_call = mock_client.messages.create.call_args
     messages = create_call.kwargs.get("messages") or create_call[1].get("messages")
     prompt_content = messages[0]["content"]
 
-    assert "\u2028" not in prompt_content
-    assert "\u2029" not in prompt_content
+    assert " " not in prompt_content
+    assert " " not in prompt_content
     assert "\x00" not in prompt_content

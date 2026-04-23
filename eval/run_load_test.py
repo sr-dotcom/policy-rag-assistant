@@ -24,8 +24,9 @@ load_dotenv()
 
 import chromadb
 
-from src.answer_pipeline import run_pipeline
 from src.constants import CHROMA_PERSIST_DIR, COLLECTION_NAME
+from src.pipeline import answer
+from src.pipeline.emit import TokenEvent
 
 
 def _load_chroma_collection():
@@ -53,13 +54,20 @@ CONCURRENCY_LEVELS = [1, 3, 5]
 
 
 def run_single_query(question: str, category: str, collection) -> dict:
-    """Run a single pipeline query and measure latency."""
+    """Run a single pipeline query, measure total and first-token latency."""
     start = time.perf_counter()
+    first_token_latency_s: float | None = None
     error = None
     response_type = None
     try:
-        result = run_pipeline(question, collection=collection, mode="official")
-        response_type = result.get("response_type", "unknown")
+        gen = answer(question, collection=collection, mode="official")
+        t_before_first = time.perf_counter()
+        for event in gen:
+            if isinstance(event, TokenEvent) and first_token_latency_s is None:
+                first_token_latency_s = round(time.perf_counter() - t_before_first, 3)
+            etype = getattr(event, "type", None)
+            if etype in ("done", "complete"):
+                response_type = getattr(event, "response_type", "unknown")
     except Exception as e:
         error = f"{type(e).__name__}: {e}"
     elapsed = time.perf_counter() - start
@@ -68,6 +76,7 @@ def run_single_query(question: str, category: str, collection) -> dict:
         "category": category,
         "response_type": response_type,
         "latency_s": round(elapsed, 3),
+        "first_token_latency_s": first_token_latency_s,
         "error": error,
     }
 
@@ -116,6 +125,15 @@ def run_concurrency_level(n_users: int, collection) -> dict:
             "latency_median_s": round(statistics.median(latencies), 3),
             "latency_max_s": round(max(latencies), 3),
             "latency_p95_s": round(sorted_lat[min(p95_idx, len(sorted_lat)-1)], 3),
+        })
+
+    ftl = [r["first_token_latency_s"] for r in results if r.get("first_token_latency_s") is not None]
+    if ftl:
+        sorted_ftl = sorted(ftl)
+        p95_ftl_idx = int(len(sorted_ftl) * 0.95)
+        summary.update({
+            "first_token_latency_mean_s": round(statistics.mean(ftl), 3),
+            "first_token_latency_p95_s": round(sorted_ftl[min(p95_ftl_idx, len(sorted_ftl)-1)], 3),
         })
 
     print("\n  Summary:")

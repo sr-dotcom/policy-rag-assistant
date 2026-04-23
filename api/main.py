@@ -4,9 +4,9 @@ Startup
 -------
     uvicorn api.main:app --host 0.0.0.0 --port 8000
 
-The lifespan handler loads the Chroma collection and creates the PolicyAgent
-singleton once at startup; all endpoints share the same objects through
-app.state rather than re-initialising per request.
+The lifespan handler loads the Chroma collection once at startup; all
+endpoints share the same objects through app.state rather than
+re-initialising per request.
 
 Rate limiting
 -------------
@@ -40,7 +40,6 @@ from fastapi.staticfiles import StaticFiles
 
 from api.models import FeedbackRequest, HealthResponse, QueryRequest, QueryResponse, UploadResponse
 from api.sessions import session_manager
-from src.agent import PolicyAgent
 from src.constants import (
     CHROMA_PERSIST_DIR,
     COLLECTION_NAME,
@@ -58,6 +57,7 @@ from src.pdf_utils import (
     extract_text_by_page,
     validate_uncc_upload,
 )
+from src.pipeline.answer import answer
 
 logger = logging.getLogger(__name__)
 
@@ -151,17 +151,13 @@ async def lifespan(app: FastAPI):  # type: ignore[type-arg]
     else:
         logger.warning("startup | index dir '%s' not found — serving in degraded mode", persist_dir)
 
-    agent = PolicyAgent()
     start_time = time.monotonic()
 
     app.state.collection = collection
     app.state.chunk_count = chunk_count
-    app.state.agent = agent
     app.state.start_time = start_time
 
-    logger.info("startup | PolicyAgent ready")
     yield
-    logger.info("shutdown | PolicyAgent stopped")
 
 
 # ---------------------------------------------------------------------------
@@ -456,6 +452,60 @@ def _audience_to_where(audience: str | None) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
+# Canonical pipeline drain helper
+# ---------------------------------------------------------------------------
+
+
+def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
+    """Drain the answer() generator and collect results into a dict for _build_query_response().
+
+    Event semantics:
+      meta     — capture citations + retrieval_meta (precedes tokens)
+      token    — accumulate text deltas
+      done     — terminal after tokens; full_answer, response_type, citations, suggestions
+      complete — early-exit path; answer, response_type, citations, redirect, retrieval_meta
+      error    — embedding/service failure; surfaced as not_found
+    """
+    result: dict = {
+        "answer": "",
+        "citations": [],
+        "response_type": "not_found",
+        "redirect": None,
+        "retrieval_meta": None,
+        "suggestions": [],
+        "confidence": None,
+    }
+    text_chunks: list[str] = []
+    for event in gen:
+        d = event.to_dict()
+        t = d.get("type")
+        if t == "meta":
+            result["citations"] = d.get("citations", [])
+            result["retrieval_meta"] = d.get("retrieval_meta")
+        elif t == "token":
+            text_chunks.append(d.get("text", ""))
+        elif t == "done":
+            result["answer"] = d.get("full_answer", "".join(text_chunks))
+            result["response_type"] = d.get("response_type", result["response_type"])
+            result["citations"] = d.get("citations", result["citations"])
+            result["suggestions"] = d.get("suggestions", [])
+        elif t == "complete":
+            result["answer"] = d.get("answer", "")
+            result["response_type"] = d.get("response_type", "not_found")
+            result["citations"] = d.get("citations", [])
+            result["redirect"] = d.get("redirect")
+            if "retrieval_meta" in d:
+                result["retrieval_meta"] = d["retrieval_meta"]
+            result["suggestions"] = d.get("suggestions", [])
+        elif t == "error":
+            result["answer"] = d.get("error", "Service error.")
+            result["response_type"] = "not_found"
+    if text_chunks and not result["answer"]:
+        result["answer"] = "".join(text_chunks)
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Sync query endpoint
 # ---------------------------------------------------------------------------
 
@@ -510,20 +560,20 @@ async def query(request: Request, body: QueryRequest) -> QueryResponse:
     )
 
     audience_where = _audience_to_where(body.audience)
-    result = request.app.state.agent.run(
+    result = _pipeline_result_from_events(answer(
         question=body.question,
+        mode=body.mode,
+        conversation_history=conversation_history,
         collection=request.app.state.collection if body.mode == "official" else None,
         embedding_cache=None,
         upload_collection=upload_collection,
         upload_filename=upload_filename,
-        mode=body.mode,
-        conversation_history=conversation_history,
         audience_where=audience_where,
-    )
+    ))
 
     response = _build_query_response(result)
     logger.info(
-        "query | rid=%s response_type=%s citations=%d",
+        "query | rid=%s response_type=%s citations=%d pipeline=canonical",
         rid, response.response_type, len(response.citations),
     )
     return response
@@ -537,12 +587,7 @@ _SSE_HEARTBEAT_INTERVAL_S: float = 15.0  # seconds between keepalive pings
 _SSE_QUEUE_SENTINEL: object = object()   # signal that the producer thread is done
 
 
-# NOTE: Streaming path does not run the PolicyAgent assess loop.
-# Confidence level is NOT computed server-side for streamed responses.
-# The frontend falls back to distanceToConfidence() in app.js,
-# which uses a simpler distance-threshold calculation.
-# The sync /api/query endpoint uses the full agent assessment.
-# Unifying these paths is documented as future work.
+# Both /api/query and /api/query/stream drain the canonical answer() generator.
 
 @app.post(
     "/api/query/stream",
@@ -565,8 +610,6 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
         "query_stream | rid=%s mode=%s question=%s",
         rid, body.mode, body.question[:80],
     )
-
-    agent: PolicyAgent = request.app.state.agent
 
     # ---- Upload session routing -------------------------------------------
     upload_collection = None
@@ -617,19 +660,19 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
         when the generator is exhausted or stop_event is set.
         """
         try:
-            for chunk in agent.stream(
+            for event in answer(
                 question=body.question,
+                mode=body.mode,
+                conversation_history=conversation_history,
                 collection=official_collection,
                 embedding_cache=None,
                 upload_collection=upload_collection,
                 upload_filename=upload_filename,
-                mode=body.mode,
-                conversation_history=conversation_history,
                 audience_where=audience_where,
             ):
                 if stop_event.is_set():
                     break
-                loop.call_soon_threadsafe(queue.put_nowait, chunk)
+                loop.call_soon_threadsafe(queue.put_nowait, event.to_dict())
         except Exception as exc:  # Intentional broad catch: surface all errors to consumer
             logger.exception("query_stream | rid=%s producer error: %s", rid, exc)
         finally:

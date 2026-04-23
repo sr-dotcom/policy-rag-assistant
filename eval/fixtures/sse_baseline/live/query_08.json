@@ -1,0 +1,414 @@
+{
+  "query": "Can a student on academic probation still register for the next semester?",
+  "audience": null,
+  "history": [
+    {
+      "role": "user",
+      "content": "What is the minimum GPA required to remain in good academic standing?"
+    },
+    {
+      "role": "assistant",
+      "content": "**You need a 2.0 cumulative GPA to stay in good academic standing as an undergraduate student.**\n\nFor undergraduate students, good academic standing requires meeting two requirements:\n1. A minimum cumulative GPA of 2.0\n2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds\n\n[Academic Standing (Undergraduate) — Good Academic Standing — #i-overview]\n\nIf your cumulative GPA falls below 2.0, you will be placed on academic probation, which appears on your permanent academic record and continues until the next evaluation [Academic Standing (Undergraduate) — Academic Probation — #academic-probation].\n\nFor graduate students pursuing a master's degree, the minimum GPA requirement is higher: you must maintain a 3.0+ GPA in courses on your degree plan [Master's Degree Requirements — II. Policy Statement — #ii-policy-statement]."
+    }
+  ],
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Probation",
+          "page_or_anchor": "#academic-probation",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "n semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.\n\nAcademic Probation\n-------------------\nA student whose cumulative GPA is below 2.0 is placed on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Probation — #academic-probation"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Suspension",
+          "page_or_anchor": "#academic-suspension",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ced on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.\n\nAcademic Suspension\n--------------------\nStudents on probation whose cumulative GPA remains below 2.0 at the next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "III. Key Definitions",
+          "page_or_anchor": "#iii-key-definitions",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "e next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.\n\nIII. Key Definitions\n\nGPA: Calculated by dividing accumulated quality points by total GPA hours\n  attempted.\nAttempted Hours: Credits from completed courses at UNC Charlotte regardless\n  of grade earned, courses from which students withdrew (W or WE), and\n  courses that were repeated.\nEarned Hours: Credits from successfully completed courses at UNC Charlotte\n  only.\n\nIV. Summer Exception\n\nSuspended students may enroll in Summer courses but cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission",
+          "citation": "Academic Standing (Undergraduate) — III. Key Definitions — #iii-key-definitions"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "V. Reinstatement and Readmission",
+          "page_or_anchor": "#v-reinstatement-and-readmission",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ut cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission\n\nV. Reinstatement and Readmission\n\nStudents who are academically suspended may appeal for reinstatement. The\nappeal process is handled through the Office of the Registrar. Department\nchairs or University College dean (for undeclared majors) make decisions\non suspension appeals.",
+          "citation": "Academic Standing (Undergraduate) — V. Reinstatement and Readmission — #v-reinstatement-and-readmission"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Add/Drop Period",
+          "page_or_anchor": "#add-drop-period",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "out record\n- Change the grade type to Audit or Pass/Unsatisfactory\n- Opt out of retaking a course with Grade Replacement\n\nAdd/Drop Period\n\nAfter the Add/Drop Period students can withdraw from one or more courses\nin accordance with the Withdrawal policy.\n\nPrerequisites and Permits\n-------------------------\n\nAll students, including visitors and non-degree students, are required to\nmeet course prerequisites and to obtain the required permissions to enroll\nin courses through the department which sponsors the course.\n\nAuditing Courses\n----------------",
+          "citation": "Registration (Graduate) — Add/Drop Period — #add-drop-period"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Auditing Courses",
+          "page_or_anchor": "#auditing-courses",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "emic Petition and receive approval from the instructor and the\nGraduate School by the withdrawal deadline of a semester.\n\nAuditing Courses\n\nNo student will be allowed to change the designation of a course from\naudit to credit or from credit to audit after the withdrawal deadline of a\nsemester (or a proportional period for Summer terms). Participation of\nauditors in course discussions and in tests or examinations is optional\nwith the instructor. Students who audit receive no University credit, but\nthey are expected to attend the course regularly.",
+          "citation": "Registration (Graduate) — Auditing Courses — #auditing-courses"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Early Entry to Graduate Programs",
+          "page_or_anchor": "#early-entry-to-graduate-programs",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "h the instructor. Students who audit receive no University credit, but\nthey are expected to attend the course regularly.\n\nEarly Entry to Graduate Programs\n---------------------------------",
+          "citation": "Registration (Graduate) — Early Entry to Graduate Programs — #early-entry-to-graduate-programs"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "III. Definitions",
+          "page_or_anchor": "#iii-definitions",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "which students may add or drop courses\nwithout a record or academic penalty, also called the \"course adjustment\nperiod.\"\n\nIII. Definitions\n\nEarly Entry -- Accelerated program for students who begin graduate study\nduring their undergraduate senior year.\n\nRegistrar -- The official at the University who is responsible for\nmaintaining student records. The Office of the Registrar plans and\noversees registration, academic record maintenance, transcript\npreparation, graduation, a degree audit report system, and curricular\nrecords.\n\nRegistration -- Students select courses to enroll in for the subsequent\nterm.",
+          "citation": "Registration (Graduate) — III. Definitions — #iii-definitions"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Registration Deadlines",
+          "page_or_anchor": "#registration-deadlines",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "pecified in the\nAcademic Calendar and the corresponding prorated refund schedule available\non the Niner Central website.\n\nRegistration Deadlines\n----------------------\n\nUniversity policies determine when students may enroll or adjust their\nenrollment in courses. General deadlines are shown below and specific\ndeadlines for a given term are available online.\n\nAdd/Drop Period\n---------------\n\nThe Add/Drop period runs through the 6th business day of the Fall and\nSpring semesters and on the 2nd business day for Summer full and half\nterms.\n\nDuring the Add/Drop Period, students can:",
+          "citation": "Registration (Graduate) — Registration Deadlines — #registration-deadlines"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "academic probation registration enrollment next semester",
+        "chunk_count": 10,
+        "chunk_distances": [
+          0.7538,
+          0.7885,
+          0.8853,
+          0.8928,
+          0.9303,
+          0.9419,
+          0.9457,
+          0.9862,
+          0.9895,
+          1.0071
+        ],
+        "sources_used": [
+          "Academic Standing (Undergraduate)",
+          "Registration (Graduate)"
+        ],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {
+            "query": "academic probation registration enrollment next semester"
+          },
+          "id": "toolu_01TZpbmKRDbhxgp2N2cFxsV7"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "token",
+      "text": "**"
+    },
+    {
+      "type": "token",
+      "text": "Yes, students on academic probation can still register for the next semester"
+    },
+    {
+      "type": "token",
+      "text": ".**\n\nAcademic probation does not prevent you from registering for courses. When you're on academic probation, this status appears"
+    },
+    {
+      "type": "token",
+      "text": " on your permanent academic record and continues until the next evaluation"
+    },
+    {
+      "type": "token",
+      "text": ", but it does not restrict your ability to enroll in classes ["
+    },
+    {
+      "type": "token",
+      "text": "Academic Standing (Undergraduate) — Academic Probation — #academic-probation].\n\nHowever, if you remain on prob"
+    },
+    {
+      "type": "token",
+      "text": "ation and your cumulative GPA is still below 2.0 at the next"
+    },
+    {
+      "type": "token",
+      "text": " evaluation, you will be suspended unless your semester GPA reaches"
+    },
+    {
+      "type": "token",
+      "text": " at least 2.3 [Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension].\n\nOnce suspended, your"
+    },
+    {
+      "type": "token",
+      "text": " registration options become much more limited. Suspended students may enroll in Summer courses but cannot register for"
+    },
+    {
+      "type": "token",
+      "text": " Fall or Spring semesters until they are approved for reinstatement or readmission [Academic Standing (Undergraduate) — IV. Summer Exception — #iii-key"
+    },
+    {
+      "type": "token",
+      "text": "-definitions]."
+    },
+    {
+      "type": "done",
+      "full_answer": "**Yes, students on academic probation can still register for the next semester.**\n\nAcademic probation does not prevent you from registering for courses. When you're on academic probation, this status appears on your permanent academic record and continues until the next evaluation, but it does not restrict your ability to enroll in classes [Academic Standing (Undergraduate) — Academic Probation — #academic-probation].\n\nHowever, if you remain on probation and your cumulative GPA is still below 2.0 at the next evaluation, you will be suspended unless your semester GPA reaches at least 2.3 [Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension].\n\nOnce suspended, your registration options become much more limited. Suspended students may enroll in Summer courses but cannot register for Fall or Spring semesters until they are approved for reinstatement or readmission [Academic Standing (Undergraduate) — IV. Summer Exception — #iii-key-definitions].",
+      "response_type": "answer",
+      "citations": [
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Probation",
+          "page_or_anchor": "#academic-probation",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "n semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.\n\nAcademic Probation\n-------------------\nA student whose cumulative GPA is below 2.0 is placed on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Probation — #academic-probation"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Suspension",
+          "page_or_anchor": "#academic-suspension",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ced on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.\n\nAcademic Suspension\n--------------------\nStudents on probation whose cumulative GPA remains below 2.0 at the next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "III. Key Definitions",
+          "page_or_anchor": "#iii-key-definitions",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "e next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.\n\nIII. Key Definitions\n\nGPA: Calculated by dividing accumulated quality points by total GPA hours\n  attempted.\nAttempted Hours: Credits from completed courses at UNC Charlotte regardless\n  of grade earned, courses from which students withdrew (W or WE), and\n  courses that were repeated.\nEarned Hours: Credits from successfully completed courses at UNC Charlotte\n  only.\n\nIV. Summer Exception\n\nSuspended students may enroll in Summer courses but cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission",
+          "citation": "Academic Standing (Undergraduate) — III. Key Definitions — #iii-key-definitions"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "V. Reinstatement and Readmission",
+          "page_or_anchor": "#v-reinstatement-and-readmission",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ut cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission\n\nV. Reinstatement and Readmission\n\nStudents who are academically suspended may appeal for reinstatement. The\nappeal process is handled through the Office of the Registrar. Department\nchairs or University College dean (for undeclared majors) make decisions\non suspension appeals.",
+          "citation": "Academic Standing (Undergraduate) — V. Reinstatement and Readmission — #v-reinstatement-and-readmission"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Add/Drop Period",
+          "page_or_anchor": "#add-drop-period",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "out record\n- Change the grade type to Audit or Pass/Unsatisfactory\n- Opt out of retaking a course with Grade Replacement\n\nAdd/Drop Period\n\nAfter the Add/Drop Period students can withdraw from one or more courses\nin accordance with the Withdrawal policy.\n\nPrerequisites and Permits\n-------------------------\n\nAll students, including visitors and non-degree students, are required to\nmeet course prerequisites and to obtain the required permissions to enroll\nin courses through the department which sponsors the course.\n\nAuditing Courses\n----------------",
+          "citation": "Registration (Graduate) — Add/Drop Period — #add-drop-period"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Auditing Courses",
+          "page_or_anchor": "#auditing-courses",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "emic Petition and receive approval from the instructor and the\nGraduate School by the withdrawal deadline of a semester.\n\nAuditing Courses\n\nNo student will be allowed to change the designation of a course from\naudit to credit or from credit to audit after the withdrawal deadline of a\nsemester (or a proportional period for Summer terms). Participation of\nauditors in course discussions and in tests or examinations is optional\nwith the instructor. Students who audit receive no University credit, but\nthey are expected to attend the course regularly.",
+          "citation": "Registration (Graduate) — Auditing Courses — #auditing-courses"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Early Entry to Graduate Programs",
+          "page_or_anchor": "#early-entry-to-graduate-programs",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "h the instructor. Students who audit receive no University credit, but\nthey are expected to attend the course regularly.\n\nEarly Entry to Graduate Programs\n---------------------------------",
+          "citation": "Registration (Graduate) — Early Entry to Graduate Programs — #early-entry-to-graduate-programs"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "III. Definitions",
+          "page_or_anchor": "#iii-definitions",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "which students may add or drop courses\nwithout a record or academic penalty, also called the \"course adjustment\nperiod.\"\n\nIII. Definitions\n\nEarly Entry -- Accelerated program for students who begin graduate study\nduring their undergraduate senior year.\n\nRegistrar -- The official at the University who is responsible for\nmaintaining student records. The Office of the Registrar plans and\noversees registration, academic record maintenance, transcript\npreparation, graduation, a degree audit report system, and curricular\nrecords.\n\nRegistration -- Students select courses to enroll in for the subsequent\nterm.",
+          "citation": "Registration (Graduate) — III. Definitions — #iii-definitions"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "Registration Deadlines",
+          "page_or_anchor": "#registration-deadlines",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "pecified in the\nAcademic Calendar and the corresponding prorated refund schedule available\non the Niner Central website.\n\nRegistration Deadlines\n----------------------\n\nUniversity policies determine when students may enroll or adjust their\nenrollment in courses. General deadlines are shown below and specific\ndeadlines for a given term are available online.\n\nAdd/Drop Period\n---------------\n\nThe Add/Drop period runs through the 6th business day of the Fall and\nSpring semesters and on the 2nd business day for Summer full and half\nterms.\n\nDuring the Add/Drop Period, students can:",
+          "citation": "Registration (Graduate) — Registration Deadlines — #registration-deadlines"
+        }
+      ],
+      "suggestions": [
+        "What GPA is required to get off academic probation?",
+        "How long does academic probation status remain on your record?"
+      ]
+    }
+  ],
+  "assembled_answer": "**Yes, students on academic probation can still register for the next semester.**\n\nAcademic probation does not prevent you from registering for courses. When you're on academic probation, this status appears on your permanent academic record and continues until the next evaluation, but it does not restrict your ability to enroll in classes [Academic Standing (Undergraduate) — Academic Probation — #academic-probation].\n\nHowever, if you remain on probation and your cumulative GPA is still below 2.0 at the next evaluation, you will be suspended unless your semester GPA reaches at least 2.3 [Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension].\n\nOnce suspended, your registration options become much more limited. Suspended students may enroll in Summer courses but cannot register for Fall or Spring semesters until they are approved for reinstatement or readmission [Academic Standing (Undergraduate) — IV. Summer Exception — #iii-key-definitions].",
+  "citations": [
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "Academic Probation",
+      "page_or_anchor": "#academic-probation",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "n semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.\n\nAcademic Probation\n-------------------\nA student whose cumulative GPA is below 2.0 is placed on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.",
+      "citation": "Academic Standing (Undergraduate) — Academic Probation — #academic-probation"
+    },
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "Academic Suspension",
+      "page_or_anchor": "#academic-suspension",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "ced on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.\n\nAcademic Suspension\n--------------------\nStudents on probation whose cumulative GPA remains below 2.0 at the next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.",
+      "citation": "Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension"
+    },
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "III. Key Definitions",
+      "page_or_anchor": "#iii-key-definitions",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "e next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.\n\nIII. Key Definitions\n\nGPA: Calculated by dividing accumulated quality points by total GPA hours\n  attempted.\nAttempted Hours: Credits from completed courses at UNC Charlotte regardless\n  of grade earned, courses from which students withdrew (W or WE), and\n  courses that were repeated.\nEarned Hours: Credits from successfully completed courses at UNC Charlotte\n  only.\n\nIV. Summer Exception\n\nSuspended students may enroll in Summer courses but cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission",
+      "citation": "Academic Standing (Undergraduate) — III. Key Definitions — #iii-key-definitions"
+    },
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "V. Reinstatement and Readmission",
+      "page_or_anchor": "#v-reinstatement-and-readmission",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "ut cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission\n\nV. Reinstatement and Readmission\n\nStudents who are academically suspended may appeal for reinstatement. The\nappeal process is handled through the Office of the Registrar. Department\nchairs or University College dean (for undeclared majors) make decisions\non suspension appeals.",
+      "citation": "Academic Standing (Undergraduate) — V. Reinstatement and Readmission — #v-reinstatement-and-readmission"
+    },
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "Add/Drop Period",
+      "page_or_anchor": "#add-drop-period",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "out record\n- Change the grade type to Audit or Pass/Unsatisfactory\n- Opt out of retaking a course with Grade Replacement\n\nAdd/Drop Period\n\nAfter the Add/Drop Period students can withdraw from one or more courses\nin accordance with the Withdrawal policy.\n\nPrerequisites and Permits\n-------------------------\n\nAll students, including visitors and non-degree students, are required to\nmeet course prerequisites and to obtain the required permissions to enroll\nin courses through the department which sponsors the course.\n\nAuditing Courses\n----------------",
+      "citation": "Registration (Graduate) — Add/Drop Period — #add-drop-period"
+    },
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "Auditing Courses",
+      "page_or_anchor": "#auditing-courses",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "emic Petition and receive approval from the instructor and the\nGraduate School by the withdrawal deadline of a semester.\n\nAuditing Courses\n\nNo student will be allowed to change the designation of a course from\naudit to credit or from credit to audit after the withdrawal deadline of a\nsemester (or a proportional period for Summer terms). Participation of\nauditors in course discussions and in tests or examinations is optional\nwith the instructor. Students who audit receive no University credit, but\nthey are expected to attend the course regularly.",
+      "citation": "Registration (Graduate) — Auditing Courses — #auditing-courses"
+    },
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "Early Entry to Graduate Programs",
+      "page_or_anchor": "#early-entry-to-graduate-programs",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "h the instructor. Students who audit receive no University credit, but\nthey are expected to attend the course regularly.\n\nEarly Entry to Graduate Programs\n---------------------------------",
+      "citation": "Registration (Graduate) — Early Entry to Graduate Programs — #early-entry-to-graduate-programs"
+    },
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "III. Definitions",
+      "page_or_anchor": "#iii-definitions",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "which students may add or drop courses\nwithout a record or academic penalty, also called the \"course adjustment\nperiod.\"\n\nIII. Definitions\n\nEarly Entry -- Accelerated program for students who begin graduate study\nduring their undergraduate senior year.\n\nRegistrar -- The official at the University who is responsible for\nmaintaining student records. The Office of the Registrar plans and\noversees registration, academic record maintenance, transcript\npreparation, graduation, a degree audit report system, and curricular\nrecords.\n\nRegistration -- Students select courses to enroll in for the subsequent\nterm.",
+      "citation": "Registration (Graduate) — III. Definitions — #iii-definitions"
+    },
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "Registration Deadlines",
+      "page_or_anchor": "#registration-deadlines",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "pecified in the\nAcademic Calendar and the corresponding prorated refund schedule available\non the Niner Central website.\n\nRegistration Deadlines\n----------------------\n\nUniversity policies determine when students may enroll or adjust their\nenrollment in courses. General deadlines are shown below and specific\ndeadlines for a given term are available online.\n\nAdd/Drop Period\n---------------\n\nThe Add/Drop period runs through the 6th business day of the Fall and\nSpring semesters and on the 2nd business day for Summer full and half\nterms.\n\nDuring the Add/Drop Period, students can:",
+      "citation": "Registration (Graduate) — Registration Deadlines — #registration-deadlines"
+    }
+  ],
+  "token_count": 12
+}

@@ -161,6 +161,30 @@ RATE_LIMIT_WINDOW_S: float = 60.0
 # Sliding window size in seconds for the per-IP rate limiter
 
 # ---------------------------------------------------------------------------
+# Generation — system prompt addenda
+# ---------------------------------------------------------------------------
+
+HEDGING_ADDENDUM: str = (
+    "\n\nNOTE: The retrieved context for this question is moderately relevant. "
+    "Answer as precisely as possible from the context provided. "
+    "If any aspect of the question is not fully covered, explicitly state what "
+    "information is missing rather than inferring beyond the retrieved text."
+)
+# Appended to system prompt when retrieval confidence is GOOD (borderline)
+
+PARTIAL_ANSWER_PREAMBLE: str = (
+    "I found some related policy information but cannot fully answer your question "
+    "from the official sources available. Here is what the retrieved documents contain:\n\n"
+)
+# Prepended to the generated answer when confidence remains LOW after refinement
+
+PARTIAL_ANSWER_SUFFIX: str = (
+    "\n\nFor complete or authoritative information on this topic, "
+    "please contact the Office of the Registrar or the relevant academic office."
+)
+# Appended to the generated answer when confidence remains LOW after refinement
+
+# ---------------------------------------------------------------------------
 # Paths — configurable via environment variables
 # ---------------------------------------------------------------------------
 

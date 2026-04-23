@@ -1,6 +1,6 @@
 """Tests for _build_citations and _format_context — pure data functions, no API."""
 
-from src.answer_pipeline import _build_citations, _format_context
+from src.context_builder import _build_citations, _format_context
 
 
 class TestBuildCitations:

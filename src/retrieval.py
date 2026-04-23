@@ -212,7 +212,7 @@ def _load_bm25_index() -> tuple[object, list[str], dict[str, dict]]:
     return bm25, chunk_ids, metadata_lookup
 
 
-def _bm25_search(query: str, top_k: int) -> list[dict]:
+def _bm25_search(query: str, top_k: int, audience_where: dict | None = None) -> list[dict]:
     """Return top_k chunks ranked by BM25 score.
 
     Returns [] if the text cache is missing or BM25 import fails —
@@ -229,6 +229,13 @@ def _bm25_search(query: str, top_k: int) -> list[dict]:
 
     tokenized_query = query.lower().split()
     scores = bm25.get_scores(tokenized_query)
+
+    if audience_where:
+        allowed = set(audience_where.get("applies_to", {}).get("$in", []))
+        for i, cid in enumerate(chunk_ids):
+            chunk_applies_to = metadata_lookup.get(cid, {}).get("applies_to", "")
+            if chunk_applies_to not in allowed:
+                scores[i] = 0.0
 
     # Top-k by descending score, skipping zero-score results
     top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:top_k]
@@ -340,12 +347,7 @@ def retrieve_policy_chunks_hybrid(
     )
     dense_chunks = dense_result.get("chunks", [])
 
-    # NOTE: BM25 path is not filtered by audience (applies_to).
-    # Only the dense path respects the where-filter from detect_audience().
-    # RRF merge may surface audience-mismatched chunks from BM25.
-    # Mitigation: BM25 results are ranked lower when dense results are strong.
-    # Full fix requires BM25 metadata filtering — documented as future work.
-    bm25_chunks = _bm25_search(query, top_k=top_k * 2)
+    bm25_chunks = _bm25_search(query, top_k=top_k * 2, audience_where=where)
 
     if not bm25_chunks:
         # BM25 unavailable — return dense results trimmed to top_k

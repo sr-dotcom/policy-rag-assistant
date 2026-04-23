@@ -1,0 +1,13 @@
+{
+  "query": "Can you help me with my visa application?",
+  "events": [
+    {
+      "type": "complete",
+      "answer": "Immigration, visa, and ISSO-related questions are outside the scope of this assistant. For help with visas and immigration matters, please contact the Office of International Programs at UNC Charlotte (ISSO). They can provide authoritative guidance on visa requirements, OPT/CPT applications, and related matters.",
+      "citations": [],
+      "tool_calls": [],
+      "redirect": null,
+      "response_type": "refusal"
+    }
+  ]
+}

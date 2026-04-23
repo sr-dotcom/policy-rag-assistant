@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.answer_pipeline import classify_query_scope
+from src.pipeline.scope import classify_query_scope
 
 
 class TestScopeAllowed:

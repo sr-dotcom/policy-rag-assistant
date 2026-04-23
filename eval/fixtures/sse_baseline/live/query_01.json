@@ -1,0 +1,276 @@
+{
+  "query": "Hello, how are you?",
+  "audience": null,
+  "history": [],
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "I. Executive Summary",
+          "page_or_anchor": "#i-executive-summary",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "I. Executive Summary\n\nThis policy outlines the registration process at UNC Charlotte for\ngraduate students.\n\nII. Policy Statement",
+          "citation": "Registration (Graduate) — I. Executive Summary — #i-executive-summary"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "II. Policy Statement",
+          "page_or_anchor": "#ii-policy-statement",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "ive Summary\n\nThis policy outlines the registration process at UNC Charlotte for\ngraduate students.\n\nII. Policy Statement\n\nII. Policy Statement\n\nThe Office of the Registrar is responsible for the management of the\nregistration process by which students enroll in, drop, and withdraw from\ncourses. Through the registration process, students assume academic and\nfinancial responsibility for the courses in which they enroll. They are\nrelieved of these responsibilities only by formally terminating enrollment\nby dropping or withdrawing in accordance with deadlines specified in the\nAcademic Calendar and the corresponding prorated refund schedule available\non the Niner Central website.",
+          "citation": "Registration (Graduate) — II. Policy Statement — #ii-policy-statement"
+        },
+        {
+          "source_id": "registration-ug",
+          "source_title": "Registration (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+          "section": "VI. Related Policies, Procedures and Resources",
+          "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "visions]\n- Revised: April 15, 2022 [Added information about \"part of term\"\n  throughout; removed UNC Online information]\n\nVI. Related Policies, Procedures and Resources\n\n- NC Online\n- Registration Appointment Times\n- Registration Deadlines\n- Grading Policy and Procedure\n- Request for Audit or Pass/No Credit Grading\n- New Grade Replacement Process Quick Reference Guide [Fall 2021]\n- Withdrawals\n\nVII. Frequently Asked Questions\n\nWhere is this policy referenced?\nThe policy is published on the Academic Policies & Procedures webpage of\nthe Provost website and in the Degree Requirements & Academic Policies\nsection of the Undergraduate Catalog.",
+          "citation": "Registration (Undergraduate) — VI. Related Policies, Procedures and Resources — #vi-related-policies-procedures-and-resources"
+        },
+        {
+          "source_id": "academic-appeal-grievance",
+          "source_title": "Academic Appeal and Grievance Policy",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+          "section": "V. Frequently Asked Questions",
+          "page_or_anchor": "#v-frequently-asked-questions",
+          "source_type": "official",
+          "policy_type": "conduct",
+          "source_text": "e Office: Office of the Provost and Vice Chancellor for Academic Affairs\n\nAdditional Contact(s): Office of the Registrar\n\nV. Frequently Asked Questions\n\nWhere is this policy published?\nThe policy appears on the Provost website's Academic Policies & Procedures webpage and in the Undergraduate Catalog's Degree Requirements & Academic Policies section.\n\nWhich students are covered?\nThis policy applies to all undergraduate students at UNC Charlotte.",
+          "citation": "Academic Appeal and Grievance Policy — V. Frequently Asked Questions — #v-frequently-asked-questions"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Exemptions to General Education Requirements",
+          "page_or_anchor": "#exemptions-to-general-education-requirements",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "oursework in English,\nmath, natural science, social science, and humanities that is included in\nthe degree's curriculum.\n\nExemptions to General Education Requirements\n\nSubjects that are highly technical or do not\nmatch the UNC Charlotte General Education core may not be approved for an\nexemption from lower-division General Education requirements; however,\nindividual courses will be accepted toward the UNC Charlotte requirements.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Exemptions to General Education Requirements — #exemptions-to-general-education-requirements"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Types of Transfer and Prior Learning Credits",
+          "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "faster. It also aligns with University goals for\naccess while maintaining rigorous academic standards for all learners.\n\nTypes of Transfer and Prior Learning Credits\n--------------------------------------------\n\nStandardized Exams\n\nStudents who have completed standardized tests should send their test\nscores to the Office of Admissions, which will evaluate the results and\ndetermine if they qualify for credit. Prospective students seeking more\ninformation about credit policies and procedures should visit the\nAdmissions website to review score requirements and other details.\n\nCertification/Licensure",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Types of Transfer and Prior Learning Credits — #types-of-transfer-and-prior-learning-credits"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "general information about UNC Charlotte academic policies",
+        "chunk_count": 6,
+        "chunk_distances": [
+          0.622,
+          9999.0,
+          0.5727,
+          9999.0,
+          0.607,
+          9999.0
+        ],
+        "sources_used": [
+          "Registration (Graduate)",
+          "Registration (Undergraduate)",
+          "Academic Appeal and Grievance Policy",
+          "Transfer Credit and Advanced Academic Standing (Undergraduate)"
+        ],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {
+            "query": "general information about UNC Charlotte academic policies"
+          },
+          "id": "toolu_0124NLdW8kELemC7TtESTAbS"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "token",
+      "text": "Hello"
+    },
+    {
+      "type": "token",
+      "text": "! I'm your UNC Charlotte academic policy assistant. I'm here to help you find information about university academic"
+    },
+    {
+      "type": "token",
+      "text": " policies and procedures. \n\nI can answer questions about topics like grading policies, GPA requirements, academic standing, course"
+    },
+    {
+      "type": "token",
+      "text": " registration, withdrawal procedures, transfer credits, graduation requirements, academic integrity, and many"
+    },
+    {
+      "type": "token",
+      "text": " other academic policies at UNC Charlotte.\n\nWhat academic policy question can I help you with today?"
+    },
+    {
+      "type": "done",
+      "full_answer": "Hello! I'm your UNC Charlotte academic policy assistant. I'm here to help you find information about university academic policies and procedures. \n\nI can answer questions about topics like grading policies, GPA requirements, academic standing, course registration, withdrawal procedures, transfer credits, graduation requirements, academic integrity, and many other academic policies at UNC Charlotte.\n\nWhat academic policy question can I help you with today?",
+      "response_type": "answer",
+      "citations": [
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "I. Executive Summary",
+          "page_or_anchor": "#i-executive-summary",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "I. Executive Summary\n\nThis policy outlines the registration process at UNC Charlotte for\ngraduate students.\n\nII. Policy Statement",
+          "citation": "Registration (Graduate) — I. Executive Summary — #i-executive-summary"
+        },
+        {
+          "source_id": "registration-grad",
+          "source_title": "Registration (Graduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+          "section": "II. Policy Statement",
+          "page_or_anchor": "#ii-policy-statement",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "ive Summary\n\nThis policy outlines the registration process at UNC Charlotte for\ngraduate students.\n\nII. Policy Statement\n\nII. Policy Statement\n\nThe Office of the Registrar is responsible for the management of the\nregistration process by which students enroll in, drop, and withdraw from\ncourses. Through the registration process, students assume academic and\nfinancial responsibility for the courses in which they enroll. They are\nrelieved of these responsibilities only by formally terminating enrollment\nby dropping or withdrawing in accordance with deadlines specified in the\nAcademic Calendar and the corresponding prorated refund schedule available\non the Niner Central website.",
+          "citation": "Registration (Graduate) — II. Policy Statement — #ii-policy-statement"
+        },
+        {
+          "source_id": "registration-ug",
+          "source_title": "Registration (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+          "section": "VI. Related Policies, Procedures and Resources",
+          "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+          "source_type": "official",
+          "policy_type": "enrollment",
+          "source_text": "visions]\n- Revised: April 15, 2022 [Added information about \"part of term\"\n  throughout; removed UNC Online information]\n\nVI. Related Policies, Procedures and Resources\n\n- NC Online\n- Registration Appointment Times\n- Registration Deadlines\n- Grading Policy and Procedure\n- Request for Audit or Pass/No Credit Grading\n- New Grade Replacement Process Quick Reference Guide [Fall 2021]\n- Withdrawals\n\nVII. Frequently Asked Questions\n\nWhere is this policy referenced?\nThe policy is published on the Academic Policies & Procedures webpage of\nthe Provost website and in the Degree Requirements & Academic Policies\nsection of the Undergraduate Catalog.",
+          "citation": "Registration (Undergraduate) — VI. Related Policies, Procedures and Resources — #vi-related-policies-procedures-and-resources"
+        },
+        {
+          "source_id": "academic-appeal-grievance",
+          "source_title": "Academic Appeal and Grievance Policy",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+          "section": "V. Frequently Asked Questions",
+          "page_or_anchor": "#v-frequently-asked-questions",
+          "source_type": "official",
+          "policy_type": "conduct",
+          "source_text": "e Office: Office of the Provost and Vice Chancellor for Academic Affairs\n\nAdditional Contact(s): Office of the Registrar\n\nV. Frequently Asked Questions\n\nWhere is this policy published?\nThe policy appears on the Provost website's Academic Policies & Procedures webpage and in the Undergraduate Catalog's Degree Requirements & Academic Policies section.\n\nWhich students are covered?\nThis policy applies to all undergraduate students at UNC Charlotte.",
+          "citation": "Academic Appeal and Grievance Policy — V. Frequently Asked Questions — #v-frequently-asked-questions"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Exemptions to General Education Requirements",
+          "page_or_anchor": "#exemptions-to-general-education-requirements",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "oursework in English,\nmath, natural science, social science, and humanities that is included in\nthe degree's curriculum.\n\nExemptions to General Education Requirements\n\nSubjects that are highly technical or do not\nmatch the UNC Charlotte General Education core may not be approved for an\nexemption from lower-division General Education requirements; however,\nindividual courses will be accepted toward the UNC Charlotte requirements.",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Exemptions to General Education Requirements — #exemptions-to-general-education-requirements"
+        },
+        {
+          "source_id": "transfer-ug",
+          "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+          "section": "Types of Transfer and Prior Learning Credits",
+          "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+          "source_type": "official",
+          "policy_type": "transfer",
+          "source_text": "faster. It also aligns with University goals for\naccess while maintaining rigorous academic standards for all learners.\n\nTypes of Transfer and Prior Learning Credits\n--------------------------------------------\n\nStandardized Exams\n\nStudents who have completed standardized tests should send their test\nscores to the Office of Admissions, which will evaluate the results and\ndetermine if they qualify for credit. Prospective students seeking more\ninformation about credit policies and procedures should visit the\nAdmissions website to review score requirements and other details.\n\nCertification/Licensure",
+          "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Types of Transfer and Prior Learning Credits — #types-of-transfer-and-prior-learning-credits"
+        }
+      ],
+      "suggestions": [
+        "What are the GPA requirements for maintaining good academic standing at UNC Charlotte?",
+        "What is the process for withdrawing from courses and how does it affect my transcript?"
+      ]
+    }
+  ],
+  "assembled_answer": "Hello! I'm your UNC Charlotte academic policy assistant. I'm here to help you find information about university academic policies and procedures. \n\nI can answer questions about topics like grading policies, GPA requirements, academic standing, course registration, withdrawal procedures, transfer credits, graduation requirements, academic integrity, and many other academic policies at UNC Charlotte.\n\nWhat academic policy question can I help you with today?",
+  "citations": [
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "I. Executive Summary",
+      "page_or_anchor": "#i-executive-summary",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "I. Executive Summary\n\nThis policy outlines the registration process at UNC Charlotte for\ngraduate students.\n\nII. Policy Statement",
+      "citation": "Registration (Graduate) — I. Executive Summary — #i-executive-summary"
+    },
+    {
+      "source_id": "registration-grad",
+      "source_title": "Registration (Graduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+      "section": "II. Policy Statement",
+      "page_or_anchor": "#ii-policy-statement",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "ive Summary\n\nThis policy outlines the registration process at UNC Charlotte for\ngraduate students.\n\nII. Policy Statement\n\nII. Policy Statement\n\nThe Office of the Registrar is responsible for the management of the\nregistration process by which students enroll in, drop, and withdraw from\ncourses. Through the registration process, students assume academic and\nfinancial responsibility for the courses in which they enroll. They are\nrelieved of these responsibilities only by formally terminating enrollment\nby dropping or withdrawing in accordance with deadlines specified in the\nAcademic Calendar and the corresponding prorated refund schedule available\non the Niner Central website.",
+      "citation": "Registration (Graduate) — II. Policy Statement — #ii-policy-statement"
+    },
+    {
+      "source_id": "registration-ug",
+      "source_title": "Registration (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+      "section": "VI. Related Policies, Procedures and Resources",
+      "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+      "source_type": "official",
+      "policy_type": "enrollment",
+      "source_text": "visions]\n- Revised: April 15, 2022 [Added information about \"part of term\"\n  throughout; removed UNC Online information]\n\nVI. Related Policies, Procedures and Resources\n\n- NC Online\n- Registration Appointment Times\n- Registration Deadlines\n- Grading Policy and Procedure\n- Request for Audit or Pass/No Credit Grading\n- New Grade Replacement Process Quick Reference Guide [Fall 2021]\n- Withdrawals\n\nVII. Frequently Asked Questions\n\nWhere is this policy referenced?\nThe policy is published on the Academic Policies & Procedures webpage of\nthe Provost website and in the Degree Requirements & Academic Policies\nsection of the Undergraduate Catalog.",
+      "citation": "Registration (Undergraduate) — VI. Related Policies, Procedures and Resources — #vi-related-policies-procedures-and-resources"
+    },
+    {
+      "source_id": "academic-appeal-grievance",
+      "source_title": "Academic Appeal and Grievance Policy",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+      "section": "V. Frequently Asked Questions",
+      "page_or_anchor": "#v-frequently-asked-questions",
+      "source_type": "official",
+      "policy_type": "conduct",
+      "source_text": "e Office: Office of the Provost and Vice Chancellor for Academic Affairs\n\nAdditional Contact(s): Office of the Registrar\n\nV. Frequently Asked Questions\n\nWhere is this policy published?\nThe policy appears on the Provost website's Academic Policies & Procedures webpage and in the Undergraduate Catalog's Degree Requirements & Academic Policies section.\n\nWhich students are covered?\nThis policy applies to all undergraduate students at UNC Charlotte.",
+      "citation": "Academic Appeal and Grievance Policy — V. Frequently Asked Questions — #v-frequently-asked-questions"
+    },
+    {
+      "source_id": "transfer-ug",
+      "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+      "section": "Exemptions to General Education Requirements",
+      "page_or_anchor": "#exemptions-to-general-education-requirements",
+      "source_type": "official",
+      "policy_type": "transfer",
+      "source_text": "oursework in English,\nmath, natural science, social science, and humanities that is included in\nthe degree's curriculum.\n\nExemptions to General Education Requirements\n\nSubjects that are highly technical or do not\nmatch the UNC Charlotte General Education core may not be approved for an\nexemption from lower-division General Education requirements; however,\nindividual courses will be accepted toward the UNC Charlotte requirements.",
+      "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Exemptions to General Education Requirements — #exemptions-to-general-education-requirements"
+    },
+    {
+      "source_id": "transfer-ug",
+      "source_title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+      "section": "Types of Transfer and Prior Learning Credits",
+      "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+      "source_type": "official",
+      "policy_type": "transfer",
+      "source_text": "faster. It also aligns with University goals for\naccess while maintaining rigorous academic standards for all learners.\n\nTypes of Transfer and Prior Learning Credits\n--------------------------------------------\n\nStandardized Exams\n\nStudents who have completed standardized tests should send their test\nscores to the Office of Admissions, which will evaluate the results and\ndetermine if they qualify for credit. Prospective students seeking more\ninformation about credit policies and procedures should visit the\nAdmissions website to review score requirements and other details.\n\nCertification/Licensure",
+      "citation": "Transfer Credit and Advanced Academic Standing (Undergraduate) — Types of Transfer and Prior Learning Credits — #types-of-transfer-and-prior-learning-credits"
+    }
+  ],
+  "token_count": 5
+}

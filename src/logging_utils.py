@@ -2,7 +2,7 @@
 
 Usage
 -----
-At the start of each pipeline invocation (run_pipeline / run_pipeline_streaming):
+At the start of each pipeline invocation (answer()):
 
     from src.logging_utils import new_request_id, get_request_id, log_api_usage
 

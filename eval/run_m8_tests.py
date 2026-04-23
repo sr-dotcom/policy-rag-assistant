@@ -243,13 +243,14 @@ def main():
     if args.limit > 0:
         tests = tests[: args.limit]
 
-    from src.answer_pipeline import run_pipeline
+    from eval._pipeline_drain import drain
     from src.pdf_utils import (
         build_upload_collection,
         chunk_pdf_pages,
         extract_text_by_page,
         validate_uncc_upload,
     )
+    from src.pipeline import answer
 
     # Generate UNC Charlotte test PDF (accepted)
     uncc_pdf_bytes = generate_uncc_pdf()
@@ -334,12 +335,12 @@ def main():
 
         start = time.monotonic()
         try:
-            res = run_pipeline(
+            res = drain(answer(
                 question,
                 upload_collection=upload_col,
                 upload_filename=upload_fn,
                 mode=test_mode,
-            )
+            ))
         except Exception as exc:
             res = {"answer": f"ERROR: {exc}", "citations": [], "tool_calls": []}
         latency = round(time.monotonic() - start, 2)

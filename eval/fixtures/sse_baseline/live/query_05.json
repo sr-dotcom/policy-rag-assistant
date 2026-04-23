@@ -1,0 +1,18 @@
+{
+  "query": "What is the policy on recreational drone use on campus?",
+  "audience": null,
+  "history": [],
+  "events": [
+    {
+      "type": "complete",
+      "answer": "This question is outside the scope of this academic policy assistant. Please contact the appropriate UNC Charlotte office for assistance.",
+      "citations": [],
+      "tool_calls": [],
+      "redirect": null,
+      "response_type": "refusal"
+    }
+  ],
+  "assembled_answer": "",
+  "citations": [],
+  "token_count": 0
+}

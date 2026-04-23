@@ -1,0 +1,13 @@
+{
+  "query": "Hello",
+  "events": [
+    {
+      "type": "complete",
+      "answer": "I\u2019m the UNC Charlotte Academic Policy Assistant. I can answer questions about official university academic policies, including:\n\n- **Grading** and **GPA** calculation\n- **Withdrawal** policies\n- **Academic standing** (probation and suspension)\n- **Graduation** requirements\n- **Course registration** (add/drop, auditing, enrollment)\n- **Transfer credit** (accepting credits from other schools)\n- **Academic calendar** (semesters, deadlines, Reading Day)\n- **Declaring a major** (when and how to choose your program)\n\nHere are some questions you can try:\n- \"What is the add/drop deadline?\"\n- \"How is GPA calculated for undergraduate students?\"\n- \"How many transfer credits can I bring from a community college?\"\n- \"What does academic probation mean?\"\n- \"When must I declare a major?\"",
+      "citations": [],
+      "tool_calls": [],
+      "redirect": null,
+      "response_type": "greeting"
+    }
+  ]
+}

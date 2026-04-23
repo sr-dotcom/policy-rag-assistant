@@ -1,17 +1,7 @@
 #!/usr/bin/env python3
 """Golden test suite — batch pipeline regression runner.
 
-Runs a fixed set of questions through the core pipeline
-(src.answer_pipeline.run_pipeline) and writes PASS/FAIL reports.
-
-# NOTE: This runner tests run_pipeline() directly via the answer_question()
-# convenience wrapper — it does NOT exercise the PolicyAgent Assess-Decide-Act
-# loop introduced in v3.0.0. The agent loop (confidence assessment, context-aware
-# refinement, graduated partial answers) is tested in:
-#   tests/test_agent_decision_loop.py
-# These golden tests serve as regression checks for the core pipeline behaviour
-# (scope gate, retrieval, citation grounding, NOT_FOUND contract) independent of
-# the agent orchestration layer.
+Runs a fixed set of questions through the core pipeline and writes PASS/FAIL reports.
 
 Usage:
     python eval/run_golden_tests.py              # full run
@@ -183,8 +173,8 @@ def main():
     if args.limit > 0:
         tests = tests[: args.limit]
 
-    # Import pipeline (loads .env, connects to Chroma, etc.)
-    from src.answer_pipeline import run_pipeline  # noqa: E402
+    from eval._pipeline_drain import drain
+    from src.pipeline import answer
 
     total = len(tests)
     print("Golden Batch Test Runner")
@@ -199,7 +189,7 @@ def main():
 
         start = time.monotonic()
         try:
-            res = run_pipeline(question)
+            res = drain(answer(question))
         except Exception as exc:
             res = {"answer": f"ERROR: {exc}", "citations": [], "tool_calls": []}
         latency = round(time.monotonic() - start, 2)

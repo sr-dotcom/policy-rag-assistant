@@ -1,0 +1,95 @@
+{
+  "query": "How is GPA calculated for undergraduate students?",
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "ugac",
+          "source_title": "Undergraduate Academic Catalog",
+          "official_url": "https://catalog.uncc.edu/content.php?catoid=38",
+          "section": "Grading System",
+          "page_or_anchor": "#grading-system",
+          "source_type": "official",
+          "policy_type": "undergraduate",
+          "source_text": "The GPA is computed by dividing the total number of quality points earned by the total number of credit hours attempted.",
+          "citation": "Undergraduate Academic Catalog \u2014 Grading System \u2014 #grading-system"
+        },
+        {
+          "source_id": "ugac",
+          "source_title": "Undergraduate Academic Catalog",
+          "official_url": "https://catalog.uncc.edu/content.php?catoid=38",
+          "section": "Quality Points",
+          "page_or_anchor": "#quality-points",
+          "source_type": "official",
+          "policy_type": "undergraduate",
+          "source_text": "Quality points are assigned per credit hour: A=4, B=3, C=2, D=1, F=0.",
+          "citation": "Undergraduate Academic Catalog \u2014 Quality Points \u2014 #quality-points"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "GPA calculation undergraduate students",
+        "chunk_count": 2,
+        "chunk_distances": [0.5, 0.6],
+        "sources_used": ["Undergraduate Academic Catalog"],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {"query": "GPA calculation undergraduate students", "top_k": 6},
+          "id": "toolu_01ABC123fixture"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "token",
+      "text": "For undergraduate students,"
+    },
+    {
+      "type": "token",
+      "text": " GPA is calculated by dividing"
+    },
+    {
+      "type": "token",
+      "text": " total quality points by total credit hours attempted."
+    },
+    {
+      "type": "done",
+      "full_answer": "For undergraduate students, GPA is calculated by dividing total quality points by total credit hours attempted.",
+      "response_type": "answer",
+      "citations": [
+        {
+          "source_id": "ugac",
+          "source_title": "Undergraduate Academic Catalog",
+          "official_url": "https://catalog.uncc.edu/content.php?catoid=38",
+          "section": "Grading System",
+          "page_or_anchor": "#grading-system",
+          "source_type": "official",
+          "policy_type": "undergraduate",
+          "source_text": "The GPA is computed by dividing the total number of quality points earned by the total number of credit hours attempted.",
+          "citation": "Undergraduate Academic Catalog \u2014 Grading System \u2014 #grading-system"
+        },
+        {
+          "source_id": "ugac",
+          "source_title": "Undergraduate Academic Catalog",
+          "official_url": "https://catalog.uncc.edu/content.php?catoid=38",
+          "section": "Quality Points",
+          "page_or_anchor": "#quality-points",
+          "source_type": "official",
+          "policy_type": "undergraduate",
+          "source_text": "Quality points are assigned per credit hour: A=4, B=3, C=2, D=1, F=0.",
+          "citation": "Undergraduate Academic Catalog \u2014 Quality Points \u2014 #quality-points"
+        }
+      ],
+      "suggestions": [
+        "What GPA is required to avoid academic probation?",
+        "How are repeated courses factored into GPA?",
+        "Does a W grade affect my GPA?"
+      ]
+    }
+  ]
+}

@@ -151,7 +151,7 @@ class TestToolSchema:
 
 class TestSystemPromptRules:
     def _load_prompt(self) -> str:
-        from src.answer_pipeline import _load_system_prompt
+        from src.pipeline.generate import _load_system_prompt
         _load_system_prompt.cache_clear()
         return _load_system_prompt()
 

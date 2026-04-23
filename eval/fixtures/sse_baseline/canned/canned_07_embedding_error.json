@@ -1,0 +1,10 @@
+{
+  "query": "What are the add/drop deadlines?",
+  "_comment": "Documents the EmbeddingError path per D019. EmbeddingError raised inside retrieve() propagates to answer() which yields ErrorEvent(error=str(e)). The canonical pipeline replaced the legacy complete/not_found response shape with ErrorEvent in S04.",
+  "events": [
+    {
+      "type": "error",
+      "error": "mock embedding service failure"
+    }
+  ]
+}

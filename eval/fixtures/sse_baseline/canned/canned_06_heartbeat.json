@@ -1,0 +1,9 @@
+{
+  "query": "",
+  "_comment": "Documents the bridge keepalive event shape. HeartbeatEvent is emitted by the SSE bridge layer, not by run_pipeline_streaming(). No generator produces this event — shape-check only, no mock execution needed.",
+  "events": [
+    {
+      "type": "heartbeat"
+    }
+  ]
+}

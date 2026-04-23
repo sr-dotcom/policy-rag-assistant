@@ -5,8 +5,9 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.answer_pipeline import _retrieve_upload_chunks, generate_follow_up_suggestions
 from src.constants import MAX_SUGGESTION_CHARS, UPLOAD_DISTANCE_THRESHOLD
+from src.context_builder import _retrieve_upload_chunks
+from src.pipeline.generate import generate_follow_up_suggestions
 
 # ---------------------------------------------------------------------------
 # generate_follow_up_suggestions tests
@@ -26,7 +27,7 @@ class TestFollowUpSuggestions:
         mock_client = MagicMock()
         mock_client.messages.create.return_value = mock_response
 
-        with patch("src.answer_pipeline.get_anthropic_client", return_value=mock_client):
+        with patch("src.pipeline.generate.get_anthropic_client", return_value=mock_client):
             result = generate_follow_up_suggestions(
                 "What is probation?", "Probation means..."
             )
@@ -38,7 +39,7 @@ class TestFollowUpSuggestions:
         mock_client = MagicMock()
         mock_client.messages.create.side_effect = Exception("API down")
 
-        with patch("src.answer_pipeline.get_anthropic_client", return_value=mock_client):
+        with patch("src.pipeline.generate.get_anthropic_client", return_value=mock_client):
             result = generate_follow_up_suggestions("test", "test")
 
         assert result == []
@@ -55,7 +56,7 @@ class TestFollowUpSuggestions:
         mock_client = MagicMock()
         mock_client.messages.create.return_value = mock_response
 
-        with patch("src.answer_pipeline.get_anthropic_client", return_value=mock_client):
+        with patch("src.pipeline.generate.get_anthropic_client", return_value=mock_client):
             result = generate_follow_up_suggestions("q", "a")
 
         assert result == ["short"]

@@ -1,0 +1,395 @@
+{
+  "query": "What is the minimum GPA required to remain in good academic standing?",
+  "audience": null,
+  "history": [],
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Probation",
+          "page_or_anchor": "#academic-probation",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "n semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.\n\nAcademic Probation\n-------------------\nA student whose cumulative GPA is below 2.0 is placed on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Probation — #academic-probation"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Standing Warning",
+          "page_or_anchor": "#academic-standing-warning",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ts:\n  1. A minimum cumulative GPA of 2.0\n  2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds\n\nAcademic Standing Warning\n--------------------------\nStudents meeting cumulative requirements but falling below 2.0 GPA in the\nevaluation semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.",
+          "citation": "Academic Standing (Undergraduate) — Academic Standing Warning — #academic-standing-warning"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Suspension",
+          "page_or_anchor": "#academic-suspension",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ced on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.\n\nAcademic Suspension\n--------------------\nStudents on probation whose cumulative GPA remains below 2.0 at the next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "I. Overview",
+          "page_or_anchor": "#i-overview",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "I. Overview\n\nThis policy governs academic standing evaluations for all undergraduate\nstudents at UNC Charlotte, assessed at the end of each Fall and Spring\nsemester based on cumulative performance.\n\nII. Academic Standing Categories\n\nGood Academic Standing\n-----------------------\nStudents maintain good standing by meeting two requirements:\n  1. A minimum cumulative GPA of 2.0\n  2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds",
+          "citation": "Academic Standing (Undergraduate) — I. Overview — #i-overview"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "III. Key Definitions",
+          "page_or_anchor": "#iii-key-definitions",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "e next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.\n\nIII. Key Definitions\n\nGPA: Calculated by dividing accumulated quality points by total GPA hours\n  attempted.\nAttempted Hours: Credits from completed courses at UNC Charlotte regardless\n  of grade earned, courses from which students withdrew (W or WE), and\n  courses that were repeated.\nEarned Hours: Credits from successfully completed courses at UNC Charlotte\n  only.\n\nIV. Summer Exception\n\nSuspended students may enroll in Summer courses but cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission",
+          "citation": "Academic Standing (Undergraduate) — III. Key Definitions — #iii-key-definitions"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "CHANCELLOR'S LIST",
+          "page_or_anchor": "#chancellor-s-list",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ntain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).\n\nCHANCELLOR'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+          "citation": "Academic Distinctions — CHANCELLOR'S LIST — #chancellor-s-list"
+        },
+        {
+          "source_id": "degree-req-masters",
+          "source_title": "Master's Degree Requirements",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+          "section": "II. Policy Statement",
+          "page_or_anchor": "#ii-policy-statement",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "ral examinations. Master's thesis committees require Graduate School approval before proposal defense.\n\nProgram Approval\n\nII. Policy Statement\n\nEach student's program must be departmentally approved. Maximum 20% of credit hours may be electives outside the major.\n\nMinimum Hours and Quality\n\nStudents complete minimum 30+ approved graduate credit hours with 3.0+ GPA in courses on their degree plan. All attempted courses appear on transcripts and count toward cumulative GPA. Grades of C require offset by equal graduate-level A credits. Some programs impose stricter requirements; consult the Graduate Catalog.\n\nCulminating Experience",
+          "citation": "Master's Degree Requirements — II. Policy Statement — #ii-policy-statement"
+        },
+        {
+          "source_id": "degree-req",
+          "source_title": "Baccalaureate Degree Requirements",
+          "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+          "section": "III. Residence Requirements",
+          "page_or_anchor": "#iii-residence-requirements",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "nce Requirements\n\nGraduates must earn at least 25% of degree requirements while enrolled at\nUNC Charlotte. Additionally:\n\nIII. Residence Requirements\n\n- Students must complete the last 12 credit hours of work in the major\n    field and at least 6 credit hours of any minor field of study in\n    residence at UNC Charlotte.\n  - The 25% threshold (approximately 30 credit hours) is mandated by\n    accreditation standards through SACSCOC with no exceptions allowed.\n  - Dean approval may permit exceptions to the 12-credit major requirement.",
+          "citation": "Baccalaureate Degree Requirements — III. Residence Requirements — #iii-residence-requirements"
+        },
+        {
+          "source_id": "degree-req",
+          "source_title": "Baccalaureate Degree Requirements",
+          "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+          "section": "VII. Commencement Marshals",
+          "page_or_anchor": "#vii-commencement-marshals",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "ceremony\n  - Summer completions: August ceremony\n  - December completions: December ceremony\n\nVII. Commencement Marshals\n\nVII. Commencement Marshals\n\nJunior students with the highest GPAs may serve as marshals if they have\ncompleted 75 credit hours of degree work, enrolled full-time (12 or more\ncredit hours per semester) during the two most recent semesters, and can\nattend.",
+          "citation": "Baccalaureate Degree Requirements — VII. Commencement Marshals — #vii-commencement-marshals"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "minimum GPA good academic standing requirements",
+        "chunk_count": 10,
+        "chunk_distances": [
+          0.7397,
+          0.7816,
+          1.0353,
+          1.0634,
+          0.7819,
+          1.1045,
+          1.1415,
+          1.1681,
+          1.2007,
+          1.2153
+        ],
+        "sources_used": [
+          "Academic Standing (Undergraduate)",
+          "Academic Distinctions",
+          "Master's Degree Requirements",
+          "Baccalaureate Degree Requirements"
+        ],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {
+            "query": "minimum GPA good academic standing requirements"
+          },
+          "id": "toolu_013EBodivJXDYuidLdDikXDc"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "token",
+      "text": "**"
+    },
+    {
+      "type": "token",
+      "text": "You need a 2.0 cumulative GPA to stay in"
+    },
+    {
+      "type": "token",
+      "text": " good academic standing as an undergraduate student.**\n\nFor undergraduate students, good academic standing requires meeting"
+    },
+    {
+      "type": "token",
+      "text": " two requirements:\n1. A minimum cumulative GPA of 2.0\n2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds\n\n[Academic Standing (Undergraduate) — Good"
+    },
+    {
+      "type": "token",
+      "text": " Academic Standing — #i-overview]\n\nIf your cumulative GPA falls below 2.0, you will be placed on academic probation, which appears"
+    },
+    {
+      "type": "token",
+      "text": " on your permanent academic record and continues until the next evaluation [Academic Standing (Undergraduate) — Academic"
+    },
+    {
+      "type": "token",
+      "text": " Probation — #academic-probation].\n\nFor graduate students pursuing a master's degree, the minimum"
+    },
+    {
+      "type": "token",
+      "text": " GPA requirement is higher: you must maintain a 3.0+ GPA in courses on your degree plan"
+    },
+    {
+      "type": "token",
+      "text": " [Master's Degree Requirements — II. Policy Statement — #ii-policy-statement]."
+    },
+    {
+      "type": "done",
+      "full_answer": "**You need a 2.0 cumulative GPA to stay in good academic standing as an undergraduate student.**\n\nFor undergraduate students, good academic standing requires meeting two requirements:\n1. A minimum cumulative GPA of 2.0\n2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds\n\n[Academic Standing (Undergraduate) — Good Academic Standing — #i-overview]\n\nIf your cumulative GPA falls below 2.0, you will be placed on academic probation, which appears on your permanent academic record and continues until the next evaluation [Academic Standing (Undergraduate) — Academic Probation — #academic-probation].\n\nFor graduate students pursuing a master's degree, the minimum GPA requirement is higher: you must maintain a 3.0+ GPA in courses on your degree plan [Master's Degree Requirements — II. Policy Statement — #ii-policy-statement].",
+      "response_type": "answer",
+      "citations": [
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Probation",
+          "page_or_anchor": "#academic-probation",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "n semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.\n\nAcademic Probation\n-------------------\nA student whose cumulative GPA is below 2.0 is placed on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Probation — #academic-probation"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Standing Warning",
+          "page_or_anchor": "#academic-standing-warning",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ts:\n  1. A minimum cumulative GPA of 2.0\n  2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds\n\nAcademic Standing Warning\n--------------------------\nStudents meeting cumulative requirements but falling below 2.0 GPA in the\nevaluation semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.",
+          "citation": "Academic Standing (Undergraduate) — Academic Standing Warning — #academic-standing-warning"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "Academic Suspension",
+          "page_or_anchor": "#academic-suspension",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ced on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.\n\nAcademic Suspension\n--------------------\nStudents on probation whose cumulative GPA remains below 2.0 at the next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.",
+          "citation": "Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "I. Overview",
+          "page_or_anchor": "#i-overview",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "I. Overview\n\nThis policy governs academic standing evaluations for all undergraduate\nstudents at UNC Charlotte, assessed at the end of each Fall and Spring\nsemester based on cumulative performance.\n\nII. Academic Standing Categories\n\nGood Academic Standing\n-----------------------\nStudents maintain good standing by meeting two requirements:\n  1. A minimum cumulative GPA of 2.0\n  2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds",
+          "citation": "Academic Standing (Undergraduate) — I. Overview — #i-overview"
+        },
+        {
+          "source_id": "standing-ug",
+          "source_title": "Academic Standing (Undergraduate)",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+          "section": "III. Key Definitions",
+          "page_or_anchor": "#iii-key-definitions",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "e next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.\n\nIII. Key Definitions\n\nGPA: Calculated by dividing accumulated quality points by total GPA hours\n  attempted.\nAttempted Hours: Credits from completed courses at UNC Charlotte regardless\n  of grade earned, courses from which students withdrew (W or WE), and\n  courses that were repeated.\nEarned Hours: Credits from successfully completed courses at UNC Charlotte\n  only.\n\nIV. Summer Exception\n\nSuspended students may enroll in Summer courses but cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission",
+          "citation": "Academic Standing (Undergraduate) — III. Key Definitions — #iii-key-definitions"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "CHANCELLOR'S LIST",
+          "page_or_anchor": "#chancellor-s-list",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ntain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).\n\nCHANCELLOR'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+          "citation": "Academic Distinctions — CHANCELLOR'S LIST — #chancellor-s-list"
+        },
+        {
+          "source_id": "degree-req-masters",
+          "source_title": "Master's Degree Requirements",
+          "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+          "section": "II. Policy Statement",
+          "page_or_anchor": "#ii-policy-statement",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "ral examinations. Master's thesis committees require Graduate School approval before proposal defense.\n\nProgram Approval\n\nII. Policy Statement\n\nEach student's program must be departmentally approved. Maximum 20% of credit hours may be electives outside the major.\n\nMinimum Hours and Quality\n\nStudents complete minimum 30+ approved graduate credit hours with 3.0+ GPA in courses on their degree plan. All attempted courses appear on transcripts and count toward cumulative GPA. Grades of C require offset by equal graduate-level A credits. Some programs impose stricter requirements; consult the Graduate Catalog.\n\nCulminating Experience",
+          "citation": "Master's Degree Requirements — II. Policy Statement — #ii-policy-statement"
+        },
+        {
+          "source_id": "degree-req",
+          "source_title": "Baccalaureate Degree Requirements",
+          "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+          "section": "III. Residence Requirements",
+          "page_or_anchor": "#iii-residence-requirements",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "nce Requirements\n\nGraduates must earn at least 25% of degree requirements while enrolled at\nUNC Charlotte. Additionally:\n\nIII. Residence Requirements\n\n- Students must complete the last 12 credit hours of work in the major\n    field and at least 6 credit hours of any minor field of study in\n    residence at UNC Charlotte.\n  - The 25% threshold (approximately 30 credit hours) is mandated by\n    accreditation standards through SACSCOC with no exceptions allowed.\n  - Dean approval may permit exceptions to the 12-credit major requirement.",
+          "citation": "Baccalaureate Degree Requirements — III. Residence Requirements — #iii-residence-requirements"
+        },
+        {
+          "source_id": "degree-req",
+          "source_title": "Baccalaureate Degree Requirements",
+          "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+          "section": "VII. Commencement Marshals",
+          "page_or_anchor": "#vii-commencement-marshals",
+          "source_type": "official",
+          "policy_type": "graduation",
+          "source_text": "ceremony\n  - Summer completions: August ceremony\n  - December completions: December ceremony\n\nVII. Commencement Marshals\n\nVII. Commencement Marshals\n\nJunior students with the highest GPAs may serve as marshals if they have\ncompleted 75 credit hours of degree work, enrolled full-time (12 or more\ncredit hours per semester) during the two most recent semesters, and can\nattend.",
+          "citation": "Baccalaureate Degree Requirements — VII. Commencement Marshals — #vii-commencement-marshals"
+        }
+      ],
+      "suggestions": [
+        "What happens if my cumulative GPA falls below 2.0?",
+        "What is the earned-to-attempted credit hours ratio requirement for good standing?"
+      ]
+    }
+  ],
+  "assembled_answer": "**You need a 2.0 cumulative GPA to stay in good academic standing as an undergraduate student.**\n\nFor undergraduate students, good academic standing requires meeting two requirements:\n1. A minimum cumulative GPA of 2.0\n2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds\n\n[Academic Standing (Undergraduate) — Good Academic Standing — #i-overview]\n\nIf your cumulative GPA falls below 2.0, you will be placed on academic probation, which appears on your permanent academic record and continues until the next evaluation [Academic Standing (Undergraduate) — Academic Probation — #academic-probation].\n\nFor graduate students pursuing a master's degree, the minimum GPA requirement is higher: you must maintain a 3.0+ GPA in courses on your degree plan [Master's Degree Requirements — II. Policy Statement — #ii-policy-statement].",
+  "citations": [
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "Academic Probation",
+      "page_or_anchor": "#academic-probation",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "n semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.\n\nAcademic Probation\n-------------------\nA student whose cumulative GPA is below 2.0 is placed on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.",
+      "citation": "Academic Standing (Undergraduate) — Academic Probation — #academic-probation"
+    },
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "Academic Standing Warning",
+      "page_or_anchor": "#academic-standing-warning",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "ts:\n  1. A minimum cumulative GPA of 2.0\n  2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds\n\nAcademic Standing Warning\n--------------------------\nStudents meeting cumulative requirements but falling below 2.0 GPA in the\nevaluation semester receive a warning. This status does not appear on\npermanent academic records and does not lead to suspension.",
+      "citation": "Academic Standing (Undergraduate) — Academic Standing Warning — #academic-standing-warning"
+    },
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "Academic Suspension",
+      "page_or_anchor": "#academic-suspension",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "ced on academic probation.\nThis status appears on the permanent academic record and continues until the\nnext evaluation.\n\nAcademic Suspension\n--------------------\nStudents on probation whose cumulative GPA remains below 2.0 at the next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.",
+      "citation": "Academic Standing (Undergraduate) — Academic Suspension — #academic-suspension"
+    },
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "I. Overview",
+      "page_or_anchor": "#i-overview",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "I. Overview\n\nThis policy governs academic standing evaluations for all undergraduate\nstudents at UNC Charlotte, assessed at the end of each Fall and Spring\nsemester based on cumulative performance.\n\nII. Academic Standing Categories\n\nGood Academic Standing\n-----------------------\nStudents maintain good standing by meeting two requirements:\n  1. A minimum cumulative GPA of 2.0\n  2. A cumulative earned-to-attempted credit hours ratio of at least two-thirds",
+      "citation": "Academic Standing (Undergraduate) — I. Overview — #i-overview"
+    },
+    {
+      "source_id": "standing-ug",
+      "source_title": "Academic Standing (Undergraduate)",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+      "section": "III. Key Definitions",
+      "page_or_anchor": "#iii-key-definitions",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "e next\nevaluation are suspended, unless their semester GPA reaches at least 2.3,\nin which case they remain on probation.\n\nIII. Key Definitions\n\nGPA: Calculated by dividing accumulated quality points by total GPA hours\n  attempted.\nAttempted Hours: Credits from completed courses at UNC Charlotte regardless\n  of grade earned, courses from which students withdrew (W or WE), and\n  courses that were repeated.\nEarned Hours: Credits from successfully completed courses at UNC Charlotte\n  only.\n\nIV. Summer Exception\n\nSuspended students may enroll in Summer courses but cannot register for Fall\nor Spring until approved for reinstatement or readmission.\n\nV. Reinstatement and Readmission",
+      "citation": "Academic Standing (Undergraduate) — III. Key Definitions — #iii-key-definitions"
+    },
+    {
+      "source_id": "academic-distinctions",
+      "source_title": "Academic Distinctions",
+      "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+      "section": "CHANCELLOR'S LIST",
+      "page_or_anchor": "#chancellor-s-list",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "ntain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).\n\nCHANCELLOR'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+      "citation": "Academic Distinctions — CHANCELLOR'S LIST — #chancellor-s-list"
+    },
+    {
+      "source_id": "degree-req-masters",
+      "source_title": "Master's Degree Requirements",
+      "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+      "section": "II. Policy Statement",
+      "page_or_anchor": "#ii-policy-statement",
+      "source_type": "official",
+      "policy_type": "graduation",
+      "source_text": "ral examinations. Master's thesis committees require Graduate School approval before proposal defense.\n\nProgram Approval\n\nII. Policy Statement\n\nEach student's program must be departmentally approved. Maximum 20% of credit hours may be electives outside the major.\n\nMinimum Hours and Quality\n\nStudents complete minimum 30+ approved graduate credit hours with 3.0+ GPA in courses on their degree plan. All attempted courses appear on transcripts and count toward cumulative GPA. Grades of C require offset by equal graduate-level A credits. Some programs impose stricter requirements; consult the Graduate Catalog.\n\nCulminating Experience",
+      "citation": "Master's Degree Requirements — II. Policy Statement — #ii-policy-statement"
+    },
+    {
+      "source_id": "degree-req",
+      "source_title": "Baccalaureate Degree Requirements",
+      "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+      "section": "III. Residence Requirements",
+      "page_or_anchor": "#iii-residence-requirements",
+      "source_type": "official",
+      "policy_type": "graduation",
+      "source_text": "nce Requirements\n\nGraduates must earn at least 25% of degree requirements while enrolled at\nUNC Charlotte. Additionally:\n\nIII. Residence Requirements\n\n- Students must complete the last 12 credit hours of work in the major\n    field and at least 6 credit hours of any minor field of study in\n    residence at UNC Charlotte.\n  - The 25% threshold (approximately 30 credit hours) is mandated by\n    accreditation standards through SACSCOC with no exceptions allowed.\n  - Dean approval may permit exceptions to the 12-credit major requirement.",
+      "citation": "Baccalaureate Degree Requirements — III. Residence Requirements — #iii-residence-requirements"
+    },
+    {
+      "source_id": "degree-req",
+      "source_title": "Baccalaureate Degree Requirements",
+      "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+      "section": "VII. Commencement Marshals",
+      "page_or_anchor": "#vii-commencement-marshals",
+      "source_type": "official",
+      "policy_type": "graduation",
+      "source_text": "ceremony\n  - Summer completions: August ceremony\n  - December completions: December ceremony\n\nVII. Commencement Marshals\n\nVII. Commencement Marshals\n\nJunior students with the highest GPAs may serve as marshals if they have\ncompleted 75 credit hours of degree work, enrolled full-time (12 or more\ncredit hours per semester) during the two most recent semesters, and can\nattend.",
+      "citation": "Baccalaureate Degree Requirements — VII. Commencement Marshals — #vii-commencement-marshals"
+    }
+  ],
+  "token_count": 9
+}

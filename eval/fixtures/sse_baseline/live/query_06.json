@@ -1,0 +1,302 @@
+{
+  "query": "What are the requirements for Latin honors at graduation?",
+  "audience": "undergraduate",
+  "history": [],
+  "events": [
+    {
+      "type": "meta",
+      "citations": [
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "CHANCELLOR'S LIST",
+          "page_or_anchor": "#chancellor-s-list",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ntain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).\n\nCHANCELLOR'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+          "citation": "Academic Distinctions — CHANCELLOR'S LIST — #chancellor-s-list"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "DEAN'S LIST",
+          "page_or_anchor": "#dean-s-list",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "nding and achieve a GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C).\n\nDEAN'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+          "citation": "Academic Distinctions — DEAN'S LIST — #dean-s-list"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "GRADUATION WITH DISTINCTION",
+          "page_or_anchor": "#graduation-with-distinction",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "r more but less than 3.7\n- Magna Cum Laude: GPA of at least 3.7 but less than 3.9\n- Summa Cum Laude: GPA of at least 3.9\n\nGRADUATION WITH DISTINCTION\n\nEligibility requirements: Student must be in good academic standing and complete at least 48 credit hours in residence at UNC Charlotte. Students with fewer than 48 in-residence hours may petition for distinction consideration. Students in degree completion programs requiring fewer than 48 credit hours are exempt from this requirement and need not petition.",
+          "citation": "Academic Distinctions — GRADUATION WITH DISTINCTION — #graduation-with-distinction"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "I. Executive Summary",
+          "page_or_anchor": "#i-executive-summary",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "I. Executive Summary\n\nStudents achieving defined GPAs receive Dean's List or Chancellor's List recognition each semester and may graduate with distinction, per this policy.\n\nII. Policy Statement\n\nCHANCELLOR'S LIST\n\nRecognizes undergraduate degree-seeking students with exceptional academic records.\n\nFull-time students: Must maintain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).",
+          "citation": "Academic Distinctions — I. Executive Summary — #i-executive-summary"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "III. Definitions",
+          "page_or_anchor": "#iii-definitions",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "degree completion programs requiring fewer than 48 credit hours are exempt from this requirement and need not petition.\n\nIII. Definitions\n\nGPA (Grade Point Average): Calculated by summing accumulated quality points and dividing by total GPA hours attempted, excluding grades of I, IP, W, WE, H, P, AU, or N. Only credits attempted at UNC Charlotte are included. Reference the GPA Calculator for detailed computations.\n\nSemester or Term: A study period, typically one-third of the academic year (Fall, Spring, or Summer). Fall and Spring generally include one 15-week term and two 7-week half-terms. Summer includes one 11-week and two 5-week half-terms.",
+          "citation": "Academic Distinctions — III. Definitions — #iii-definitions"
+        },
+        {
+          "source_id": "grade-replace",
+          "source_title": "Grade Replacement Policy",
+          "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+          "section": "VII. Related Resources",
+          "page_or_anchor": "#vii-related-resources",
+          "source_type": "official",
+          "policy_type": "grading",
+          "source_text": "ximum of two courses (8 credit hours) over entire academic career\n- Both grades always appear on the official transcript\n\nVII. Related Resources\n\n- Office of the Registrar\n- Grading (Undergraduate) policy\n- Academic Standing policy",
+          "citation": "Grade Replacement Policy — VII. Related Resources — #vii-related-resources"
+        }
+      ],
+      "retrieval_meta": {
+        "retrieval_query": "Latin honors graduation requirements summa cum laude magna cum laude cum laude GPA",
+        "chunk_count": 10,
+        "chunk_distances": [
+          0.7405,
+          1.0488,
+          1.0776,
+          1.1,
+          1.1052,
+          1.132,
+          1.0414,
+          1.4173,
+          9999.0,
+          9999.0
+        ],
+        "sources_used": [
+          "Academic Distinctions",
+          "Grade Replacement Policy"
+        ],
+        "model": "claude-sonnet-4-20250514",
+        "embedding_model": "text-embedding-3-small"
+      },
+      "tool_calls": [
+        {
+          "name": "retrieve_policy_chunks",
+          "input": {
+            "query": "Latin honors graduation requirements summa cum laude magna cum laude cum laude GPA"
+          },
+          "id": "toolu_0144an3si7z3mYUivLjya5jT"
+        }
+      ],
+      "response_type": "answer",
+      "redirect": null
+    },
+    {
+      "type": "token",
+      "text": "**"
+    },
+    {
+      "type": "token",
+      "text": "You need specific GPA thresholds and complete at least 48 credit hours at"
+    },
+    {
+      "type": "token",
+      "text": " UNC Charlotte to earn Latin honors at graduation.**\n\nUNC Charlotte awards undergraduate"
+    },
+    {
+      "type": "token",
+      "text": " degrees with three levels of Latin honors based on your cumulative GPA:\n\n- **Cum Laude**: GPA"
+    },
+    {
+      "type": "token",
+      "text": " of 3.4 or more but less than 3.7\n- **Magna Cum Laude**: GPA of at least 3.7 but less than 3.9  \n- **Summa Cum Laude**: GPA of at least 3."
+    },
+    {
+      "type": "token",
+      "text": "9\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\n**Eligibility Requirements:**\n\nTo"
+    },
+    {
+      "type": "token",
+      "text": " qualify for graduation with distinction, you must:\n- Be in good academic standing\n- Complete at least 48 credit hours in residence at UNC Charlotte\n\n[Academic Distinctions — Graduation with"
+    },
+    {
+      "type": "token",
+      "text": " Distinction — #graduation-with-distinction]\n\n**Exceptions:**\n\n- Students with fewer than 48 in-residence hours may petition for distinction consideration\n- Students in degree completion programs requiring fewer than"
+    },
+    {
+      "type": "token",
+      "text": " 48 credit hours are exempt from the residency requirement and do not need to petition\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\nThe"
+    },
+    {
+      "type": "token",
+      "text": " GPA calculation includes only credits attempted at UNC Charlotte and excludes grades of I, IP, W, WE, H, P, AU, or N. [Academic Distinctions — III."
+    },
+    {
+      "type": "token",
+      "text": " Definitions — #iii-definitions]"
+    },
+    {
+      "type": "done",
+      "full_answer": "**You need specific GPA thresholds and complete at least 48 credit hours at UNC Charlotte to earn Latin honors at graduation.**\n\nUNC Charlotte awards undergraduate degrees with three levels of Latin honors based on your cumulative GPA:\n\n- **Cum Laude**: GPA of 3.4 or more but less than 3.7\n- **Magna Cum Laude**: GPA of at least 3.7 but less than 3.9  \n- **Summa Cum Laude**: GPA of at least 3.9\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\n**Eligibility Requirements:**\n\nTo qualify for graduation with distinction, you must:\n- Be in good academic standing\n- Complete at least 48 credit hours in residence at UNC Charlotte\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\n**Exceptions:**\n\n- Students with fewer than 48 in-residence hours may petition for distinction consideration\n- Students in degree completion programs requiring fewer than 48 credit hours are exempt from the residency requirement and do not need to petition\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\nThe GPA calculation includes only credits attempted at UNC Charlotte and excludes grades of I, IP, W, WE, H, P, AU, or N. [Academic Distinctions — III. Definitions — #iii-definitions]",
+      "response_type": "answer",
+      "citations": [
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "CHANCELLOR'S LIST",
+          "page_or_anchor": "#chancellor-s-list",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "ntain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).\n\nCHANCELLOR'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+          "citation": "Academic Distinctions — CHANCELLOR'S LIST — #chancellor-s-list"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "DEAN'S LIST",
+          "page_or_anchor": "#dean-s-list",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "nding and achieve a GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C).\n\nDEAN'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+          "citation": "Academic Distinctions — DEAN'S LIST — #dean-s-list"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "GRADUATION WITH DISTINCTION",
+          "page_or_anchor": "#graduation-with-distinction",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "r more but less than 3.7\n- Magna Cum Laude: GPA of at least 3.7 but less than 3.9\n- Summa Cum Laude: GPA of at least 3.9\n\nGRADUATION WITH DISTINCTION\n\nEligibility requirements: Student must be in good academic standing and complete at least 48 credit hours in residence at UNC Charlotte. Students with fewer than 48 in-residence hours may petition for distinction consideration. Students in degree completion programs requiring fewer than 48 credit hours are exempt from this requirement and need not petition.",
+          "citation": "Academic Distinctions — GRADUATION WITH DISTINCTION — #graduation-with-distinction"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "I. Executive Summary",
+          "page_or_anchor": "#i-executive-summary",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "I. Executive Summary\n\nStudents achieving defined GPAs receive Dean's List or Chancellor's List recognition each semester and may graduate with distinction, per this policy.\n\nII. Policy Statement\n\nCHANCELLOR'S LIST\n\nRecognizes undergraduate degree-seeking students with exceptional academic records.\n\nFull-time students: Must maintain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).",
+          "citation": "Academic Distinctions — I. Executive Summary — #i-executive-summary"
+        },
+        {
+          "source_id": "academic-distinctions",
+          "source_title": "Academic Distinctions",
+          "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+          "section": "III. Definitions",
+          "page_or_anchor": "#iii-definitions",
+          "source_type": "official",
+          "policy_type": "standing",
+          "source_text": "degree completion programs requiring fewer than 48 credit hours are exempt from this requirement and need not petition.\n\nIII. Definitions\n\nGPA (Grade Point Average): Calculated by summing accumulated quality points and dividing by total GPA hours attempted, excluding grades of I, IP, W, WE, H, P, AU, or N. Only credits attempted at UNC Charlotte are included. Reference the GPA Calculator for detailed computations.\n\nSemester or Term: A study period, typically one-third of the academic year (Fall, Spring, or Summer). Fall and Spring generally include one 15-week term and two 7-week half-terms. Summer includes one 11-week and two 5-week half-terms.",
+          "citation": "Academic Distinctions — III. Definitions — #iii-definitions"
+        },
+        {
+          "source_id": "grade-replace",
+          "source_title": "Grade Replacement Policy",
+          "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+          "section": "VII. Related Resources",
+          "page_or_anchor": "#vii-related-resources",
+          "source_type": "official",
+          "policy_type": "grading",
+          "source_text": "ximum of two courses (8 credit hours) over entire academic career\n- Both grades always appear on the official transcript\n\nVII. Related Resources\n\n- Office of the Registrar\n- Grading (Undergraduate) policy\n- Academic Standing policy",
+          "citation": "Grade Replacement Policy — VII. Related Resources — #vii-related-resources"
+        }
+      ],
+      "suggestions": [
+        "What happens if I have fewer than 48 credit hours but want to petition for Latin honors?",
+        "How is GPA calculated for Latin honors and what grades are excluded from the calculation?"
+      ]
+    }
+  ],
+  "assembled_answer": "**You need specific GPA thresholds and complete at least 48 credit hours at UNC Charlotte to earn Latin honors at graduation.**\n\nUNC Charlotte awards undergraduate degrees with three levels of Latin honors based on your cumulative GPA:\n\n- **Cum Laude**: GPA of 3.4 or more but less than 3.7\n- **Magna Cum Laude**: GPA of at least 3.7 but less than 3.9  \n- **Summa Cum Laude**: GPA of at least 3.9\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\n**Eligibility Requirements:**\n\nTo qualify for graduation with distinction, you must:\n- Be in good academic standing\n- Complete at least 48 credit hours in residence at UNC Charlotte\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\n**Exceptions:**\n\n- Students with fewer than 48 in-residence hours may petition for distinction consideration\n- Students in degree completion programs requiring fewer than 48 credit hours are exempt from the residency requirement and do not need to petition\n\n[Academic Distinctions — Graduation with Distinction — #graduation-with-distinction]\n\nThe GPA calculation includes only credits attempted at UNC Charlotte and excludes grades of I, IP, W, WE, H, P, AU, or N. [Academic Distinctions — III. Definitions — #iii-definitions]",
+  "citations": [
+    {
+      "source_id": "academic-distinctions",
+      "source_title": "Academic Distinctions",
+      "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+      "section": "CHANCELLOR'S LIST",
+      "page_or_anchor": "#chancellor-s-list",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "ntain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).\n\nCHANCELLOR'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+      "citation": "Academic Distinctions — CHANCELLOR'S LIST — #chancellor-s-list"
+    },
+    {
+      "source_id": "academic-distinctions",
+      "source_title": "Academic Distinctions",
+      "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+      "section": "DEAN'S LIST",
+      "page_or_anchor": "#dean-s-list",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "nding and achieve a GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C).\n\nDEAN'S LIST\n\nPart-time students: Must be in good academic standing and earn a combined Fall and Spring GPA of at least 3.4 but not exceeding 3.79 in 12+ credit hours graded A, B, or C (no grade below C). Part-time enrollment required both semesters in the same academic year.",
+      "citation": "Academic Distinctions — DEAN'S LIST — #dean-s-list"
+    },
+    {
+      "source_id": "academic-distinctions",
+      "source_title": "Academic Distinctions",
+      "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+      "section": "GRADUATION WITH DISTINCTION",
+      "page_or_anchor": "#graduation-with-distinction",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "r more but less than 3.7\n- Magna Cum Laude: GPA of at least 3.7 but less than 3.9\n- Summa Cum Laude: GPA of at least 3.9\n\nGRADUATION WITH DISTINCTION\n\nEligibility requirements: Student must be in good academic standing and complete at least 48 credit hours in residence at UNC Charlotte. Students with fewer than 48 in-residence hours may petition for distinction consideration. Students in degree completion programs requiring fewer than 48 credit hours are exempt from this requirement and need not petition.",
+      "citation": "Academic Distinctions — GRADUATION WITH DISTINCTION — #graduation-with-distinction"
+    },
+    {
+      "source_id": "academic-distinctions",
+      "source_title": "Academic Distinctions",
+      "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+      "section": "I. Executive Summary",
+      "page_or_anchor": "#i-executive-summary",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "I. Executive Summary\n\nStudents achieving defined GPAs receive Dean's List or Chancellor's List recognition each semester and may graduate with distinction, per this policy.\n\nII. Policy Statement\n\nCHANCELLOR'S LIST\n\nRecognizes undergraduate degree-seeking students with exceptional academic records.\n\nFull-time students: Must maintain good academic standing and achieve a GPA of at least 3.8 in 12+ credit hours graded A, B, or C (no grade below C).",
+      "citation": "Academic Distinctions — I. Executive Summary — #i-executive-summary"
+    },
+    {
+      "source_id": "academic-distinctions",
+      "source_title": "Academic Distinctions",
+      "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+      "section": "III. Definitions",
+      "page_or_anchor": "#iii-definitions",
+      "source_type": "official",
+      "policy_type": "standing",
+      "source_text": "degree completion programs requiring fewer than 48 credit hours are exempt from this requirement and need not petition.\n\nIII. Definitions\n\nGPA (Grade Point Average): Calculated by summing accumulated quality points and dividing by total GPA hours attempted, excluding grades of I, IP, W, WE, H, P, AU, or N. Only credits attempted at UNC Charlotte are included. Reference the GPA Calculator for detailed computations.\n\nSemester or Term: A study period, typically one-third of the academic year (Fall, Spring, or Summer). Fall and Spring generally include one 15-week term and two 7-week half-terms. Summer includes one 11-week and two 5-week half-terms.",
+      "citation": "Academic Distinctions — III. Definitions — #iii-definitions"
+    },
+    {
+      "source_id": "grade-replace",
+      "source_title": "Grade Replacement Policy",
+      "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+      "section": "VII. Related Resources",
+      "page_or_anchor": "#vii-related-resources",
+      "source_type": "official",
+      "policy_type": "grading",
+      "source_text": "ximum of two courses (8 credit hours) over entire academic career\n- Both grades always appear on the official transcript\n\nVII. Related Resources\n\n- Office of the Registrar\n- Grading (Undergraduate) policy\n- Academic Standing policy",
+      "citation": "Grade Replacement Policy — VII. Related Resources — #vii-related-resources"
+    }
+  ],
+  "token_count": 11
+}

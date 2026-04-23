@@ -1,6 +1,6 @@
 """Tests for the FastAPI backend (api/main.py).
 
-All PolicyAgent calls are mocked — zero live API or Chroma calls.
+All answer() calls are mocked — zero live API or Chroma calls.
 The FastAPI TestClient runs the full ASGI stack in-process, including
 middleware and exception handlers.
 """
@@ -8,46 +8,54 @@ middleware and exception handlers.
 from __future__ import annotations
 
 import json
-from contextlib import contextmanager
 from datetime import UTC
-from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi.testclient import TestClient
 
-# Import the app and module-level rate-limit state so tests can reset it
 from api.main import _rate_limit_state, app
+from src.pipeline.emit import CompleteEvent, DoneEvent, MetaEvent, TokenEvent
 
 # ---------------------------------------------------------------------------
-# Helpers — canonical pipeline result shapes
+# Helpers — canonical pipeline event sequences
 # ---------------------------------------------------------------------------
 
 
-def _greeting_result() -> dict[str, Any]:
-    return {
-        "answer": "Hello! How can I help you with UNC Charlotte academic policies?",
-        "citations": [],
-        "response_type": "greeting",
-        "redirect": None,
-        "suggestions": [],
-        "tool_calls": [],
-    }
+def _greeting_events():
+    return iter([CompleteEvent(
+        answer="Hello! How can I help you with UNC Charlotte academic policies?",
+        citations=[],
+        tool_calls=[],
+        redirect=None,
+        response_type="greeting",
+    )])
 
 
-def _answer_result() -> dict[str, Any]:
-    return {
-        "answer": "Students on academic probation must maintain a cumulative GPA of 2.0.",
-        "citations": [
+def _refusal_events():
+    return iter([CompleteEvent(
+        answer="This assistant covers academic policies only.",
+        citations=[],
+        tool_calls=[],
+        redirect=None,
+        response_type="refusal",
+    )])
+
+
+def _answer_events():
+    return iter([CompleteEvent(
+        answer="Students on academic probation must maintain a cumulative GPA of 2.0.",
+        citations=[
             {
                 "source_title": "Academic Standing Policy",
                 "section": "Probation",
                 "page_or_anchor": "3",
             }
         ],
-        "response_type": "answer",
-        "redirect": None,
-        "retrieval_meta": {
+        tool_calls=[],
+        redirect=None,
+        response_type="answer",
+        retrieval_meta={
             "retrieval_query": "academic probation GPA",
             "chunk_count": 2,
             "chunk_distances": [0.42, 0.58],
@@ -55,35 +63,26 @@ def _answer_result() -> dict[str, Any]:
             "model": "claude-sonnet-4-20250514",
             "embedding_model": "text-embedding-3-small",
         },
-        "suggestions": ["What GPA removes probation?"],
-        "tool_calls": [],
-    }
+        suggestions=["What GPA removes probation?"],
+    )])
 
 
-def _refusal_result() -> dict[str, Any]:
-    return {
-        "answer": "This assistant covers academic policies only.",
-        "citations": [],
-        "response_type": "refusal",
-        "redirect": None,
-        "suggestions": [],
-        "tool_calls": [],
-    }
+def _stream_events():
+    """MetaEvent + TokenEvents + DoneEvent for streaming tests.
 
-
-def _stream_events() -> list[dict[str, Any]]:
-    """Minimal valid event sequence from agent.stream()."""
-    return [
-        {
-            "type": "meta",
-            "citations": [
+    The producer calls .to_dict() on each object before enqueuing,
+    so the SSE consumer receives plain dicts as before.
+    """
+    return iter([
+        MetaEvent(
+            citations=[
                 {
                     "source_title": "Academic Standing Policy",
                     "section": "Probation",
                     "page_or_anchor": "3",
                 }
             ],
-            "retrieval_meta": {
+            retrieval_meta={
                 "retrieval_query": "academic probation GPA",
                 "chunk_count": 2,
                 "chunk_distances": [0.42, 0.58],
@@ -91,26 +90,25 @@ def _stream_events() -> list[dict[str, Any]]:
                 "model": "claude-sonnet-4-20250514",
                 "embedding_model": "text-embedding-3-small",
             },
-            "tool_calls": [],
-            "response_type": "answer",
-            "redirect": None,
-        },
-        {"type": "token", "text": "Students "},
-        {"type": "token", "text": "on probation "},
-        {
-            "type": "done",
-            "full_answer": "Students on probation must maintain a 2.0 GPA.",
-            "response_type": "answer",
-            "citations": [
+            tool_calls=[],
+            response_type="answer",
+            redirect=None,
+        ),
+        TokenEvent(text="Students "),
+        TokenEvent(text="on probation "),
+        DoneEvent(
+            full_answer="Students on probation must maintain a 2.0 GPA.",
+            response_type="answer",
+            citations=[
                 {
                     "source_title": "Academic Standing Policy",
                     "section": "Probation",
                     "page_or_anchor": "3",
                 }
             ],
-            "suggestions": ["What removes probation?"],
-        },
-    ]
+            suggestions=["What removes probation?"],
+        ),
+    ])
 
 
 # ---------------------------------------------------------------------------
@@ -124,15 +122,6 @@ def _clear_rate_limit_state():
     _rate_limit_state.clear()
     yield
     _rate_limit_state.clear()
-
-
-@contextmanager
-def _client_with_mock_agent(agent_mock: MagicMock):
-    """Context manager: yields a TestClient with app.state.agent replaced."""
-    with TestClient(app, raise_server_exceptions=True) as client:
-        # Override app.state.agent after lifespan has populated it
-        client.app.state.agent = agent_mock
-        yield client
 
 
 # ---------------------------------------------------------------------------
@@ -157,11 +146,11 @@ def test_health_returns_200():
 # ---------------------------------------------------------------------------
 
 
-def test_query_greeting_returns_correct_shape():
-    mock_agent = MagicMock()
-    mock_agent.run.return_value = _greeting_result()
+@patch("api.main.answer")
+def test_query_greeting_returns_correct_shape(mock_answer):
+    mock_answer.return_value = _greeting_events()
 
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={"question": "Hello there"},
@@ -173,8 +162,7 @@ def test_query_greeting_returns_correct_shape():
     assert isinstance(data["answer"], str)
     assert data["citations"] == []
     assert data["suggestions"] == []
-    # Agent.run must have been called exactly once
-    mock_agent.run.assert_called_once()
+    mock_answer.assert_called_once()
 
 
 # ---------------------------------------------------------------------------
@@ -182,11 +170,11 @@ def test_query_greeting_returns_correct_shape():
 # ---------------------------------------------------------------------------
 
 
-def test_query_refusal_returns_refusal_type():
-    mock_agent = MagicMock()
-    mock_agent.run.return_value = _refusal_result()
+@patch("api.main.answer")
+def test_query_refusal_returns_refusal_type(mock_answer):
+    mock_answer.return_value = _refusal_events()
 
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={"question": "What is my financial aid refund?"},
@@ -196,7 +184,7 @@ def test_query_refusal_returns_refusal_type():
     data = response.json()
     assert data["response_type"] == "refusal"
     assert data["citations"] == []
-    mock_agent.run.assert_called_once()
+    mock_answer.assert_called_once()
 
 
 # ---------------------------------------------------------------------------
@@ -204,11 +192,11 @@ def test_query_refusal_returns_refusal_type():
 # ---------------------------------------------------------------------------
 
 
-def test_query_stream_delivers_sse_events():
-    mock_agent = MagicMock()
-    mock_agent.stream.return_value = iter(_stream_events())
+@patch("api.main.answer")
+def test_query_stream_delivers_sse_events(mock_answer):
+    mock_answer.return_value = _stream_events()
 
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query/stream",
             json={"question": "What is academic probation?"},
@@ -238,7 +226,7 @@ def test_query_stream_delivers_sse_events():
         )
         assert meta_idx < token_idx < done_idx
 
-    mock_agent.stream.assert_called_once()
+    mock_answer.assert_called_once()
 
 
 # ---------------------------------------------------------------------------
@@ -246,13 +234,13 @@ def test_query_stream_delivers_sse_events():
 # ---------------------------------------------------------------------------
 
 
-def test_rate_limit_triggers_429():
-    mock_agent = MagicMock()
-    mock_agent.run.return_value = _greeting_result()
+@patch("api.main.answer")
+def test_rate_limit_triggers_429(mock_answer):
+    # Fresh iterator per call so the 30-request loop doesn't exhaust a shared one
+    mock_answer.side_effect = lambda **kwargs: _greeting_events()
 
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         statuses = []
-        # Send 31 requests from a consistent IP (TestClient uses testclient as host)
         for _ in range(31):
             r = client.post(
                 "/api/query",
@@ -263,11 +251,8 @@ def test_rate_limit_triggers_429():
     success_count = statuses.count(200)
     too_many_count = statuses.count(429)
 
-    # First 30 must succeed; at least one must be rate-limited
     assert success_count == 30, f"Expected 30 successes, got {success_count}"
     assert too_many_count >= 1, f"Expected at least one 429, got {too_many_count}"
-
-    # Can't use client here — it's closed. Verify via statuses instead.
     assert statuses[-1] == 429
 
 
@@ -277,16 +262,13 @@ def test_rate_limit_triggers_429():
 
 
 def test_oversized_question_returns_422():
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={"question": "x" * 5001},  # MAX_QUESTION_CHARS = 500
         )
 
     assert response.status_code == 422
-    mock_agent.run.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
@@ -295,16 +277,13 @@ def test_oversized_question_returns_422():
 
 
 def test_invalid_mode_returns_422():
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={"question": "What is the GPA requirement?", "mode": "invalid_mode"},
         )
 
     assert response.status_code == 422
-    mock_agent.run.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
@@ -313,16 +292,13 @@ def test_invalid_mode_returns_422():
 
 
 def test_empty_question_returns_422():
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={"question": ""},
         )
 
     assert response.status_code == 422
-    mock_agent.run.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
@@ -330,11 +306,11 @@ def test_empty_question_returns_422():
 # ---------------------------------------------------------------------------
 
 
-def test_query_answer_returns_full_shape():
-    mock_agent = MagicMock()
-    mock_agent.run.return_value = _answer_result()
+@patch("api.main.answer")
+def test_query_answer_returns_full_shape(mock_answer):
+    mock_answer.return_value = _answer_events()
 
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={"question": "What is academic probation?"},
@@ -358,9 +334,7 @@ def test_query_answer_returns_full_shape():
 
 def test_query_upload_mode_missing_session_id_returns_400():
     """mode='upload' with no upload_session_id → 400."""
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={"question": "Summarise this document", "mode": "upload"},
@@ -370,14 +344,11 @@ def test_query_upload_mode_missing_session_id_returns_400():
     data = response.json()
     assert "error" in data
     assert "upload_session_id" in data["error"]
-    mock_agent.run.assert_not_called()
 
 
 def test_query_upload_mode_bad_session_id_returns_404():
     """mode='upload' with unknown upload_session_id → 404."""
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={
@@ -391,16 +362,15 @@ def test_query_upload_mode_bad_session_id_returns_404():
     data = response.json()
     assert "error" in data
     assert "expired" in data["error"].lower() or "not found" in data["error"].lower()
-    mock_agent.run.assert_not_called()
 
 
-def test_query_upload_mode_valid_session_calls_agent():
-    """mode='upload' with a valid session → agent.run called with upload_collection."""
-    from unittest.mock import MagicMock
-
+@patch("api.main.answer")
+def test_query_upload_mode_valid_session_calls_agent(mock_answer):
+    """mode='upload' with a valid session → answer() called with upload_collection."""
     from api.sessions import session_manager
 
-    # Register a fake session
+    mock_answer.return_value = _answer_events()
+
     fake_collection = MagicMock(name="fake_upload_collection")
     session_manager.store(
         session_id="test1234",
@@ -410,11 +380,8 @@ def test_query_upload_mode_valid_session_calls_agent():
         chunk_count=10,
     )
 
-    mock_agent = MagicMock()
-    mock_agent.run.return_value = _answer_result()
-
     try:
-        with _client_with_mock_agent(mock_agent) as client:
+        with TestClient(app, raise_server_exceptions=True) as client:
             response = client.post(
                 "/api/query",
                 json={
@@ -425,15 +392,14 @@ def test_query_upload_mode_valid_session_calls_agent():
             )
 
         assert response.status_code == 200
-        mock_agent.run.assert_called_once()
-        call_kwargs = mock_agent.run.call_args.kwargs
+        mock_answer.assert_called_once()
+        call_kwargs = mock_answer.call_args.kwargs
         assert call_kwargs["upload_collection"] is fake_collection
         assert call_kwargs["upload_filename"] == "test_policy.pdf"
         assert call_kwargs["mode"] == "upload"
         # Official collection should be None when mode='upload'
         assert call_kwargs["collection"] is None
     finally:
-        # Clean up the test session
         with session_manager._lock:
             session_manager._store.pop("test1234", None)
 
@@ -445,9 +411,7 @@ def test_query_upload_mode_valid_session_calls_agent():
 
 def test_query_stream_upload_mode_missing_session_id_returns_400():
     """Streaming: mode='upload' with no upload_session_id → 400."""
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query/stream",
             json={"question": "Summarise this document", "mode": "upload"},
@@ -456,14 +420,11 @@ def test_query_stream_upload_mode_missing_session_id_returns_400():
     assert response.status_code == 400
     data = response.json()
     assert "error" in data
-    mock_agent.stream.assert_not_called()
 
 
 def test_query_stream_upload_mode_bad_session_id_returns_404():
     """Streaming: mode='upload' with unknown session_id → 404."""
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query/stream",
             json={
@@ -476,12 +437,14 @@ def test_query_stream_upload_mode_bad_session_id_returns_404():
     assert response.status_code == 404
     data = response.json()
     assert "error" in data
-    mock_agent.stream.assert_not_called()
 
 
-def test_query_stream_upload_mode_valid_session_calls_agent():
-    """Streaming: mode='upload' with valid session → agent.stream called with upload_collection."""
+@patch("api.main.answer")
+def test_query_stream_upload_mode_valid_session_calls_agent(mock_answer):
+    """Streaming: mode='upload' with valid session → answer() called with upload_collection."""
     from api.sessions import session_manager
+
+    mock_answer.return_value = _stream_events()
 
     fake_collection = MagicMock(name="fake_stream_collection")
     session_manager.store(
@@ -492,11 +455,8 @@ def test_query_stream_upload_mode_valid_session_calls_agent():
         chunk_count=6,
     )
 
-    mock_agent = MagicMock()
-    mock_agent.stream.return_value = iter(_stream_events())
-
     try:
-        with _client_with_mock_agent(mock_agent) as client:
+        with TestClient(app, raise_server_exceptions=True) as client:
             response = client.post(
                 "/api/query/stream",
                 json={
@@ -507,8 +467,8 @@ def test_query_stream_upload_mode_valid_session_calls_agent():
             )
 
         assert response.status_code == 200
-        mock_agent.stream.assert_called_once()
-        call_kwargs = mock_agent.stream.call_args.kwargs
+        mock_answer.assert_called_once()
+        call_kwargs = mock_answer.call_args.kwargs
         assert call_kwargs["upload_collection"] is fake_collection
         assert call_kwargs["upload_filename"] == "stream_policy.pdf"
         assert call_kwargs["mode"] == "upload"
@@ -745,9 +705,7 @@ def test_upload_invalid_file_rejected(monkeypatch):
 
 def test_upload_session_not_found():
     """Query with mode='upload' and an unknown session_id → 404 with error message."""
-    mock_agent = MagicMock()
-
-    with _client_with_mock_agent(mock_agent) as client:
+    with TestClient(app, raise_server_exceptions=True) as client:
         response = client.post(
             "/api/query",
             json={
@@ -761,7 +719,6 @@ def test_upload_session_not_found():
     data = response.json()
     assert "error" in data
     assert "expired" in data["error"].lower() or "not found" in data["error"].lower()
-    mock_agent.run.assert_not_called()
 
 
 # ---------------------------------------------------------------------------

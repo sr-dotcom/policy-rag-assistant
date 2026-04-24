@@ -415,9 +415,6 @@ function transformAnswerBody(answerEl, answerId) {
       timelineFound = true;
     }
   });
-  if (timelineFound) {
-    console.log('[S04 timeline detected]', answerId);
-  }
   // Second pass: detect and replace checklists (ul and ol not already replaced)
   var checklistFound = false;
   var listIdx = 0;
@@ -432,9 +429,6 @@ function transformAnswerBody(answerEl, answerId) {
       listIdx++;
     }
   });
-  if (checklistFound) {
-    console.log('[S04 checklist detected]', answerId);
-  }
   if (checklistFound) {
     restoreChecklistState(answerEl, answerId);
   }
@@ -1077,6 +1071,12 @@ async function streamQuestion(question) {
           fullAnswer = chunk.full_answer || fullAnswer;
           var serverConf = chunk.confidence || pendingServerConf;
           var doneType = chunk.response_type || 'answer';
+          // When scope gate fires (not_found/refusal) with no prior token events,
+          // answerEl is null. Call setStreaming() now so finalizeAnswer has a node to write to.
+          if (!streamingStarted && (doneType === 'not_found' || doneType === 'refusal')) {
+            bubble.setStreaming();
+            streamingStarted = true;
+          }
           // Only show source chips + sources for actual answers
           if (doneType === 'answer' && pendingCitations.length > 0) {
             bubble.showMultiPolicyAlert(pendingCitations);

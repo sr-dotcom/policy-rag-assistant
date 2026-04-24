@@ -88,7 +88,7 @@ const TYPEAHEAD_MAP = [
    SVG Constants (no emoji anywhere — all hardcoded, not user-derived)
    ───────────────────────────────────────────────────────────── */
 
-const AVATAR_SVG_32 = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" class="msg-avatar-circle"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="15" font-weight="700" class="msg-avatar-text">N</text></svg>';
+const AVATAR_SVG_32 = '<svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="16" class="msg-avatar-circle"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Inter,system-ui,-apple-system,sans-serif" font-size="15" font-weight="700" class="msg-avatar-text">P</text></svg>';
 
 const CHEVRON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
@@ -303,6 +303,11 @@ function appendUserMessage(text) {
 var PROCESS_VERB_RE = /submit|complet|contact|obtain|request|schedul|provid|fil[ei]|meet|visit|drop|add|log in|sign|pay|receiv|approv/i;
 var REQUIREMENT_RE  = /\d+\.\d+.*gpa|credit hour|minimum grade/i;
 
+function preprocessMarkdown(text) {
+  // Strip GFM task-list syntax before marked parses it — prevents interactive checkboxes
+  return text.replace(/^(\s*[-*+])\s+\[[ xX]\]\s+/gm, '$1 ');
+}
+
 function detectTimeline(ol) {
   var items = ol.querySelectorAll(':scope > li');
   if (items.length < 3) return false;
@@ -345,93 +350,13 @@ function renderStepIndicator(ol) {
   ol.parentNode.replaceChild(container, ol);
 }
 
-function detectChecklist(listEl) {
-  var items = listEl.querySelectorAll(':scope > li');
-  if (items.length < 2) return false;
-  var total = items.length;
-  var processHits = 0;
-  items.forEach(function(li) {
-    if (PROCESS_VERB_RE.test(li.textContent || '')) processHits++;
-  });
-  return (processHits / total) < 0.4;
-}
-
-function renderChecklist(listEl, answerId, listIdx) {
-  var items = listEl.querySelectorAll(':scope > li');
-  var ul = document.createElement('ul');
-  ul.className = 'policy-checklist';
-  ul.setAttribute('data-answer-id', String(answerId));
-  var itemIdx = 0;
-  items.forEach(function(li) {
-    var newLi = document.createElement('li');
-    var label = document.createElement('label');
-    label.className = 'checklist-label';
-
-    var checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.setAttribute('data-answer-id', String(answerId));
-    checkbox.setAttribute('data-item-idx', listIdx + '-' + itemIdx);
-    (function(cb, key) {
-      cb.addEventListener('change', function() {
-        if (cb.checked) {
-          sessionStorage.setItem(key, '1');
-        } else {
-          sessionStorage.removeItem(key);
-        }
-      });
-    })(checkbox, 'chk:' + answerId + ':' + listIdx + '-' + itemIdx);
-
-    var textSpan = document.createElement('span');
-    textSpan.className = 'checklist-text';
-    Array.from(li.childNodes).forEach(function(node) {
-      textSpan.appendChild(node.cloneNode(true));
-    });
-
-    label.appendChild(checkbox);
-    label.appendChild(textSpan);
-    newLi.appendChild(label);
-    ul.appendChild(newLi);
-    itemIdx++;
-  });
-  listEl.parentNode.replaceChild(ul, listEl);
-}
-
-function restoreChecklistState(answerEl, answerId) {
-  answerEl.querySelectorAll('input[type="checkbox"][data-answer-id="' + answerId + '"]').forEach(function(cb) {
-    var key = 'chk:' + answerId + ':' + cb.dataset.itemIdx;
-    if (sessionStorage.getItem(key)) {
-      cb.checked = true;
-    }
-  });
-}
-
 function transformAnswerBody(answerEl, answerId) {
   if (!answerEl) return;
-  var timelineFound = false;
-  // First pass: detect and replace timelines (ol only)
   answerEl.querySelectorAll('ol').forEach(function(ol) {
     if (detectTimeline(ol)) {
       renderStepIndicator(ol);
-      timelineFound = true;
     }
   });
-  // Second pass: detect and replace checklists (ul and ol not already replaced)
-  var checklistFound = false;
-  var listIdx = 0;
-  answerEl.querySelectorAll('ul, ol').forEach(function(listEl) {
-    // Skip nested lists (inside a <li>)
-    if (listEl.parentElement && listEl.parentElement.tagName === 'LI') return;
-    // Skip already-transformed step indicators
-    if (listEl.classList && listEl.classList.contains('policy-checklist')) return;
-    if (detectChecklist(listEl)) {
-      renderChecklist(listEl, answerId, listIdx);
-      checklistFound = true;
-      listIdx++;
-    }
-  });
-  if (checklistFound) {
-    restoreChecklistState(answerEl, answerId);
-  }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -481,7 +406,7 @@ function createAssistantBubble() {
       renderTimer = null;
       if (answerEl && rawTokens) {
         // DOMPurify sanitizes marked output — safe innerHTML
-        setTrustedHTML(answerEl, DOMPurify.sanitize(marked.parse(rawTokens)));
+        setTrustedHTML(answerEl, DOMPurify.sanitize(marked.parse(preprocessMarkdown(rawTokens))));
         scrollToBottomInstant();
       }
     }, 100);
@@ -499,7 +424,7 @@ function createAssistantBubble() {
     if (answerEl) {
       answerEl.classList.remove('streaming-cursor');
       // DOMPurify sanitizes marked output — safe innerHTML
-      var sanitized = content ? DOMPurify.sanitize(marked.parse(content)) : '';
+      var sanitized = content ? DOMPurify.sanitize(marked.parse(preprocessMarkdown(content))) : '';
       // Inject superscript citation refs after sanitization (not user-derived)
       if (citations && citations.length > 0) {
         sanitized = buildCitationHtml(sanitized, citations);
@@ -720,8 +645,7 @@ function createAssistantBubble() {
     suggestions.forEach(function(text) {
       var chip = document.createElement('button');
       chip.className = 'suggestion-chip';
-      var display = text.length > 60 ? text.slice(0, 57) + '\u2026' : text;
-      chip.textContent = display;
+      chip.textContent = text;
       var arrow = createEl('span', 'suggestion-arrow', ' \u2192');
       chip.appendChild(arrow);
       chip.title = text;

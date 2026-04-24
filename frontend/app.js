@@ -235,6 +235,7 @@ function syncSendButton() {
   const blocked = state.isStreaming;
   if ($sendBtn) {
     $sendBtn.disabled = blocked || !hasContent;
+    $sendBtn.setAttribute('aria-disabled', String($sendBtn.disabled));
   }
 }
 
@@ -380,14 +381,11 @@ function createAssistantBubble(mode) {
     card.appendChild(uploadBadge);
   }
 
-  // Skeleton shimmer loader (replaces typing dots)
-  var typing = createEl('div', 'skeleton-loader');
-  var sl1 = createEl('div', 'skeleton-line');
-  var sl2 = createEl('div', 'skeleton-line skeleton-line--md');
-  var sl3 = createEl('div', 'skeleton-line skeleton-line--sm');
-  typing.appendChild(sl1);
-  typing.appendChild(sl2);
-  typing.appendChild(sl3);
+  // Typing dots indicator (shown while waiting for first token)
+  var typing = createEl('div', 'typing-dots');
+  typing.appendChild(createEl('span', 'typing-dot'));
+  typing.appendChild(createEl('span', 'typing-dot'));
+  typing.appendChild(createEl('span', 'typing-dot'));
   card.appendChild(typing);
 
   row.appendChild(avatar);
@@ -605,7 +603,6 @@ function createAssistantBubble(mode) {
       '<span class="legend-swatch legend-high"></span> high · ' +
       '<span class="legend-swatch legend-good"></span> medium · ' +
       '<span class="legend-swatch legend-low"></span> low');
-    content.appendChild(legend);
     content.appendChild(cardsWrap);
 
     if (hidden.length > 0) {
@@ -632,6 +629,7 @@ function createAssistantBubble(mode) {
     }
     expander.appendChild(toggle);
     expander.appendChild(content);
+    card.appendChild(legend);
     card.appendChild(expander);
 
     toggle.addEventListener('click', function() {
@@ -988,6 +986,10 @@ async function streamQuestion(question) {
       signal: abortCtrl.signal,
     });
 
+    if (resp.status === 429) {
+      bubble.showNotFound('Rate limit reached \u2014 please wait a moment and try again.', []);
+      return;
+    }
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status + ' \u2014 ' + resp.statusText);
     }
@@ -1654,6 +1656,14 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   createScrollPill();
+
+  // Keep --input-area-h in sync so .scroll-pill bottom tracks actual height
+  var $inputAreaEl = document.querySelector('.input-area');
+  if ($inputAreaEl && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(function() {
+      document.documentElement.style.setProperty('--input-area-h', $inputAreaEl.offsetHeight + 'px');
+    }).observe($inputAreaEl);
+  }
 
   // Typeahead singleton — one element reused across all keystrokes
   var $typeahead = document.createElement('div');

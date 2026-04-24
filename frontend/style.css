@@ -60,6 +60,7 @@
   /* Layout */
   --content-w: 720px;
   --header-h:  56px;
+  --input-area-h: 104px;
 }
 
 /* ── Dark Theme Overrides ────────────────────────────────── */
@@ -92,6 +93,25 @@
   --focus-ring:         rgba(0, 112, 60, 0.25); /* dark: more visible focus halo */
   --redirect-border:    #1e40af; /* dark: redirect card border */
   --badge-border-green: #166534; /* dark: upload badge border */
+}
+
+/* ── Skip navigation link (keyboard / screen-reader) ─────── */
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 0;
+  background: var(--brand-green);
+  color: #fff;
+  padding: var(--sp-4) var(--sp-8);
+  border-radius: 0 0 4px 0;
+  z-index: 200;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: top 200ms ease;
+}
+.skip-link:focus {
+  top: 0;
 }
 
 /* ── Dark theme via OS preference (no-JS fallback) ────────── */
@@ -420,7 +440,7 @@ ul { list-style: none; }
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gray-500);
+  color: var(--gray-600);
   margin-bottom: var(--sp-8);
 }
 
@@ -1433,7 +1453,7 @@ a.citation-title:hover {
   font-size: 11px;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--gray-400);
+  color: var(--gray-600);
   text-align: center;
   margin-top: var(--sp-4);
 }
@@ -1462,7 +1482,7 @@ a.citation-title:hover {
    ═══════════════════════════════════════════════════════════ */
 .scroll-pill {
   position: fixed;
-  bottom: 120px;
+  bottom: calc(var(--input-area-h) + 16px);
   left: 50%;
   transform: translateX(-50%) translateY(12px);
   display: flex;
@@ -1702,6 +1722,11 @@ a.citation-title:hover {
   font-size: 13px;
   color: var(--gray-400);
   font-style: italic;
+}
+
+/* Compact header controls at tablet widths */
+@media (max-width: 900px) {
+  .mode-btn { padding: 4px 10px; font-size: 13px; }
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -1340,6 +1340,11 @@ a.citation-title:hover {
   background: var(--blue-50);
   border-radius: 0 8px 8px 0;
 }
+
+[data-theme="dark"] .not-found-card {
+  background: rgba(59,130,246,0.08);
+}
+
 .not-found-head {
   display: flex;
   align-items: center;
@@ -1762,6 +1767,16 @@ a.citation-title:hover {
   outline-offset: 1px;
 }
 
+[data-theme="dark"] .cit-ref {
+  color: #4ade80;
+  border-bottom-color: #4ade80;
+}
+[data-theme="dark"] .cit-ref:hover,
+[data-theme="dark"] .cit-ref:focus {
+  color: #86efac;
+  outline-color: rgba(74,222,128,0.4);
+}
+
 /* ═══════════════════════════════════════════════════════════
    CITATION HOVER POPOVER
    ═══════════════════════════════════════════════════════════ */
@@ -1952,9 +1967,9 @@ a.citation-title:hover {
   color: #92400e;
 }
 
-[data-theme="dark"] .retrieval-conf-badge.conf-high  { background: rgba(0,112,60,.25); color: #6ee7b7; }
-[data-theme="dark"] .retrieval-conf-badge.conf-good  { background: rgba(59,130,246,.2); color: #93c5fd; }
-[data-theme="dark"] .retrieval-conf-badge.conf-low   { background: rgba(234,179,8,.15); color: #fde68a; }
+[data-theme="dark"] .retrieval-conf-badge.conf-high  { background: rgba(74,222,128,.18); color: #6ee7b7; }
+[data-theme="dark"] .retrieval-conf-badge.conf-good  { background: rgba(59,130,246,.25); color: #93c5fd; }
+[data-theme="dark"] .retrieval-conf-badge.conf-low   { background: rgba(234,179,8,.22); color: #fde68a; }
 
 .retrieval-explainer-reasoning {
   font-size: 12px;

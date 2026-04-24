@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,10 +20,6 @@
       var stored = localStorage.getItem('theme');
       if (stored === 'dark' || stored === 'light') {
         document.documentElement.dataset.theme = stored;
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.dataset.theme = 'dark';
-      } else {
-        document.documentElement.dataset.theme = 'light';
       }
     })();
   </script>
@@ -33,7 +29,7 @@
 
   <!-- Inter — local font files -->
   <link rel="stylesheet" href="fonts/inter.css" />
-  <link rel="stylesheet" href="style.css?v=a5a3952" />
+  <link rel="stylesheet" href="style.css?v=2886020" />
 </head>
 <body>
   <a href="#question-input" class="skip-link">Skip to input</a>
@@ -226,7 +222,7 @@
   <!-- Vendor scripts -->
   <script src="vendor/marked.min.js"></script>
   <script src="vendor/purify.min.js"></script>
-  <script src="app.js?v=6736c60"></script>
+  <script src="app.js?v=cbf6758"></script>
 
 </body>
 </html>

@@ -465,7 +465,7 @@ function createAssistantBubble(mode) {
       var label = item.source_type === 'user_upload'
         ? (item.filename || 'Uploaded PDF')
         : (item.source_title || 'Policy document');
-      var display = label.length > 28 ? label.slice(0, 26) + '\u2026' : label;
+      var display = label;
 
       var href = item.official_url && item.official_url.trim()
         ? item.official_url + (item.page_or_anchor || '')

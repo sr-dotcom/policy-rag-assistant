@@ -14,6 +14,7 @@ from typing import Any
 
 from src.constants import DEFAULT_TOP_K, NOT_FOUND_RESPONSE, NOT_FOUND_UPLOAD_RESPONSE
 from src.exceptions import EmbeddingError
+from src.logging_utils import new_request_id
 from src.pipeline.assess import Confidence, assess
 from src.pipeline.emit import CompleteEvent, ErrorEvent, Event, MetaEvent
 from src.pipeline.generate import generate
@@ -55,6 +56,7 @@ def answer(
         CompleteEvent                           — scope gate / tool error /
                                                   empty retrieve / pre-meta fallback
     """
+    new_request_id()
     not_found_str = NOT_FOUND_UPLOAD_RESPONSE if mode == "upload" else NOT_FOUND_RESPONSE
     top_k: int = top_k_override if top_k_override is not None else DEFAULT_TOP_K
 

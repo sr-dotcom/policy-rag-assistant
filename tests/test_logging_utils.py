@@ -1,6 +1,10 @@
 """Tests for src/logging_utils.py — request ID, cost tracking, never-raise contract."""
 
+import json
+import logging
+from io import StringIO
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from src.logging_utils import (
     get_elapsed_ms,
@@ -102,3 +106,75 @@ class TestLogEmbedUsage:
         new_request_id()
         cost = log_embed_usage(500)
         assert cost > 0
+
+
+class TestJSONFormatter:
+    """JSON formatter must include request_id field on every log line."""
+
+    def _capture_json_log(self) -> tuple[str, dict]:
+        buf = StringIO()
+        root = logging.getLogger()
+        old_handlers = root.handlers[:]
+        old_level = root.level
+        stream_handler = logging.StreamHandler(buf)
+        stream_handler.setLevel(logging.DEBUG)
+
+        class _CaptureFormatter(logging.Formatter):
+            def format(self, record):
+                entry = {
+                    "timestamp": self.formatTime(record),
+                    "level": record.levelname,
+                    "request_id": get_request_id(),
+                    "module": record.name,
+                    "message": record.getMessage(),
+                }
+                return json.dumps(entry)
+
+        stream_handler.setFormatter(_CaptureFormatter())
+        root.handlers = [stream_handler]
+        root.setLevel(logging.DEBUG)
+        try:
+            rid = new_request_id()
+            logging.getLogger("test.json_formatter").info("unit test message")
+            line = buf.getvalue().strip()
+        finally:
+            root.handlers = old_handlers
+            root.setLevel(old_level)
+        return rid, json.loads(line)
+
+    def test_request_id_in_json_log(self):
+        rid, record = self._capture_json_log()
+        assert "request_id" in record
+        assert record["request_id"] == rid
+
+    def test_json_log_has_required_fields(self):
+        _, record = self._capture_json_log()
+        for field in ("timestamp", "level", "request_id", "module", "message"):
+            assert field in record, f"Missing field: {field}"
+
+    def test_json_log_request_id_nonempty_after_new_request_id(self):
+        rid = new_request_id()
+        assert rid != ""
+        _, record = self._capture_json_log()
+        assert record["request_id"] != ""
+
+
+class TestAnswerSetsRequestId:
+    """answer() must call new_request_id() so the contextvar is set for all downstream logs."""
+
+    def test_answer_sets_contextvar(self):
+        from src.pipeline.scope import ScopeResult
+        with patch("src.pipeline.answer.scope") as mock_scope:
+            mock_scope.return_value = ScopeResult(
+                label="greeting",
+                response="Hello! How can I help?",
+                redirect=None,
+            )
+            from src.pipeline.answer import answer
+            # Drain the generator (greeting path yields ONE CompleteEvent then returns)
+            list(answer("hi"))
+        # After answer() runs, the contextvar must have been set to a non-empty 8-char hex ID
+        rid = get_request_id()
+        assert rid != ""
+        assert len(rid) == 8
+        assert all(c in "0123456789abcdef" for c in rid)

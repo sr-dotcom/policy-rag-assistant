@@ -43,7 +43,16 @@
         }
       ],
       "response_type": "answer",
-      "redirect": null
+      "redirect": null,
+      "retrieval_explanation": {
+        "retrieval_query": "GPA calculation undergraduate students",
+        "confidence_tier": "high",
+        "confidence_reasoning": "Top result is a strong semantic match.",
+        "chunks": [
+          {"source_title": "Undergraduate Academic Catalog", "section": "Grading System", "distance": 0.5, "method": "dense", "in_context": true},
+          {"source_title": "Undergraduate Academic Catalog", "section": "Quality Points", "distance": 0.6, "method": "dense", "in_context": true}
+        ]
+      }
     },
     {
       "type": "token",

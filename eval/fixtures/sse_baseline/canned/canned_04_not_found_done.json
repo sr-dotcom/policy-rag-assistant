@@ -32,7 +32,15 @@
         }
       ],
       "response_type": "answer",
-      "redirect": null
+      "redirect": null,
+      "retrieval_explanation": {
+        "retrieval_query": "retroactive grade change policy five years",
+        "confidence_tier": "good",
+        "confidence_reasoning": "Top result is a reasonable match; answer may be partial.",
+        "chunks": [
+          {"source_title": "Undergraduate Academic Catalog", "section": "Grading System", "distance": 0.95, "method": "dense", "in_context": true}
+        ]
+      }
     },
     {
       "type": "done",

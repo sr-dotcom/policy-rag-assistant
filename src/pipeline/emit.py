@@ -17,6 +17,7 @@ class MetaEvent:
 
     Matches answer_pipeline.py:392-399 dict literal.
     Key order: type → citations → retrieval_meta → tool_calls → response_type → redirect
+    retrieval_explanation is appended only when non-None (R2 feature; absent in legacy fixtures).
     """
 
     citations: list[dict]
@@ -24,10 +25,11 @@ class MetaEvent:
     tool_calls: list[dict]
     response_type: str
     redirect: Any | None = None
+    retrieval_explanation: dict | None = None
     type: str = field(default="meta", init=False)
 
     def to_dict(self) -> dict:
-        return {
+        d: dict = {
             "type": self.type,
             "citations": self.citations,
             "retrieval_meta": self.retrieval_meta,
@@ -35,6 +37,9 @@ class MetaEvent:
             "response_type": self.response_type,
             "redirect": self.redirect,
         }
+        if self.retrieval_explanation is not None:
+            d["retrieval_explanation"] = self.retrieval_explanation
+        return d
 
 
 @dataclass

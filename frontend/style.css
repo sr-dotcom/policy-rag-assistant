@@ -1729,6 +1729,163 @@ a.citation-title:hover {
   .mode-btn { padding: 4px 10px; font-size: 13px; }
 }
 
+/* ─────────────────────────────────────────────────────────────
+   Retrieval Explainer ("Why this answer?")
+   ───────────────────────────────────────────────────────────── */
+
+.retrieval-explainer {
+  margin-top: var(--sp-8);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--gray-50);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .retrieval-explainer {
+  border-color: var(--gray-700);
+  background: var(--gray-800);
+}
+
+.retrieval-explainer-summary {
+  cursor: pointer;
+  padding: var(--sp-6) var(--sp-8);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-500);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  user-select: none;
+  transition: color 100ms ease;
+}
+
+.retrieval-explainer-summary::-webkit-details-marker { display: none; }
+
+.retrieval-explainer-summary::before {
+  content: '▶';
+  font-size: 9px;
+  transition: transform 120ms ease;
+  display: inline-block;
+}
+
+.retrieval-explainer[open] > .retrieval-explainer-summary::before {
+  transform: rotate(90deg);
+}
+
+.retrieval-explainer-summary:hover { color: var(--gray-700); }
+[data-theme="dark"] .retrieval-explainer-summary:hover { color: var(--gray-300); }
+
+.retrieval-explainer-body {
+  padding: var(--sp-6) var(--sp-8) var(--sp-8);
+  border-top: 1px solid var(--gray-200);
+}
+
+[data-theme="dark"] .retrieval-explainer-body {
+  border-top-color: var(--gray-700);
+}
+
+.retrieval-explainer-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  margin-bottom: var(--sp-6);
+  flex-wrap: wrap;
+}
+
+.retrieval-explainer-query {
+  font-size: 12px;
+  color: var(--gray-600);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+[data-theme="dark"] .retrieval-explainer-query { color: var(--gray-400); }
+
+.retrieval-conf-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.retrieval-conf-badge.conf-high {
+  background: var(--green-50);
+  color: var(--green-600);
+}
+
+.retrieval-conf-badge.conf-good {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.retrieval-conf-badge.conf-low {
+  background: #fef9c3;
+  color: #92400e;
+}
+
+[data-theme="dark"] .retrieval-conf-badge.conf-high  { background: rgba(0,112,60,.25); color: #6ee7b7; }
+[data-theme="dark"] .retrieval-conf-badge.conf-good  { background: rgba(59,130,246,.2); color: #93c5fd; }
+[data-theme="dark"] .retrieval-conf-badge.conf-low   { background: rgba(234,179,8,.15); color: #fde68a; }
+
+.retrieval-explainer-reasoning {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin: 0 0 var(--sp-8);
+  font-style: italic;
+}
+
+[data-theme="dark"] .retrieval-explainer-reasoning { color: var(--gray-400); }
+
+.retrieval-explainer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--gray-700);
+}
+
+[data-theme="dark"] .retrieval-explainer-table { color: var(--gray-300); }
+
+.retrieval-explainer-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--gray-500);
+  padding: var(--sp-3) var(--sp-6) var(--sp-3) 0;
+  border-bottom: 1px solid var(--gray-200);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="dark"] .retrieval-explainer-table th {
+  color: var(--gray-400);
+  border-bottom-color: var(--gray-700);
+}
+
+.retrieval-explainer-table td {
+  padding: var(--sp-4) var(--sp-6) var(--sp-4) 0;
+  border-bottom: 1px solid var(--gray-100);
+  vertical-align: top;
+}
+
+[data-theme="dark"] .retrieval-explainer-table td { border-bottom-color: var(--gray-700); }
+
+.retrieval-explainer-table tbody tr:last-child td { border-bottom: none; }
+
+.retrieval-explainer-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-500);
+}
+
+.retrieval-explainer-method {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray-400);
+}
+
 /* ═══════════════════════════════════════════════════════════
    PRINT STYLESHEET
    ═══════════════════════════════════════════════════════════ */
@@ -1754,6 +1911,7 @@ a.citation-title:hover {
   .scroll-pill,
   .source-mode-toggle,
   .audience-toggle,
+  .retrieval-explainer,
   #typeahead-dropdown,
   #cit-popover {
     display: none !important;

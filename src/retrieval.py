@@ -267,26 +267,45 @@ def _reciprocal_rank_fusion(
 
     Chunks are identified by chunk_id when available, otherwise by first
     80 chars of text (dense results from upload collections lack chunk_id).
+    Each output chunk is tagged with ``_retrieval_method``: "dense", "bm25", or "both".
     """
     all_chunks: dict[str, dict] = {}
     rrf_scores: dict[str, float] = {}
+    dense_keys: set[str] = set()
+    sparse_keys: set[str] = set()
 
     def _key(chunk: dict) -> str:
         return chunk.get("chunk_id") or chunk.get("text", "")[:80]
 
     for rank, chunk in enumerate(dense_chunks, start=1):
         ck = _key(chunk)
+        dense_keys.add(ck)
         all_chunks[ck] = chunk
         rrf_scores[ck] = rrf_scores.get(ck, 0.0) + 1.0 / (k + rank)
 
     for rank, chunk in enumerate(sparse_chunks, start=1):
         ck = _key(chunk)
+        sparse_keys.add(ck)
         if ck not in all_chunks:
             all_chunks[ck] = chunk
         rrf_scores[ck] = rrf_scores.get(ck, 0.0) + 1.0 / (k + rank)
 
     ranked_keys = sorted(rrf_scores, key=lambda c: rrf_scores[c], reverse=True)[:top_k]
-    return [all_chunks[ck] for ck in ranked_keys if ck in all_chunks]
+    result = []
+    for ck in ranked_keys:
+        if ck not in all_chunks:
+            continue
+        chunk = all_chunks[ck]
+        in_dense = ck in dense_keys
+        in_sparse = ck in sparse_keys
+        if in_dense and in_sparse:
+            chunk["_retrieval_method"] = "both"
+        elif in_dense:
+            chunk["_retrieval_method"] = "dense"
+        else:
+            chunk["_retrieval_method"] = "bm25"
+        result.append(chunk)
+    return result
 
 
 def detect_audience(query: str) -> dict | None:

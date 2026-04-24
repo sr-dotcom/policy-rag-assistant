@@ -29,6 +29,43 @@ from src.pipeline_helpers import (
 
 logger = logging.getLogger(__name__)
 
+_CONFIDENCE_REASONING: dict[str, str] = {
+    "HIGH": "Top result is a strong semantic match.",
+    "GOOD": "Top result is a reasonable match; answer may be partial.",
+    "LOW": "Low confidence — answer may be incomplete or not fully covered by the indexed sources.",
+}
+
+# BM25 sentinel distance value (chunks from BM25-only arm have no L2 distance)
+_BM25_SENTINEL_THRESHOLD: float = 50.0
+
+
+def _build_retrieval_explanation(
+    chunks: list[dict], retrieval_query: str, confidence: Confidence,
+) -> dict:
+    """Build the retrieval_explanation payload attached to MetaEvent."""
+    tier = confidence.name  # "HIGH", "GOOD", or "LOW"
+    chunk_rows = [
+        {
+            "source_title": c.get("source_title", ""),
+            "section": c.get("section", ""),
+            "distance": (
+                round(c["distance"], 4)
+                if c.get("distance") is not None and c["distance"] < _BM25_SENTINEL_THRESHOLD
+                else None
+            ),
+            "method": c.get("_retrieval_method", "dense"),
+            "in_context": True,
+        }
+        for c in chunks
+    ]
+    return {
+        "retrieval_query": retrieval_query,
+        "confidence_tier": tier.lower(),
+        "confidence_reasoning": _CONFIDENCE_REASONING.get(tier, ""),
+        "chunks": chunk_rows,
+    }
+
+
 # Map internal scope labels to wire response_type values (matches legacy check_scope_gate).
 _SCOPE_RESPONSE_TYPES: dict[str, str] = {
     "greeting": "greeting",
@@ -144,11 +181,7 @@ def answer(
         )
         return
 
-    # Emit the ONE MetaEvent for this request before any tokens
-    if _meta is not None:
-        yield _meta
-
-    # 4. Confidence assessment
+    # 4. Confidence assessment (before MetaEvent so we can attach explanation)
     confidence: Confidence = assess(_result.chunks, retrieval_query)
 
     # 5. Optional refinement loop (LOW confidence only)
@@ -173,6 +206,13 @@ def answer(
             if _result2 is not None and _result2.chunks:
                 _result = _result2
                 confidence = assess(_result.chunks, refined_query)
+
+    # Emit the ONE MetaEvent for this request before any tokens
+    if _meta is not None:
+        _meta.retrieval_explanation = _build_retrieval_explanation(
+            _result.chunks, retrieval_query, confidence
+        )
+        yield _meta
 
     # 6. Streaming generation — yields TokenEvent(s) + DoneEvent, or single CompleteEvent
     yield from generate(

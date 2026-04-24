@@ -929,6 +929,74 @@ function createAssistantBubble(mode) {
     card.appendChild(btn);
   }
 
+  /** "Why this answer?" collapsible explainer — appended after sources */
+  function showRetrievalExplainer(explanation) {
+    if (!explanation || !explanation.chunks || !explanation.chunks.length) return;
+
+    var details = createEl('details', 'retrieval-explainer');
+    var summary = createEl('summary', 'retrieval-explainer-summary', 'Why this answer?');
+    details.appendChild(summary);
+
+    var body = createEl('div', 'retrieval-explainer-body');
+
+    var tierLabel = (explanation.confidence_tier || 'unknown').toUpperCase();
+    var metaRow = createEl('div', 'retrieval-explainer-meta');
+
+    var querySpan = document.createElement('span');
+    querySpan.className = 'retrieval-explainer-query';
+    querySpan.textContent = 'Query: ' + escapeHtml(explanation.retrieval_query || '');
+    metaRow.appendChild(querySpan);
+
+    var badge = document.createElement('span');
+    badge.className = 'retrieval-conf-badge conf-' + (explanation.confidence_tier || 'low');
+    badge.textContent = tierLabel;
+    metaRow.appendChild(badge);
+
+    body.appendChild(metaRow);
+
+    if (explanation.confidence_reasoning) {
+      var reasoning = createEl('p', 'retrieval-explainer-reasoning', explanation.confidence_reasoning);
+      body.appendChild(reasoning);
+    }
+
+    var table = document.createElement('table');
+    table.className = 'retrieval-explainer-table';
+    table.setAttribute('role', 'table');
+    var thead = document.createElement('thead');
+    var headerRow = document.createElement('tr');
+    ['Source', 'Section', 'Distance', 'Method'].forEach(function(h) {
+      var th = document.createElement('th');
+      th.textContent = h;
+      headerRow.appendChild(th);
+    });
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    var tbody = document.createElement('tbody');
+    explanation.chunks.forEach(function(ch) {
+      var tr = document.createElement('tr');
+      var tdSrc = document.createElement('td');
+      tdSrc.textContent = ch.source_title || '';
+      var tdSec = document.createElement('td');
+      tdSec.textContent = ch.section || '';
+      var tdDist = document.createElement('td');
+      tdDist.className = 'retrieval-explainer-num';
+      tdDist.textContent = ch.distance != null ? String(ch.distance) : '—';
+      var tdMethod = document.createElement('td');
+      tdMethod.className = 'retrieval-explainer-method';
+      tdMethod.textContent = ch.method || 'dense';
+      tr.appendChild(tdSrc);
+      tr.appendChild(tdSec);
+      tr.appendChild(tdDist);
+      tr.appendChild(tdMethod);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+    details.appendChild(body);
+    card.appendChild(details);
+  }
+
   return {
     el: row, card: card, setStreaming: setStreaming, appendToken: appendToken,
     finalizeAnswer: finalizeAnswer, showSourceChips: showSourceChips,
@@ -939,6 +1007,7 @@ function createAssistantBubble(mode) {
     showRedirectCard: showRedirectCard, showNotFound: showNotFound,
     showCopyButton: showCopyButton,
     showPrintButton: showPrintButton,
+    showRetrievalExplainer: showRetrievalExplainer,
   };
 }
 
@@ -963,6 +1032,7 @@ async function streamQuestion(question) {
   var pendingCitations = [];
   var pendingMeta = null;
   var pendingServerConf = null;
+  var pendingExplainer = null;
   var streamingStarted = false;
 
   var reqBody = {
@@ -1024,6 +1094,7 @@ async function streamQuestion(question) {
           pendingCitations = chunk.citations || [];
           pendingMeta = chunk.retrieval_meta || null;
           pendingServerConf = chunk.confidence || null;
+          pendingExplainer = chunk.retrieval_explanation || null;
           // Source chips deferred until "done" — we don't know
           // response_type yet (not_found streams meta then done)
 
@@ -1056,6 +1127,7 @@ async function streamQuestion(question) {
           if (!isNotFound && doneType === 'answer') {
             bubble.showSources(pendingCitations, pendingMeta, serverConf);
             bubble.showContextBar(pendingCitations);
+            bubble.showRetrievalExplainer(pendingExplainer);
           }
           bubble.showSuggestions(isNotFound ? [] : (chunk.suggestions || []));
           bubble.showFeedback(rid);

@@ -1494,17 +1494,18 @@ a.citation-title:hover {
 @media (max-width: 480px) {
   /* Two-row header: title row + controls row */
   .header { --header-h: auto; height: auto; padding-top: 8px; padding-bottom: 8px; }
-  .header-inner { flex-wrap: wrap; align-items: center; gap: 6px; }
+  .header-inner { flex-direction: column; align-items: stretch; gap: 6px; }
 
-  /* Title row: avatar + text, shrinkable */
-  .header-left { min-width: 0; flex: 1 1 auto; }
+  /* Title row: avatar + text, no shrink floor needed */
+  .header-left { min-width: 0; }
 
-  /* Controls row: fills full width, wraps audience+mode toggles neatly */
+  /* Controls row: center-aligned, wraps audience+mode toggles neatly */
   .header-right {
-    width: 100%;
+    display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 6px;
+    flex-shrink: 0;
   }
 
   /* Shrink pill/control font sizes */

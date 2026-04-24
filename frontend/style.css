@@ -1331,6 +1331,12 @@ a.citation-title:hover {
   margin-bottom: 8px;
 }
 
+[data-theme="dark"] .multi-policy-alert {
+  background: rgba(59,130,246,0.10);
+  color: var(--blue-700);
+  border-color: rgba(147,197,253,0.4);
+}
+
 /* ═══════════════════════════════════════════════════════════
    NOT FOUND — redesigned card
    ═══════════════════════════════════════════════════════════ */

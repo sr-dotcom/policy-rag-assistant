@@ -132,7 +132,6 @@ def retrieve_policy_chunks(
     documents = results.get("documents", [[]])[0]
     metadatas = results.get("metadatas", [[]])[0]
     distances = results.get("distances", [[]])[0]
-    ids = results.get("ids", [[]])[0]
 
     for idx, (text, meta) in enumerate(zip(documents, metadatas, strict=False)):
         chunk = {
@@ -148,9 +147,6 @@ def retrieve_policy_chunks(
         # Forward distance for relevance gating
         if idx < len(distances):
             chunk["distance"] = distances[idx]
-        # Preserve chunk_id so RRF dedup keys align across dense + BM25 arms
-        if idx < len(ids):
-            chunk["chunk_id"] = ids[idx]
         # Forward optional multimodal metadata
         if "source_type" in meta:
             chunk["source_type"] = meta["source_type"]

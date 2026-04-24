@@ -20,7 +20,11 @@ from src.pipeline.generate import generate
 from src.pipeline.refine import refine
 from src.pipeline.retrieve import RetrieveResult, retrieve
 from src.pipeline.scope import ScopeResult, scope
-from src.pipeline_helpers import make_tool_selection_call, parse_tool_response
+from src.pipeline_helpers import (
+    derive_suggested_topics,
+    make_tool_selection_call,
+    parse_tool_response,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +69,7 @@ def answer(
             redirect=scope_result.redirect,
             response_type=response_type,
             retrieval_meta=None,
+            suggested_topics=derive_suggested_topics(question) if response_type == "not_found" else [],
         )
         return
 
@@ -82,6 +87,7 @@ def answer(
             redirect=None,
             response_type="not_found",
             retrieval_meta=None,
+            suggested_topics=derive_suggested_topics(question),
         )
         return
 
@@ -94,6 +100,7 @@ def answer(
             redirect=None,
             response_type="not_found",
             retrieval_meta=None,
+            suggested_topics=derive_suggested_topics(question),
         )
         return
 
@@ -131,6 +138,7 @@ def answer(
             redirect=None,
             response_type="not_found",
             retrieval_meta=_result.retrieval_meta,
+            suggested_topics=derive_suggested_topics(question),
         )
         return
 

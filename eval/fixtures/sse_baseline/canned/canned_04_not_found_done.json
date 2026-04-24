@@ -38,7 +38,8 @@
       "type": "done",
       "full_answer": "Not Found in official sources.",
       "response_type": "not_found",
-      "citations": []
+      "citations": [],
+      "suggested_topics": ["Academic Standing", "Grade Appeals", "Withdrawal"]
     }
   ]
 }

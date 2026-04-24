@@ -378,6 +378,12 @@ ul { list-style: none; }
   text-align: center;
 }
 
+/* At tablet widths the 5 category sections exceed the viewport height,
+   so centering pushes the heading above the fold — switch to flex-start. */
+@media (max-width: 1024px) {
+  .empty-state { justify-content: flex-start; }
+}
+
 .empty-avatar {
   margin-bottom: var(--sp-8);
 }
@@ -1179,13 +1185,79 @@ a.citation-title:hover {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   NOT FOUND
+   NOT FOUND — redesigned card
    ═══════════════════════════════════════════════════════════ */
-.not-found-text {
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.7;
-  color: var(--gray-800);
+.not-found-card {
+  border-left: 3px solid var(--gray-400);
+  padding: 12px 16px;
+  background: var(--gray-50);
+  border-radius: 0 8px 8px 0;
+}
+.not-found-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+.not-found-icon {
+  color: var(--gray-400);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+.not-found-desc {
+  font-size: 13px;
+  color: var(--gray-600);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+.not-found-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.not-found-chip {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--white);
+  border: 1px solid var(--gray-300);
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.not-found-chip:hover {
+  background: var(--gray-100);
+  border-color: var(--gray-400);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UPLOAD MODE — amber visual distinction
+   ═══════════════════════════════════════════════════════════ */
+.msg-assistant-card[data-mode="upload"] {
+  border-left: 3px solid var(--amber-700);
+}
+.upload-mode-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--amber-50);
+  color: var(--amber-700);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.upload-mode-disclaimer {
+  font-size: 12px;
+  color: var(--gray-400);
+  margin-top: 8px;
+  line-height: 1.4;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1420,13 +1492,20 @@ a.citation-title:hover {
    RESPONSIVE — Narrow Mobile < 481px (375px target)
    ═══════════════════════════════════════════════════════════ */
 @media (max-width: 480px) {
-  /* Header: allow controls to wrap to a second row */
-  .header { --header-h: 80px; }
-  .header-right { flex-wrap: wrap; justify-content: flex-end; }
+  /* Two-row header: title row + controls row */
+  .header { --header-h: auto; height: auto; padding-top: 8px; padding-bottom: 8px; }
+  .header-inner { flex-wrap: wrap; align-items: center; gap: 6px; }
 
-  /* Push toggles to second row; clear+theme stay on first row */
-  .audience-toggle    { order: 10; }
-  .source-mode-toggle { order: 11; }
+  /* Title row: avatar + text, shrinkable */
+  .header-left { min-width: 0; flex: 1 1 auto; }
+
+  /* Controls row: fills full width, wraps audience+mode toggles neatly */
+  .header-right {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
 
   /* Shrink pill/control font sizes */
   .mode-btn   { font-size: 11px; padding: 2px 8px; }

@@ -112,6 +112,28 @@ def parse_tool_response(response: Any) -> tuple[Any | None, dict | None]:
 
 
 # ---------------------------------------------------------------------------
+# Not-found topic suggestions
+# ---------------------------------------------------------------------------
+
+_DEFAULT_SUGGESTED_TOPICS: list[str] = ["Academic Standing", "Grade Appeals", "Withdrawal"]
+
+
+def derive_suggested_topics(question: str) -> list[str]:
+    """Return up to 3 relevant topic names matched from the question via COLLOQUIAL_SOURCE_MAP.
+
+    Falls back to _DEFAULT_SUGGESTED_TOPICS when no phrase matches.
+    """
+    q_lower = question.lower()
+    seen: list[str] = []
+    for phrase, source in COLLOQUIAL_SOURCE_MAP.items():
+        if phrase in q_lower and source not in seen:
+            seen.append(source)
+            if len(seen) >= 3:
+                break
+    return seen or _DEFAULT_SUGGESTED_TOPICS
+
+
+# ---------------------------------------------------------------------------
 # 2e-pre. Source-title keyword boosting
 # ---------------------------------------------------------------------------
 

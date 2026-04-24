@@ -104,6 +104,8 @@ const CLIPBOARD_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" fill="non
 
 const PRINTER_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6V2h8v4"/><rect x="1" y="6" width="14" height="7" rx="1"/><path d="M4 10h8M4 13h8"/><rect x="4" y="10" width="8" height="5" rx="0"/></svg>';
 
+const SEARCH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+
 var POLICY_TYPE_LABELS = {
   grading: 'Grading Policy',
   enrollment: 'Enrollment & Registration',
@@ -363,7 +365,7 @@ function transformAnswerBody(answerEl, answerId) {
    Message Rendering — Assistant Bubble API
    ───────────────────────────────────────────────────────────── */
 
-function createAssistantBubble() {
+function createAssistantBubble(mode) {
   hideEmptyState();
 
   var row = createEl('div', 'msg-assistant msg-appear');
@@ -372,6 +374,11 @@ function createAssistantBubble() {
   setTrustedHTML(avatar, AVATAR_SVG_32);  // hardcoded SVG constant
 
   var card = createEl('div', 'msg-assistant-card');
+  if (mode === 'upload') {
+    card.dataset.mode = 'upload';
+    var uploadBadge = createEl('span', 'upload-mode-badge', 'Uploaded PDF');
+    card.appendChild(uploadBadge);
+  }
 
   // Skeleton shimmer loader (replaces typing dots)
   var typing = createEl('div', 'skeleton-loader');
@@ -430,6 +437,10 @@ function createAssistantBubble() {
         sanitized = buildCitationHtml(sanitized, citations);
       }
       setTrustedHTML(answerEl, sanitized);
+    }
+    if (mode === 'upload') {
+      var disc = createEl('p', 'upload-mode-disclaimer', 'Answers from uploaded PDF only — verify against official UNC Charlotte sources.');
+      card.appendChild(disc);
     }
     scrollToBottom();
     transformAnswerBody(answerEl, state.answerCount);
@@ -761,17 +772,44 @@ function createAssistantBubble() {
     scrollToBottom();
   }
 
-  /** Not-found response */
-  function showNotFound(text, suggestions) {
+  /** Not-found response — redesigned card with topic chips */
+  function showNotFound(text, suggestedTopics) {
     typing.remove();
-    var notFound = createEl('div', 'not-found-text');
-    notFound.textContent = text || "I couldn't find specific policy information about this topic.";
-    card.appendChild(notFound);
 
-    if (suggestions && suggestions.length > 0) {
-      showSuggestions(suggestions);
-    }
+    var nfCard = createEl('div', 'not-found-card');
 
+    var head = createEl('div', 'not-found-head');
+    var iconSpan = createEl('span', 'not-found-icon');
+    setTrustedHTML(iconSpan, SEARCH_SVG);  // hardcoded SVG constant
+    var headText = document.createTextNode('No results in official sources');
+    head.appendChild(iconSpan);
+    head.appendChild(headText);
+    nfCard.appendChild(head);
+
+    var desc = createEl('p', 'not-found-desc',
+      'This topic wasn’t found in the 21 UNC Charlotte policy documents. Try one of these related areas:');
+    nfCard.appendChild(desc);
+
+    var topics = (suggestedTopics && suggestedTopics.length > 0)
+      ? suggestedTopics
+      : ['Academic Standing', 'Grade Appeals', 'Withdrawal'];
+
+    var chipsRow = createEl('div', 'not-found-chips');
+    topics.forEach(function(topic) {
+      var chip = document.createElement('button');
+      chip.className = 'not-found-chip';
+      chip.type = 'button';
+      chip.textContent = topic;
+      chip.addEventListener('click', function() {
+        $questionInput.value = topic;
+        $questionInput.dispatchEvent(new Event('input'));
+        $questionInput.focus();
+      });
+      chipsRow.appendChild(chip);
+    });
+    nfCard.appendChild(chipsRow);
+
+    card.appendChild(nfCard);
     scrollToBottom();
   }
 
@@ -921,7 +959,8 @@ async function streamQuestion(question) {
 
   appendUserMessage(question);
 
-  var bubble = createAssistantBubble();
+  var requestMode = state.mode;
+  var bubble = createAssistantBubble(requestMode);
 
   var pendingCitations = [];
   var pendingMeta = null;
@@ -995,25 +1034,30 @@ async function streamQuestion(question) {
           fullAnswer = chunk.full_answer || fullAnswer;
           var serverConf = chunk.confidence || pendingServerConf;
           var doneType = chunk.response_type || 'answer';
-          // When scope gate fires (not_found/refusal) with no prior token events,
-          // answerEl is null. Call setStreaming() now so finalizeAnswer has a node to write to.
-          if (!streamingStarted && (doneType === 'not_found' || doneType === 'refusal')) {
+          var isNotFound = doneType === 'not_found';  // FIX 2
+          // For not_found the answer body is in the card — no streaming node needed
+          if (!streamingStarted && !isNotFound) {
             bubble.setStreaming();
             streamingStarted = true;
           }
-          // Only show source chips + sources for actual answers
-          if (doneType === 'answer' && pendingCitations.length > 0) {
+          // FIX 2: suppress source chips/sources on not_found
+          if (!isNotFound && doneType === 'answer' && pendingCitations.length > 0) {
             bubble.showMultiPolicyAlert(pendingCitations);
             bubble.showSourceChips(pendingCitations);
           }
-          bubble.finalizeAnswer(fullAnswer, doneType === 'answer' ? pendingCitations : []);
-          if (doneType === 'answer') {
+          // FIX 1: route not_found to redesigned card instead of finalizeAnswer
+          if (isNotFound) {
+            bubble.showNotFound(fullAnswer, chunk.suggested_topics || []);
+          } else {
+            bubble.finalizeAnswer(fullAnswer, doneType === 'answer' ? pendingCitations : []);
+          }
+          if (!isNotFound && doneType === 'answer') {
             bubble.showSources(pendingCitations, pendingMeta, serverConf);
             bubble.showContextBar(pendingCitations);
           }
-          bubble.showSuggestions(chunk.suggestions || []);
+          bubble.showSuggestions(isNotFound ? [] : (chunk.suggestions || []));
           bubble.showFeedback(rid);
-          if (doneType === 'answer') { bubble.showCopyButton(fullAnswer, pendingCitations); bubble.showPrintButton(); }
+          if (!isNotFound && doneType === 'answer') { bubble.showCopyButton(fullAnswer, pendingCitations); bubble.showPrintButton(); }
           state.conversationHistory.push({ role: 'user', content: question });
           state.conversationHistory.push({ role: 'assistant', content: fullAnswer });
           state.answerCount += 1;
@@ -1060,7 +1104,7 @@ function handleCompleteEvent(data, bubble, question, rid) {
   if (responseType === 'greeting') {
     bubble.finalizeAnswer(answer);
   } else if (responseType === 'not_found') {
-    bubble.showNotFound(answer || 'No information found in official sources.', data.suggestions);
+    bubble.showNotFound(answer || 'No information found in official sources.', data.suggested_topics || []);
   } else if (responseType === 'refusal') {
     bubble.showRedirectCard(data.redirect || null, answer);
   } else {

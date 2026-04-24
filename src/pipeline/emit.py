@@ -66,6 +66,7 @@ class DoneEvent:
     response_type: str
     citations: list[dict]
     suggestions: list[str] | None = None
+    suggested_topics: list[str] = field(default_factory=list)
     type: str = field(default="done", init=False)
 
     def to_dict(self) -> dict:
@@ -77,6 +78,8 @@ class DoneEvent:
         }
         if self.response_type == "answer":
             d["suggestions"] = self.suggestions if self.suggestions is not None else []
+        if self.response_type == "not_found":
+            d["suggested_topics"] = self.suggested_topics
         return d
 
 
@@ -100,6 +103,7 @@ class CompleteEvent:
     response_type: str
     retrieval_meta: dict | None = None
     suggestions: list[str] | None = None
+    suggested_topics: list[str] = field(default_factory=list)
     type: str = field(default="complete", init=False)
 
     def to_dict(self) -> dict:
@@ -115,6 +119,8 @@ class CompleteEvent:
         d["response_type"] = self.response_type
         if self.response_type == "answer":
             d["suggestions"] = self.suggestions if self.suggestions is not None else []
+        if self.response_type == "not_found":
+            d["suggested_topics"] = self.suggested_topics
         return d
 
 

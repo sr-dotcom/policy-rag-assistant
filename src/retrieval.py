@@ -121,7 +121,7 @@ def retrieve_policy_chunks(
     query_kwargs: dict = {
         "query_embeddings": [query_embedding],
         "n_results": top_k,
-        "include": ["documents", "metadatas", "distances"],  # ids returned by default
+        "include": ["documents", "metadatas", "distances"],
     }
     if where is not None:
         query_kwargs["where"] = where
@@ -132,7 +132,6 @@ def retrieve_policy_chunks(
     documents = results.get("documents", [[]])[0]
     metadatas = results.get("metadatas", [[]])[0]
     distances = results.get("distances", [[]])[0]
-    ids = results.get("ids", [[]])[0]
 
     for idx, (text, meta) in enumerate(zip(documents, metadatas, strict=False)):
         chunk = {
@@ -145,9 +144,6 @@ def retrieve_policy_chunks(
             "applies_to": meta.get("applies_to", ""),                  # audience: undergraduate/graduate/both
             "policy_type": meta.get("policy_type", ""),                # category: grading/enrollment/etc.
         }
-        # Preserve Chroma's stable chunk identifier so RRF can dedup against BM25.
-        if idx < len(ids):
-            chunk["chunk_id"] = ids[idx]
         # Forward distance for relevance gating
         if idx < len(distances):
             chunk["distance"] = distances[idx]

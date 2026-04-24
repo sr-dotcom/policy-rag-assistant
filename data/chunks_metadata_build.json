@@ -1,0 +1,3462 @@
+[
+  {
+    "chunk_id": "grading-ug_0",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_1",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "Grade Types and Scale",
+    "page_or_anchor": "#grade-types-and-scale",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_2",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "Grade Types and Scale",
+    "page_or_anchor": "#grade-types-and-scale",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_3",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "Incomplete (I) Grade",
+    "page_or_anchor": "#incomplete-i-grade",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_4",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "In Progress (IP) Grade",
+    "page_or_anchor": "#in-progress-ip-grade",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_5",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "Pass/No Credit (P/N) Option",
+    "page_or_anchor": "#pass-no-credit-p-n-option",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_6",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "Grade Point Average (GPA) Calculation",
+    "page_or_anchor": "#grade-point-average-gpa-calculation",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_7",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "Grade Replacement Policy",
+    "page_or_anchor": "#grade-replacement-policy",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-ug_8",
+    "source_id": "grading-ug",
+    "title": "Grading (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies/grading-undergraduate/",
+    "section": "III. Related Resources",
+    "page_or_anchor": "#iii-related-resources",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_0",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_1",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Grade Types",
+    "page_or_anchor": "#grade-types",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_2",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Incomplete (I) Grade Details",
+    "page_or_anchor": "#incomplete-i-grade-details",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_3",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Incomplete (I) Grade Details",
+    "page_or_anchor": "#incomplete-i-grade-details",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_4",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Satisfactory/Unsatisfactory Progress (SP/UP)",
+    "page_or_anchor": "#satisfactory-unsatisfactory-progress-sp-up",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_5",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Withdrawal (W) and Withdrawal with Extenuating Circumstances (WE)",
+    "page_or_anchor": "#withdrawal-w-and-withdrawal-with-extenuating-circumstances-we",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_6",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Academic Dishonesty (UX)",
+    "page_or_anchor": "#academic-dishonesty-ux",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_7",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Grade Point Average (GPA) Calculation",
+    "page_or_anchor": "#grade-point-average-gpa-calculation",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_8",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Grade Point Average (GPA) Calculation",
+    "page_or_anchor": "#grade-point-average-gpa-calculation",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_9",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Repeating Graduate Courses",
+    "page_or_anchor": "#repeating-graduate-courses",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_10",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "Final Grade Changes and Appeals",
+    "page_or_anchor": "#final-grade-changes-and-appeals",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grading-grad_11",
+    "source_id": "grading-grad",
+    "title": "Grading (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/grading-graduate/",
+    "section": "V. History",
+    "page_or_anchor": "#v-history",
+    "applies_to": "graduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "withdrawal_0",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_1",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Add/Drop Period",
+    "page_or_anchor": "#add-drop-period",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_2",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Withdrawals Without Extenuating Circumstances",
+    "page_or_anchor": "#withdrawals-without-extenuating-circumstances",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_3",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Withdrawals Without Extenuating Circumstances",
+    "page_or_anchor": "#withdrawals-without-extenuating-circumstances",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_4",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Withdrawal for Extenuating Circumstances",
+    "page_or_anchor": "#withdrawal-for-extenuating-circumstances",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_5",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Cancellation of Enrollment",
+    "page_or_anchor": "#cancellation-of-enrollment",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_6",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Financial Consequences of Withdrawal",
+    "page_or_anchor": "#financial-consequences-of-withdrawal",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_7",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Financial Consequences of Withdrawal",
+    "page_or_anchor": "#financial-consequences-of-withdrawal",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_8",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Financial Consequences of Withdrawal",
+    "page_or_anchor": "#financial-consequences-of-withdrawal",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_9",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "Retroactive Withdrawals",
+    "page_or_anchor": "#retroactive-withdrawals",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_10",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "IV. Important Notes",
+    "page_or_anchor": "#iv-important-notes",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal_11",
+    "source_id": "withdrawal",
+    "title": "Withdrawal and Cancellation of Enrollment",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-and-cancellation-enrollment-policy/",
+    "section": "V. Related Resources",
+    "page_or_anchor": "#v-related-resources",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "standing-ug_0",
+    "source_id": "standing-ug",
+    "title": "Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+    "section": "I. Overview",
+    "page_or_anchor": "#i-overview",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-ug_1",
+    "source_id": "standing-ug",
+    "title": "Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+    "section": "Academic Standing Warning",
+    "page_or_anchor": "#academic-standing-warning",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-ug_2",
+    "source_id": "standing-ug",
+    "title": "Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+    "section": "Academic Probation",
+    "page_or_anchor": "#academic-probation",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-ug_3",
+    "source_id": "standing-ug",
+    "title": "Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+    "section": "Academic Suspension",
+    "page_or_anchor": "#academic-suspension",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-ug_4",
+    "source_id": "standing-ug",
+    "title": "Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+    "section": "III. Key Definitions",
+    "page_or_anchor": "#iii-key-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-ug_5",
+    "source_id": "standing-ug",
+    "title": "Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+    "section": "V. Reinstatement and Readmission",
+    "page_or_anchor": "#v-reinstatement-and-readmission",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-ug_6",
+    "source_id": "standing-ug",
+    "title": "Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-undergraduate/",
+    "section": "VI. History",
+    "page_or_anchor": "#vi-history",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-grad_0",
+    "source_id": "standing-grad",
+    "title": "Academic Standing (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-graduate/",
+    "section": "I. Overview",
+    "page_or_anchor": "#i-overview",
+    "applies_to": "graduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-grad_1",
+    "source_id": "standing-grad",
+    "title": "Academic Standing (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-graduate/",
+    "section": "IV. Suspension Appeal Process",
+    "page_or_anchor": "#iv-suspension-appeal-process",
+    "applies_to": "graduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-grad_2",
+    "source_id": "standing-grad",
+    "title": "Academic Standing (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-graduate/",
+    "section": "V. Academic Termination",
+    "page_or_anchor": "#v-academic-termination",
+    "applies_to": "graduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "standing-grad_3",
+    "source_id": "standing-grad",
+    "title": "Academic Standing (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-standing-graduate/",
+    "section": "VI. Readmission After Termination",
+    "page_or_anchor": "#vi-readmission-after-termination",
+    "applies_to": "graduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "grade-replace_0",
+    "source_id": "grade-replace",
+    "title": "Grade Replacement Policy",
+    "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+    "section": "I. Overview",
+    "page_or_anchor": "#i-overview",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-replace_1",
+    "source_id": "grade-replace",
+    "title": "Grade Replacement Policy",
+    "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+    "section": "II. Eligibility Requirements",
+    "page_or_anchor": "#ii-eligibility-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-replace_2",
+    "source_id": "grade-replace",
+    "title": "Grade Replacement Policy",
+    "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+    "section": "III. Process and Limitations",
+    "page_or_anchor": "#iii-process-and-limitations",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-replace_3",
+    "source_id": "grade-replace",
+    "title": "Grade Replacement Policy",
+    "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+    "section": "III. Process and Limitations",
+    "page_or_anchor": "#iii-process-and-limitations",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-replace_4",
+    "source_id": "grade-replace",
+    "title": "Grade Replacement Policy",
+    "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+    "section": "III. Process and Limitations",
+    "page_or_anchor": "#iii-process-and-limitations",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-replace_5",
+    "source_id": "grade-replace",
+    "title": "Grade Replacement Policy",
+    "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+    "section": "VI. Important Reminders",
+    "page_or_anchor": "#vi-important-reminders",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-replace_6",
+    "source_id": "grade-replace",
+    "title": "Grade Replacement Policy",
+    "official_url": "https://registrar.charlotte.edu/gradingholds/grade-replacement-policy/",
+    "section": "VII. Related Resources",
+    "page_or_anchor": "#vii-related-resources",
+    "applies_to": "undergraduate",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "degree-req_0",
+    "source_id": "degree-req",
+    "title": "Baccalaureate Degree Requirements",
+    "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+    "section": "I. Credit Hours and Major",
+    "page_or_anchor": "#i-credit-hours-and-major",
+    "applies_to": "undergraduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req_1",
+    "source_id": "degree-req",
+    "title": "Baccalaureate Degree Requirements",
+    "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+    "section": "III. Residence Requirements",
+    "page_or_anchor": "#iii-residence-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req_2",
+    "source_id": "degree-req",
+    "title": "Baccalaureate Degree Requirements",
+    "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+    "section": "IV. Grade Point Average Standards",
+    "page_or_anchor": "#iv-grade-point-average-standards",
+    "applies_to": "undergraduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req_3",
+    "source_id": "degree-req",
+    "title": "Baccalaureate Degree Requirements",
+    "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+    "section": "VI. Commencement Participation",
+    "page_or_anchor": "#vi-commencement-participation",
+    "applies_to": "undergraduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req_4",
+    "source_id": "degree-req",
+    "title": "Baccalaureate Degree Requirements",
+    "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+    "section": "VII. Commencement Marshals",
+    "page_or_anchor": "#vii-commencement-marshals",
+    "applies_to": "undergraduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req_5",
+    "source_id": "degree-req",
+    "title": "Baccalaureate Degree Requirements",
+    "official_url": "https://catalog.charlotte.edu/preview_program.php?catoid=40&poid=11783",
+    "section": "VIII. Related Resources",
+    "page_or_anchor": "#viii-related-resources",
+    "applies_to": "undergraduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_0",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_1",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_2",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_3",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_4",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_5",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_6",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_7",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_8",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_9",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_10",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_11",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_12",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_13",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_14",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_15",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_16",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "II. Procedure Statement",
+    "page_or_anchor": "#ii-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_17",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "withdrawal-procedure_18",
+    "source_id": "withdrawal-procedure",
+    "title": "Withdrawal and Cancellation: Effects",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/withdrawal-cancellation-enrollment-and-effects/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "degree-req-masters_0",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_1",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_2",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_3",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_4",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_5",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_6",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_7",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_8",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_9",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_10",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_11",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_12",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-masters_13",
+    "source_id": "degree-req-masters",
+    "title": "Master's Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/masters-degree-requirements/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_0",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_1",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_2",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_3",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_4",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_5",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_6",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_7",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_8",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_9",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_10",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_11",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_12",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_13",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "degree-req-phd_14",
+    "source_id": "degree-req-phd",
+    "title": "Doctoral (PhD) Degree Requirements",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/phd-degree-requirements/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_0",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_1",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_2",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_3",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_4",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_5",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_6",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_7",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_8",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_9",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_10",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "IV. Policy Contact(s)",
+    "page_or_anchor": "#iv-policy-contact-s",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "graduation_11",
+    "source_id": "graduation",
+    "title": "Graduation Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/graduation/",
+    "section": "V. Frequently Asked Questions",
+    "page_or_anchor": "#v-frequently-asked-questions",
+    "applies_to": "both",
+    "policy_type": "graduation"
+  },
+  {
+    "chunk_id": "academic-integrity_0",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 1: Principles and Purpose",
+    "page_or_anchor": "#chapter-1-principles-and-purpose",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_1",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 2: Definitions",
+    "page_or_anchor": "#chapter-2-definitions",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_2",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 2: Definitions",
+    "page_or_anchor": "#chapter-2-definitions",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_3",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 2: Definitions",
+    "page_or_anchor": "#chapter-2-definitions",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_4",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 3: Standards of Due Process, Standard of Proof, Jurisdiction",
+    "page_or_anchor": "#chapter-3-standards-of-due-process-standard-of-proof-jurisdiction",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_5",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 4: Responsibilities",
+    "page_or_anchor": "#chapter-4-responsibilities",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_6",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 5: Rights of the Parties",
+    "page_or_anchor": "#chapter-5-rights-of-the-parties",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_7",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 5: Rights of the Parties",
+    "page_or_anchor": "#chapter-5-rights-of-the-parties",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_8",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 6: Prohibited Behaviors",
+    "page_or_anchor": "#chapter-6-prohibited-behaviors",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_9",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 6: Prohibited Behaviors",
+    "page_or_anchor": "#chapter-6-prohibited-behaviors",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_10",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 6: Prohibited Behaviors",
+    "page_or_anchor": "#chapter-6-prohibited-behaviors",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_11",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 7: Academic Misconduct Process Structure",
+    "page_or_anchor": "#chapter-7-academic-misconduct-process-structure",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_12",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section II: Resolution Types",
+    "page_or_anchor": "#section-ii-resolution-types",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_13",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section II: Resolution Types",
+    "page_or_anchor": "#section-ii-resolution-types",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_14",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section III: Academic Integrity Board and Hearing Panels",
+    "page_or_anchor": "#section-iii-academic-integrity-board-and-hearing-panels",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_15",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section III: Academic Integrity Board and Hearing Panels",
+    "page_or_anchor": "#section-iii-academic-integrity-board-and-hearing-panels",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_16",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 8: Outcomes",
+    "page_or_anchor": "#chapter-8-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_17",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section II: Informal Resolution Outcomes",
+    "page_or_anchor": "#section-ii-informal-resolution-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_18",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section II: Informal Resolution Outcomes",
+    "page_or_anchor": "#section-ii-informal-resolution-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_19",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section II: Informal Resolution Outcomes",
+    "page_or_anchor": "#section-ii-informal-resolution-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_20",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section III: Facilitated Resolution and Hearing Panel Outcomes",
+    "page_or_anchor": "#section-iii-facilitated-resolution-and-hearing-panel-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_21",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section III: Facilitated Resolution and Hearing Panel Outcomes",
+    "page_or_anchor": "#section-iii-facilitated-resolution-and-hearing-panel-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_22",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section III: Facilitated Resolution and Hearing Panel Outcomes",
+    "page_or_anchor": "#section-iii-facilitated-resolution-and-hearing-panel-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_23",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Section III: Facilitated Resolution and Hearing Panel Outcomes",
+    "page_or_anchor": "#section-iii-facilitated-resolution-and-hearing-panel-outcomes",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_24",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 9: Appeals",
+    "page_or_anchor": "#chapter-9-appeals",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_25",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 9: Appeals",
+    "page_or_anchor": "#chapter-9-appeals",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_26",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 9: Appeals",
+    "page_or_anchor": "#chapter-9-appeals",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_27",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 10: Case Files and Accountability Records",
+    "page_or_anchor": "#chapter-10-case-files-and-accountability-records",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_28",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 11: Graduate Students",
+    "page_or_anchor": "#chapter-11-graduate-students",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_29",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 11: Graduate Students",
+    "page_or_anchor": "#chapter-11-graduate-students",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-integrity_30",
+    "source_id": "academic-integrity",
+    "title": "Academic Integrity Policy (UP-407)",
+    "official_url": "https://legal.charlotte.edu/policies/up-407",
+    "section": "Chapter 11: Graduate Students",
+    "page_or_anchor": "#chapter-11-graduate-students",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "grade-appeals_0",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "I. Policy",
+    "page_or_anchor": "#i-policy",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_1",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "II. Applicability and Grounds for Appeal",
+    "page_or_anchor": "#ii-applicability-and-grounds-for-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_2",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "II. Applicability and Grounds for Appeal",
+    "page_or_anchor": "#ii-applicability-and-grounds-for-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_3",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_4",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_5",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_6",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_7",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_8",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_9",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_10",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_11",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "III. Procedures for Grade Review and Appeal",
+    "page_or_anchor": "#iii-procedures-for-grade-review-and-appeal",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_12",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "IV. Roles and Responsibilities",
+    "page_or_anchor": "#iv-roles-and-responsibilities",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_13",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "IV. Roles and Responsibilities",
+    "page_or_anchor": "#iv-roles-and-responsibilities",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_14",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "IV. Roles and Responsibilities",
+    "page_or_anchor": "#iv-roles-and-responsibilities",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "grade-appeals_15",
+    "source_id": "grade-appeals",
+    "title": "Grade Appeals Policy (UP-410)",
+    "official_url": "https://legal.charlotte.edu/policies/up-410",
+    "section": "IV. Roles and Responsibilities",
+    "page_or_anchor": "#iv-roles-and-responsibilities",
+    "applies_to": "both",
+    "policy_type": "grading"
+  },
+  {
+    "chunk_id": "academic-appeal-grievance_0",
+    "source_id": "academic-appeal-grievance",
+    "title": "Academic Appeal and Grievance Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-appeal-grievance_1",
+    "source_id": "academic-appeal-grievance",
+    "title": "Academic Appeal and Grievance Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-appeal-grievance_2",
+    "source_id": "academic-appeal-grievance",
+    "title": "Academic Appeal and Grievance Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-appeal-grievance_3",
+    "source_id": "academic-appeal-grievance",
+    "title": "Academic Appeal and Grievance Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-appeal-grievance_4",
+    "source_id": "academic-appeal-grievance",
+    "title": "Academic Appeal and Grievance Policy",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-appeal-and-grievance/",
+    "section": "V. Frequently Asked Questions",
+    "page_or_anchor": "#v-frequently-asked-questions",
+    "applies_to": "both",
+    "policy_type": "conduct"
+  },
+  {
+    "chunk_id": "academic-distinctions_0",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "academic-distinctions_1",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "CHANCELLOR'S LIST",
+    "page_or_anchor": "#chancellor-s-list",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "academic-distinctions_2",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "CHANCELLOR'S LIST",
+    "page_or_anchor": "#chancellor-s-list",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "academic-distinctions_3",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "DEAN'S LIST",
+    "page_or_anchor": "#dean-s-list",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "academic-distinctions_4",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "DEAN'S LIST",
+    "page_or_anchor": "#dean-s-list",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "academic-distinctions_5",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "GRADUATION WITH DISTINCTION",
+    "page_or_anchor": "#graduation-with-distinction",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "academic-distinctions_6",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "academic-distinctions_7",
+    "source_id": "academic-distinctions",
+    "title": "Academic Distinctions",
+    "official_url": "https://provost.charlotte.edu/policies/academic-distinctions/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "standing"
+  },
+  {
+    "chunk_id": "registration-ug_0",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_1",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_2",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_3",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Registration Appointment Times",
+    "page_or_anchor": "#registration-appointment-times",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_4",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Add/Drop Period",
+    "page_or_anchor": "#add-drop-period",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_5",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Withdrawal Period",
+    "page_or_anchor": "#withdrawal-period",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_6",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Withdrawal Period",
+    "page_or_anchor": "#withdrawal-period",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_7",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Withdrawal Period",
+    "page_or_anchor": "#withdrawal-period",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_8",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Prerequisites and Permits",
+    "page_or_anchor": "#prerequisites-and-permits",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_9",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Auditing Courses",
+    "page_or_anchor": "#auditing-courses",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_10",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Auditing Courses",
+    "page_or_anchor": "#auditing-courses",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_11",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_12",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_13",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_14",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_15",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Inter-Institutional Registration",
+    "page_or_anchor": "#inter-institutional-registration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_16",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Inter-Institutional Registration",
+    "page_or_anchor": "#inter-institutional-registration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_17",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Greater Charlotte Consortium",
+    "page_or_anchor": "#greater-charlotte-consortium",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_18",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Greater Charlotte Consortium",
+    "page_or_anchor": "#greater-charlotte-consortium",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_19",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "Greater Charlotte Consortium",
+    "page_or_anchor": "#greater-charlotte-consortium",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_20",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_21",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_22",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_23",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "IV. Policy Contact(s)",
+    "page_or_anchor": "#iv-policy-contact-s",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_24",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "V. History",
+    "page_or_anchor": "#v-history",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_25",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "VI. Related Policies, Procedures and Resources",
+    "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_26",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-ug_27",
+    "source_id": "registration-ug",
+    "title": "Registration (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-undergraduate/",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_0",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_1",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_2",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Registration Deadlines",
+    "page_or_anchor": "#registration-deadlines",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_3",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Add/Drop Period",
+    "page_or_anchor": "#add-drop-period",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_4",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Add/Drop Period",
+    "page_or_anchor": "#add-drop-period",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_5",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Auditing Courses",
+    "page_or_anchor": "#auditing-courses",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_6",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Auditing Courses",
+    "page_or_anchor": "#auditing-courses",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_7",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_8",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_9",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_10",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_11",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_12",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_13",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_14",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_15",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Early Entry to Graduate Programs",
+    "page_or_anchor": "#early-entry-to-graduate-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_16",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Accelerated Master's Programs",
+    "page_or_anchor": "#accelerated-master-s-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_17",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Accelerated Master's Programs",
+    "page_or_anchor": "#accelerated-master-s-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_18",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Accelerated Master's Programs",
+    "page_or_anchor": "#accelerated-master-s-programs",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_19",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_20",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_21",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_22",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Dual Undergraduate and Graduate Registration",
+    "page_or_anchor": "#dual-undergraduate-and-graduate-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_23",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Inter-Institutional Registration",
+    "page_or_anchor": "#inter-institutional-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_24",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Inter-Institutional Registration",
+    "page_or_anchor": "#inter-institutional-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_25",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Inter-Institutional Registration",
+    "page_or_anchor": "#inter-institutional-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_26",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "Inter-Institutional Registration",
+    "page_or_anchor": "#inter-institutional-registration",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_27",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_28",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_29",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_30",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "IV. Policy Contact(s)",
+    "page_or_anchor": "#iv-policy-contact-s",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_31",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "V. History",
+    "page_or_anchor": "#v-history",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_32",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "VI. Related Policies, Procedures and Resources",
+    "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_33",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "registration-grad_34",
+    "source_id": "registration-grad",
+    "title": "Registration (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/registration-graduate/",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "graduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "transfer-ug_0",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_1",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_2",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_3",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_4",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_5",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_6",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_7",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_8",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_9",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_10",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_11",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_12",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Types of Transfer and Prior Learning Credits",
+    "page_or_anchor": "#types-of-transfer-and-prior-learning-credits",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_13",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit from Other Institutions",
+    "page_or_anchor": "#transfer-credit-from-other-institutions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_14",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit from Other Institutions",
+    "page_or_anchor": "#transfer-credit-from-other-institutions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_15",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit from Other Institutions",
+    "page_or_anchor": "#transfer-credit-from-other-institutions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_16",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit from Other Institutions",
+    "page_or_anchor": "#transfer-credit-from-other-institutions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_17",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transient Study",
+    "page_or_anchor": "#transient-study",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_18",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transient Study",
+    "page_or_anchor": "#transient-study",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_19",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transient Study",
+    "page_or_anchor": "#transient-study",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_20",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_21",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_22",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_23",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_24",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_25",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_26",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_27",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Transfer Credit Processes, Procedures and Exemptions",
+    "page_or_anchor": "#transfer-credit-processes-procedures-and-exemptions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_28",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Exemptions to General Education Requirements",
+    "page_or_anchor": "#exemptions-to-general-education-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_29",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Exemptions to General Education Requirements",
+    "page_or_anchor": "#exemptions-to-general-education-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_30",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Exemptions to General Education Requirements",
+    "page_or_anchor": "#exemptions-to-general-education-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_31",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Exemptions to General Education Requirements",
+    "page_or_anchor": "#exemptions-to-general-education-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_32",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Exemptions to General Education Requirements",
+    "page_or_anchor": "#exemptions-to-general-education-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_33",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Exemptions to General Education Requirements",
+    "page_or_anchor": "#exemptions-to-general-education-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_34",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "Exemptions to General Education Requirements",
+    "page_or_anchor": "#exemptions-to-general-education-requirements",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_35",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_36",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_37",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_38",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_39",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_40",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_41",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_42",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_43",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_44",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_45",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_46",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "IV. Policy and Procedure Contact(s)",
+    "page_or_anchor": "#iv-policy-and-procedure-contact-s",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_47",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "V. History",
+    "page_or_anchor": "#v-history",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_48",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "VI. Related Policies, Procedures, and Resources",
+    "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_49",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-ug_50",
+    "source_id": "transfer-ug",
+    "title": "Transfer Credit and Advanced Academic Standing (Undergraduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-advanced-academic-standing/",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "undergraduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_0",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_1",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_2",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_3",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "II. Policy and Procedure Statement",
+    "page_or_anchor": "#ii-policy-and-procedure-statement",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_4",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Credit by Examination (Challenge Exam)",
+    "page_or_anchor": "#credit-by-examination-challenge-exam",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_5",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Credit by Examination (Challenge Exam)",
+    "page_or_anchor": "#credit-by-examination-challenge-exam",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_6",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Credit by Competency Assessment",
+    "page_or_anchor": "#credit-by-competency-assessment",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_7",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Transfer Credit",
+    "page_or_anchor": "#transfer-credit",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_8",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Graduate Credit Earned at UNC Charlotte",
+    "page_or_anchor": "#graduate-credit-earned-at-unc-charlotte",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_9",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Graduate Credit Earned at UNC Charlotte",
+    "page_or_anchor": "#graduate-credit-earned-at-unc-charlotte",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_10",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Graduate Transfer Credit Earned at Other Institutions",
+    "page_or_anchor": "#graduate-transfer-credit-earned-at-other-institutions",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_11",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "Graduate Transfer Credit Earned at Other Institutions",
+    "page_or_anchor": "#graduate-transfer-credit-earned-at-other-institutions",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_12",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_13",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_14",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_15",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_16",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_17",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "IV. Policy Contact(s)",
+    "page_or_anchor": "#iv-policy-contact-s",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "transfer-grad_18",
+    "source_id": "transfer-grad",
+    "title": "Transfer Credit and Credit by Examination (Graduate)",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/transfer-credit-and-credit-examination/",
+    "section": "V. History",
+    "page_or_anchor": "#v-history",
+    "applies_to": "graduate",
+    "policy_type": "transfer"
+  },
+  {
+    "chunk_id": "academic-calendar_0",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_1",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_2",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "II. Policy Statement",
+    "page_or_anchor": "#ii-policy-statement",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_3",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_4",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_5",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_6",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_7",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_8",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_9",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "IV. Policy Contact(s)",
+    "page_or_anchor": "#iv-policy-contact-s",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_10",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "V. History",
+    "page_or_anchor": "#v-history",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_11",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "VI. Related Policies, Procedures and Resources",
+    "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_12",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "academic-calendar_13",
+    "source_id": "academic-calendar",
+    "title": "Academic Calendar",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/academic-calendar",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "both",
+    "policy_type": "calendar"
+  },
+  {
+    "chunk_id": "declaring-majors_0",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "I. Executive Summary",
+    "page_or_anchor": "#i-executive-summary",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_1",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Declaration of Major(s)",
+    "page_or_anchor": "#declaration-of-major-s",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_2",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Declaration of Major(s)",
+    "page_or_anchor": "#declaration-of-major-s",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_3",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Declaration of Major(s)",
+    "page_or_anchor": "#declaration-of-major-s",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_4",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Declaration of Major(s)",
+    "page_or_anchor": "#declaration-of-major-s",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_5",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Declaration of Minor(s)",
+    "page_or_anchor": "#declaration-of-minor-s",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_6",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Change of Degree Program, Major, Minor, Concentration",
+    "page_or_anchor": "#change-of-degree-program-major-minor-concentration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_7",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Change of Degree Program, Major, Minor, Concentration",
+    "page_or_anchor": "#change-of-degree-program-major-minor-concentration",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_8",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Second Baccalaureate Degree or Major",
+    "page_or_anchor": "#second-baccalaureate-degree-or-major",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_9",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Second Baccalaureate Degree or Major",
+    "page_or_anchor": "#second-baccalaureate-degree-or-major",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_10",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Second Baccalaureate Degree or Major",
+    "page_or_anchor": "#second-baccalaureate-degree-or-major",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_11",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Second Baccalaureate Degree or Major",
+    "page_or_anchor": "#second-baccalaureate-degree-or-major",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_12",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "Post-baccalaureate Minor",
+    "page_or_anchor": "#post-baccalaureate-minor",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_13",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_14",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_15",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_16",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_17",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_18",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "III. Definitions",
+    "page_or_anchor": "#iii-definitions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_19",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "V. History",
+    "page_or_anchor": "#v-history",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_20",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "VI. Related Policies, Procedures, and Resources",
+    "page_or_anchor": "#vi-related-policies-procedures-and-resources",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  },
+  {
+    "chunk_id": "declaring-majors_21",
+    "source_id": "declaring-majors",
+    "title": "Declaring Undergraduate Majors and Minors",
+    "official_url": "https://provost.charlotte.edu/policies-procedures/academic-policies-and-procedures/declaring-undergraduate-majors-and-minors/",
+    "section": "VII. Frequently Asked Questions",
+    "page_or_anchor": "#vii-frequently-asked-questions",
+    "applies_to": "undergraduate",
+    "policy_type": "enrollment"
+  }
+]

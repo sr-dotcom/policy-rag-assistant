@@ -245,4 +245,4 @@ class TestMainFunction:
             output_path.unlink(missing_ok=True)
 
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent

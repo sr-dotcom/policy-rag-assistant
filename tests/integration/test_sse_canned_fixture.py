@@ -22,7 +22,7 @@ from src.exceptions import EmbeddingError
 
 def load_canned_fixture(name: str) -> dict:
     path = (
-        Path(__file__).parent.parent
+        Path(__file__).parent.parent.parent
         / "eval"
         / "fixtures"
         / "sse_baseline"

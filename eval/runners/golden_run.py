@@ -173,7 +173,7 @@ def main():
     if args.limit > 0:
         tests = tests[: args.limit]
 
-    from eval._pipeline_drain import drain
+    from eval.runners._pipeline_drain import drain
     from src.pipeline import answer
 
     total = len(tests)

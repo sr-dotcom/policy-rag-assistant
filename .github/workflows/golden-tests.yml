@@ -53,14 +53,14 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python eval/run_golden_tests.py
+        run: python eval/runners/golden_run.py
 
       - name: Assert all 24 tests pass
         run: |
           python -c "
           import json, sys
           try:
-              r = json.load(open('eval/golden_test_report.json'))
+              r = json.load(open('eval/results/golden_latest.json'))
           except FileNotFoundError:
               print('ERROR: test report not found')
               sys.exit(1)
@@ -82,5 +82,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: m5-golden-report-${{ github.run_id }}
-          path: eval/golden_test_report.json
+          path: eval/results/golden_latest.json
           retention-days: 30

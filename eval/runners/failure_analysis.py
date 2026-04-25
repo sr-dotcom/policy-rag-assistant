@@ -20,7 +20,7 @@ Failure categories:
 Usage:
     python eval/failure_analysis.py [--input PATH] [--output PATH]
 
-Defaults: eval/ragas_results.json → eval/failure_analysis_report.json
+Defaults: eval/ragas_results.json → eval/results/failure_analysis_latest.json
 """
 
 from __future__ import annotations

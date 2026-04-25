@@ -151,7 +151,7 @@ def parse_args():
 def main():
     args = parse_args()
 
-    from eval._pipeline_drain import drain
+    from eval.runners._pipeline_drain import drain
     from src.pipeline import answer
 
     cases = TESTS[:args.limit] if args.limit > 0 else TESTS

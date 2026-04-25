@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 # Import the analysis functions directly
-from eval.failure_analysis import (
+from eval.runners.failure_analysis import (
     FAITHFULNESS_THRESHOLD,
     _detect_categories,
     analyse,

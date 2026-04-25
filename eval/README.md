@@ -1,3 +1,5 @@
+<!-- DRAFT: eval/README.md rewrite pending Phase 5B — runner table reflects pre-restructure layout -->
+
 # Evaluation Suite
 
 This directory contains all evaluation runners, test cases, and reports for the UNC Charlotte Academic Policy Assistant.

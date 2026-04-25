@@ -1,3 +1,5 @@
+<!-- DRAFT: README rewrite pending Phase 5B -->
+
 # UNC Charlotte Academic Policy Assistant
 
 > A citation-first RAG system that answers student questions about UNC Charlotte academic policies. Every answer is grounded in retrieved evidence from 21 official university policy documents with structured citations, a confidence assessment, and an autonomous decision loop that handles weak retrieval gracefully.

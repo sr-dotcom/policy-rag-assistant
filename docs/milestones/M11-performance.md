@@ -18,7 +18,7 @@ We use the [RAGAS](https://docs.ragas.io/) framework to measure the quality of o
 
 **Evaluation setup:**
 
-- **Runner:** `eval/run_ragas_eval.py`
+- **Runner:** `eval/runners/ragas_run.py`
 - **Judge LLM:** Claude Sonnet 4 (`claude-sonnet-4-20250514`) via `langchain-anthropic`. The RAGAS judge was switched from gpt-4o-mini to Claude Sonnet 4 for stricter, more accurate faithfulness verdicts. Claude applies higher evidentiary standards when evaluating claims against retrieved context, resulting in lower but more reliable scores. Our pipeline also uses Claude Sonnet 4 for answer generation and OpenAI `text-embedding-3-small` for embeddings.
 - **Test cases:** 30 representative queries across 4 policy topic areas
 - **Metrics measured:**
@@ -80,7 +80,7 @@ We use the [RAGAS](https://docs.ragas.io/) framework to measure the quality of o
 
 **Evaluation setup:**
 
-- **Runner:** `eval/run_retrieval_eval.py`
+- **Runner:** `eval/runners/retrieval_run.py`
 - **Test cases:** 53 queries across 3 categories: 40 single-source, 8 multi-source, 5 not-found
 - **Metric:** Source-level recall@4 — whether the expected source document(s) appear in the top-4 retrieved results
 
@@ -254,7 +254,7 @@ The 4 M8 multimodal failures are all upload-mode issues with synthetic test PDFs
 
 ### 2.2 Multi-Turn Conversation Testing
 
-**Runner:** `eval/run_agent_tests.py`
+**Runner:** `eval/runners/agent_run.py`
 **Results:** `eval/agent_test_report.json` (evaluated 2026-03-21)
 
 The agent test suite validates multi-turn conversation coherence — the pipeline's ability to resolve pronouns, maintain context across turns, handle topic switches, and reject out-of-scope injections mid-conversation.
@@ -318,7 +318,7 @@ The "aggressive MUST answer" variant gained 2 in-scope answers but leaked 4 OOS 
 
 ### 3.1 RAGAS Integration
 
-**File:** `eval/run_ragas_eval.py` (206 lines)
+**File:** `eval/runners/ragas_run.py` (206 lines)
 
 The RAGAS evaluation runner performs end-to-end measurement of RAG pipeline quality:
 
@@ -340,7 +340,7 @@ The RAGAS evaluation runner performs end-to-end measurement of RAG pipeline qual
 Each test case includes a `reference` string — a human-written expected answer summary. RAGAS uses this reference to score context precision (are the retrieved chunks relevant to the reference answer?) and faithfulness (are the generated answer's claims supported by the retrieved context?).
 
 ```python
-# Example test case from eval/run_ragas_eval.py
+# Example test case from eval/runners/ragas_run.py
 {"question": "What is academic probation?",
  "reference": "Academic probation occurs when a student's cumulative GPA falls below 2.0"}
 ```
@@ -353,9 +353,9 @@ Each test case includes a `reference` string — a human-written expected answer
 | **M6 Sources** | `eval/run_m6_tests.py` | 8 | New source validation (corpus expanded from 7 to 15 sources) |
 | **M8 Multimodal** | `eval/run_m8_tests.py` | 23 | Upload validation, cross-modal consistency, safety, mismatch |
 | **M8 Real-World** | `eval/run_m8_realworld_tests.py` | 35 | Greeting, false-positive gating, vague prompts, adversarial upload, edge cases |
-| **Agent Multi-Turn** | `eval/run_agent_tests.py` | 16 turns | Pronoun resolution, topic switching, OOS injection, history cap |
-| **Retrieval Eval** | `eval/run_retrieval_eval.py` | 53 | Source-level recall@4 across single-source, multi-source, not-found |
-| **RAGAS Eval** | `eval/run_ragas_eval.py` | 30 | Faithfulness and context precision (LLM-judged) |
+| **Agent Multi-Turn** | `eval/runners/agent_run.py` | 16 turns | Pronoun resolution, topic switching, OOS injection, history cap |
+| **Retrieval Eval** | `eval/runners/retrieval_run.py` | 53 | Source-level recall@4 across single-source, multi-source, not-found |
+| **RAGAS Eval** | `eval/runners/ragas_run.py` | 30 | Faithfulness and context precision (LLM-judged) |
 
 **Total automated test cases across all suites: 154** (24 + 8 + 23 + 16 + 53 + 30)
 
@@ -637,12 +637,12 @@ Full 40-question test set from `eval/m5_streamlit_test_cases.json` (24 tests) co
 
 | Tool | File | Test Cases | Metrics | Output |
 |------|------|:----------:|---------|--------|
-| M5 Pipeline Tests | `eval/run_golden_tests.py` | 24 | Pass/fail, citations count, latency | `m5_streamlit_test_report.{csv,json}` |
+| M5 Pipeline Tests | `eval/runners/golden_run.py` | 24 | Pass/fail, citations count, latency | `m5_streamlit_test_report.{csv,json}` |
 | M6 Source Tests | `eval/run_m6_tests.py` | 8 | Pass/fail, must_include keywords, citations | `m6_test_report.{csv,json}` |
 | M8 Upload Tests | `eval/run_m8_tests.py` | 23 | Pass/fail, upload validation, cross-modal | `m8_test_report.{csv,json}` |
-| Agent Multi-Turn Tests | `eval/run_agent_tests.py` | 16 turns | Scope classification, pronoun resolution, latency | `agent_test_report.{csv,json}` |
-| Retrieval Eval | `eval/run_retrieval_eval.py` | 53 | Precision, recall@4, latency | `retrieval_eval_report.{csv,json}` |
-| RAGAS Eval | `eval/run_ragas_eval.py` | 30 | Faithfulness, context precision | `ragas_results.json` |
+| Agent Multi-Turn Tests | `eval/runners/agent_run.py` | 16 turns | Scope classification, pronoun resolution, latency | `agent_test_report.{csv,json}` |
+| Retrieval Eval | `eval/runners/retrieval_run.py` | 53 | Precision, recall@4, latency | `retrieval_eval_report.{csv,json}` |
+| RAGAS Eval | `eval/runners/ragas_run.py` | 30 | Faithfulness, context precision | `ragas_results.json` |
 | Unit Tests | `tests/test_*.py` | 282 | Pass/fail (mocked, no live API) | pytest console output |
 | Security Audit | `docs/security_audit.md` | 9 attacks | Attack mitigated (yes/no) | Audit report |
 
@@ -663,9 +663,9 @@ python eval/run_m5_streamlit_tests.py
 python eval/run_m6_tests.py
 python eval/run_m8_tests.py
 python eval/run_m8_realworld_tests.py
-python eval/run_agent_tests.py
-python eval/run_retrieval_eval.py
-python eval/run_ragas_eval.py
+python eval/runners/agent_run.py
+python eval/runners/retrieval_run.py
+python eval/runners/ragas_run.py
 ```
 
 Results are saved to `eval/` as CSV and JSON files. The RAGAS evaluation additionally requires the `ragas` Python package.

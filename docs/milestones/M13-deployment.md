@@ -314,7 +314,7 @@ For the current course-project deployment, Portainer + Docker logs + application
 
 ### 3.1 Test Design
 
-**Tool:** Custom Python load test (`eval/run_load_test.py`) using `concurrent.futures.ThreadPoolExecutor` — no external dependencies.
+**Tool:** Custom Python load test (`eval/runners/load_run.py`) using `concurrent.futures.ThreadPoolExecutor` — no external dependencies.
 
 **Method:** Direct calls to `run_pipeline()`, bypassing the browser frontend (direct API calls). This isolates backend pipeline performance from UI rendering overhead and SSE streaming latency.
 

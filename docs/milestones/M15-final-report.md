@@ -33,7 +33,7 @@ A conversational interface at **https://policy.gnsr.dev** where students type na
 | RAGAS faithfulness | 0.6938 | `eval/ragas_results.json` (30 queries) |
 | RAGAS context precision | 0.7536 | `eval/ragas_results.json` |
 | Retrieval recall@4 | 0.962 | `eval/retrieval_eval_report.json` (53 queries) |
-| In-scope accuracy | 100% (24/24) | `eval/run_golden_tests.py` |
+| In-scope accuracy | 100% (24/24) | `eval/runners/golden_run.py` |
 | Out-of-scope rejection | 100% (10/10) | M5 (5) + M8 upload-scope (5) |
 | Security (red team) | 9/9 attacks blocked | `docs/security_audit.md` |
 | Unit tests | 309 (all mocked, <2s) | `tests/` |
@@ -203,12 +203,12 @@ Docker + Cloudflare Tunnel on a homelab server instead of managed cloud hosting.
 | Faithfulness | 0.6938 | RAGAS (30 queries, LLM-judged) | `eval/ragas_results.json` |
 | Context precision | 0.7536 | RAGAS | `eval/ragas_results.json` |
 | Recall@4 | 0.962 | Retrieval eval (53 queries) | `eval/retrieval_eval_report.json` |
-| In-scope accuracy | 100% (24/24) | Golden pipeline tests | `eval/run_golden_tests.py` |
-| OOS rejection | 100% (10/10) | M5 (5) + M8 upload-scope (5) | `eval/run_golden_tests.py` |
-| M5 pipeline tests | 24/24 | Automated regression | `eval/run_golden_tests.py` |
+| In-scope accuracy | 100% (24/24) | Golden pipeline tests | `eval/runners/golden_run.py` |
+| OOS rejection | 100% (10/10) | M5 (5) + M8 upload-scope (5) | `eval/runners/golden_run.py` |
+| M5 pipeline tests | 24/24 | Automated regression | `eval/runners/golden_run.py` |
 | M6 source tests | 8/8 | New source validation | `eval/run_m6_tests.py` |
 | M8 upload tests | 23/23 | Upload mode correctness | `eval/run_m8_tests.py` |
-| Agent multi-turn tests | 16/16 | Pronoun resolution, OOS injection | `eval/run_agent_tests.py` |
+| Agent multi-turn tests | 16/16 | Pronoun resolution, OOS injection | `eval/runners/agent_run.py` |
 | Security red team | 9/9 | Attack vectors blocked | `docs/security_audit.md` |
 | Unit tests | 309/309 | All mocked, <2s runtime | `tests/` |
 
@@ -324,12 +324,12 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 ├── prompts/system_policy.txt       # System prompt with citation rules
 ├── tests/                          # 24 files, 309 tests, all mocked, <2s
 ├── eval/                           # 9 runners, 154 integration tests
-│   ├── run_golden_tests.py         # 24 regression tests
+│   ├── runners/golden_run.py         # 24 regression tests
 │   ├── run_m6_tests.py             # 8 new-source validation tests
 │   ├── run_m8_tests.py             # 23 upload tests
 │   ├── run_agent_tests.py          # 16 multi-turn conversation tests
-│   ├── run_retrieval_eval.py       # 53-query retrieval precision/recall
-│   ├── run_ragas_eval.py           # 30-query faithfulness + context precision
+│   ├── runners/retrieval_run.py       # 53-query retrieval precision/recall
+│   ├── runners/ragas_run.py           # 30-query faithfulness + context precision
 │   ├── run_load_test.py            # Concurrent load test (ThreadPoolExecutor)
 │   └── m4_llm_eval_runner.py       # M4 prompt experiment runner
 ├── docs/                           # Architecture, security, milestone reports

@@ -22,7 +22,7 @@
 | Faithfulness | **0.6938** | RAGAS (30 queries, LLM-judged) |
 | Context Precision | **0.7536** | RAGAS |
 | Recall@4 | **0.962** | Retrieval eval (53 queries) |
-| Golden Tests | **100%** (24/24) | run_golden_tests.py (answerable, OOS, adversarial, not-found) |
+| Golden Tests | **100%** (24/24) | runners/golden_run.py (answerable, OOS, adversarial, not-found) |
 | OOS Rejection | **100%** (10/10) | M5 golden (5) + M8 upload-scope (5) |
 | Security | **9/9** attacks blocked | Red team exercise |
 | Unit Tests | **282 passed** | pytest (all mocked, no API keys) |
@@ -185,9 +185,9 @@ graph TD
 │   └── sources/                  # Cleaned policy text files (21 .txt files)
 ├── eval/                         # Evaluation runners (10 files)
 │   ├── failure_analysis.py       # RAGAS failure categorization + recommendations
-│   ├── run_ragas_eval.py         # RAGAS faithfulness + context precision
-│   ├── run_golden_tests.py       # 24 golden test cases (pipeline regression)
-│   └── run_retrieval_eval.py     # Retrieval recall@k evaluation
+│   ├── runners/ragas_run.py         # RAGAS faithfulness + context precision
+│   ├── runners/golden_run.py       # 24 golden test cases (pipeline regression)
+│   └── runners/retrieval_run.py     # Retrieval recall@k evaluation
 ├── tests/                        # Unit tests (18 files, 282 tests, all mocked)
 ├── docs/
 │   ├── api.md                    # FastAPI endpoint reference
@@ -299,7 +299,7 @@ Automated weekly via GitHub Actions (`.github/workflows/ragas.yml`):
 
 ### Failure Analysis
 
-`eval/failure_analysis.py` categorises RAGAS failures into 7 buckets:
+`eval/runners/failure_analysis.py` categorises RAGAS failures into 7 buckets:
 
 | Category | Meaning |
 |---|---|
@@ -311,7 +311,7 @@ Automated weekly via GitHub Actions (`.github/workflows/ragas.yml`):
 | `not_enough_context` | Policy detail missing from corpus |
 | `faithfulness_gap` | Answer makes claims beyond retrieved context |
 
-Run: `python eval/failure_analysis.py` → produces `eval/failure_analysis_report.json`
+Run: `python eval/runners/failure_analysis.py` → produces `eval/failure_analysis_report.json`
 
 ---
 

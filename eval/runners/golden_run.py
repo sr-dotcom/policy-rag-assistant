@@ -4,8 +4,8 @@
 Runs a fixed set of questions through the core pipeline and writes PASS/FAIL reports.
 
 Usage:
-    python eval/run_golden_tests.py              # full run
-    python eval/run_golden_tests.py --limit 5    # first 5 tests only
+    python -m eval.runners.golden_run              # full run
+    python -m eval.runners.golden_run --limit 5    # first 5 tests only
 """
 
 import argparse

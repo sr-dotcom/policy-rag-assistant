@@ -5,8 +5,8 @@ Measures RAG pipeline quality across 30 representative queries
 covering all 8 policy topic areas in the corpus.
 
 Usage:
-    python eval/run_ragas_eval.py
-    python eval/run_ragas_eval.py --limit 5
+    python -m eval.runners.ragas_run
+    python -m eval.runners.ragas_run --limit 5
 """
 
 import argparse

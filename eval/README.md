@@ -11,8 +11,8 @@ This directory contains all evaluation runners, test cases, and reports for the 
 | `run_m8_tests.py` | 23 | Upload mode: validation, cross-modal, safety |
 | `run_m8_realworld_tests.py` | 35 | Real-world reliability: greetings, false positives, edge cases |
 | `run_agent_tests.py` | 16 turns | Multi-turn: pronoun resolution, topic switching, OOS mid-conversation |
-| `run_retrieval_eval.py` | 53 | Source-level recall@4 across single/multi/not-found queries |
-| `run_ragas_eval.py` | 20 | RAGAS faithfulness + context precision |
+| `runners/retrieval_run.py` | 53 | Source-level recall@4 across single/multi/not-found queries |
+| `runners/ragas_run.py` | 20 | RAGAS faithfulness + context precision |
 | `run_load_test.py` | 10 × 3 | Concurrent load test at 1/3/5 users |
 | `m4_llm_eval_runner.py` | 30 | M4 prompt engineering A/B comparisons |
 
@@ -24,8 +24,8 @@ python -m pytest tests/ -v
 
 # Integration tests (require ANTHROPIC_API_KEY + OPENAI_API_KEY)
 python eval/run_m5_streamlit_tests.py
-python eval/run_ragas_eval.py
-python eval/run_load_test.py
+python eval/runners/ragas_run.py
+python eval/runners/load_run.py
 # etc.
 ```
 

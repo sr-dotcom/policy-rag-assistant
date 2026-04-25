@@ -730,7 +730,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python eval/run_ragas_eval.py
+        run: python eval/runners/ragas_run.py
 
       - name: Assert faithfulness threshold
         run: |
@@ -1238,7 +1238,7 @@ def test_anchor_special_chars():
 
 ### 1D-3: Fix RAGAS `context_precision` null *(1.0h)*
 
-**File:** `eval/run_ragas_eval.py`, lines 200–201  
+**File:** `eval/runners/ragas_run.py`, lines 200–201  
 **Root cause confirmed:** The `LLMContextPrecisionWithoutReference` metric's `.name` attribute is `"llm_context_precision_without_reference"` but the code accesses `df["context_precision"]` (wrong key). The column doesn't exist, so `"context_precision" in df.columns` is `False` → stores `None`.
 
 **Before (lines 200–201):**
@@ -1929,7 +1929,7 @@ def test_hybrid_falls_back_to_dense_when_bm25_unavailable(tmp_path, monkeypatch)
 [ ] git add -A && git commit -m "feat: structured observability with request_id and token cost logging"
 
 # --- DAY 4: Quality fixes ---
-[ ] 1D-3: Fix run_ragas_eval.py context_precision column name
+[ ] 1D-3: Fix eval/runners/ragas_run.py context_precision column name
 [ ] 1D-4: python eval/run_m5_streamlit_tests.py  ← 24/24 PASS
 [ ] git add eval/m5_streamlit_test_report.{csv,json}
 [ ] 1D-2: Add _make_section_anchor() to ingest.py; update line 249
@@ -1975,7 +1975,7 @@ def test_hybrid_falls_back_to_dense_when_bm25_unavailable(tmp_path, monkeypatch)
 [ ] python -m src.ingest  ← rebuild with text cache
 [ ] Add tests/test_retrieval_bm25.py (3 tests)
 [ ] python -m pytest tests/ -q  ← 115 passed
-[ ] python eval/run_retrieval_eval.py  ← verify recall@4 improves (target ≥ 52/53)
+[ ] python eval/runners/retrieval_run.py  ← verify recall@4 improves (target ≥ 52/53)
 [ ] git add -A && git commit -m "feat: BM25 hybrid retrieval with RRF merge (target: recall 0.962 → 0.981)"
 
 # --- LAYER 1 COMPLETE: Validate and merge ---

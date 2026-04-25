@@ -5,8 +5,8 @@ Calls retrieve_policy_chunks() directly (no API cost, no scope gate).
 50 labeled queries across all 15 sources.
 
 Usage:
-    python eval/run_retrieval_eval.py              # full run
-    python eval/run_retrieval_eval.py --limit 10   # first 10 cases only
+    python -m eval.runners.retrieval_run              # full run
+    python -m eval.runners.retrieval_run --limit 10   # first 10 cases only
 """
 import argparse
 import csv

@@ -191,7 +191,7 @@ graph TD
 ├── tests/                        # Unit tests (18 files, 282 tests, all mocked)
 ├── docs/
 │   ├── api.md                    # FastAPI endpoint reference
-│   ├── deployment_runbook.md     # Operational guide: start, health, rollback, re-ingest
+│   ├── deployment.md             # Operational guide: start, health, rollback, re-ingest
 │   └── architecture.md           # Architecture deep-dive
 ├── Dockerfile                    # FastAPI container (multi-stage)
 ├── docker-compose.yml            # Two-service orchestration (API + Cloudflare Tunnel)

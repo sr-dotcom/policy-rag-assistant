@@ -2,6 +2,12 @@
 
 # UNC Charlotte Academic Policy Assistant
 
+> **Unofficial student project — not affiliated with or endorsed by UNC Charlotte.**
+> Responses may be inaccurate or incomplete. Always verify with official university sources
+> ([catalog.charlotte.edu](https://catalog.charlotte.edu),
+> [provost.charlotte.edu](https://provost.charlotte.edu)) before making academic decisions.
+> See [DISCLAIMER.md](DISCLAIMER.md) for full legal language.
+
 > A citation-first RAG system that answers student questions about UNC Charlotte academic policies. Every answer is grounded in retrieved evidence from 21 official university policy documents with structured citations, a confidence assessment, and an autonomous decision loop that handles weak retrieval gracefully.
 
 > **Live Demo:** [https://policy.gnsr.dev](https://policy.gnsr.dev)
@@ -12,8 +18,6 @@
 
 **Course:** DSBA 6010 / ITIS 6010 — Large Language Models and Generative AI, Spring 2026
 **Instructor:** Dr. Archit Parnami
-
-> **Disclaimer:** This is a student course project and is not an official UNC Charlotte service. All source policy documents are publicly available at [catalog.charlotte.edu](https://catalog.charlotte.edu) and [provost.charlotte.edu](https://provost.charlotte.edu). Responses may be inaccurate or incomplete. Always verify with official university sources before making academic decisions.
 
 ---
 

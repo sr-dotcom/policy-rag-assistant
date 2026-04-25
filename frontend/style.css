@@ -2086,3 +2086,79 @@ a.citation-title:hover {
     color: black !important;
   }
 }
+
+/* ============================================================
+   Legal disclaimer banner
+   ============================================================ */
+
+.legal-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  background-color: #fff8e1;
+  border-bottom: 1px solid #f0c040;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+[data-theme="dark"] .legal-banner {
+  background-color: #2a2200;
+  border-bottom-color: #6b5000;
+  color: #f0d060;
+}
+
+.legal-banner-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.legal-banner-text {
+  flex: 1;
+  color: #5a4000;
+}
+
+[data-theme="dark"] .legal-banner-text {
+  color: #f0d060;
+}
+
+.legal-banner-text a {
+  color: #00703c;
+  text-decoration: underline;
+}
+
+[data-theme="dark"] .legal-banner-text a {
+  color: #4caf82;
+}
+
+.legal-banner-link {
+  margin-left: 0.25rem;
+  white-space: nowrap;
+}
+
+.legal-banner-dismiss {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #5a4000;
+  padding: 0.125rem 0.25rem;
+  border-radius: 3px;
+  line-height: 1;
+}
+
+.legal-banner-dismiss:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] .legal-banner-dismiss {
+  color: #f0d060;
+}
+
+.legal-banner[hidden] {
+  display: none;
+}

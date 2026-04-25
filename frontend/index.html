@@ -32,6 +32,20 @@
   <link rel="stylesheet" href="style.css?v=5f89d0e" />
 </head>
 <body>
+  <!-- Legal disclaimer banner — sessionStorage dismissed -->
+  <div id="legal-banner" class="legal-banner" role="region" aria-label="Disclaimer">
+    <div class="legal-banner-inner">
+      <span class="legal-banner-text">
+        <strong>Unofficial student project</strong> — not affiliated with or endorsed by UNC Charlotte.
+        Responses may be inaccurate. Verify with
+        <a href="https://catalog.charlotte.edu" target="_blank" rel="noopener noreferrer">catalog.charlotte.edu</a>
+        before making academic decisions.
+        <a href="/DISCLAIMER.md" class="legal-banner-link">Full disclaimer</a>
+      </span>
+      <button class="legal-banner-dismiss" aria-label="Dismiss disclaimer" onclick="legalBannerDismiss()">✕</button>
+    </div>
+  </div>
+
   <a href="#question-input" class="skip-link">Skip to input</a>
 
   <!-- Header — sticky top, full width -->

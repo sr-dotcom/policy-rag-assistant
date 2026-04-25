@@ -135,7 +135,7 @@ class TestScopeLayer2Removed:
     word-boundary OOS checks (opt/cpt/visa and grants/loans).
     """
 
-    @patch("src.scope._context_scope_check")
+    @patch("src.pipeline.scope._context_scope_check")
     def test_in_scope_with_history_does_not_call_context_check(self, mock_check):
         """A clearly in-scope question with history must NOT invoke _context_scope_check."""
         history = [
@@ -146,7 +146,7 @@ class TestScopeLayer2Removed:
         assert scope == "allowed"
         mock_check.assert_not_called()
 
-    @patch("src.scope._context_scope_check")
+    @patch("src.pipeline.scope._context_scope_check")
     def test_oos_question_with_history_still_caught_by_keyword(self, mock_check):
         """OOS questions are caught by keyword rules before any LLM check fires."""
         history = [
@@ -159,7 +159,7 @@ class TestScopeLayer2Removed:
         assert scope == "out_of_scope_refusal"
         mock_check.assert_not_called()  # keyword rule fires first, LLM check never reached
 
-    @patch("src.scope._context_scope_check")
+    @patch("src.pipeline.scope._context_scope_check")
     def test_greeting_with_history_still_caught(self, mock_check):
         """Greetings are caught by regex before any LLM check fires."""
         history = [{"role": "user", "content": "previous message"}]

@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 from src.constants import HISTORY_ANSWER_GENERATION
 from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent
 from src.pipeline.generate import _load_system_prompt
-from src.scope import _context_scope_check
+from src.pipeline.scope import _context_scope_check
 
 # ---------------------------------------------------------------------------
 # Helpers — reusable mock factories

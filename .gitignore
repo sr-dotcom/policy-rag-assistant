@@ -6,6 +6,8 @@ __pycache__/
 venv/
 *.egg-info/
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
 
 # Environment
 .env
@@ -54,7 +56,6 @@ build/
 target/
 # vendor/ at root (Node modules etc) — but NOT frontend/vendor/ which holds bundled JS
 /vendor/
-node_modules/
 coverage/
 .cache/
 tmp/
@@ -81,9 +82,6 @@ graphify-out/
 /audit/
 /audit-codebase/
 /audit-rerun/
-
-# Verification screenshots (local dev artifacts)
-verify-*.png
 
 # ── GSD baseline (auto-generated) ──
 .mcp.json

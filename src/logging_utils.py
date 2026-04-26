@@ -76,7 +76,7 @@ def get_elapsed_ms() -> int:
 # API cost estimation (published pricing, 2026-04)
 # ---------------------------------------------------------------------------
 
-# Claude Sonnet 4 (claude-sonnet-4-20250514)
+# Claude Sonnet 4.6 (claude-sonnet-4-6)
 _ANTHROPIC_IN_COST: float = 3.00 / 1_000_000   # per input token
 _ANTHROPIC_OUT_COST: float = 15.00 / 1_000_000  # per output token
 

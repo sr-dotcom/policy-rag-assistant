@@ -45,7 +45,7 @@ _RETRIEVAL_META = {
     "chunk_count": 1,
     "chunk_distances": [0.4],
     "sources_used": ["Academic Standing Policy"],
-    "model": "claude-sonnet-4-20250514",
+    "model": "claude-sonnet-4-6",
     "embedding_model": "text-embedding-3-small",
 }
 

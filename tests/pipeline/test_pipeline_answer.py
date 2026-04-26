@@ -34,7 +34,7 @@ _RETRIEVAL_META = {
     "chunk_count": 1,
     "chunk_distances": [0.5],
     "sources_used": ["Undergraduate Academic Catalog"],
-    "model": "claude-sonnet-4-20250514",
+    "model": "claude-sonnet-4-6",
     "embedding_model": "text-embedding-3-small",
 }
 _TOOL_CALL_INFO = {

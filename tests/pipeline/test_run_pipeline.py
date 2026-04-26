@@ -29,7 +29,7 @@ def _make_retrieval_meta(chunks, query="academic probation GPA"):
         "chunk_count": len(chunks),
         "chunk_distances": [round(c.get("distance", 0.0), 4) for c in chunks],
         "sources_used": list(dict.fromkeys(c.get("source_title", "") for c in chunks)),
-        "model": "claude-sonnet-4-20250514",
+        "model": "claude-sonnet-4-6",
         "embedding_model": "text-embedding-3-small",
     }
 

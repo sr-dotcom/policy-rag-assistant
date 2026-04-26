@@ -39,7 +39,7 @@ def _meta(chunks: list[dict]) -> dict:
         "retrieval_query": "test", "chunk_count": len(chunks),
         "chunk_distances": [round(c["distance"], 4) for c in chunks],
         "sources_used": list({c["source_id"] for c in chunks}),
-        "model": "claude-sonnet-4-20250514", "embedding_model": "text-embedding-3-small",
+        "model": "claude-sonnet-4-6", "embedding_model": "text-embedding-3-small",
     }
 
 

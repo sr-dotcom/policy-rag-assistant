@@ -56,7 +56,7 @@ def _make_retrieval_meta(chunks=None):
         "chunk_count": len(chunks),
         "chunk_distances": [round(c["distance"], 4) for c in chunks],
         "sources_used": ["Grading Policy"],
-        "model": "claude-sonnet-4-20250514",
+        "model": "claude-sonnet-4-6",
         "embedding_model": "text-embedding-3-small",
     }
 

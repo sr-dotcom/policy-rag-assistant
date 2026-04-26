@@ -6,7 +6,7 @@ import os
 # Model identifiers — single source of truth for all API calls
 # ---------------------------------------------------------------------------
 
-GENERATION_MODEL: str = "claude-sonnet-4-20250514"
+GENERATION_MODEL: str = "claude-sonnet-4-6"
 # Anthropic model used for tool selection, answer generation, scope check, suggestions
 
 EMBEDDING_MODEL: str = "text-embedding-3-small"

@@ -1,25 +1,27 @@
-<!-- DRAFT: docs/evidence/README.md content authoring pending Phase 5B -->
+# docs/evidence/
 
-# Evidence Archive
+Supporting artifacts preserved for portfolio fidelity. Files here are
+historical — they are not consumed by the running application.
 
-Archived development artifacts preserved for portfolio fidelity.
-Files here are **historical** — they are not consumed by the running application.
+Distinct from `docs/journey/`: journey is the portfolio narrative in
+current-state form. Evidence is the archive of original artifacts as
+produced. They serve different audiences.
 
-## Structure
-
-<!-- DRAFT: describe each subdirectory -->
+## Layout
 
 | Directory | Contents |
 |---|---|
-| `audits/` | Code and architecture audit reports (2026-04-18 – 2026-04-25) |
-| `dev-tooling/` | Project-specific IDE and tooling configuration (CLAUDE.md, MCP config, skills) |
-| `graphify/2026-04-25/` | Knowledge graph export: 2131 nodes, 4125 edges, 146 communities |
-| `milestones/M##/` | Raw data, test reports, and runner scripts archived per milestone |
-| `planning/` | Implementation planning documents (Feb–Mar 2026) |
-| `research/` | Background research documents (production readiness, Layer 2) |
-| `screenshots/` | UI screenshots: audit captures, verification runs, current state |
+| `audits/` | Code, architecture, security, and UI audit reports (2026-04-18 – 2026-04-25) |
+| `milestones/` | Original course milestone submissions (M02–M15 + M002 internal milestone) |
+| `screenshots/` | Three categories: `current/` (6 UX shots), `audit/` (52 captures), `verification/` (16 smoke-test captures) |
+| `planning/` | Pre-implementation planning documents |
+| `research/` | Research notes: production readiness, Layer 2 scope gate design |
+| `graphify/` | Knowledge graph snapshots of the codebase (dated) |
+| `dev-tooling/` | Project-specific IDE and tooling configuration archived at restructure time |
 
 ## Notes
 
-- `docs/evidence/` is excluded from ruff linting (archived Python files may have style issues)
-- References inside these files point to original paths (pre-restructure) for historical accuracy
+- `docs/evidence/` is excluded from ruff linting — archived Python files
+  may reference pre-restructure paths and will not pass current lint rules
+- Journey chapters cite into this archive where helpful; evidence files do
+  not link back to journey

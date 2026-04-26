@@ -1,32 +1,54 @@
-<!-- DRAFT: eval/results/README.md content authoring pending Phase 5B -->
+# eval/results/
 
-# Evaluation Results
-
-Output reports from evaluation runners. All files in this directory are
-generated artifacts — re-running a runner will overwrite the corresponding
-`*_latest.*` file.
+Output from evaluation runners. All `*_latest.*` files are overwritten
+each time the corresponding runner is executed.
 
 ## Files
 
-<!-- DRAFT: one-line description for each result file -->
-
-| File | Runner | Generated |
+| File | Runner | Notes |
 |---|---|---|
-| `ragas_v3_baseline.json` | ragas_run.py | v3 baseline (pre-M002 unification) |
-| `ragas_v4_post_m002_unification.json` | ragas_run.py | 2026-04-23 post-unification run |
-| `ragas_v4_post_m002_unification.metadata.json` | — | Metadata sidecar for v4 run |
-| `golden_latest.json` | runners/golden_run.py | Most recent 24-case golden run |
-| `golden_latest.csv` | runners/golden_run.py | CSV export of above |
-| `retrieval_latest.json` | runners/retrieval_run.py | Most recent 53-case recall eval |
-| `retrieval_latest.csv` | runners/retrieval_run.py | CSV export of above |
-| `agent_latest.json` | runners/agent_run.py | Most recent multi-turn agent test |
-| `agent_latest.csv` | runners/agent_run.py | CSV export of above |
-| `load_latest.json` | runners/load_run.py | Most recent load test (1/3/5 users) |
-| `failure_analysis_latest.json` | runners/failure_analysis.py | RAGAS failure categorisation |
+| `ragas_v4_judge_gpt4o_mini.json` | `runners/ragas_run.py` | **Canonical current RAGAS** — gpt-4o-mini judge, 2026-04-26 |
+| `ragas_v4_judge_gpt4o_mini.metadata.json` | — | Sidecar: judge config, baseline comparison |
+| `ragas_v4_post_m002_unification.json` | `runners/ragas_run.py` | Historical — post-M002, Claude judge (self-enhancement bias) |
+| `ragas_v4_post_m002_unification.metadata.json` | — | Sidecar for above |
+| `ragas_v3_baseline.json` | `runners/ragas_run.py` | Historical — pre-M002 baseline, Claude judge |
+| `golden_latest.json` | `runners/golden_run.py` | Most recent 24-case golden run |
+| `golden_latest.csv` | `runners/golden_run.py` | CSV export |
+| `retrieval_latest.json` | `runners/retrieval_run.py` | Most recent 53-query recall evaluation |
+| `retrieval_latest.csv` | `runners/retrieval_run.py` | CSV export |
+| `agent_latest.json` | `runners/agent_run.py` | Most recent multi-turn agent run |
+| `agent_latest.csv` | `runners/agent_run.py` | CSV export |
+| `load_latest.json` | `runners/load_run.py` | Most recent load test (concurrency 1/3/5) |
+| `failure_analysis_latest.json` | `runners/failure_analysis.py` | RAGAS failure categorisation (7 buckets) |
 | `faithfulness_report.md` | — | Narrative faithfulness analysis |
 | `manual_qa_checklist.md` | — | Human QA checklist |
 
-## Baseline comparison
+## Canonical RAGAS scores (current)
 
-`ragas_v3_baseline.json`: faithfulness=0.6938, context_precision=0.7536  
-`ragas_v4_post_m002_unification.json`: faithfulness=0.7223, context_precision=0.7540
+`ragas_v4_judge_gpt4o_mini.json` — judge: gpt-4o-mini (independent, not the model under test)
+
+| Metric | Score | Gate |
+|---|---|---|
+| Faithfulness | **0.7788** | ≥ 0.65 (PASS) |
+| Context precision | **0.8976** | informational |
+
+## RAGAS score history
+
+| File | Judge | Faithfulness | Context precision |
+|---|---|---|---|
+| `ragas_v3_baseline.json` | Claude Sonnet 4 | 0.6938 | 0.7536 |
+| `ragas_v4_post_m002_unification.json` | Claude Sonnet 4 | 0.7223 | 0.7540 |
+| `ragas_v4_judge_gpt4o_mini.json` | gpt-4o-mini | **0.7788** | **0.8976** |
+
+Judge change from Claude to gpt-4o-mini eliminates self-enhancement bias.
+Scores across different judges are not directly comparable in absolute level —
+compare runs that share a judge. See `docs/journey/09-evaluation.md` for the rationale.
+
+## When to regenerate
+
+| Trigger | Suite |
+|---|---|
+| Code change in `src/pipeline/` | Golden + RAGAS |
+| Code change in `src/retrieval.py` or `src/ingest.py` | Retrieval + RAGAS |
+| Corpus update (re-ingest) | All suites |
+| Pre-release | All suites |

@@ -1,35 +1,56 @@
-<!-- DRAFT: tests/README.md content authoring pending Phase 5B -->
+# tests/
 
-# Test Suite
+Unit and integration tests for the Academic Policy Assistant.
+355 tests, 1 skipped. No API keys required — all external calls are mocked.
 
-Unit and integration tests for the UNC Charlotte Academic Policy Assistant.
+## Layout
 
-## Structure
+| Directory | What it tests |
+|---|---|
+| `api/` | FastAPI route handlers, request validation, session management, logging |
+| `pipeline/` | Each phase module (scope, retrieve, assess, refine, generate, emit) and the `answer()` orchestrator |
+| `retrieval/` | BM25 retrieval, dense retrieval, RRF fusion, audience filtering, ingest anchor generation |
+| `integration/` | SSE streaming contract against canned fixtures, error paths, failure analysis |
+| `e2e/` | Playwright browser tests (`ui-audit.spec.ts`); run separately, not via pytest |
 
-<!-- DRAFT: describe each subdirectory -->
+## Files per directory
 
-| Directory | Purpose | Files |
-|---|---|---|
-| `tests/api/` | API endpoint and model tests | test_api.py, test_audience_toggle.py, test_constants.py, test_logging_utils.py |
-| `tests/pipeline/` | Pipeline phase tests (scope, retrieve, assess, generate, refine) | 18 files |
-| `tests/retrieval/` | Hybrid retrieval and BM25 tests | test_retrieval_bm25.py, test_bm25_audience_filter.py, test_ingest_anchor.py, test_text_utils.py |
-| `tests/integration/` | Cross-layer SSE, streaming, and error path tests | 5 files |
-| `tests/e2e/` | Playwright end-to-end browser tests | pre-existing |
+**`api/`** — `test_api.py`, `test_audience_toggle.py`, `test_constants.py`, `test_logging_utils.py`
 
-## Running
+**`pipeline/`** — 17 files: `test_pipeline_scope.py`, `test_scope.py`, `test_scope_module.py`,
+`test_pipeline_retrieve.py`, `test_pipeline_assess.py`, `test_graduated_confidence.py`,
+`test_context_aware_refinement.py`, `test_pipeline_refine.py`, `test_pipeline_generate.py`,
+`test_pipeline_helpers.py`, `test_pipeline_answer.py`, `test_run_pipeline.py`,
+`test_citations.py`, `test_context_builder.py`, `test_cross_policy_alert.py`,
+`test_cache_and_suggestions.py`, `test_synonym_map_and_tools.py`
+
+**`retrieval/`** — `test_retrieval_bm25.py`, `test_bm25_audience_filter.py`, `test_ingest_anchor.py`, `test_text_utils.py`
+
+**`integration/`** — `test_sse_canned_fixture.py`, `test_sse_live_baseline.py`, `test_streaming_and_agent.py`, `test_error_paths.py`, `test_failure_analysis.py`
+
+## Run
 
 ```bash
-# All tests (no API keys needed)
-python -m pytest tests/ -v
+# All tests (no env vars needed)
+python -m pytest tests/ -q
 
-# By subdirectory
-python -m pytest tests/api/ -v
+# Single subdirectory
 python -m pytest tests/pipeline/ -v
 python -m pytest tests/retrieval/ -v
 python -m pytest tests/integration/ -v
 ```
 
-## Fixtures
+## Shared fixtures
 
-Shared fixtures are in `tests/conftest.py`. pytest discovers this file upward
-from any subdirectory — no path configuration needed when adding new tests.
+`tests/conftest.py` holds shared mocks and stubs. pytest discovers it
+automatically from any subdirectory — no path configuration required.
+
+## Coverage scope
+
+**Covered:** every pipeline phase independently, SSE streaming contract,
+retrieval correctness, API contracts, error paths.
+
+**Not covered by this suite:** live API calls (mocked throughout), browser
+behavior (Playwright `e2e/`), production load (see `eval/runners/load_run.py`).
+
+See `docs/journey/09-evaluation.md` for the full evaluation methodology.

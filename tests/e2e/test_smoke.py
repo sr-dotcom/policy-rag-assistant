@@ -87,7 +87,7 @@ def test_disclaimer_link_opens_tab(page_with_banner):
 
 def test_policy_question_returns_answer(ready_page):
     """A valid policy question produces an answer card, not a not-found card."""
-    _ask(ready_page, "What is the grade appeal process?")
+    _ask(ready_page, "What is academic probation?")
     _wait_terminal(ready_page)
     assert ready_page.query_selector(".msg-assistant-card") is not None, (
         "Expected .msg-assistant-card — no assistant card found after valid policy question"
@@ -129,7 +129,7 @@ def test_out_of_scope_reaches_terminal_state(ready_page):
 
 def test_citations_appear_after_policy_answer(ready_page):
     """Source chips (.source-chip) are present after a policy answer with sources."""
-    _ask(ready_page, "What is the grade appeal process?")
+    _ask(ready_page, "What is academic probation?")
     _wait_terminal(ready_page)
     chips = ready_page.query_selector_all(".source-chip")
     assert len(chips) > 0, "Expected at least one .source-chip after a policy answer"
@@ -141,7 +141,7 @@ def test_citations_appear_after_policy_answer(ready_page):
 
 def test_suggestion_chips_appear_after_answer(ready_page):
     """Suggestion chips (.suggestion-chip) are rendered after a successful answer."""
-    _ask(ready_page, "What is the grade appeal process?")
+    _ask(ready_page, "What is academic probation?")
     _wait_terminal(ready_page)
     ready_page.wait_for_selector(".suggestion-chip", state="attached", timeout=15_000)
     chips = ready_page.query_selector_all(".suggestion-chip")
@@ -167,7 +167,7 @@ def test_audience_toggle_works(ready_page):
 
 def test_clear_button_resets_ui(ready_page):
     """After an answer, clicking #clear-btn resets the UI to #empty-state."""
-    _ask(ready_page, "What is the grade appeal process?")
+    _ask(ready_page, "What is academic probation?")
     _wait_terminal(ready_page)
     ready_page.click("#clear-btn")
     ready_page.wait_for_selector("#empty-state", state="visible", timeout=5_000)
@@ -188,10 +188,10 @@ def test_multi_turn_conversation(ready_page):
     .msg-assistant-card IS the :last-child of its own .msg-assistant wrapper
     — querySelector returns the first card, not the most recent one.
     """
-    _ask(ready_page, "What is the grade appeal process?")
+    _ask(ready_page, "What is academic probation?")
     _wait_terminal(ready_page)
 
-    _ask(ready_page, "What is the deadline to file a grade appeal?")
+    _ask(ready_page, "What GPA do I need to get off academic probation?")
     ready_page.wait_for_function(
         "document.querySelectorAll('.feedback-row, .redirect-card').length >= 2",
         timeout=_LLM_TIMEOUT,

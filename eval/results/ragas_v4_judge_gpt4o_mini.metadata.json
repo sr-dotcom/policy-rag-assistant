@@ -1,0 +1,12 @@
+{
+  "commit": "17298a17a6db028a5f36295c57feb08014293876",
+  "date": "2026-04-26",
+  "judge_model": "gpt-4o-mini",
+  "system_under_test": "claude-sonnet-4-20250514 via answer() generator",
+  "faithfulness": 0.7788,
+  "context_precision": 0.8976,
+  "context_recall": null,
+  "rationale": "Judge changed from Claude Sonnet 4 to gpt-4o-mini to remove self-enhancement bias. Claude was previously judging Claude in eval/runners/ragas_run.py:180.",
+  "previous_judge": "claude-sonnet-4-20250514",
+  "previous_judge_results": "ragas_v4_post_m002_unification.json"
+}

@@ -1,0 +1,231 @@
+# Chapter 07 — Multimodal Scope
+
+**Course:** DSBA 6010 / ITIS 6010, Spring 2026, Group 10  
+**Authors:** Naga Sathwik Reddy Gona, Esha Mattoo
+
+---
+
+## What "multimodal" means here
+
+The M08 milestone required multimodal capabilities. The broad
+interpretation — accept images, audio, and video alongside text — is
+not what was built. This chapter describes what was implemented, what
+was deliberately excluded, and why the scope decision is the correct
+one for this system.
+
+---
+
+## What was implemented: PDF upload mode
+
+Users can upload a UNC Charlotte PDF and ask questions grounded in
+that document, separate from the official policy index. The upload
+mode is a full second instantiation of the RAG pipeline: the same
+pipeline phases (Chapter 08 — System Architecture), a different
+data source, a different collection, a different not-found string.
+
+The implementation is in `src/pdf_utils.py` (157 lines). The flow:
+
+**1. Validate.** `validate_uncc_upload()` opens the PDF with PyMuPDF
+and checks the first-page text for at least one of four UNC Charlotte
+markers (`src/pdf_utils.py:19–24`):
+
+```python
+_UNCC_MARKERS = [
+    "unc charlotte",
+    "university of north carolina at charlotte",
+    "charlotte.edu",
+    "uncc",
+]
+```
+
+A PDF whose first page contains none of these markers is rejected with
+the message: *"This upload was not loaded. Only official UNC Charlotte
+policy PDFs are supported in this mode."* A PDF with no extractable
+first-page text is also rejected.
+
+**2. Extract.** `extract_text_by_page()` iterates pages via PyMuPDF's
+`page.get_text("text")`. Pages are 1-indexed. Pages with no
+extractable text are skipped. The result is a list of
+`{page: int, text: str}` dicts.
+
+**3. Chunk.** `chunk_pdf_pages()` calls `src/text_utils.split_paragraphs()`
+— the same function used by `src/ingest.py` — with the same size
+bounds (`MIN_PARA_CHARS=200`, `MAX_PARA_CHARS=600`). Each paragraph
+chunk carries:
+
+```python
+{
+    "chunk_id": "upload_N",
+    "source_id": "user_upload",
+    "source_title": "User Upload",
+    "section": "Page N",
+    "page_or_anchor": "Page N",
+    "source_type": "user_upload",
+    "filename": filename,
+}
+```
+
+Upload chunks use page numbers as their section label — there is no
+heading-extraction step for arbitrary user PDFs. The `official_url`
+field is empty; citations read `[User Upload — <filename> — Page N]`
+rather than linking to an external URL.
+
+**4. Embed.** `build_upload_collection()` calls the same OpenAI
+`text-embedding-3-small` model in batches of `EMBED_BATCH_SIZE=100`,
+identical to the main corpus ingest path.
+
+**5. Store (ephemeral).** The upload collection is created in an
+in-memory Chroma client (`chromadb.Client()` — not
+`PersistentClient`). It exists for the session. No data is written
+to disk. Closing the browser or starting a new session drops the
+upload collection entirely.
+
+**6. Query.** Queries in upload mode pass `upload_collection` to the
+retrieval step instead of the main Chroma collection. The not-found
+string changes from `NOT_FOUND_RESPONSE` (`"Not Found in official sources."`)
+to `NOT_FOUND_UPLOAD_RESPONSE` (`"Not Found in uploaded PDF."`). The
+scope gate still applies: an immigration question is refused with an
+ISSO redirect regardless of mode.
+
+---
+
+## Why PDF and not images
+
+Three reasons, each grounded in the system's architecture:
+
+**1. The corpus is text.** UNC Charlotte policy documents are published
+as text PDFs or as web pages convertible to clean text. There is no
+policy use case that requires reading an image. A student asking
+"what are the Dean's List requirements?" does not benefit from the
+system being able to read a photograph.
+
+**2. Image queries fail differently, and the architecture can't
+catch the failures.** The citation contract (Chapter 01 — Problem &
+Users) requires every factual claim to trace to a retrieved text
+passage. A vision model that reads an image — a screenshot of a
+policy table, a scan of an old catalog — can hallucinate text it
+"sees." That hallucination cannot be caught by the same mechanism
+that catches text hallucinations: there is no ground-truth retrieved
+passage to compare against. The citation would point to an image
+region, not a text anchor.
+
+**3. The model selected is not a vision model.** `claude-sonnet-4-20250514`
+accepts image inputs via the Anthropic API, but the pipeline was
+designed around tool-forced text retrieval (Chapter 04 — Tool
+Calling). Wiring image inputs into that pipeline requires a separate
+handling path, a different evaluation suite, and a different
+not-found criterion. The development cost was not justified by the
+use case.
+
+The M08 multimodal evidence states this rationale directly:
+*"Academic policy documents are text-based; adding vision or audio
+processing would not meaningfully improve the user experience for
+this use case."*
+(`docs/evidence/milestones/M08/M08-multimodal.md`)
+
+---
+
+## Why not audio
+
+Audio input — a student speaking their question — would add a
+transcription step between input and retrieval. The failure surface
+is non-trivial: a mistranscription of "withdrawal W grade" as
+"withdrawal W grade" is transparent, but "CPT" transcribed as
+"sea-pee-tee" or "September" creates a query that hits the wrong
+policy passages or bypasses the scope gate entirely.
+
+The use case is real: students on a phone would benefit from
+voice input. But the transcription problem is solved at the OS layer.
+Mobile keyboards offer voice input natively. Adding a transcription
+integration in the pipeline for a demo system that students could
+use on a phone keyboard is deferred work with low marginal value.
+
+---
+
+## Why not video
+
+Not mentioned in the M08 requirements and not applicable to any
+plausible policy question. Included here for completeness.
+
+---
+
+## Mode separation
+
+An earlier iteration of the system blended official policy sources
+and upload sources in a single retrieval pass. The current
+architecture fully separates them: each mode queries exactly one
+collection. The M08 evidence describes the change:
+
+*"An earlier iteration blended official and upload sources in a
+single retrieval pass. The current architecture fully separates
+them: each mode retrieves from exactly one source type. This
+eliminates cross-contamination, simplifies citation attribution,
+and makes the mode behavior predictable."*
+
+In practice: a student in upload mode asks about their own transcript
+PDF. The system queries only the upload collection. No official policy
+chunks are injected into the context. The citation reads
+`[User Upload — filename.pdf — Page 2]`, not a policy anchor. The
+mode a user is in determines exactly what they are querying.
+
+---
+
+## What upload mode buys
+
+**Pipeline generality.** The same six-phase flow (scope → retrieve →
+assess → refine → generate → emit) handles user PDFs and policy PDFs
+identically. Only the collection and the not-found string differ.
+This demonstrates the pipeline is content-agnostic.
+
+**M08 requirement satisfaction.** PDF upload satisfies the "document
+parsing" and "multimodal interaction" requirements with a feature that
+has actual user value — students can ask questions about any official
+UNC Charlotte PDF they already have, not just the 21 in the corpus.
+
+**Validated separation.** The M08 test suite (`eval/m8_test_cases.json`,
+23 test cases) verified that upload mode does not leak into policy
+mode and vice versa, and that the changed citation format and
+not-found string are correct. 23/23 passed.
+
+---
+
+## What it doesn't buy
+
+**No image queries.** Deliberate. The architecture depends on text
+retrieval. Image inputs would require a handling path the pipeline
+does not have and the evaluation suite does not cover.
+
+**No session persistence.** Closing the browser drops the upload.
+Acceptable for a demo; not a feature for repeated use. A returning
+user who wants to ask questions about the same PDF must re-upload.
+
+**No format beyond PDF.** No DOCX, no HTML, no plaintext upload. PDF
+is the format students actually have for official university
+documents. Adding additional formats would require parsing logic for
+each without a compelling use case.
+
+**No sandbox for PDF parsing.** PyMuPDF (libmupdf) is widely used and
+maintained, but the system does not sandbox the parsing step. A
+malformed or adversarially crafted PDF could in principle trigger a
+parser error. Chapter 10 — Security flags this as a deferred hardening
+item.
+
+---
+
+## What this scope decision shows
+
+Multimodal is often read as "support every input type." The more
+useful framing is: support the input types your users actually have,
+for problems your architecture can solve correctly. PDF upload
+satisfies both criteria. Image queries satisfy neither: UNC Charlotte
+policy documents are not image-only, and image hallucinations cannot
+be caught by the citation contract. Audio satisfies the first but not
+the second: students do speak questions, but transcription errors
+corrupt the retrieval query in ways the pipeline cannot detect.
+
+The scope decision was made once (M08) and has not changed.
+
+---
+
+Original M08 multimodal evidence at
+`docs/evidence/milestones/M08/M08-multimodal.md`.

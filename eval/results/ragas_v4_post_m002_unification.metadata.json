@@ -1,0 +1,10 @@
+{
+  "commit": "206e391",
+  "date": "2026-04-23",
+  "milestone": "M002 unification close",
+  "faithfulness": 0.7223,
+  "context_precision": 0.7540,
+  "baseline_comparison": "ragas_v3_baseline.json",
+  "improvement_faithfulness": "+0.0285",
+  "improvement_context_precision": "+0.0004"
+}

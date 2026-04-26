@@ -1,0 +1,34 @@
+# Python environment
+.venv/
+__pycache__/
+
+# Data and vector store (binary, not code)
+data/
+index/
+
+# Caches
+.ruff_cache/
+.pytest_cache/
+
+# AI tooling artifacts
+.artifacts/
+.agents/
+.bg-shell/
+.claude/
+.playwright-mcp/
+.codegraph/
+
+# Archive (old GSD, planning artifacts)
+.archive/
+
+# Screenshots (images, not architecture)
+qa-screenshots/
+
+# GSD tracking (compass reads separately)
+.gsd/
+
+# Graphify output
+graphify-out/
+
+# CI/CD config (not architecture)
+.github/

@@ -13,6 +13,25 @@
 'use strict';
 
 /* ─────────────────────────────────────────────────────────────
+   Legal banner — sessionStorage dismissal
+   ───────────────────────────────────────────────────────────── */
+
+function legalBannerDismiss() {
+  var banner = document.getElementById('legal-banner');
+  if (banner) { banner.hidden = true; }
+  try { sessionStorage.setItem('legal-banner-dismissed', '1'); } catch (_) {}
+}
+
+(function () {
+  try {
+    if (sessionStorage.getItem('legal-banner-dismissed') === '1') {
+      var banner = document.getElementById('legal-banner');
+      if (banner) { banner.hidden = true; }
+    }
+  } catch (_) {}
+})();
+
+/* ─────────────────────────────────────────────────────────────
    State
    ───────────────────────────────────────────────────────────── */
 

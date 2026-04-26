@@ -1,384 +1,211 @@
 # UNC Charlotte Academic Policy Assistant
 
-> A citation-first RAG system that answers student questions about UNC Charlotte academic policies. Every answer is grounded in retrieved evidence from 21 official university policy documents with structured citations, a confidence assessment, and an autonomous decision loop that handles weak retrieval gracefully.
+> **Unofficial student project — not affiliated with or endorsed by UNC Charlotte.**
+> Responses may be inaccurate or incomplete. Always verify with official university sources
+> ([catalog.charlotte.edu](https://catalog.charlotte.edu),
+> [provost.charlotte.edu](https://provost.charlotte.edu)) before making academic decisions.
+> See [DISCLAIMER.md](DISCLAIMER.md) for full legal language.
 
-> **Live Demo:** [https://policy.gnsr.dev](https://policy.gnsr.dev)
-
-### Team
-- **Naga Sathwik Reddy Gona** · [GitHub](https://github.com/gnsathwikreddy)
-- **Esha Mattoo**
-
-**Course:** DSBA 6010 / ITIS 6010 — Large Language Models and Generative AI, Spring 2026
-**Instructor:** Dr. Archit Parnami
-
-> **Disclaimer:** This is a student course project and is not an official UNC Charlotte service. All source policy documents are publicly available at [catalog.charlotte.edu](https://catalog.charlotte.edu) and [provost.charlotte.edu](https://provost.charlotte.edu). Responses may be inaccurate or incomplete. Always verify with official university sources before making academic decisions.
-
----
-
-## Evaluation at a Glance
-
-| Metric | Score | Method |
-|--------|:-----:|--------|
-| Faithfulness | **0.6938** | RAGAS (30 queries, LLM-judged) |
-| Context Precision | **0.7536** | RAGAS |
-| Recall@4 | **0.962** | Retrieval eval (53 queries) |
-| Golden Tests | **100%** (24/24) | run_golden_tests.py (answerable, OOS, adversarial, not-found) |
-| OOS Rejection | **100%** (10/10) | M5 golden (5) + M8 upload-scope (5) |
-| Security | **9/9** attacks blocked | Red team exercise |
-| Unit Tests | **282 passed** | pytest (all mocked, no API keys) |
-| Integration Tests | **154 cases** | 6 eval suites |
-| Load Test | **0 errors** at 5 users | Custom load test |
-
----
-
-## Screenshots
-
-| | |
-|:---:|:---:|
-| ![Landing](docs/screenshots/01_landing.png) | ![Answer](docs/screenshots/02_official_answer.png) |
-| *Welcome screen with example questions* | *Cited answer with confidence badge and follow-ups* |
-| ![Not Found](docs/screenshots/03_not_found.png) | ![Refusal](docs/screenshots/04_refusal_redirect.png) |
-| *"Not Found" for topics outside the corpus* | *Out-of-scope refusal with office redirect* |
-| ![Upload](docs/screenshots/05_upload_mode.png) | ![Upload Answer](docs/screenshots/06_upload_answer.png) |
-| *Upload mode with PDF drag-and-drop* | *Cited answer from uploaded PDF* |
-
----
-
-## Quick Start
-
-```bash
-# Clone and set up
-git clone https://github.com/uncc-llm/Spring-2026-DSBA-6010-Group-10-UNC_Charlotte_Academic_Policy_Assistant.git
-cd Spring-2026-DSBA-6010-Group-10-UNC_Charlotte_Academic_Policy_Assistant
-
-# Virtual environment
-python -m venv .venv && source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# API keys
-cp .env.example .env
-# Edit .env → add ANTHROPIC_API_KEY and OPENAI_API_KEY
-
-# Build vector index (first time only, ~2 min)
-python -m src.ingest
-
-# Run the app
-uvicorn api.main:app --port 8000
-# then open http://localhost:8000
-
-# Tests (no API keys needed)
-python -m pytest tests/ -v
-```
-
-**Docker deployment (first time):**
-```bash
-docker compose up -d
-# First run only: build the vector index (takes ~2 min, persisted in Docker volume)
-docker compose exec policy-api python -m src.ingest
-# API + frontend: http://localhost:8000
-# Subsequent restarts skip ingest — the chroma_data volume persists the index
-```
-
----
-
-## Architecture
-
-### System Diagram
+> Citation-grounded RAG over UNC Charlotte academic policy documents.
 
 ```mermaid
-graph TD
-    subgraph INPUT["Input Layer"]
-        A[/"User Question"/] --> B["PolicyAgent<br/>Assess-Decide-Act Loop"]
-    end
+%%{init: {'theme':'base', 'themeVariables': {
+  'primaryColor':'#1e293b',
+  'primaryTextColor':'#f1f5f9',
+  'primaryBorderColor':'#475569',
+  'lineColor':'#94a3b8',
+  'secondaryColor':'#0f172a',
+  'tertiaryColor':'#334155',
+  'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
+  'fontSize':'14px'
+}}}%%
+flowchart LR
+    U([User]):::user -->|HTTPS| CF[Cloudflare Tunnel<br/>policy.gnsr.dev]:::edge
+    CF --> APP[FastAPI app<br/>Docker · Ubuntu 24.04]:::core
 
-    subgraph SCOPE["Scope Gate · Zero API Cost"]
-        B --> C{"Layer 1<br/>Keyword + Regex"}
-        C -->|greeting| D["Static Greeting"]
-        C -->|invalid| E["Validation Error"]
-        C -->|out of scope| F["Refusal + Redirect"]
-        C -->|not found topic| G["Not Found"]
-        C -->|allowed| H{"Layer 2<br/>LLM Context Check<br/>max_tokens=10"}
-        H -->|OOS confirmed| F
-        H -->|allowed| I["Proceed to Retrieval"]
-    end
+    APP --> CDB[(ChromaDB<br/>346 chunks · 21 docs)]:::data
+    APP --> CLAUDE[Claude Sonnet<br/>generation]:::external
+    APP --> OAI[OpenAI<br/>text-embedding-3-small]:::external
+    APP --> MEM[Conversation memory<br/>5-turn buffer]:::data
 
-    subgraph TOOLS["Tool Selection · API Call 1"]
-        I --> J["Claude API<br/>tool_choice = any<br/>retrieve_policy_chunks only"]
-    end
-
-    subgraph RETRIEVAL["Hybrid Retrieval Engine"]
-        J --> K[("Official Index<br/>346 chunks")]
-        K[("Official Index<br/>346 chunks")]
-        K --> L["Dense Embed<br/>text-embedding-3-small"]
-        K --> M["BM25 Sparse<br/>rank-bm25"]
-        L & M --> N["RRF Merge<br/>k=60"]
-        N --> O["Source-Title Boost<br/>+Colloquial Synonym Map<br/>+Audience Filtering"]
-    end
-
-    subgraph AGENT["Agent Assessment Loop"]
-        O --> P{"Assess Quality"}
-        P -->|best_dist < 0.85| Q["HIGH → Standard Generate"]
-        P -->|0.85–1.05| R["GOOD → Generate + Hedging"]
-        P -->|>= 1.05| S["LOW → Context-Aware Refinement"]
-        S --> T{"Improved?"}
-        T -->|yes| Q
-        T -->|no| U["Graduated Partial Answer"]
-    end
-
-    subgraph GENERATION["Answer Generation · API Call 2–3"]
-        Q & R --> V["Claude API<br/>max_tokens=2048<br/>temperature=0"]
-        V --> W["Citations from Metadata<br/>not LLM output"]
-        W --> X["Follow-up Suggestions<br/>API Call N"]
-    end
-
-    subgraph OUTPUT["Output"]
-        X --> Y[/"Cited Answer<br/>+ Confidence Badge<br/>+ Suggestions"/]
-        U --> Y
-    end
-```
-
-### Key Design Decisions
-
-| Decision | Implementation | Why |
-|---|---|---|
-| Citations from metadata | `_build_citations()` in `answer_pipeline.py` | Eliminates hallucinated citations entirely |
-| Hybrid BM25 + dense retrieval | `retrieve_policy_chunks_hybrid()` in `retrieval.py` | Recovers exact-match vocabulary misses |
-| Forced tool use | `tool_choice={"type": "any"}` | Every question goes through retrieval — no training-data answers |
-| Assess-Decide-Act loop | `PolicyAgent.run()` in `agent.py` | Handles weak retrieval gracefully with context-aware refinement |
-| Graduated confidence | `confidence: "high"/"good"/"low"` in API response | Self-aware limitations vs binary answer/not-found |
-| Temperature = 0 | All generation calls | Deterministic, reproducible answers |
-| Single source of truth for thresholds | `src/constants.py` | All confidence boundaries in one file |
-
----
-
-## Project Structure
-
-```
-.
-├── src/                          # Core pipeline (14 files)
-│   ├── agent.py                  # PolicyAgent: Assess-Decide-Act loop (439 lines)
-│   ├── answer_pipeline.py        # run_pipeline() + run_pipeline_streaming() (877 lines)
-│   ├── pipeline_helpers.py       # Shared helpers: retrieval, refinement, boosting (552 lines)
-│   ├── retrieval.py              # Hybrid BM25+dense retrieval with RRF (330 lines)
-│   ├── constants.py              # Single source of truth for all thresholds (247 lines)
-│   ├── tool_schema.py            # Anthropic tool definition: retrieve_policy_chunks
-│   ├── ingest.py                 # Registry → documents → chunks → embeddings → Chroma
-│   ├── pdf_utils.py              # PDF extraction, chunking, UNCC validation
-│   ├── clients.py                # Singleton Anthropic + OpenAI clients
-│   ├── exceptions.py             # PolicyAssistantError hierarchy
-│   ├── logging_utils.py          # Structured logging: request IDs, cost tracking
-│   ├── logging_config.py         # Root logger configuration
-│   └── text_utils.py             # Paragraph splitting (shared by ingest + pdf_utils)
-├── api/                          # FastAPI backend (4 files)
-│   ├── main.py                   # FastAPI app: health, query, stream, upload, feedback (793 lines)
-│   ├── models.py                 # Pydantic request/response models (201 lines)
-│   └── sessions.py               # Thread-safe LRU upload session manager
-├── frontend/                     # Custom SPA frontend (served by FastAPI)
-│   ├── index.html                # HTML structure with ARIA, mode toggle, example chips
-│   ├── style.css                 # Custom design system: UNC Charlotte green/gold (1,199 lines)
-│   ├── app.js                    # State machine, SSE streaming, DOMPurify sanitization (1,156 lines)
-│   └── vendor/                   # Local JS dependencies (marked.min.js, purify.min.js)
-├── prompts/
-│   └── system_policy.txt         # System prompt with 8 grounding rules
-├── data/
-│   ├── source_registry.csv       # 21 official source definitions
-│   └── sources/                  # Cleaned policy text files (21 .txt files)
-├── eval/                         # Evaluation runners (10 files)
-│   ├── failure_analysis.py       # RAGAS failure categorization + recommendations
-│   ├── run_ragas_eval.py         # RAGAS faithfulness + context precision
-│   ├── run_golden_tests.py       # 24 golden test cases (pipeline regression)
-│   └── run_retrieval_eval.py     # Retrieval recall@k evaluation
-├── tests/                        # Unit tests (18 files, 282 tests, all mocked)
-├── docs/
-│   ├── api.md                    # FastAPI endpoint reference
-│   ├── deployment_runbook.md     # Operational guide: start, health, rollback, re-ingest
-│   └── architecture.md           # Architecture deep-dive
-├── Dockerfile                    # FastAPI container (multi-stage)
-├── docker-compose.yml            # Two-service orchestration (API + Cloudflare Tunnel)
-└── cloudflared-config.yml        # Cloudflare Tunnel routing config
+    classDef user fill:#0ea5e9,stroke:#0284c7,color:#f0f9ff,stroke-width:2px
+    classDef edge fill:#334155,stroke:#64748b,color:#f1f5f9
+    classDef core fill:#0f172a,stroke:#0ea5e9,stroke-width:3px,color:#f0f9ff
+    classDef data fill:#1e293b,stroke:#475569,color:#f1f5f9
+    classDef external fill:#1e293b,stroke:#f59e0b,color:#fef3c7
 ```
 
 ---
 
-## Retrieval Pipeline
+## What it does
 
-### Hybrid BM25 + Dense Retrieval
-
-Every query runs both:
-1. **Dense** — `text-embedding-3-small` → Chroma L2 vector search (top 2×k)
-2. **BM25** — `rank-bm25` sparse keyword search (top 2×k)
-
-Results merged via **Reciprocal Rank Fusion** (RRF, k=60). BM25-only chunks receive a distance sentinel of `9999.0` (clamped from `float('inf')`) for downstream distance gating; any client computing confidence averages must filter out values ≥ 100 first.
-
-### Source-Title Boosting
-
-A two-pass boost applies additional targeted retrieval when the query matches a known source:
-
-1. **Colloquial map** — 88 everyday phrases mapped to canonical source titles (`"cheating"` → `"Academic Integrity"`, `"drop a class"` → `"Withdrawal"`, `"dean's list"` → `"Academic Distinctions"`, etc.)
-2. **Keyword overlap** — distinctive words from source titles (minus stop words) checked against query words
-
-Matched sources receive a 0.30 L2 distance bonus and targeted secondary retrieval at 2× top_k.
-
-### PolicyAgent Assess-Decide-Act Loop
-
-After retrieval, `PolicyAgent.run()` evaluates quality before generating:
-
-```
-best_distance (real L2 only, BM25 sentinels excluded)
-    < 0.85  → HIGH confidence   → standard generation
-    < 1.05  → GOOD confidence   → generation + hedging addendum
-    ≥ 1.05  → LOW confidence    → context-aware query refinement
-                                   → if improved: re-assess and generate
-                                   → if not improved: graduated partial answer
-```
-
-The context-aware refinement prompt tells the model which section was retrieved, from which source, and the actual distance — enabling vocabulary correction rather than blind paraphrasing.
+Students ask natural-language questions about UNC Charlotte academic policies — probation thresholds, withdrawal deadlines, grade replacement rules, graduation requirements — and receive cited answers grounded in the retrieved text of 21 official policy documents. Every factual claim in the response traces to a specific source, section, and page anchor; out-of-scope queries (immigration, housing, financial aid) are refused with a redirect to the appropriate office; questions the corpus cannot answer return a structured "Not Found" rather than a generated guess.
 
 ---
 
-## Scope Gate
+## Live demo
 
-Two-layer filtering before any LLM call:
-
-**Layer 1 (free, regex):** Keyword rules for out-of-scope topics (immigration/ISSO, financial aid, housing, parking, etc.) and known-not-found topics (dress code, library fees, parking tickets). Greeting/help patterns get a static response.
-
-**Layer 2 (cheap LLM, max_tokens=10):** Only fires when short ambiguous tokens (`opt`, `cpt`, `grant`, `loan`) appear in a message with conversation history. Asks Claude "yes/no: is this about UNC Charlotte academic policies?" Fails open (allows through) if the API call errors.
-
----
-
-## FastAPI Backend
-
-The `api/` backend serves the frontend and exposes a REST API + SSE streaming interface over the same pipeline.
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/health` | GET | Service status, chunk count, uptime |
-| `/api/query` | POST | Synchronous RAG answer |
-| `/api/query/stream` | POST | SSE streaming answer |
-| `/api/upload` | POST | Upload + embed a UNC Charlotte PDF |
-| `/api/feedback` | POST | Record thumbs up/down |
-| `/api/analytics` | GET | 7-day feedback aggregate |
-
-See `docs/api.md` for full request/response schemas.
-
-**Rate limiting:** 30 req/min per IP, sliding window, `X-Forwarded-For` aware for proxy deployments.
-
----
-
-## Citation System
-
-Citations are built from **chunk metadata**, not parsed from LLM output. This eliminates hallucinated citations by construction.
-
-```python
-# _build_citations() in answer_pipeline.py
-citations = [
-    {
-        "source_title": chunk["source_title"],
-        "section": chunk["section"],
-        "page_or_anchor": chunk["page_or_anchor"],
-        "official_url": chunk["official_url"],
-        "source_text": chunk["text"][:300],
-        "source_type": "official" | "user_upload",
-        "citation": f"{title} — {section} — {anchor}",
-    }
-    for chunk in retrieved_chunks  # deduplicated by (title, section, anchor)
-]
-```
-
-Both the sync `/api/query` and streaming `/api/query/stream` endpoints return identical citation shapes.
-
----
-
-## Evaluation
-
-### RAGAS Quality Gate
-
-Automated weekly via GitHub Actions (`.github/workflows/ragas.yml`):
-- Faithfulness threshold: **≥ 0.65** (current: **0.6938**)
-- Context precision: **0.7536** (informational, no hard gate)
-
-### Failure Analysis
-
-`eval/failure_analysis.py` categorises RAGAS failures into 7 buckets:
-
-| Category | Meaning |
+| | |
 |---|---|
-| `vocabulary_mismatch` | Query language differs from policy document vocabulary |
-| `partial_relevance` | Retrieved context covers topic partially |
-| `grad_undergrad_confusion` | Answer blends policies for different populations |
-| `enumeration_failure` | Policy lists items but answer omits some |
-| `wrong_source` | Wrong source dominated retrieval |
-| `not_enough_context` | Policy detail missing from corpus |
-| `faithfulness_gap` | Answer makes claims beyond retrieved context |
-
-Run: `python eval/failure_analysis.py` → produces `eval/failure_analysis_report.json`
+| Production | https://policy.gnsr.dev |
+| Repository | (this repo) |
+| Course | DSBA 6010 / ITIS 6010, Spring 2026 |
+| Instructor | Dr. Archit Parnami |
 
 ---
 
-## Running Tests
+## What it looks like
 
-```bash
-# No API keys needed — all mocked
-python -m pytest tests/ -v
+![Landing page showing audience toggle, scope toggle, and example questions](docs/evidence/screenshots/current/01_landing.png)
+*The entry surface — undergraduate / graduate audience toggle, official-policies / uploaded-PDF scope toggle, and pre-populated example questions.*
 
-# Lint
-ruff check src/ eval/ tests/ api/
+![Cited answer with source links, confidence indicator, and follow-up suggestions](docs/evidence/screenshots/current/02_official_answer.png)
+*A typical policy question. Each factual claim links to the source document and section anchor. Confidence tier and source list shown beneath the answer.*
 
-# Security scan
-bandit -r src/ api/ -ll -q
+![Not-found response for a question outside the corpus](docs/evidence/screenshots/current/03_not_found.png)
+*When the answer is not in the corpus, the system returns the exact not-found string. No fabrication.*
+
+![Out-of-scope refusal with ISSO office redirect](docs/evidence/screenshots/current/04_refusal_redirect.png)
+*Non-policy queries (immigration, CPT/OPT) are refused at the scope gate before retrieval or generation runs — zero generation cost on this path.*
+
+![Upload mode with session-scoped PDF Q&A and unverified-source banner](docs/evidence/screenshots/current/05_upload_mode.png)
+*Session-scoped Q&A against a user-uploaded UNC Charlotte PDF. The banner makes unverified-source status explicit.*
+
+![Cited answer from an uploaded PDF with page-level citation](docs/evidence/screenshots/current/06_upload_answer.png)
+*Answer sourced from an uploaded PDF. Citations reference the filename and page number, not official source URLs.*
+
+---
+
+## Headline numbers
+
+| Metric | Value | Source |
+|---|---|---|
+| Corpus | 21 documents, 346 chunks | `data/chunks_metadata_build.json` |
+| Unit tests | 355 passing | `pytest tests/` |
+| Golden suite | 24 / 24 passing | `eval/results/golden_latest.json` |
+| RAGAS faithfulness | 0.7788 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
+| RAGAS context precision | 0.8976 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
+| Retrieval Recall@4 | 0.906 | `eval/results/retrieval_latest.json` |
+| Typical request cost | ~$0.019 | `docs/journey/12-cost.md` |
+| OOS request cost | $0.000 | scope gate short-circuits before any API call |
+
+---
+
+## How it works
+
+Every query passes through a six-phase pipeline (`scope → retrieve → assess → refine → generate → emit`) orchestrated by `src/pipeline/answer.py`. The scope gate rejects off-topic queries before any API call; forced tool use (`tool_choice={"type": "any"}`) ensures the model retrieves before it generates; citations are built from chunk metadata rather than from model output, making fabrication structurally detectable. Chapter 08 — System Architecture covers the full design.
+
+```mermaid
+%%{init: {'theme':'base', 'themeVariables': {
+  'primaryColor':'#1e293b',
+  'primaryTextColor':'#f1f5f9',
+  'primaryBorderColor':'#475569',
+  'lineColor':'#94a3b8',
+  'secondaryColor':'#0f172a',
+  'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
+  'fontSize':'13px'
+}}}%%
+flowchart LR
+    S[scope]:::phase --> R[retrieve]:::phase
+    R --> A[assess]:::phase
+    A -->|weak| RF[refine]:::phase
+    RF --> G[generate]:::phase
+    A -->|good| G
+    G --> E[emit]:::phase
+
+    classDef phase fill:#1e293b,stroke:#0ea5e9,color:#f1f5f9,stroke-width:2px
 ```
 
-**282 tests across 17 test files, all pass without any env vars set.**
+---
 
-Key test files:
-- `tests/test_agent_decision_loop.py` — PolicyAgent Assess-Decide-Act loop (26 tests)
-- `tests/test_api.py` — FastAPI endpoints (27 tests)
-- `tests/test_synonym_map_and_tools.py` — Colloquial map + single-tool schema (21 tests)
-- `tests/test_scope.py` — Scope gate keyword rules (21 tests)
-- `tests/test_failure_analysis.py` — RAGAS failure categorization (24 tests)
+## Reading the codebase
+
+| Path | What's there |
+|---|---|
+| `src/pipeline/` | Six-phase pipeline modules + canonical orchestrator (`answer.py`) |
+| `src/` | Constants, clients, retrieval (dense + BM25 + RRF), ingest, PDF utilities |
+| `api/` | FastAPI routes, Pydantic models, session manager |
+| `frontend/` | Vanilla HTML/CSS/JS SPA — no build step |
+| `tests/` | 355 unit + integration tests (no API keys required) |
+| `eval/` | RAGAS, golden, retrieval, load runners + cases + results |
+| `docs/journey/` | 13-chapter narrative of every major decision |
+| `docs/evidence/` | Audit reports, original course milestone submissions |
+| `data/` | 21 source policy documents + chunk metadata |
+| `index/chroma/` | Committed Chroma index (deterministic deploys) |
+| `prompts/` | System prompt (`system_policy.txt`) |
 
 ---
 
-## Deployment
+## The journey
 
-### Docker Compose (Recommended)
+Thirteen chapters describing what was built and why, from problem framing to deployment to lessons learned. Full index at [`docs/journey/README.md`](docs/journey/README.md).
+
+**Foundation** — why this exists, who it serves, what the answer must look like:
+
+1. [Problem & Users](docs/journey/01-problem-and-users.md) — user friction, three user types, three answer properties (cited, bounded, audience-aware)
+2. [Choosing the Generation Model](docs/journey/02-model-selection.md) — M03 evaluation: gpt-4o-mini 23/30, Claude 30/30; the disqualifying OOS refusal failure
+3. [Prompt Design](docs/journey/03-prompt-design.md) — 9-rule, 2,710-char direct-instruction prompt; M04 V1/V2/V3 all tied, V1 selected for simplicity
+4. [Tool Calling](docs/journey/04-tool-calling.md) — one tool, two-call pattern, why `clarify_question` was removed
+5. [The Fine-tuning Decision](docs/journey/05-fine-tuning-decision.md) — three reasons not to fine-tune; why RAG solves the right problem
+
+**Engineering** — how the system is built:
+
+6. [The RAG Pipeline](docs/journey/06-rag-pipeline.md) — 21 sources, 346 chunks, paragraph-aware chunking, dense + BM25 + RRF hybrid retrieval
+7. [Multimodal Scope](docs/journey/07-multimodal-scope.md) — PDF upload mode; why image and audio were deliberately excluded
+8. [System Architecture](docs/journey/08-architecture.md) — six-phase pipeline; citations from chunk metadata, never from model output
+9. [Evaluation](docs/journey/09-evaluation.md) — four layers: 355 unit tests, 24/24 golden, Recall@4 = 0.906, RAGAS faithfulness 0.7788
+
+**Operation** — how it runs:
+
+10. [Security](docs/journey/10-security.md) — three threat vectors; rate limit, scope gate, bandit scan, non-root container
+11. [Deployment](docs/journey/11-deployment.md) — homelab Ubuntu 24.04, Cloudflare Tunnel, deterministic Chroma index baked into image
+12. [Cost Analysis](docs/journey/12-cost.md) — $0.019 typical, $0 OOS; projections at 100/1k/10k queries/month
+13. [Lessons Learned](docs/journey/13-lessons.md) — judge bias, silent cost regression, three-pipeline debt; what held up
+
+---
+
+## Run it locally
 
 ```bash
 cp .env.example .env
-# Edit .env: set ANTHROPIC_API_KEY, OPENAI_API_KEY, CLOUDFLARE_TUNNEL_TOKEN
-# For production, also set: CORS_ORIGINS=https://policy.gnsr.dev
-
-docker compose up -d
-
-# ── FIRST RUN ONLY ─────────────────────────────────────────────────────────
-# Build the vector index (embeds 21 policy documents into ChromaDB, ~2 min).
-# The index is stored in the chroma_data Docker volume and persists across restarts.
-# Skip this step on subsequent docker compose up — the volume already contains the index.
-docker compose exec policy-api python -m src.ingest
-
-# Verify the API is healthy (should show status=ok, index_chunks=346)
-curl http://localhost:8000/api/health
+# Edit .env: add ANTHROPIC_API_KEY and OPENAI_API_KEY
+docker compose up
+# open http://localhost:8000
 ```
 
-Services:
-- `policy-api` — FastAPI backend + frontend on :8000
-- `cloudflared` — Cloudflare Tunnel (routes all traffic to :8000)
+The Chroma index is committed to the repository — retrievals are deterministic and no corpus rebuild is required on first run. For full deployment architecture (Cloudflare Tunnel, CI workflows, production hardening) see [docs/journey/11-deployment.md](docs/journey/11-deployment.md).
 
 ---
 
-## Environment Variables
+## Stack
 
-| Variable | Required | Description |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | ✅ | Claude API key |
-| `OPENAI_API_KEY` | ✅ | OpenAI embeddings key |
-| `CLOUDFLARE_TUNNEL_TOKEN` | Production | Cloudflare Zero Trust tunnel token |
-| `CORS_ORIGINS` | Production | Comma-separated allowed origins (default: localhost) |
-| `CHROMA_PERSIST_DIR` | — | Chroma index path (default: `index/chroma/`) |
-| `LOG_LEVEL` | — | Logging level (default: `INFO`) |
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.12, FastAPI, SSE streaming |
+| Generation | Claude Sonnet (`claude-sonnet-4-20250514`, Anthropic API) |
+| Embedding | `text-embedding-3-small` (OpenAI API) |
+| Vector store | ChromaDB, persisted to `index/chroma/`, committed to repo |
+| Retrieval | Hybrid dense + BM25 (rank-bm25) + Reciprocal Rank Fusion |
+| Frontend | Vanilla HTML, CSS, JS — no framework, no build step |
+| Deployment | Docker Compose, Cloudflare Tunnel, self-hosted Ubuntu 24.04 |
+| CI | 5 GitHub Actions workflows (tests, lint, golden suite, RAGAS, Docker build) |
 
 ---
 
-## License
+## What this project shows
 
-Course project — not for production use outside of academic evaluation. Source policy documents copyright UNC Charlotte.
+At Recall@4 = 0.906, the measurable gap between model families on answer grounding is smaller than the gap between a well-bounded pipeline and an unbounded one — scope gating, assess-phase confidence classification, and one-round refinement are worth more than a model upgrade on a well-retrieved corpus. Citations are not a polish feature: a system that must cite specific source documents and page anchors cannot fabricate without exposing itself, which is what makes the faithfulness score meaningful rather than gameable. Refusal is harder to build than fluent answering, and more useful — a RAG system that answers every query confidently is broken.
+
+---
+
+## Authors & acknowledgments
+
+- **Naga Sathwik Reddy Gona** — primary developer
+- **Esha Mattoo** — partner contributor
+- **Dr. Archit Parnami** — instructor, DSBA 6010 / ITIS 6010, Spring 2026
+
+---
+
+## Disclaimer
+
+This is an unofficial educational project. See [DISCLAIMER.md](DISCLAIMER.md) for full legal language on unofficial status, data provenance, and liability.

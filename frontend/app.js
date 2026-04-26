@@ -818,9 +818,9 @@ function createAssistantBubble(mode) {
       chip.type = 'button';
       chip.textContent = topic;
       chip.addEventListener('click', function() {
-        $questionInput.value = topic;
-        $questionInput.dispatchEvent(new Event('input'));
-        $questionInput.focus();
+        $input.value = topic;
+        $input.dispatchEvent(new Event('input'));
+        $input.focus();
       });
       chipsRow.appendChild(chip);
     });

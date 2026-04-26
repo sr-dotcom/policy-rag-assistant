@@ -8,20 +8,50 @@ system, not a point-in-time snapshot.
 For the original course milestone submissions as graded, see
 `docs/evidence/milestones/M01/` through `M15/`.
 
-## Chapters
+---
 
-<!-- DRAFT: 13 chapter entries, populated as authoring proceeds -->
+## Foundation
+*Why this exists, who it serves, and what shape the answer must take.*
 
-1. Problem & Users
-2. Choosing the Generation Model
-3. Prompt Design
-4. Tool Calling
-5. The Fine-tuning Decision
-6. The RAG Pipeline
-7. Multimodal Scope
-8. System Architecture
-9. Evaluation
-10. Security
-11. Deployment
-12. Cost Analysis
-13. Lessons Learned
+| Chapter | Topic | What it covers |
+|---|---|---|
+| [01](./01-problem-and-users.md) | Problem & Users | Pending |
+| [02](./02-model-selection.md) | Choosing the Generation Model | Pending |
+| [03](./03-prompt-design.md) | Prompt Design | Pending |
+| [04](./04-tool-calling.md) | Tool Calling | Pending |
+| [05](./05-fine-tuning-decision.md) | The Fine-tuning Decision | Pending |
+
+## Engineering
+*How the system is built. Architecture, data, evaluation.*
+
+| Chapter | Topic | What it covers |
+|---|---|---|
+| [06](./06-rag-pipeline.md) | The RAG Pipeline | Pending |
+| [07](./07-multimodal-scope.md) | Multimodal Scope | Pending |
+| [08](./08-architecture.md) | System Architecture | Six-phase pipeline (scope → retrieve → assess → refine → generate → emit); citations from chunk metadata, never from model output. |
+| [09](./09-evaluation.md) | Evaluation | Four layers: 355 unit tests, 24/24 golden, recall@4 = 0.953, RAGAS faithfulness 0.7788 (gpt-4o-mini judge). |
+
+## Operation
+*How the system runs. Security, deployment, cost, what we learned.*
+
+| Chapter | Topic | What it covers |
+|---|---|---|
+| [10](./10-security.md) | Security | Three threats (API-key exfiltration, LLM-cost DoS, prompt injection); rate limit, scope gate, bandit scan, non-root container. |
+| [11](./11-deployment.md) | Deployment | Homelab Ubuntu 24.04 behind Cloudflare Tunnel; single Docker container; deterministic Chroma index baked into image. |
+| [12](./12-cost.md) | Cost Analysis | Per-request cost model ($0.019 typical, $0 OOS); projections at 100 / 1k / 10k queries/month; cost defenses in code. |
+| [13](./13-lessons.md) | Lessons Learned | Judge bias, silent cost regression, three-pipeline debt — and what held: M002 canonical path, assess phase, test discipline. |
+
+---
+
+## Reading order
+
+The chapters are ordered for sequential reading. A reviewer with 20 minutes
+should start with **08 — System Architecture** and **09 — Evaluation**. A
+reviewer evaluating engineering judgment should add **12 — Cost Analysis**
+and **13 — Lessons Learned**.
+
+## Evidence archive
+
+Supporting artifacts (raw data, test reports, screenshots, original course
+milestone submissions) live in [`docs/evidence/`](../evidence/). The journey
+chapters cite into this archive where helpful.

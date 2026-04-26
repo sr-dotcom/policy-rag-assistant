@@ -15,11 +15,11 @@ For the original course milestone submissions as graded, see
 
 | Chapter | Topic | What it covers |
 |---|---|---|
-| [01](./01-problem-and-users.md) | Problem & Users | Pending |
-| [02](./02-model-selection.md) | Choosing the Generation Model | Pending |
-| [03](./03-prompt-design.md) | Prompt Design | Pending |
-| [04](./04-tool-calling.md) | Tool Calling | Pending |
-| [05](./05-fine-tuning-decision.md) | The Fine-tuning Decision | Pending |
+| [01](./01-problem-and-users.md) | Problem & Users | User friction, three user types (UG/grad/advisors), three answer properties (cited, bounded, audience-aware). |
+| [02](./02-model-selection.md) | Choosing the Generation Model | M03 scores: gpt-4o-mini 23/30 (failed OOS refusal), Claude 30/30 selected; four selection constraints. |
+| [03](./03-prompt-design.md) | Prompt Design | 9-rule, 2710-char direct-instruction prompt; M04 V1/V2/V3 all tied — V1 selected for simplicity. |
+| [04](./04-tool-calling.md) | Tool Calling | One tool (retrieve_policy_chunks); two-call pattern (tool_choice=any then none); why clarify_question was removed. |
+| [05](./05-fine-tuning-decision.md) | The Fine-tuning Decision | Three reasons not to fine-tune: metrics saturated, RAG vs fine-tuning solve different problems, API unavailable. |
 
 ## Engineering
 *How the system is built. Architecture, data, evaluation.*

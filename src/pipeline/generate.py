@@ -138,8 +138,8 @@ def _sync_fallback_generate(
             break
     stripped = answer_text.strip()
     if (not stripped
-            or stripped.startswith(NOT_FOUND_RESPONSE)
-            or stripped.startswith(NOT_FOUND_UPLOAD_RESPONSE)):
+            or NOT_FOUND_RESPONSE in stripped
+            or NOT_FOUND_UPLOAD_RESPONSE in stripped):
         return not_found_str, "not_found"
     return answer_text, "answer"
 
@@ -237,7 +237,7 @@ def generate(
 
     # Happy path: stream completed normally
     stripped = _full_answer.strip()
-    if not stripped or stripped.startswith(not_found_str):
+    if not stripped or not_found_str in stripped:
         final_msg = stream.get_final_message()
         logger.warning(
             "generate: not-found sentinel or empty stream | q=%r stripped=%r stop_reason=%s",

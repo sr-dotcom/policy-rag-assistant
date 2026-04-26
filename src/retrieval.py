@@ -321,7 +321,12 @@ def detect_audience(query: str) -> dict | None:
         "senior", "bachelor", "baccalaureate", "first-year",
     ]
 
-    has_grad = any(s in query_lower for s in grad_signals)
+    # Strip undergrad tokens before checking grad-only signals to avoid
+    # "undergraduate" matching the "graduate" substring.
+    query_for_grad = query_lower
+    for s in undergrad_signals:
+        query_for_grad = query_for_grad.replace(s, " ")
+    has_grad = any(s in query_for_grad for s in grad_signals)
     has_undergrad = any(s in query_lower for s in undergrad_signals)
 
     if has_grad and not has_undergrad:

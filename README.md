@@ -85,7 +85,7 @@ Students ask natural-language questions about UNC Charlotte academic policies �
 | Golden suite | 24 / 24 passing | `eval/results/golden_latest.json` |
 | RAGAS faithfulness | 0.7788 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
 | RAGAS context precision | 0.8976 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
-| Retrieval Recall@4 | 0.953 | `eval/results/retrieval_latest.json` |
+| Retrieval Recall@4 | 0.906 | `eval/results/retrieval_latest.json` |
 | Typical request cost | ~$0.019 | `docs/journey/12-cost.md` |
 | OOS request cost | $0.000 | scope gate short-circuits before any API call |
 
@@ -153,7 +153,7 @@ Thirteen chapters describing what was built and why, from problem framing to dep
 6. [The RAG Pipeline](docs/journey/06-rag-pipeline.md) — 21 sources, 346 chunks, paragraph-aware chunking, dense + BM25 + RRF hybrid retrieval
 7. [Multimodal Scope](docs/journey/07-multimodal-scope.md) — PDF upload mode; why image and audio were deliberately excluded
 8. [System Architecture](docs/journey/08-architecture.md) — six-phase pipeline; citations from chunk metadata, never from model output
-9. [Evaluation](docs/journey/09-evaluation.md) — four layers: 355 unit tests, 24/24 golden, Recall@4 = 0.953, RAGAS faithfulness 0.7788
+9. [Evaluation](docs/journey/09-evaluation.md) — four layers: 355 unit tests, 24/24 golden, Recall@4 = 0.906, RAGAS faithfulness 0.7788
 
 **Operation** — how it runs:
 
@@ -194,7 +194,7 @@ The Chroma index is committed to the repository — retrievals are deterministic
 
 ## What this project shows
 
-Once retrieval reaches Recall@4 = 0.953, the measurable gap between model families on answer grounding becomes smaller than the gap between a well-bounded pipeline and an unbounded one — scope gating, assess-phase confidence classification, and one-round refinement are worth more than a model upgrade on a well-retrieved corpus. Citations are not a polish feature: a system that must cite specific source documents and page anchors cannot fabricate without exposing itself, which is what makes the faithfulness score meaningful rather than gameable. Refusal is harder to build than fluent answering, and more useful — a RAG system that answers every query confidently is broken.
+At Recall@4 = 0.906, the measurable gap between model families on answer grounding is smaller than the gap between a well-bounded pipeline and an unbounded one — scope gating, assess-phase confidence classification, and one-round refinement are worth more than a model upgrade on a well-retrieved corpus. Citations are not a polish feature: a system that must cite specific source documents and page anchors cannot fabricate without exposing itself, which is what makes the faithfulness score meaningful rather than gameable. Refusal is harder to build than fluent answering, and more useful — a RAG system that answers every query confidently is broken.
 
 ---
 

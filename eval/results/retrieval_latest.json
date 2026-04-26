@@ -4,12 +4,12 @@
     "category": "single_source",
     "query": "What GPA is needed to pass an undergraduate course?",
     "expected_source_ids": "[\"grading-ug\"]",
-    "retrieved_source_ids": "[\"grading-ug\", \"grading-grad\", \"degree-req\"]",
-    "precision": 0.3333,
+    "retrieved_source_ids": "[\"grading-ug\", \"registration-ug\", \"grading-grad\", \"degree-req\"]",
+    "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.84,
-    "timestamp": "2026-04-07T02:44:30.255567+00:00"
+    "latency_s": 0.55,
+    "timestamp": "2026-04-26T15:53:43.408964+00:00"
   },
   {
     "id": "R02",
@@ -20,8 +20,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.16,
-    "timestamp": "2026-04-07T02:44:30.415312+00:00"
+    "latency_s": 0.26,
+    "timestamp": "2026-04-26T15:53:43.671570+00:00"
   },
   {
     "id": "R03",
@@ -32,20 +32,20 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.47,
-    "timestamp": "2026-04-07T02:44:30.888862+00:00"
+    "latency_s": 0.22,
+    "timestamp": "2026-04-26T15:53:43.895368+00:00"
   },
   {
     "id": "R04",
     "category": "single_source",
     "query": "What grades are available to graduate students at UNC Charlotte?",
     "expected_source_ids": "[\"grading-grad\"]",
-    "retrieved_source_ids": "[\"graduation\", \"standing-grad\", \"grading-grad\", \"degree-req-masters\"]",
-    "precision": 0.25,
-    "recall": 1.0,
+    "retrieved_source_ids": "[\"registration-grad\", \"registration-ug\", \"transfer-grad\"]",
+    "precision": 0.0,
+    "recall": 0.0,
     "top_k": 4,
-    "latency_s": 0.33,
-    "timestamp": "2026-04-07T02:44:31.219016+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:44.040150+00:00"
   },
   {
     "id": "R05",
@@ -56,8 +56,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.45,
-    "timestamp": "2026-04-07T02:44:31.667128+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-26T15:53:44.206414+00:00"
   },
   {
     "id": "R06",
@@ -68,8 +68,8 @@
     "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.4,
-    "timestamp": "2026-04-07T02:44:32.070832+00:00"
+    "latency_s": 0.26,
+    "timestamp": "2026-04-26T15:53:44.470769+00:00"
   },
   {
     "id": "R07",
@@ -80,8 +80,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.45,
-    "timestamp": "2026-04-07T02:44:32.516652+00:00"
+    "latency_s": 0.13,
+    "timestamp": "2026-04-26T15:53:44.600916+00:00"
   },
   {
     "id": "R08",
@@ -92,20 +92,20 @@
     "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.17,
-    "timestamp": "2026-04-07T02:44:32.682605+00:00"
+    "latency_s": 0.26,
+    "timestamp": "2026-04-26T15:53:44.865243+00:00"
   },
   {
     "id": "R09",
-    "category": "single_source",
+    "category": "multi_source",
     "query": "What is the add/drop deadline for undergraduate students?",
-    "expected_source_ids": "[\"withdrawal\"]",
-    "retrieved_source_ids": "[\"withdrawal-procedure\", \"withdrawal\"]",
-    "precision": 0.5,
-    "recall": 1.0,
+    "expected_source_ids": "[\"withdrawal\", \"withdrawal-procedure\"]",
+    "retrieved_source_ids": "[\"registration-ug\", \"registration-grad\"]",
+    "precision": 0.0,
+    "recall": 0.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-04-07T02:44:32.899406+00:00"
+    "latency_s": 0.12,
+    "timestamp": "2026-04-26T15:53:44.983008+00:00"
   },
   {
     "id": "R10",
@@ -116,8 +116,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 1.22,
-    "timestamp": "2026-04-07T02:44:34.114636+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-26T15:53:45.151204+00:00"
   },
   {
     "id": "R11",
@@ -128,8 +128,8 @@
     "precision": 0.25,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-04-07T02:44:34.345390+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:45.295902+00:00"
   },
   {
     "id": "R12",
@@ -140,8 +140,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.17,
-    "timestamp": "2026-04-07T02:44:34.517938+00:00"
+    "latency_s": 0.18,
+    "timestamp": "2026-04-26T15:53:45.474100+00:00"
   },
   {
     "id": "R13",
@@ -152,8 +152,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.17,
-    "timestamp": "2026-04-07T02:44:34.686022+00:00"
+    "latency_s": 0.21,
+    "timestamp": "2026-04-26T15:53:45.681041+00:00"
   },
   {
     "id": "R14",
@@ -164,8 +164,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.16,
-    "timestamp": "2026-04-07T02:44:34.847254+00:00"
+    "latency_s": 0.26,
+    "timestamp": "2026-04-26T15:53:45.942628+00:00"
   },
   {
     "id": "R15",
@@ -176,8 +176,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.19,
-    "timestamp": "2026-04-07T02:44:35.036836+00:00"
+    "latency_s": 0.15,
+    "timestamp": "2026-04-26T15:53:46.095955+00:00"
   },
   {
     "id": "R16",
@@ -188,8 +188,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.49,
-    "timestamp": "2026-04-07T02:44:35.523014+00:00"
+    "latency_s": 0.15,
+    "timestamp": "2026-04-26T15:53:46.242278+00:00"
   },
   {
     "id": "R17",
@@ -200,20 +200,20 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.41,
-    "timestamp": "2026-04-07T02:44:35.929004+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-26T15:53:46.411173+00:00"
   },
   {
     "id": "R18",
     "category": "single_source",
     "query": "How many credit hours are required for a bachelor's degree at UNC Charlotte?",
     "expected_source_ids": "[\"degree-req\"]",
-    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\"]",
-    "precision": 0.5,
+    "retrieved_source_ids": "[\"degree-req\", \"registration-grad\", \"transfer-ug\"]",
+    "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.18,
-    "timestamp": "2026-04-07T02:44:36.109573+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:46.554414+00:00"
   },
   {
     "id": "R19",
@@ -224,8 +224,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.17,
-    "timestamp": "2026-04-07T02:44:36.275465+00:00"
+    "latency_s": 0.13,
+    "timestamp": "2026-04-26T15:53:46.688254+00:00"
   },
   {
     "id": "R20",
@@ -236,8 +236,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-04-07T02:44:36.482517+00:00"
+    "latency_s": 0.39,
+    "timestamp": "2026-04-26T15:53:47.075656+00:00"
   },
   {
     "id": "R21",
@@ -249,19 +249,19 @@
     "recall": 1.0,
     "top_k": 4,
     "latency_s": 0.14,
-    "timestamp": "2026-04-07T02:44:36.619545+00:00"
+    "timestamp": "2026-04-26T15:53:47.217834+00:00"
   },
   {
     "id": "R22",
     "category": "single_source",
     "query": "What is the minimum GPA required for a master's degree?",
     "expected_source_ids": "[\"degree-req-masters\"]",
-    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"degree-req-phd\", \"standing-ug\"]",
-    "precision": 0.25,
+    "retrieved_source_ids": "[\"registration-grad\", \"degree-req\", \"degree-req-masters\"]",
+    "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.24,
-    "timestamp": "2026-04-07T02:44:35.749458+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:47.360054+00:00"
   },
   {
     "id": "R23",
@@ -272,8 +272,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-04-07T02:44:35.997475+00:00"
+    "latency_s": 0.16,
+    "timestamp": "2026-04-26T15:53:47.518676+00:00"
   },
   {
     "id": "R24",
@@ -284,32 +284,32 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.17,
-    "timestamp": "2026-04-07T02:44:36.169825+00:00"
+    "latency_s": 0.22,
+    "timestamp": "2026-04-26T15:53:47.734782+00:00"
   },
   {
     "id": "R25",
     "category": "single_source",
     "query": "What examinations are required to complete a PhD at UNC Charlotte?",
     "expected_source_ids": "[\"degree-req-phd\"]",
-    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"graduation\"]",
+    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"graduation\", \"transfer-grad\"]",
     "precision": 0.0,
     "recall": 0.0,
     "top_k": 4,
-    "latency_s": 0.19,
-    "timestamp": "2026-04-07T02:44:36.359398+00:00"
+    "latency_s": 0.16,
+    "timestamp": "2026-04-26T15:53:47.892101+00:00"
   },
   {
     "id": "R26",
     "category": "single_source",
     "query": "How does a student apply to graduate at UNC Charlotte?",
     "expected_source_ids": "[\"graduation\"]",
-    "retrieved_source_ids": "[\"graduation\", \"degree-req\"]",
+    "retrieved_source_ids": "[\"graduation\", \"registration-grad\"]",
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.16,
-    "timestamp": "2026-04-07T02:44:36.515003+00:00"
+    "latency_s": 0.19,
+    "timestamp": "2026-04-26T15:53:48.083418+00:00"
   },
   {
     "id": "R27",
@@ -320,8 +320,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.48,
-    "timestamp": "2026-04-07T02:44:36.990510+00:00"
+    "latency_s": 0.13,
+    "timestamp": "2026-04-26T15:53:48.212413+00:00"
   },
   {
     "id": "R28",
@@ -332,8 +332,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-04-07T02:44:37.225124+00:00"
+    "latency_s": 0.16,
+    "timestamp": "2026-04-26T15:53:48.370151+00:00"
   },
   {
     "id": "R29",
@@ -344,8 +344,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-04-07T02:44:37.470820+00:00"
+    "latency_s": 0.12,
+    "timestamp": "2026-04-26T15:53:48.491924+00:00"
   },
   {
     "id": "R30",
@@ -356,8 +356,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-04-07T02:44:37.689851+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:48.631930+00:00"
   },
   {
     "id": "R31",
@@ -368,8 +368,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.2,
-    "timestamp": "2026-04-07T02:44:37.885287+00:00"
+    "latency_s": 0.26,
+    "timestamp": "2026-04-26T15:53:48.895327+00:00"
   },
   {
     "id": "R32",
@@ -380,8 +380,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-04-07T02:44:38.136525+00:00"
+    "latency_s": 0.17,
+    "timestamp": "2026-04-26T15:53:49.060511+00:00"
   },
   {
     "id": "R33",
@@ -393,7 +393,7 @@
     "recall": 1.0,
     "top_k": 4,
     "latency_s": 0.19,
-    "timestamp": "2026-04-07T02:44:38.322230+00:00"
+    "timestamp": "2026-04-26T15:53:49.245712+00:00"
   },
   {
     "id": "R34",
@@ -404,8 +404,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.35,
-    "timestamp": "2026-04-07T02:44:38.668230+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:49.381463+00:00"
   },
   {
     "id": "R35",
@@ -416,20 +416,20 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.18,
-    "timestamp": "2026-04-07T02:44:38.853198+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:49.520481+00:00"
   },
   {
     "id": "R36",
     "category": "single_source",
     "query": "What is the automatic grade replacement eligibility at UNC Charlotte?",
     "expected_source_ids": "[\"grade-replace\"]",
-    "retrieved_source_ids": "[\"grade-replace\", \"degree-req\", \"grading-grad\"]",
+    "retrieved_source_ids": "[\"grade-replace\", \"degree-req\", \"transfer-grad\"]",
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.24,
-    "timestamp": "2026-04-07T02:44:39.089016+00:00"
+    "latency_s": 0.13,
+    "timestamp": "2026-04-26T15:53:49.650708+00:00"
   },
   {
     "id": "R37",
@@ -440,8 +440,8 @@
     "precision": 1.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-04-07T02:44:39.295085+00:00"
+    "latency_s": 0.15,
+    "timestamp": "2026-04-26T15:53:49.796381+00:00"
   },
   {
     "id": "R38",
@@ -452,8 +452,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.24,
-    "timestamp": "2026-04-07T02:44:39.537270+00:00"
+    "latency_s": 0.15,
+    "timestamp": "2026-04-26T15:53:49.941557+00:00"
   },
   {
     "id": "R39",
@@ -464,8 +464,8 @@
     "precision": 0.3333,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.45,
-    "timestamp": "2026-04-07T02:44:39.983723+00:00"
+    "latency_s": 0.24,
+    "timestamp": "2026-04-26T15:53:50.182722+00:00"
   },
   {
     "id": "R40",
@@ -476,8 +476,8 @@
     "precision": 0.5,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-04-07T02:44:40.195017+00:00"
+    "latency_s": 0.19,
+    "timestamp": "2026-04-26T15:53:50.376502+00:00"
   },
   {
     "id": "R41",
@@ -488,8 +488,8 @@
     "precision": 0.6667,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-04-07T02:44:40.404011+00:00"
+    "latency_s": 0.24,
+    "timestamp": "2026-04-26T15:53:50.612475+00:00"
   },
   {
     "id": "R42",
@@ -500,8 +500,8 @@
     "precision": 0.3333,
     "recall": 0.5,
     "top_k": 4,
-    "latency_s": 0.14,
-    "timestamp": "2026-04-07T02:44:40.549037+00:00"
+    "latency_s": 0.26,
+    "timestamp": "2026-04-26T15:53:50.871267+00:00"
   },
   {
     "id": "R43",
@@ -513,7 +513,7 @@
     "recall": 1.0,
     "top_k": 4,
     "latency_s": 0.17,
-    "timestamp": "2026-04-07T02:44:40.714420+00:00"
+    "timestamp": "2026-04-26T15:53:51.040950+00:00"
   },
   {
     "id": "R44",
@@ -524,20 +524,20 @@
     "precision": 0.6667,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.17,
-    "timestamp": "2026-04-07T02:44:40.887837+00:00"
+    "latency_s": 0.26,
+    "timestamp": "2026-04-26T15:53:51.303997+00:00"
   },
   {
     "id": "R45",
     "category": "multi_source",
     "query": "What are the degree requirements and graduation policies for undergraduate students?",
     "expected_source_ids": "[\"degree-req\", \"graduation\"]",
-    "retrieved_source_ids": "[\"degree-req\", \"degree-req-masters\", \"graduation\"]",
-    "precision": 0.6667,
-    "recall": 1.0,
+    "retrieved_source_ids": "[\"declaring-majors\", \"degree-req\", \"degree-req-masters\"]",
+    "precision": 0.3333,
+    "recall": 0.5,
     "top_k": 4,
-    "latency_s": 0.19,
-    "timestamp": "2026-04-07T02:44:41.082581+00:00"
+    "latency_s": 0.36,
+    "timestamp": "2026-04-26T15:53:51.662830+00:00"
   },
   {
     "id": "R46",
@@ -548,8 +548,8 @@
     "precision": 1.0,
     "recall": 0.5,
     "top_k": 4,
-    "latency_s": 0.28,
-    "timestamp": "2026-04-07T02:44:41.361958+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:51.802719+00:00"
   },
   {
     "id": "R47",
@@ -560,8 +560,8 @@
     "precision": 0.6667,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-04-07T02:44:41.590691+00:00"
+    "latency_s": 0.13,
+    "timestamp": "2026-04-26T15:53:51.933317+00:00"
   },
   {
     "id": "R48",
@@ -572,32 +572,32 @@
     "precision": 1.0,
     "recall": 0.5,
     "top_k": 4,
-    "latency_s": 0.18,
-    "timestamp": "2026-04-07T02:44:41.766142+00:00"
+    "latency_s": 0.14,
+    "timestamp": "2026-04-26T15:53:52.072490+00:00"
   },
   {
     "id": "R49",
     "category": "not_found",
     "query": "What is the campus dress code policy?",
     "expected_source_ids": "[]",
-    "retrieved_source_ids": "[\"academic-appeal-grievance\", \"graduation\", \"withdrawal\"]",
+    "retrieved_source_ids": "[\"academic-appeal-grievance\", \"graduation\", \"academic-calendar\", \"withdrawal\"]",
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.25,
-    "timestamp": "2026-04-07T02:44:42.018867+00:00"
+    "latency_s": 0.15,
+    "timestamp": "2026-04-26T15:53:52.225535+00:00"
   },
   {
     "id": "R50",
     "category": "not_found",
     "query": "What is the policy for parking fines on campus?",
     "expected_source_ids": "[]",
-    "retrieved_source_ids": "[\"academic-integrity\", \"withdrawal\", \"grading-ug\"]",
+    "retrieved_source_ids": "[\"academic-integrity\", \"registration-ug\", \"withdrawal\", \"grading-ug\"]",
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.21,
-    "timestamp": "2026-04-07T02:44:42.229922+00:00"
+    "latency_s": 0.15,
+    "timestamp": "2026-04-26T15:53:52.374970+00:00"
   },
   {
     "id": "R51",
@@ -608,20 +608,20 @@
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.18,
-    "timestamp": "2026-04-07T02:44:42.405378+00:00"
+    "latency_s": 0.16,
+    "timestamp": "2026-04-26T15:53:52.531633+00:00"
   },
   {
     "id": "R52",
     "category": "not_found",
     "query": "What is the smoking policy on campus?",
     "expected_source_ids": "[]",
-    "retrieved_source_ids": "[\"withdrawal\", \"graduation\", \"academic-appeal-grievance\"]",
+    "retrieved_source_ids": "[\"withdrawal\", \"graduation\", \"academic-appeal-grievance\", \"academic-calendar\"]",
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.23,
-    "timestamp": "2026-04-07T02:44:42.635310+00:00"
+    "latency_s": 0.34,
+    "timestamp": "2026-04-26T15:53:52.875711+00:00"
   },
   {
     "id": "R53",
@@ -632,7 +632,7 @@
     "precision": 0.0,
     "recall": 1.0,
     "top_k": 4,
-    "latency_s": 0.22,
-    "timestamp": "2026-04-07T02:44:42.857193+00:00"
+    "latency_s": 0.6,
+    "timestamp": "2026-04-26T15:53:53.473521+00:00"
   }
 ]

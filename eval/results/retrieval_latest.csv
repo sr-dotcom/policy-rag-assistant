@@ -1,54 +1,54 @@
 id,category,query,expected_source_ids,retrieved_source_ids,precision,recall,top_k,latency_s,timestamp
-R01,single_source,What GPA is needed to pass an undergraduate course?,"[""grading-ug""]","[""grading-ug"", ""grading-grad"", ""degree-req""]",0.3333,1.0,4,0.84,2026-04-07T02:44:30.255567+00:00
-R02,single_source,How is a grade of Incomplete awarded for undergraduates?,"[""grading-ug""]","[""grading-grad"", ""grading-ug""]",0.5,1.0,4,0.16,2026-04-07T02:44:30.415312+00:00
-R03,single_source,What is the P/N grading option for undergraduates?,"[""grading-ug""]","[""grading-ug"", ""grading-grad""]",0.5,1.0,4,0.47,2026-04-07T02:44:30.888862+00:00
-R04,single_source,What grades are available to graduate students at UNC Charlotte?,"[""grading-grad""]","[""graduation"", ""standing-grad"", ""grading-grad"", ""degree-req-masters""]",0.25,1.0,4,0.33,2026-04-07T02:44:31.219016+00:00
-R05,single_source,How does course repetition affect graduate GPA?,"[""grading-grad""]","[""grading-grad"", ""grading-ug"", ""grade-replace""]",0.3333,1.0,4,0.45,2026-04-07T02:44:31.667128+00:00
-R06,single_source,What is the time limit for removing an Incomplete grade in graduate school?,"[""grading-grad""]","[""degree-req-masters"", ""grading-grad"", ""degree-req-phd"", ""grading-ug""]",0.25,1.0,4,0.4,2026-04-07T02:44:32.070832+00:00
-R07,single_source,What is the 16-hour W limit for withdrawals?,"[""withdrawal""]","[""withdrawal"", ""withdrawal-procedure""]",0.5,1.0,4,0.45,2026-04-07T02:44:32.516652+00:00
-R08,single_source,How does a WE grade differ from a W grade?,"[""withdrawal""]","[""grading-grad"", ""grading-ug"", ""withdrawal"", ""withdrawal-procedure""]",0.25,1.0,4,0.17,2026-04-07T02:44:32.682605+00:00
-R09,single_source,What is the add/drop deadline for undergraduate students?,"[""withdrawal""]","[""withdrawal-procedure"", ""withdrawal""]",0.5,1.0,4,0.22,2026-04-07T02:44:32.899406+00:00
-R10,single_source,What GPA triggers academic probation for undergraduates?,"[""standing-ug""]","[""standing-ug"", ""grading-ug""]",0.5,1.0,4,1.22,2026-04-07T02:44:34.114636+00:00
-R11,single_source,What is the policy for undergraduate academic suspension?,"[""standing-ug""]","[""standing-grad"", ""academic-appeal-grievance"", ""academic-integrity"", ""standing-ug""]",0.25,1.0,4,0.23,2026-04-07T02:44:34.345390+00:00
-R12,single_source,How does a student return from undergraduate academic suspension?,"[""standing-ug""]","[""standing-grad"", ""standing-ug"", ""academic-integrity""]",0.3333,1.0,4,0.17,2026-04-07T02:44:34.517938+00:00
-R13,single_source,What GPA triggers academic suspension for graduate students?,"[""standing-grad""]","[""standing-ug"", ""standing-grad""]",0.5,1.0,4,0.17,2026-04-07T02:44:34.686022+00:00
-R14,single_source,How does a graduate student appeal academic termination?,"[""standing-grad""]","[""withdrawal-procedure"", ""standing-grad""]",0.5,1.0,4,0.16,2026-04-07T02:44:34.847254+00:00
-R15,single_source,What is academic standing good standing for graduate students?,"[""standing-grad""]","[""standing-ug"", ""degree-req-phd"", ""standing-grad""]",0.3333,1.0,4,0.19,2026-04-07T02:44:35.036836+00:00
-R16,single_source,What is the credit hour limit for grade replacement?,"[""grade-replace""]","[""grade-replace""]",1.0,1.0,4,0.49,2026-04-07T02:44:35.523014+00:00
-R17,single_source,How many courses can a student replace under the grade replacement policy?,"[""grade-replace""]","[""grade-replace"", ""grading-ug""]",0.5,1.0,4,0.41,2026-04-07T02:44:35.929004+00:00
-R18,single_source,How many credit hours are required for a bachelor's degree at UNC Charlotte?,"[""degree-req""]","[""degree-req"", ""degree-req-masters""]",0.5,1.0,4,0.18,2026-04-07T02:44:36.109573+00:00
-R19,single_source,What is the minimum GPA required for undergraduate graduation?,"[""degree-req""]","[""degree-req"", ""standing-ug"", ""academic-distinctions""]",0.3333,1.0,4,0.17,2026-04-07T02:44:36.275465+00:00
-R20,single_source,What effect does a withdrawal have on a student's transcript?,"[""withdrawal-procedure""]","[""withdrawal-procedure"", ""withdrawal""]",0.5,1.0,4,0.21,2026-04-07T02:44:36.482517+00:00
-R21,single_source,What is the difference between cancellation of enrollment and withdrawal?,"[""withdrawal-procedure""]","[""withdrawal"", ""withdrawal-procedure""]",0.5,1.0,4,0.14,2026-04-07T02:44:36.619545+00:00
-R22,single_source,What is the minimum GPA required for a master's degree?,"[""degree-req-masters""]","[""degree-req"", ""degree-req-masters"", ""degree-req-phd"", ""standing-ug""]",0.25,1.0,4,0.24,2026-04-07T02:44:35.749458+00:00
-R23,single_source,What is the time limit to complete a master's degree?,"[""degree-req-masters""]","[""degree-req-masters"", ""degree-req-phd""]",0.5,1.0,4,0.25,2026-04-07T02:44:35.997475+00:00
-R24,single_source,What are the residency requirements for a doctoral degree?,"[""degree-req-phd""]","[""degree-req-phd""]",1.0,1.0,4,0.17,2026-04-07T02:44:36.169825+00:00
-R25,single_source,What examinations are required to complete a PhD at UNC Charlotte?,"[""degree-req-phd""]","[""degree-req"", ""degree-req-masters"", ""graduation""]",0.0,0.0,4,0.19,2026-04-07T02:44:36.359398+00:00
-R26,single_source,How does a student apply to graduate at UNC Charlotte?,"[""graduation""]","[""graduation"", ""degree-req""]",0.5,1.0,4,0.16,2026-04-07T02:44:36.515003+00:00
-R27,single_source,Can a student participate in commencement before completing all degree requirements?,"[""graduation""]","[""degree-req-masters"", ""degree-req"", ""graduation""]",0.3333,1.0,4,0.48,2026-04-07T02:44:36.990510+00:00
-R28,single_source,What are the sanctions for academic integrity violations?,"[""academic-integrity""]","[""academic-integrity""]",1.0,1.0,4,0.23,2026-04-07T02:44:37.225124+00:00
-R29,single_source,What constitutes plagiarism under the academic integrity policy?,"[""academic-integrity""]","[""academic-integrity""]",1.0,1.0,4,0.25,2026-04-07T02:44:37.470820+00:00
-R30,single_source,What are the grounds for a grade appeal at UNC Charlotte?,"[""grade-appeals""]","[""grading-grad"", ""grade-appeals"", ""withdrawal-procedure""]",0.3333,1.0,4,0.22,2026-04-07T02:44:37.689851+00:00
-R31,single_source,What is the deadline to file a grade appeal?,"[""grade-appeals""]","[""grade-appeals""]",1.0,1.0,4,0.2,2026-04-07T02:44:37.885287+00:00
-R32,single_source,What is the academic grievance process for students?,"[""academic-appeal-grievance""]","[""academic-appeal-grievance""]",1.0,1.0,4,0.25,2026-04-07T02:44:38.136525+00:00
-R33,single_source,How does a student escalate an academic appeal?,"[""academic-appeal-grievance""]","[""academic-appeal-grievance"", ""grade-appeals""]",0.5,1.0,4,0.19,2026-04-07T02:44:38.322230+00:00
-R34,single_source,What GPA is required for the Dean's List?,"[""academic-distinctions""]","[""academic-distinctions""]",1.0,1.0,4,0.35,2026-04-07T02:44:38.668230+00:00
-R35,single_source,What are the Latin honors criteria for graduation?,"[""academic-distinctions""]","[""academic-distinctions"", ""graduation"", ""degree-req""]",0.3333,1.0,4,0.18,2026-04-07T02:44:38.853198+00:00
-R36,single_source,What is the automatic grade replacement eligibility at UNC Charlotte?,"[""grade-replace""]","[""grade-replace"", ""degree-req"", ""grading-grad""]",0.3333,1.0,4,0.24,2026-04-07T02:44:39.089016+00:00
-R37,single_source,What are the dissertation requirements for doctoral students?,"[""degree-req-phd""]","[""degree-req-phd""]",1.0,1.0,4,0.21,2026-04-07T02:44:39.295085+00:00
-R38,single_source,What is the DegreeWorks audit requirement for graduation?,"[""graduation""]","[""graduation"", ""degree-req-masters""]",0.5,1.0,4,0.24,2026-04-07T02:44:39.537270+00:00
-R39,single_source,What is the earned-to-attempted hour ratio for undergraduate academic standing?,"[""standing-ug""]","[""standing-ug"", ""withdrawal"", ""grading-grad""]",0.3333,1.0,4,0.45,2026-04-07T02:44:39.983723+00:00
-R40,single_source,What is the graduate readmission policy after academic suspension?,"[""standing-grad""]","[""standing-grad"", ""standing-ug""]",0.5,1.0,4,0.21,2026-04-07T02:44:40.195017+00:00
-R41,multi_source,How do academic probation policies differ for graduate and undergraduate students?,"[""standing-ug"", ""standing-grad""]","[""standing-ug"", ""academic-integrity"", ""standing-grad""]",0.6667,1.0,4,0.21,2026-04-07T02:44:40.404011+00:00
-R42,multi_source,What are the grading and GPA requirements for academic good standing?,"[""grading-ug"", ""standing-ug""]","[""standing-ug"", ""degree-req"", ""academic-distinctions""]",0.3333,0.5,4,0.14,2026-04-07T02:44:40.549037+00:00
-R43,multi_source,Can a student appeal both a grade and an academic standing decision?,"[""grade-appeals"", ""academic-appeal-grievance""]","[""grade-appeals"", ""academic-appeal-grievance""]",1.0,1.0,4,0.17,2026-04-07T02:44:40.714420+00:00
-R44,multi_source,What happens to GPA when a student withdraws versus replaces a grade?,"[""withdrawal"", ""grade-replace""]","[""grading-ug"", ""grade-replace"", ""withdrawal""]",0.6667,1.0,4,0.17,2026-04-07T02:44:40.887837+00:00
-R45,multi_source,What are the degree requirements and graduation policies for undergraduate students?,"[""degree-req"", ""graduation""]","[""degree-req"", ""degree-req-masters"", ""graduation""]",0.6667,1.0,4,0.19,2026-04-07T02:44:41.082581+00:00
-R46,multi_source,How do incomplete grades work for graduate versus undergraduate students?,"[""grading-ug"", ""grading-grad""]","[""grading-grad""]",1.0,0.5,4,0.28,2026-04-07T02:44:41.361958+00:00
-R47,multi_source,What sanctions and appeal options are available for academic misconduct?,"[""academic-integrity"", ""academic-appeal-grievance""]","[""grade-appeals"", ""academic-integrity"", ""academic-appeal-grievance""]",0.6667,1.0,4,0.23,2026-04-07T02:44:41.590691+00:00
-R48,multi_source,What are the GPA thresholds for academic distinctions and graduation honors?,"[""academic-distinctions"", ""degree-req""]","[""academic-distinctions""]",1.0,0.5,4,0.18,2026-04-07T02:44:41.766142+00:00
-R49,not_found,What is the campus dress code policy?,[],"[""academic-appeal-grievance"", ""graduation"", ""withdrawal""]",0.0,1.0,4,0.25,2026-04-07T02:44:42.018867+00:00
-R50,not_found,What is the policy for parking fines on campus?,[],"[""academic-integrity"", ""withdrawal"", ""grading-ug""]",0.0,1.0,4,0.21,2026-04-07T02:44:42.229922+00:00
-R51,not_found,What are the library late fee policies?,[],"[""withdrawal""]",0.0,1.0,4,0.18,2026-04-07T02:44:42.405378+00:00
-R52,not_found,What is the smoking policy on campus?,[],"[""withdrawal"", ""graduation"", ""academic-appeal-grievance""]",0.0,1.0,4,0.23,2026-04-07T02:44:42.635310+00:00
-R53,not_found,What is the policy for student ID replacement?,[],"[""grade-replace"", ""grading-ug""]",0.0,1.0,4,0.22,2026-04-07T02:44:42.857193+00:00
+R01,single_source,What GPA is needed to pass an undergraduate course?,"[""grading-ug""]","[""grading-ug"", ""registration-ug"", ""grading-grad"", ""degree-req""]",0.25,1.0,4,0.55,2026-04-26T15:53:43.408964+00:00
+R02,single_source,How is a grade of Incomplete awarded for undergraduates?,"[""grading-ug""]","[""grading-grad"", ""grading-ug""]",0.5,1.0,4,0.26,2026-04-26T15:53:43.671570+00:00
+R03,single_source,What is the P/N grading option for undergraduates?,"[""grading-ug""]","[""grading-ug"", ""grading-grad""]",0.5,1.0,4,0.22,2026-04-26T15:53:43.895368+00:00
+R04,single_source,What grades are available to graduate students at UNC Charlotte?,"[""grading-grad""]","[""registration-grad"", ""registration-ug"", ""transfer-grad""]",0.0,0.0,4,0.14,2026-04-26T15:53:44.040150+00:00
+R05,single_source,How does course repetition affect graduate GPA?,"[""grading-grad""]","[""grading-grad"", ""grading-ug"", ""grade-replace""]",0.3333,1.0,4,0.17,2026-04-26T15:53:44.206414+00:00
+R06,single_source,What is the time limit for removing an Incomplete grade in graduate school?,"[""grading-grad""]","[""degree-req-masters"", ""grading-grad"", ""degree-req-phd"", ""grading-ug""]",0.25,1.0,4,0.26,2026-04-26T15:53:44.470769+00:00
+R07,single_source,What is the 16-hour W limit for withdrawals?,"[""withdrawal""]","[""withdrawal"", ""withdrawal-procedure""]",0.5,1.0,4,0.13,2026-04-26T15:53:44.600916+00:00
+R08,single_source,How does a WE grade differ from a W grade?,"[""withdrawal""]","[""grading-grad"", ""grading-ug"", ""withdrawal"", ""withdrawal-procedure""]",0.25,1.0,4,0.26,2026-04-26T15:53:44.865243+00:00
+R09,multi_source,What is the add/drop deadline for undergraduate students?,"[""withdrawal"", ""withdrawal-procedure""]","[""registration-ug"", ""registration-grad""]",0.0,0.0,4,0.12,2026-04-26T15:53:44.983008+00:00
+R10,single_source,What GPA triggers academic probation for undergraduates?,"[""standing-ug""]","[""standing-ug"", ""grading-ug""]",0.5,1.0,4,0.17,2026-04-26T15:53:45.151204+00:00
+R11,single_source,What is the policy for undergraduate academic suspension?,"[""standing-ug""]","[""standing-grad"", ""academic-appeal-grievance"", ""academic-integrity"", ""standing-ug""]",0.25,1.0,4,0.14,2026-04-26T15:53:45.295902+00:00
+R12,single_source,How does a student return from undergraduate academic suspension?,"[""standing-ug""]","[""standing-grad"", ""standing-ug"", ""academic-integrity""]",0.3333,1.0,4,0.18,2026-04-26T15:53:45.474100+00:00
+R13,single_source,What GPA triggers academic suspension for graduate students?,"[""standing-grad""]","[""standing-ug"", ""standing-grad""]",0.5,1.0,4,0.21,2026-04-26T15:53:45.681041+00:00
+R14,single_source,How does a graduate student appeal academic termination?,"[""standing-grad""]","[""withdrawal-procedure"", ""standing-grad""]",0.5,1.0,4,0.26,2026-04-26T15:53:45.942628+00:00
+R15,single_source,What is academic standing good standing for graduate students?,"[""standing-grad""]","[""standing-ug"", ""degree-req-phd"", ""standing-grad""]",0.3333,1.0,4,0.15,2026-04-26T15:53:46.095955+00:00
+R16,single_source,What is the credit hour limit for grade replacement?,"[""grade-replace""]","[""grade-replace""]",1.0,1.0,4,0.15,2026-04-26T15:53:46.242278+00:00
+R17,single_source,How many courses can a student replace under the grade replacement policy?,"[""grade-replace""]","[""grade-replace"", ""grading-ug""]",0.5,1.0,4,0.17,2026-04-26T15:53:46.411173+00:00
+R18,single_source,How many credit hours are required for a bachelor's degree at UNC Charlotte?,"[""degree-req""]","[""degree-req"", ""registration-grad"", ""transfer-ug""]",0.3333,1.0,4,0.14,2026-04-26T15:53:46.554414+00:00
+R19,single_source,What is the minimum GPA required for undergraduate graduation?,"[""degree-req""]","[""degree-req"", ""standing-ug"", ""academic-distinctions""]",0.3333,1.0,4,0.13,2026-04-26T15:53:46.688254+00:00
+R20,single_source,What effect does a withdrawal have on a student's transcript?,"[""withdrawal-procedure""]","[""withdrawal-procedure"", ""withdrawal""]",0.5,1.0,4,0.39,2026-04-26T15:53:47.075656+00:00
+R21,single_source,What is the difference between cancellation of enrollment and withdrawal?,"[""withdrawal-procedure""]","[""withdrawal"", ""withdrawal-procedure""]",0.5,1.0,4,0.14,2026-04-26T15:53:47.217834+00:00
+R22,single_source,What is the minimum GPA required for a master's degree?,"[""degree-req-masters""]","[""registration-grad"", ""degree-req"", ""degree-req-masters""]",0.3333,1.0,4,0.14,2026-04-26T15:53:47.360054+00:00
+R23,single_source,What is the time limit to complete a master's degree?,"[""degree-req-masters""]","[""degree-req-masters"", ""degree-req-phd""]",0.5,1.0,4,0.16,2026-04-26T15:53:47.518676+00:00
+R24,single_source,What are the residency requirements for a doctoral degree?,"[""degree-req-phd""]","[""degree-req-phd""]",1.0,1.0,4,0.22,2026-04-26T15:53:47.734782+00:00
+R25,single_source,What examinations are required to complete a PhD at UNC Charlotte?,"[""degree-req-phd""]","[""degree-req"", ""degree-req-masters"", ""graduation"", ""transfer-grad""]",0.0,0.0,4,0.16,2026-04-26T15:53:47.892101+00:00
+R26,single_source,How does a student apply to graduate at UNC Charlotte?,"[""graduation""]","[""graduation"", ""registration-grad""]",0.5,1.0,4,0.19,2026-04-26T15:53:48.083418+00:00
+R27,single_source,Can a student participate in commencement before completing all degree requirements?,"[""graduation""]","[""degree-req-masters"", ""degree-req"", ""graduation""]",0.3333,1.0,4,0.13,2026-04-26T15:53:48.212413+00:00
+R28,single_source,What are the sanctions for academic integrity violations?,"[""academic-integrity""]","[""academic-integrity""]",1.0,1.0,4,0.16,2026-04-26T15:53:48.370151+00:00
+R29,single_source,What constitutes plagiarism under the academic integrity policy?,"[""academic-integrity""]","[""academic-integrity""]",1.0,1.0,4,0.12,2026-04-26T15:53:48.491924+00:00
+R30,single_source,What are the grounds for a grade appeal at UNC Charlotte?,"[""grade-appeals""]","[""grading-grad"", ""grade-appeals"", ""withdrawal-procedure""]",0.3333,1.0,4,0.14,2026-04-26T15:53:48.631930+00:00
+R31,single_source,What is the deadline to file a grade appeal?,"[""grade-appeals""]","[""grade-appeals""]",1.0,1.0,4,0.26,2026-04-26T15:53:48.895327+00:00
+R32,single_source,What is the academic grievance process for students?,"[""academic-appeal-grievance""]","[""academic-appeal-grievance""]",1.0,1.0,4,0.17,2026-04-26T15:53:49.060511+00:00
+R33,single_source,How does a student escalate an academic appeal?,"[""academic-appeal-grievance""]","[""academic-appeal-grievance"", ""grade-appeals""]",0.5,1.0,4,0.19,2026-04-26T15:53:49.245712+00:00
+R34,single_source,What GPA is required for the Dean's List?,"[""academic-distinctions""]","[""academic-distinctions""]",1.0,1.0,4,0.14,2026-04-26T15:53:49.381463+00:00
+R35,single_source,What are the Latin honors criteria for graduation?,"[""academic-distinctions""]","[""academic-distinctions"", ""graduation"", ""degree-req""]",0.3333,1.0,4,0.14,2026-04-26T15:53:49.520481+00:00
+R36,single_source,What is the automatic grade replacement eligibility at UNC Charlotte?,"[""grade-replace""]","[""grade-replace"", ""degree-req"", ""transfer-grad""]",0.3333,1.0,4,0.13,2026-04-26T15:53:49.650708+00:00
+R37,single_source,What are the dissertation requirements for doctoral students?,"[""degree-req-phd""]","[""degree-req-phd""]",1.0,1.0,4,0.15,2026-04-26T15:53:49.796381+00:00
+R38,single_source,What is the DegreeWorks audit requirement for graduation?,"[""graduation""]","[""graduation"", ""degree-req-masters""]",0.5,1.0,4,0.15,2026-04-26T15:53:49.941557+00:00
+R39,single_source,What is the earned-to-attempted hour ratio for undergraduate academic standing?,"[""standing-ug""]","[""standing-ug"", ""withdrawal"", ""grading-grad""]",0.3333,1.0,4,0.24,2026-04-26T15:53:50.182722+00:00
+R40,single_source,What is the graduate readmission policy after academic suspension?,"[""standing-grad""]","[""standing-grad"", ""standing-ug""]",0.5,1.0,4,0.19,2026-04-26T15:53:50.376502+00:00
+R41,multi_source,How do academic probation policies differ for graduate and undergraduate students?,"[""standing-ug"", ""standing-grad""]","[""standing-ug"", ""academic-integrity"", ""standing-grad""]",0.6667,1.0,4,0.24,2026-04-26T15:53:50.612475+00:00
+R42,multi_source,What are the grading and GPA requirements for academic good standing?,"[""grading-ug"", ""standing-ug""]","[""standing-ug"", ""degree-req"", ""academic-distinctions""]",0.3333,0.5,4,0.26,2026-04-26T15:53:50.871267+00:00
+R43,multi_source,Can a student appeal both a grade and an academic standing decision?,"[""grade-appeals"", ""academic-appeal-grievance""]","[""grade-appeals"", ""academic-appeal-grievance""]",1.0,1.0,4,0.17,2026-04-26T15:53:51.040950+00:00
+R44,multi_source,What happens to GPA when a student withdraws versus replaces a grade?,"[""withdrawal"", ""grade-replace""]","[""grading-ug"", ""grade-replace"", ""withdrawal""]",0.6667,1.0,4,0.26,2026-04-26T15:53:51.303997+00:00
+R45,multi_source,What are the degree requirements and graduation policies for undergraduate students?,"[""degree-req"", ""graduation""]","[""declaring-majors"", ""degree-req"", ""degree-req-masters""]",0.3333,0.5,4,0.36,2026-04-26T15:53:51.662830+00:00
+R46,multi_source,How do incomplete grades work for graduate versus undergraduate students?,"[""grading-ug"", ""grading-grad""]","[""grading-grad""]",1.0,0.5,4,0.14,2026-04-26T15:53:51.802719+00:00
+R47,multi_source,What sanctions and appeal options are available for academic misconduct?,"[""academic-integrity"", ""academic-appeal-grievance""]","[""grade-appeals"", ""academic-integrity"", ""academic-appeal-grievance""]",0.6667,1.0,4,0.13,2026-04-26T15:53:51.933317+00:00
+R48,multi_source,What are the GPA thresholds for academic distinctions and graduation honors?,"[""academic-distinctions"", ""degree-req""]","[""academic-distinctions""]",1.0,0.5,4,0.14,2026-04-26T15:53:52.072490+00:00
+R49,not_found,What is the campus dress code policy?,[],"[""academic-appeal-grievance"", ""graduation"", ""academic-calendar"", ""withdrawal""]",0.0,1.0,4,0.15,2026-04-26T15:53:52.225535+00:00
+R50,not_found,What is the policy for parking fines on campus?,[],"[""academic-integrity"", ""registration-ug"", ""withdrawal"", ""grading-ug""]",0.0,1.0,4,0.15,2026-04-26T15:53:52.374970+00:00
+R51,not_found,What are the library late fee policies?,[],"[""withdrawal""]",0.0,1.0,4,0.16,2026-04-26T15:53:52.531633+00:00
+R52,not_found,What is the smoking policy on campus?,[],"[""withdrawal"", ""graduation"", ""academic-appeal-grievance"", ""academic-calendar""]",0.0,1.0,4,0.34,2026-04-26T15:53:52.875711+00:00
+R53,not_found,What is the policy for student ID replacement?,[],"[""grade-replace"", ""grading-ug""]",0.0,1.0,4,0.6,2026-04-26T15:53:53.473521+00:00

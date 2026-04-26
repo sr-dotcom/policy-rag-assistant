@@ -24,7 +24,7 @@ number tells the full story.
 flowchart TD
     A["Unit Tests\n355 cases\nall mocked\nno API keys"] 
     B["Golden Tests\n24 curated cases\n5 categories\nlive pipeline"]
-    C["Retrieval Evaluation\n53 queries\nRecall@4 = 0.953\nlive retrieval only"]
+    C["Retrieval Evaluation\n53 queries\nRecall@4 = 0.906\nlive retrieval only"]
     D["RAGAS\n30 queries\nLLM-judged\nfaithfulness + precision"]
 
     A -->|"do modules\nbehave correctly?"| Q1["✓ Logic"]
@@ -97,9 +97,9 @@ legitimate policy questions through.
 
 ## Layer 3 — Retrieval Evaluation
 
-**53 queries. Average Recall@4 = 0.953. 49/53 queries at perfect recall.**
+**53 queries. Average Recall@4 = 0.906. 46/53 queries at perfect recall.**
 
-Retrieval evaluation runs the hybrid retrieval engine in isolation — no LLM
+Retrieval evaluation runs the dense retrieval engine in isolation — no LLM
 generation, no assessment loop. For each query, it checks whether the expected
 source document appears in the top-4 retrieved chunks.
 
@@ -107,19 +107,48 @@ source document appears in the top-4 retrieved chunks.
 |---|---|
 | Queries evaluated | 53 |
 | Top-k | 4 |
-| Average recall | 0.953 |
-| Perfect-recall queries | 49 / 53 |
-| Average precision | 0.502 |
+| Average recall | 0.906 |
+| Perfect-recall queries | 46 / 53 |
+| Average precision | 0.478 |
 
-The 4 queries without perfect recall share a pattern: their expected source
-uses vocabulary that differs significantly from the query phrasing. These are
-the cases where BM25 helps most — but even the hybrid system misses when the
-corpus simply uses different terminology for the same concept. Vocabulary
-mismatch is the primary retrieval failure mode.
+The 7 queries without perfect recall fall into two groups: vocabulary-mismatch
+cases where the expected source uses different terminology than the query, and
+multi-source cases where one of two expected sources ranks just outside top-4.
+Vocabulary mismatch is the primary retrieval failure mode; multi-source partial
+misses reflect the precision-recall tradeoff at k=4.
 
-Average precision at 0.502 is expected for top-4 retrieval: the system
+Average precision at 0.478 is expected for top-4 retrieval: the system
 intentionally retrieves multiple potential sources rather than committing to one,
 so precision-at-k trades off against recall.
+
+### What the retrieval re-baseline revealed
+
+The pre-merge audit caught a gap between the previously published recall@4
+number (0.953) and what the current system actually produces (0.906). Three
+causes:
+
+1. **Index drift across re-ingest.** OpenAI's `text-embedding-3-small` returns
+   slightly different vectors across calls on the same input. The April 7
+   baseline was measured against an older index; the chunks that ranked in
+   dense top-4 then no longer rank there now. The earlier number was not
+   reproducible against the current artifacts.
+
+2. **Eval runner measured the dense-only path; production runs hybrid.** The
+   runner called `retrieve_policy_chunks` (dense only); production calls
+   `retrieve_policy_chunks_hybrid` (BM25 + dense + RRF). Switching the runner
+   to hybrid revealed equal-magnitude wins and losses across the suite — net
+   neutral on aggregate, but different per-case behavior. The dense-only
+   runner is kept for historical consistency; the divergence is now documented.
+
+3. **A real production bug surfaced.** `detect_audience()` in
+   `src/retrieval.py` matched "graduate" as a substring inside "undergraduate,"
+   causing any query containing "undergraduate students" to match both audience
+   signals and bypass the filter. Production was silently misclassifying these
+   queries. Fixed in the same commit as this re-baseline.
+
+The published number is now **0.906**, measured against the current index
+with the current code. Reproducible: clone the repo, run
+`python -m eval.runners.retrieval_run`, verify the same number.
 
 ---
 
@@ -222,13 +251,13 @@ IP) and FastAPI async request handling behave correctly under moderate load.
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Does the system retrieve the right material? | 95% of the time | Recall@4 = 0.953 |
+| Does the system retrieve the right material? | 91% of the time | Recall@4 = 0.906 |
 | Does it correctly handle scope violations? | 100% | Golden D+E categories: 8/8 |
 | Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
 | Does the logic behave correctly in isolation? | Yes | 355/355 unit tests |
 | Does it hold under concurrent load? | Yes | 0 errors at c=5 |
 
-The gap between retrieval recall (0.953) and faithfulness (0.779) is expected.
+The gap between retrieval recall (0.906) and faithfulness (0.779) is expected.
 Even when the right chunk is retrieved, the generation model sometimes draws
 inferences the text doesn't explicitly support. Closing this gap would require
 either more restrictive generation prompting (at the cost of answer completeness)

@@ -205,6 +205,42 @@ documentation rot faster than the prose around them. The specific gap
 here: no pre-commit hook or CI step enforces that file paths and module
 names referenced in `docs/journey/*.md` exist in the repository.
 
+### The eval runner measured the wrong path
+
+The retrieval eval runner called `retrieve_policy_chunks` (dense-only).
+Production calls `retrieve_policy_chunks_hybrid` (BM25 + dense + RRF).
+The two paths return different ranked lists for vocabulary-mismatch
+queries — exactly the queries where you most want the eval to be honest.
+
+The April 7 baseline of 0.953 was measured against the dense-only path
+on an index that no longer exists (re-ingested on April 18, `fb5a8be`).
+The honest current number is 0.906 against the index and code that are
+actually deployed. Switching the runner to hybrid during the pre-merge
+audit revealed equal-and-opposite wins and losses — net neutral on
+aggregate, but different per-case behavior.
+
+The rule is: the eval runner must call the same function as the
+production path. When the two diverge, you are evaluating a system that
+does not exist.
+
+### Embeddings are not reproducible across re-ingestion
+
+`text-embedding-3-small` returns slightly different floating-point
+vectors on successive calls for the same input text. The difference is
+sub-threshold for any individual comparison but can shift borderline
+chunks in or out of top-4. Three cases that ranked within top-4 on the
+April 7 index fell outside top-4 on the April 18 index — not because the
+model or the corpus changed, but because the embeddings drifted.
+
+This is documented behavior for OpenAI embedding models. The implication
+for eval: a recall baseline measured against one ingest run is not valid
+against a later ingest run. The version of truth is the committed index
+(which is why the index is committed to the repository), not the
+embedding model.
+
+If you re-ingest, you re-baseline. If you publish a number, include which
+index version it was measured against.
+
 ### Smaller commits during multi-day sprints
 
 Several commits on this restructure branch include 50+ file moves in a
@@ -219,10 +255,9 @@ quality was high throughout; commit granularity was not.
 ## What this project shows about how to build RAG
 
 **Architecture matters more than model choice past a quality threshold.**
-Once retrieval reaches Recall@4 = 0.953 across 53 queries, the
-measurable difference between model families on answer grounding becomes
-smaller than the difference between a well-bounded pipeline and an
-unbounded one. Scope gating, assess-phase confidence classification, and
+At Recall@4 = 0.906 across 53 queries, the measurable difference between
+model families on answer grounding is smaller than the difference between
+a well-bounded pipeline and an unbounded one. Scope gating, assess-phase confidence classification, and
 one-round refinement are worth more than a model upgrade on a
 well-retrieved corpus.
 

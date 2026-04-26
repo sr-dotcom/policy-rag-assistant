@@ -60,9 +60,9 @@
     },
     {
       "id": "R09",
-      "category": "single_source",
+      "category": "multi_source",
       "query": "What is the add/drop deadline for undergraduate students?",
-      "expected_source_ids": ["withdrawal"],
+      "expected_source_ids": ["withdrawal", "withdrawal-procedure"],
       "top_k": 4
     },
     {

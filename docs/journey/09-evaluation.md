@@ -206,8 +206,8 @@ not as a comparable baseline.
 
 ### What Faithfulness Measures
 
-A faithfulness score of 0.7223 means roughly 72% of the claims in generated
-answers are directly traceable to the retrieved context. The remaining 28% are
+A faithfulness score of 0.7788 means roughly 78% of the claims in generated
+answers are directly traceable to the retrieved context. The remaining 22% are
 cases where the model goes slightly beyond the text — often by summarising
 across chunks or making implicit inferences.
 

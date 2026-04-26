@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import pytest
 
-
 _BANNER_DISMISS = ".legal-banner-dismiss"
 _BANNER = "#legal-banner"
 

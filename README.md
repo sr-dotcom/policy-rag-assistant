@@ -18,15 +18,22 @@
   'tertiaryColor':'#334155',
   'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
   'fontSize':'14px'
-}}}%%
+}, 'flowchart': {'nodeSpacing': 50, 'rankSpacing': 60, 'padding': 15}}}%%
 flowchart LR
-    U([User]):::user -->|HTTPS| CF[Cloudflare Tunnel<br/>policy.gnsr.dev]:::edge
-    CF --> APP[FastAPI app<br/>Docker · Ubuntu 24.04]:::core
+    User[User browser]:::user
+    Tunnel[Cloudflare Tunnel<br/>policy.gnsr.dev]:::edge
+    API[FastAPI app<br/>Docker on Ubuntu 24.04]:::core
+    Chroma[(ChromaDB<br/>346 chunks)]:::data
+    Claude[Claude Sonnet<br/>generation]:::external
+    OpenAI[OpenAI<br/>text-embedding-3-small]:::external
+    Memory[Conversation memory<br/>5-turn buffer]:::data
 
-    APP --> CDB[(ChromaDB<br/>346 chunks · 21 docs)]:::data
-    APP --> CLAUDE[Claude Sonnet<br/>generation]:::external
-    APP --> OAI[OpenAI<br/>text-embedding-3-small]:::external
-    APP --> MEM[Conversation memory<br/>5-turn buffer]:::data
+    User -->|HTTPS| Tunnel
+    Tunnel --> API
+    API --> Chroma
+    API --> Claude
+    API --> OpenAI
+    API --> Memory
 
     classDef user fill:#0ea5e9,stroke:#0284c7,color:#f0f9ff,stroke-width:2px
     classDef edge fill:#334155,stroke:#64748b,color:#f1f5f9
@@ -102,18 +109,32 @@ Every query passes through a six-phase pipeline (`scope → retrieve → assess 
   'primaryBorderColor':'#475569',
   'lineColor':'#94a3b8',
   'secondaryColor':'#0f172a',
+  'tertiaryColor':'#334155',
   'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
-  'fontSize':'13px'
-}}}%%
+  'fontSize':'14px'
+}, 'flowchart': {'nodeSpacing': 40, 'rankSpacing': 50, 'padding': 12}}}%%
 flowchart LR
-    S[scope]:::phase --> R[retrieve]:::phase
-    R --> A[assess]:::phase
-    A -->|weak| RF[refine]:::phase
-    RF --> G[generate]:::phase
-    A -->|good| G
-    G --> E[emit]:::phase
+    Q[Query]:::input
+    Scope[scope]:::phase
+    Retrieve[retrieve]:::phase
+    Assess[assess]:::phase
+    Refine[refine]:::phase
+    Generate[generate]:::phase
+    Emit[emit]:::phase
+    Out[Streamed answer]:::output
 
-    classDef phase fill:#1e293b,stroke:#0ea5e9,color:#f1f5f9,stroke-width:2px
+    Q --> Scope
+    Scope --> Retrieve
+    Retrieve --> Assess
+    Assess -->|weak| Refine
+    Assess -->|good| Generate
+    Refine --> Generate
+    Generate --> Emit
+    Emit --> Out
+
+    classDef input fill:#0ea5e9,stroke:#0284c7,color:#f0f9ff,stroke-width:2px
+    classDef phase fill:#0f172a,stroke:#0ea5e9,stroke-width:2px,color:#f0f9ff
+    classDef output fill:#1e293b,stroke:#f59e0b,color:#fef3c7,stroke-width:2px
 ```
 
 ---

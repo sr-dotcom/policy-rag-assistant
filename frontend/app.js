@@ -796,6 +796,7 @@ function createAssistantBubble(mode) {
   /** Not-found response — redesigned card with topic chips */
   function showNotFound(text, suggestedTopics) {
     typing.remove();
+    if (answerEl) { answerEl.remove(); answerEl = null; }
 
     var nfCard = createEl('div', 'not-found-card');
 

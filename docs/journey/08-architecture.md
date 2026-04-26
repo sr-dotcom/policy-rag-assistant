@@ -26,11 +26,11 @@ phases. Each phase is a pure module — no shared state, no coupling to the othe
 except through the types they pass:
 
 ```
-scope  →  tool-selection  →  retrieve  →  assess
-                                               ↓
-                                    [refine → re-retrieve → re-assess]  (LOW only)
-                                               ↓
-                                           generate
+scope  →  retrieve  →  assess
+                           ↓
+                [refine → re-retrieve → re-assess]  (LOW only)
+                           ↓
+                       generate  →  emit
 ```
 
 ```mermaid
@@ -48,11 +48,7 @@ flowchart TD
         S2 -->|"allowed"| P2
     end
 
-    subgraph P2["Phase 2 · Tool Selection"]
-        TS["Claude API\ntool_choice = any\nretrieve_policy_chunks only\nmax_tokens=256"]
-    end
-
-    subgraph P3["Phase 3 · Retrieval"]
+    subgraph P2["Phase 2 · Retrieval"]
         D["Dense\ntext-embedding-3-small\nChroma L2"]
         B["BM25\nrank-bm25\nOkapi"]
         RRF["RRF merge\nk = 60"]
@@ -60,14 +56,14 @@ flowchart TD
         D & B --> RRF --> BOOST
     end
 
-    subgraph P4["Phase 4 · Assessment"]
+    subgraph P3["Phase 3 · Assessment"]
         C{"best real L2\n(BM25 sentinels excluded)"}
         C -->|"< 0.85"| HIGH["HIGH"]
         C -->|"< 1.05"| GOOD["GOOD"]
         C -->|">= 1.05"| LOW["LOW"]
     end
 
-    subgraph P5["Phase 5 · Refinement (LOW only)"]
+    subgraph P4["Phase 4 · Refinement (LOW only)"]
         REF["Context-aware\nquery rewrite\nLLM told: source, section, distance"]
         RE2["Re-retrieve\nRe-assess"]
         REF --> RE2
@@ -75,16 +71,21 @@ flowchart TD
         RE2 -->|"still LOW"| PARTIAL["Graduated partial answer"]
     end
 
-    subgraph P6["Phase 6 · Generation"]
-        GEN["Claude API\ntemp=0, max_tokens=2048\nsystem_policy.txt"]
+    subgraph P5["Phase 5 · Generation"]
+        GEN["Claude API\ntool_choice=any · retrieve_policy_chunks\ntemp=0, max_tokens=2048\nsystem_policy.txt"]
         CIT["Citations from chunk metadata\n_build_citations()\nnever from LLM text"]
         SUG["Follow-up suggestions\nmax_tokens=120"]
         GEN --> CIT --> SUG
     end
 
-    P2 --> P3 --> P4
-    LOW --> P5
-    HIGH & GOOD & HIGH2 & PARTIAL --> P6
+    subgraph P6["Phase 6 · Emit"]
+        EMT["MetaEvent · TokenEvent\nDoneEvent · CompleteEvent\nErrorEvent"]
+    end
+
+    P1 --> P2 --> P3
+    LOW --> P4
+    HIGH & GOOD & HIGH2 & PARTIAL --> P5
+    P5 --> P6
     P6 --> OUT[/"Cited answer\nConfidence badge\nSuggestions"/]
 ```
 
@@ -112,20 +113,7 @@ The gate returns one of four labels: `greeting`, `not_found_topic`,
 
 ---
 
-## Phase 2 — Forced Tool Selection
-
-The model is never given the option to answer from training data. Every allowed
-query goes through a Claude API call with `tool_choice={"type": "any"}` and a
-single tool defined: `retrieve_policy_chunks`. The model must call it. The
-tool input (`query`, `top_k`, `audience`) is parsed from the response and passed
-to retrieval.
-
-This is the key design decision that eliminates one class of hallucination: the
-model cannot decide "I know this one" and skip retrieval.
-
----
-
-## Phase 3 — Hybrid Retrieval
+## Phase 2 — Hybrid Retrieval
 
 Two independent retrieval signals are merged:
 
@@ -148,7 +136,7 @@ retrieval at `BOOSTED_TOP_K=10` instead of the default 6.
 
 ---
 
-## Phase 4 — Confidence Assessment
+## Phase 3 — Confidence Assessment
 
 `src/pipeline/assess.py` computes retrieval confidence from the best real L2
 distance across retrieved chunks. BM25-sentinel values (≥ 100) are excluded from
@@ -166,7 +154,7 @@ hardcoded elsewhere.
 
 ---
 
-## Phase 5 — Context-Aware Refinement (LOW only)
+## Phase 4 — Context-Aware Refinement (LOW only)
 
 When confidence is LOW, `src/pipeline/refine.py` generates a rewritten query
 by telling the model which source section was retrieved and the actual distance.
@@ -179,11 +167,15 @@ retrieval weakness rather than refusing.
 
 ---
 
-## Phase 6 — Generation and Citations
+## Phase 5 — Generation and Citations
 
 `src/pipeline/generate.py` sends the context and conversation history to Claude
 (`temperature=0`, `max_tokens=2048`, `system_policy.txt`). Temperature zero
-gives deterministic, reproducible answers.
+gives deterministic, reproducible answers. Tool selection is embedded in this
+phase: every generation call uses `tool_choice={"type": "any"}` with a single
+registered tool (`retrieve_policy_chunks`), forcing the model to request
+retrieval rather than answering from training data — the tool-use loop is
+handled within `generate.py`, not as a separate pipeline step.
 
 **Citations are built from chunk metadata, not from LLM output.** After
 generation, `_build_citations()` constructs citation objects directly from the
@@ -254,6 +246,7 @@ The three failure modes from the introduction are addressed structurally:
 - **Training-data answers** — impossible, because `tool_choice=any` forces retrieval.
 - **Scope drift** — blocked at the scope gate before any LLM token is spent.
 
-The cost of this structure is latency: every query makes at least two API calls
-(tool selection + generation) and sometimes three (refinement). The tradeoff
-was deliberate — accuracy over speed for a policy assistant.
+The cost of this structure is latency: every query makes at least one API call
+(generation with forced tool use) and sometimes two or more (scope Layer 2
+check, refinement). The tradeoff was deliberate — accuracy over speed for a
+policy assistant.

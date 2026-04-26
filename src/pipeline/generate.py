@@ -89,6 +89,9 @@ def generate_follow_up_suggestions(
         )
         log_api_usage(response, call_type="suggestion")
         raw = response.content[0].text.strip()
+        # Strip markdown code fences (model sometimes returns ```json ... ```)
+        if raw.startswith("```"):
+            raw = raw.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
         suggestions = json.loads(raw)
         if not isinstance(suggestions, list):
             return []

@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+addopts = "--ignore=tests/e2e"
+base_url = "https://policy.gnsr.dev"
+markers = [
+    "e2e: end-to-end Playwright smoke tests against the deployed app (require network)",
+]

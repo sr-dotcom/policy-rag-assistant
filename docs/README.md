@@ -11,6 +11,7 @@ Documentation for the Academic Policy Assistant.
 | `api.md` | FastAPI endpoint reference |
 | `architecture.md` | Architecture overview (current state) |
 | `deployment.md` | Operational deployment runbook |
+| `operations/runbook.md` | Post-deploy health checks, E2E smoke suite, rollback procedure |
 | `implementation_blueprint.md` | Implementation reference document |
 
 ## Where to start
@@ -19,7 +20,7 @@ Documentation for the Academic Policy Assistant.
 |---|---|
 | Reviewer with 20 minutes | `journey/08-architecture.md`, `journey/09-evaluation.md` |
 | Engineer evaluating judgment | Add `journey/12-cost.md`, `journey/13-lessons.md` |
-| Operator running this system | `deployment.md`, `journey/11-deployment.md` |
+| Operator running this system | `deployment.md`, `journey/11-deployment.md`, `operations/runbook.md` |
 | Course instructor | `evidence/milestones/` for original submissions |
 | Someone extending the system | `journey/06-rag-pipeline.md`, `journey/08-architecture.md` |
 

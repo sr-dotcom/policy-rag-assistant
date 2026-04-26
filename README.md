@@ -88,7 +88,7 @@ Students ask natural-language questions about UNC Charlotte academic policies �
 | Metric | Value | Source |
 |---|---|---|
 | Corpus | 21 documents, 346 chunks | `data/chunks_metadata_build.json` |
-| Unit tests | 355 passing | `pytest tests/` |
+| Unit tests | 359 passing | `pytest tests/` |
 | Golden suite | 24 / 24 passing | `eval/results/golden_latest.json` |
 | RAGAS faithfulness | 0.7788 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
 | RAGAS context precision | 0.8976 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
@@ -147,10 +147,11 @@ flowchart LR
 | `src/` | Constants, clients, retrieval (dense + BM25 + RRF), ingest, PDF utilities |
 | `api/` | FastAPI routes, Pydantic models, session manager |
 | `frontend/` | Vanilla HTML/CSS/JS SPA — no build step |
-| `tests/` | 355 unit + integration tests (no API keys required) |
+| `tests/` | 359 unit + integration tests (no API keys required); 12 Playwright e2e in `tests/e2e/` |
 | `eval/` | RAGAS, golden, retrieval, load runners + cases + results |
 | `docs/journey/` | 13-chapter narrative of every major decision |
 | `docs/evidence/` | Audit reports, original course milestone submissions |
+| `docs/operations/` | Post-deploy runbook: health checks, e2e smoke suite, rollback |
 | `data/` | 21 source policy documents + chunk metadata |
 | `index/chroma/` | Committed Chroma index (deterministic deploys) |
 | `prompts/` | System prompt (`system_policy.txt`) |
@@ -174,7 +175,7 @@ Thirteen chapters describing what was built and why, from problem framing to dep
 6. [The RAG Pipeline](docs/journey/06-rag-pipeline.md) — 21 sources, 346 chunks, paragraph-aware chunking, dense + BM25 + RRF hybrid retrieval
 7. [Multimodal Scope](docs/journey/07-multimodal-scope.md) — PDF upload mode; why image and audio were deliberately excluded
 8. [System Architecture](docs/journey/08-architecture.md) — six-phase pipeline; citations from chunk metadata, never from model output
-9. [Evaluation](docs/journey/09-evaluation.md) — four layers: 355 unit tests, 24/24 golden, Recall@4 = 0.906, RAGAS faithfulness 0.7788
+9. [Evaluation](docs/journey/09-evaluation.md) — five layers: 359 unit tests, 24/24 golden, Recall@4 = 0.906, RAGAS faithfulness 0.7788, 12 e2e smoke tests
 
 **Operation** — how it runs:
 
@@ -203,7 +204,7 @@ The Chroma index is committed to the repository — retrievals are deterministic
 | Layer | Technology |
 |---|---|
 | Backend | Python 3.12, FastAPI, SSE streaming |
-| Generation | Claude Sonnet (`claude-sonnet-4-20250514`, Anthropic API) |
+| Generation | Claude Sonnet (`claude-sonnet-4-6`, Anthropic API) |
 | Embedding | `text-embedding-3-small` (OpenAI API) |
 | Vector store | ChromaDB, persisted to `index/chroma/`, committed to repo |
 | Retrieval | Hybrid dense + BM25 (rank-bm25) + Reciprocal Rank Fusion |

@@ -109,7 +109,7 @@ that catches text hallucinations: there is no ground-truth retrieved
 passage to compare against. The citation would point to an image
 region, not a text anchor.
 
-**3. The model selected is not a vision model.** `claude-sonnet-4-20250514`
+**3. The model selected is not a vision model.** `claude-sonnet-4-6`
 accepts image inputs via the Anthropic API, but the pipeline was
 designed around tool-forced text retrieval (Chapter 04 — Tool
 Calling). Wiring image inputs into that pipeline requires a separate

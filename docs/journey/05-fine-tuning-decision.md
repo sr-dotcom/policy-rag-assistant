@@ -79,11 +79,11 @@ the new corpus immediately.
 
 ## A fourth constraint: the API does not expose it
 
-`claude-sonnet-4-20250514` does not expose a fine-tuning API in this
+`claude-sonnet-4-6` does not expose a fine-tuning API in this
 project's workflow. This is a practical floor beneath the theoretical
 debate — even if fine-tuning were the right choice, it was not
 available for the model under evaluation. The M06 evidence lists this
-explicitly: *"Model API availability: claude-sonnet-4-20250514 does
+explicitly: *"Model API availability: claude-sonnet-4-6 does
 not expose a fine-tuning API in this project's workflow."*
 
 ---

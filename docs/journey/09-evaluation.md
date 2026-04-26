@@ -42,7 +42,7 @@ with a second LLM.
 
 ## Layer 1 — Unit Tests
 
-**355 tests, 1 skipped. Run time: ~1.9 seconds. No API keys required.**
+**359 tests, 1 skipped. Run time: ~2.2 seconds. No API keys required.**
 
 All external dependencies are mocked: Anthropic Claude, OpenAI embeddings,
 ChromaDB. The tests verify module logic in isolation.
@@ -247,6 +247,36 @@ IP) and FastAPI async request handling behave correctly under moderate load.
 
 ---
 
+## Deployment Smoke Tests
+
+**12 Playwright browser tests. Run after every deploy. Require live deployment.**
+
+`tests/e2e/test_smoke.py` exercises the deployed app end-to-end via a real
+browser (Chromium) against `https://policy.gnsr.dev`. Unlike the unit and
+golden suites, these tests validate the full stack: Cloudflare Tunnel,
+FastAPI, SSE streaming, and the frontend state machine together.
+
+| Test | What it checks |
+|---|---|
+| `test_homepage_loads` | `#question-input` and `#empty-state` visible on load |
+| `test_legal_banner_visible` | Legal banner present before dismiss |
+| `test_legal_banner_dismisses` | Banner hidden after dismiss click |
+| `test_disclaimer_link_opens_tab` | Disclaimer link opens GitHub tab |
+| `test_policy_question_returns_answer` | Valid policy Q → answer card, no not-found |
+| `test_not_found_question_renders_card` | Out-of-corpus Q → `.not-found-card` |
+| `test_out_of_scope_reaches_terminal_state` | OOS Q → terminal state renders |
+| `test_citations_appear_after_policy_answer` | `.source-chip` present after answer |
+| `test_suggestion_chips_appear_after_answer` | `.suggestion-chip` present after answer |
+| `test_audience_toggle_works` | Graduate audience toggle → response returns |
+| `test_clear_button_resets_ui` | `#clear-btn` → `#empty-state` visible |
+| `test_multi_turn_conversation` | Two questions → two assistant cards |
+
+Run via `make e2e`. These tests are excluded from the default `pytest -q` suite
+(configured in `pyproject.toml`). See `docs/operations/runbook.md` for the full
+post-deploy verification procedure.
+
+---
+
 ## What the Numbers Mean Together
 
 | Question | Answer | Evidence |
@@ -254,7 +284,7 @@ IP) and FastAPI async request handling behave correctly under moderate load.
 | Does the system retrieve the right material? | 91% of the time | Recall@4 = 0.906 |
 | Does it correctly handle scope violations? | 100% | Golden D+E categories: 8/8 |
 | Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
-| Does the logic behave correctly in isolation? | Yes | 355/355 unit tests |
+| Does the logic behave correctly in isolation? | Yes | 359/359 unit tests |
 | Does it hold under concurrent load? | Yes | 0 errors at c=5 |
 
 The gap between retrieval recall (0.906) and faithfulness (0.779) is expected.

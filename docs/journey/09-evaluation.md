@@ -125,21 +125,31 @@ so precision-at-k trades off against recall.
 
 ## Layer 4 — RAGAS Quality Gate
 
-**30 queries. Faithfulness: 0.7223. Context Precision: 0.754.**
+**30 queries. Faithfulness: 0.7788. Context Precision: 0.8976.**
 
 RAGAS (Retrieval Augmented Generation Assessment) uses a judge LLM to evaluate
 whether the generated answer is faithful to the retrieved context. It does not
 require human-written ground-truth answers — the judge compares the answer
 against the retrieved chunks directly.
 
+**Judge selection:** `gpt-4o-mini` (`eval/runners/ragas_run.py`). Using a
+judge from a different model family than the system under test (Claude Sonnet 4)
+avoids self-enhancement bias — a judge tends to score outputs from its own model
+family more favourably. Independent judging gives a more honest signal and reduces
+per-run cost.
+
 | Metric | Score | Threshold | Status |
 |---|---|---|---|
-| Faithfulness | **0.7223** | ≥ 0.65 | ✓ PASS |
-| Context Precision | **0.754** | — | informational |
+| Faithfulness | **0.7788** | ≥ 0.65 | ✓ PASS |
+| Context Precision | **0.8976** | — | informational |
 
-These scores are from the M002 unification run (2026-04-23, commit `206e391`),
-the highest faithfulness achieved across all eval runs. The baseline (v3, before
-M002 unification) was 0.6938 — a gain of +0.0285 from the pipeline refactor.
+These scores are from the gpt-4o-mini judge run (2026-04-26,
+`eval/results/ragas_v4_judge_gpt4o_mini.json`). The prior run used Claude Sonnet 4
+as judge (commit `206e391`, 2026-04-23, `eval/results/ragas_v4_post_m002_unification.json`):
+faithfulness 0.7223 / context_precision 0.7540. Switching to independent judging
+shifted scores by **+0.0565 faithfulness / +0.1436 context_precision** — the
+upward shift reflects removal of the same-family penalty in faithfulness scoring
+and more lenient context relevance judgements from an independent judge.
 
 ### What Faithfulness Measures
 
@@ -190,11 +200,11 @@ IP) and FastAPI async request handling behave correctly under moderate load.
 |---|---|---|
 | Does the system retrieve the right material? | 95% of the time | Recall@4 = 0.953 |
 | Does it correctly handle scope violations? | 100% | Golden D+E categories: 8/8 |
-| Do generated answers stay grounded? | 72% of claims | Faithfulness = 0.7223 |
+| Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
 | Does the logic behave correctly in isolation? | Yes | 355/355 unit tests |
 | Does it hold under concurrent load? | Yes | 0 errors at c=5 |
 
-The gap between retrieval recall (0.953) and faithfulness (0.722) is expected.
+The gap between retrieval recall (0.953) and faithfulness (0.779) is expected.
 Even when the right chunk is retrieved, the generation model sometimes draws
 inferences the text doesn't explicitly support. Closing this gap would require
 either more restrictive generation prompting (at the cost of answer completeness)

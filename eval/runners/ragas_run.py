@@ -169,7 +169,7 @@ def main():
     print("\n" + "=" * 65)
     print("Running RAGAS evaluation...")
 
-    from langchain_anthropic import ChatAnthropic  # noqa: E402
+    from langchain_openai import ChatOpenAI  # noqa: E402
     from ragas import evaluate  # noqa: E402
     from ragas.dataset_schema import EvaluationDataset, SingleTurnSample  # noqa: E402
     from ragas.llms import LangchainLLMWrapper  # noqa: E402
@@ -177,7 +177,7 @@ def main():
     from ragas.metrics._faithfulness import Faithfulness  # noqa: E402
 
     evaluator_llm = LangchainLLMWrapper(
-        ChatAnthropic(model="claude-sonnet-4-20250514", max_tokens=8192)
+        ChatOpenAI(model="gpt-4o-mini", max_tokens=8192)
     )
     faithfulness = Faithfulness(llm=evaluator_llm)
     context_precision = LLMContextPrecisionWithoutReference(llm=evaluator_llm)

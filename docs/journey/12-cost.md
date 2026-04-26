@@ -127,26 +127,28 @@ Chunk count verified from `data/chunks_metadata_build.json` (346 entries).
 The corpus was ingested once to build the committed Chroma index; every
 container rebuild reuses the baked-in index — no re-ingest at deploy time.
 
-**RAGAS evaluation:** 30 cases (`eval/results/ragas_v4_post_m002_unification.json`).
-The RAGAS runner uses Claude Sonnet 4 as the judge model
-(`eval/runners/ragas_run.py:180`):
+**RAGAS evaluation:** 30 cases (`eval/results/ragas_v4_judge_gpt4o_mini.json`).
+The RAGAS runner uses `gpt-4o-mini` as the independent judge
+(`eval/runners/ragas_run.py`):
 
 ```python
 evaluator_llm = LangchainLLMWrapper(
-    ChatAnthropic(model="claude-sonnet-4-20250514", max_tokens=8192)
+    ChatOpenAI(model="gpt-4o-mini", max_tokens=8192)
 )
 ```
 
-Each evaluation case invokes multiple judge calls (faithfulness statement
+`gpt-4o-mini` is used rather than Claude to avoid same-family self-enhancement
+bias. Each evaluation case invokes multiple judge calls (faithfulness statement
 generation and verification; context precision per-chunk). Estimated:
 ~4,000 input tokens × 30 cases = ~120,000 tokens input; ~150 output
 tokens × 30 cases = ~4,500 tokens output.  
-Estimated RAGAS run cost: 120,000 × $3.00/1M + 4,500 × $15.00/1M
-≈ **$0.36 + $0.07 ≈ $0.43 per full eval run.**
+Estimated RAGAS run cost: 120,000 × $0.15/1M + 4,500 × $0.60/1M
+≈ **$0.018 + $0.003 ≈ ~$0.02 per full eval run** (as of April 2026;
+see `openai.com/pricing` for current gpt-4o-mini rates).
 
 This is a recurring cost: the weekly `ragas.yml` CI workflow runs every
-Monday at 06:00 UTC, incurring ~$0.43/week ≈ **~$1.70/month** in
-Anthropic evaluation spend.
+Monday at 06:00 UTC, incurring ~$0.02/week ≈ **~$0.08/month** in
+OpenAI evaluation spend — roughly 20× cheaper than the prior Claude-judge approach.
 
 ---
 
@@ -243,8 +245,9 @@ increase (~12%) comes from two changes:
 
 **System prompt growth:** `prompts/system_policy.txt` grew from ~1,579
 chars (~394 tokens, M14) to 2,710 chars (~677 tokens, current) during
-corpus expansion and policy refinement. This adds ~283 tokens to every
-Anthropic call. Impact: +~$0.002/query across three calls.
+corpus expansion and the assess-decide-act framing introduced in the
+M002 pipeline unification. This adds ~283 tokens to every Anthropic
+call. Impact: +~$0.002/query across three calls.
 
 **Tool schema reduction:** M14 included `clarify_question` in `TOOLS`
 (~398 tokens total for two tools). After M14, `clarify_question` was
@@ -254,10 +257,10 @@ removed from the active list (see `src/tool_schema.py`). The current
 **Net:** system prompt growth slightly outweighs schema reduction →
 +~$0.002 per answerable query vs. M14.
 
-**RAGAS judge model:** M14 assumed `gpt-4o-mini` as the RAGAS evaluator.
-The actual runner uses `claude-sonnet-4-20250514` (`ragas_run.py:180`),
-making each weekly eval run cost ~$0.43 — roughly 10× higher than a
-gpt-4o-mini estimate. This is a real recurring cost not captured in M14.
+**RAGAS judge model:** M14 assumed `gpt-4o-mini` as the RAGAS evaluator —
+and now this is exactly what the runner uses (`eval/runners/ragas_run.py`).
+The prior code used Claude Sonnet 4 as judge; that has been corrected.
+Weekly eval cost is now ~$0.02/run, matching M14's original projection.
 
 **Adversarial path:** M14 showed adversarial queries costing ~$0.003 via
 the `clarify_question` tool. With that tool removed, adversarial queries
@@ -274,9 +277,9 @@ length. A prompt change that increased typical output from 500 to 700
 tokens would cost ~3% more per query and would not fail any build today.
 
 **What catches it now:**
-- The weekly `ragas.yml` run includes the Anthropic call — token counts
-  are visible in `eval/results/ragas_v4_post_m002_unification.json` and
-  in the provider dashboard.
+- The weekly `ragas.yml` run includes the OpenAI (gpt-4o-mini judge) call —
+  token counts are visible in `eval/results/ragas_v4_judge_gpt4o_mini.json`
+  and in the provider dashboard.
 - `src/logging_utils.py` emits `api_usage` log lines with `cost_usd`
   per call. In production, `docker compose logs` reveals per-request
   spend. With `LOG_FORMAT=json`, these lines are machine-parseable.

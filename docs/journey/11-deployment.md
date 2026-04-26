@@ -162,7 +162,7 @@ flowchart TD
 
 **`ragas.yml`** — scheduled Monday 06:00 UTC, also manually dispatchable:
 - Runs `eval/runners/ragas_run.py` against main after the week's merges
-- Asserts faithfulness ≥ 0.65 (current baseline: 0.6938)
+- Asserts faithfulness ≥ 0.65 (current baseline: 0.7788)
 - Uploads `eval/ragas_results.json` artifact (retained 90 days)
 
 ---

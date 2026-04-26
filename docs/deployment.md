@@ -152,7 +152,7 @@ Run tests locally before pushing:
 python -m pytest tests/ -q --no-header
 ```
 
-Expected baseline: **355 passed** (as of April 2026).
+Expected baseline: **359 passed** (as of April 2026).
 
 ---
 

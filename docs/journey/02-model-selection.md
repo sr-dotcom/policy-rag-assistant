@@ -130,7 +130,7 @@ concentration as a known risk.
 ## Current production model
 
 M03 tested `claude-sonnet-4-0`. Production runs
-`claude-sonnet-4-20250514` (`src/constants.py:9`) — a later release
+`claude-sonnet-4-6` (`src/constants.py:9`) — a later release
 of the same model family. The behavioral properties observed in M03
 carry forward; the specific version identifier changed during the
 project's development.

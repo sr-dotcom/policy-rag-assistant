@@ -52,7 +52,7 @@ flowchart TD
         D["Dense\ntext-embedding-3-small\nChroma L2"]
         B["BM25\nrank-bm25\nOkapi"]
         RRF["RRF merge\nk = 60"]
-        BOOST["Source-title boost\n88 colloquial synonyms\n+0.30 L2 bonus\nBOOSTED_TOP_K = 10"]
+        BOOST["Source-title boost\n102 colloquial synonyms\n+0.30 L2 bonus\nBOOSTED_TOP_K = 10"]
         D & B --> RRF --> BOOST
     end
 
@@ -171,11 +171,16 @@ retrieval weakness rather than refusing.
 
 `src/pipeline/generate.py` sends the context and conversation history to Claude
 (`temperature=0`, `max_tokens=2048`, `system_policy.txt`). Temperature zero
-gives deterministic, reproducible answers. Tool selection is embedded in this
-phase: every generation call uses `tool_choice={"type": "any"}` with a single
-registered tool (`retrieve_policy_chunks`), forcing the model to request
-retrieval rather than answering from training data — the tool-use loop is
-handled within `generate.py`, not as a separate pipeline step.
+gives deterministic, reproducible answers.
+
+The pipeline uses the two-call pattern described in Chapter 04: Phase 2's
+`make_tool_selection_call()` (in `src/pipeline_helpers.py`) uses
+`tool_choice={"type": "any"}` to force the model to call
+`retrieve_policy_chunks` and return a structured query; retrieval then
+runs before generation. The generation call in `generate.py` uses
+`tool_choice={"type": "none"}` with `tools=TOOLS` still present — the schema
+must be re-specified on the second call because the conversation history
+contains a tool-use block, but calling is suppressed so generation runs clean.
 
 **Citations are built from chunk metadata, not from LLM output.** After
 generation, `_build_citations()` constructs citation objects directly from the
@@ -195,10 +200,11 @@ streaming path in `src/pipeline/answer.py` is the same six-phase pipeline
 yielding typed event dataclasses (`MetaEvent`, `TokenEvent`, `DoneEvent`,
 `CompleteEvent`, `ErrorEvent`) via `src/pipeline/emit.py`.
 
-**Known divergence:** The legacy `src/answer_pipeline.py` streaming path
-(`run_pipeline_streaming`) skips the assess-decide-act loop. The canonical
-`src/pipeline/answer.py` path, which the FastAPI endpoints now use, includes it
-in both sync and streaming modes.
+The canonical `src/pipeline/answer.py` path used by all FastAPI endpoints
+includes the assess-decide-act loop in both sync and streaming modes. The
+legacy monolithic pipeline module that previously skipped the assess loop on
+the streaming path was removed during the M002 unification sprint (commit
+`db5149f`).
 
 ---
 

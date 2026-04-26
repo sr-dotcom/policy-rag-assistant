@@ -135,7 +135,7 @@ flowchart TD
 ```
 
 **`ci.yml`** — triggers on push to `main`/`feature/**` and PRs to `main`:
-- `unit-tests`: Python 3.12, `pytest tests/` (~355 tests, no API keys required)
+- `unit-tests`: Python 3.12, `pytest tests/` (~359 tests, no API keys required)
 - `lint`: `ruff check src/ eval/ tests/ api/`
 - `security`: `bandit -r src/ api/ -ll` (medium + high severity only)
 
@@ -211,6 +211,23 @@ What is **not** instrumented: there is no Prometheus scrape endpoint, no
 Grafana dashboard, no Sentry integration, no APM agent, and no log
 aggregator. Logs are ephemeral: Docker's `json-file` driver retains up to
 30 MB (3 × 10 MB files) and rolls after that.
+
+---
+
+## Post-Deploy Verification
+
+After every push to `main`, once the webhook completes and the container
+restarts (typically 2–4 minutes after the push), run the post-deploy checks
+described in [`docs/operations/runbook.md`](../operations/runbook.md):
+
+1. `curl -sf https://policy.gnsr.dev/health` → `{"status":"ok"}`
+2. Sync API smoke check (academic probation question) → `type: answer`
+3. Streaming smoke check → `suggestions: [<two strings>]`
+4. `make e2e` → all 12 Playwright cases pass
+
+The E2E suite is the most comprehensive post-deploy gate: it exercises the
+browser, Cloudflare Tunnel, SSE streaming, and the frontend state machine
+together, catching integration regressions that unit tests cannot see.
 
 ---
 

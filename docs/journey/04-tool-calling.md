@@ -188,7 +188,7 @@ excluded from the threat model.
 
 **No agentic loop.** The two-call pattern is deterministic: one tool
 call, one generation call, done. The `PolicyAgent.run()` path
-(`src/agent.py`) implements an assess-decide-act loop with optional
+(`src/pipeline/answer.py`) implements an assess-decide-act loop with optional
 re-retrieval, but even that loop runs a bounded number of refinement
 rounds set by constants in `src/constants.py:48`.
 

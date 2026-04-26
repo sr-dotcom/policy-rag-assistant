@@ -17,7 +17,7 @@ Returns service status, index size, model identifier, and server uptime.
 {
   "status": "ok",
   "index_chunks": 346,
-  "model": "claude-sonnet-4-20250514",
+  "model": "claude-sonnet-4-6",
   "uptime_s": 42.3
 }
 ```
@@ -78,7 +78,7 @@ confidence and context-aware query refinement.
     "chunk_count": 6,
     "chunk_distances": [0.73, 0.81, 9999.0, 0.84, 9999.0, 9999.0],
     "sources_used": ["Academic Distinctions"],
-    "model": "claude-sonnet-4-20250514",
+    "model": "claude-sonnet-4-6",
     "embedding_model": "text-embedding-3-small"
   },
   "suggestions": [

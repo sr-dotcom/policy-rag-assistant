@@ -184,7 +184,7 @@ def test_xss_payload_does_not_contain_script_tag():
 
 ### 1A-3: Fix Layer 2 blanket scope check *(1.0h)*
 
-**File:** `src/answer_pipeline.py`, lines 331–333  
+**File:** `src/pipeline/answer.py`, lines 331–333  
 **Risk:** MEDIUM — behavioral change; requires a new test to confirm in-scope multi-turn questions no longer trigger `_context_scope_check`. Existing scope tests still pass because they don't pass `conversation_history`.
 
 **Verified location** (lines 328–336):
@@ -960,11 +960,11 @@ def log_embed_usage(token_count: int, call_type: str = "embedding") -> float:
 
 ### 1C-2: Add request_id and token tracking to pipeline *(4.0h)*
 
-**Files affected:** `src/answer_pipeline.py`, `src/pipeline_helpers.py`, `src/retrieval.py`
+**Files affected:** `src/pipeline/answer.py`, `src/pipeline_helpers.py`, `src/retrieval.py`
 
-#### A. `src/answer_pipeline.py` — call `new_request_id()` at pipeline entry
+#### A. `src/pipeline/answer.py` — call `new_request_id()` at pipeline entry
 
-**Add import** at top of `src/answer_pipeline.py` (after existing imports):
+**Add import** at top of `src/pipeline/answer.py` (after existing imports):
 ```python
 from src.logging_utils import new_request_id, get_request_id, log_api_usage, get_elapsed_ms
 ```

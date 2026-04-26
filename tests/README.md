@@ -1,7 +1,7 @@
 # tests/
 
 Unit and integration tests for the Academic Policy Assistant.
-355 tests, 1 skipped. No API keys required — all external calls are mocked.
+359 tests, 1 skipped (default suite; `tests/e2e/` excluded). No API keys required — all external calls are mocked.
 
 ## Layout
 
@@ -11,7 +11,7 @@ Unit and integration tests for the Academic Policy Assistant.
 | `pipeline/` | Each phase module (scope, retrieve, assess, refine, generate, emit) and the `answer()` orchestrator |
 | `retrieval/` | BM25 retrieval, dense retrieval, RRF fusion, audience filtering, ingest anchor generation |
 | `integration/` | SSE streaming contract against canned fixtures, error paths, failure analysis |
-| `e2e/` | Playwright browser tests (`ui-audit.spec.ts`); run separately, not via pytest |
+| `e2e/` | 12 Playwright smoke tests (`test_smoke.py`) against the live deployment; run via `make e2e` (excluded from default `pytest -q`) |
 
 ## Files per directory
 

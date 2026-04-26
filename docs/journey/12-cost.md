@@ -102,7 +102,7 @@ completed in 0.000 s at all concurrency levels.
 | Suggestions | 677 + 200 = 877 | ~30 | $0.00263 + $0.00045 = **$0.00308** |
 | **Total Path B** | **~3,358** | **~610** | **~$0.0192** |
 
-Pricing basis: Anthropic Claude Sonnet 4 (`claude-sonnet-4-20250514`)
+Pricing basis: Anthropic Claude Sonnet 4 (`claude-sonnet-4-6`)
 at $3.00/1M input, $15.00/1M output (as of April 2026;
 see `anthropic.com/pricing`). OpenAI `text-embedding-3-small` at
 $0.020/1M tokens (see `openai.com/pricing`).

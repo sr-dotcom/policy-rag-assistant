@@ -43,7 +43,7 @@ Query → detect_audience()           — grad/undergrad/none from keywords
                                       where-filter: applies_to in [audience, "both"]
       → _bm25_search()             — rank-bm25 whitespace tokenizer (2x top_k, UNFILTERED)
       → _reciprocal_rank_fusion()   — RRF merge, k=60
-      → _detect_boosted_titles()    — colloquial map (88 entries) + keyword overlap
+      → _detect_boosted_titles()    — colloquial map (102 entries) + keyword overlap
       → _boost_by_source_title()    — 0.30 L2 distance bonus for matching sources
       → group_chunks_by_source()    — cluster by source_id for coherent context
 ```
@@ -87,12 +87,13 @@ best_distance (real L2, BM25 sentinels excluded)
 | `api/main.py` | FastAPI app: health, query, stream, upload, feedback, analytics, static files |
 | `api/models.py` | Pydantic request/response models (QueryRequest, QueryResponse, CitationItem) |
 | `api/sessions.py` | Thread-safe LRU upload session manager (20 sessions, 1h TTL) |
-| `src/agent.py` | PolicyAgent: assess loop for sync, passthrough for streaming |
-| `src/answer_pipeline.py` | Scope gate, run_pipeline(), run_pipeline_streaming(), suggestions |
-| `src/pipeline_helpers.py` | Shared helpers: scope gate, tool parsing, retrieval orchestration, message building |
+| `src/pipeline/answer.py` | Six-phase pipeline orchestrator: `answer()` (sync) and `stream()` (SSE) |
+| `src/pipeline/scope.py` | Scope gate: regex layer + optional LLM yes/no layer |
+| `src/pipeline/generate.py` | Streaming generation, citation building, follow-up suggestions |
+| `src/pipeline_helpers.py` | Shared helpers: tool parsing, retrieval orchestration, message building |
 | `src/retrieval.py` | Dense + BM25 + RRF hybrid retrieval, audience detection |
 | `src/ingest.py` | CSV registry → documents → paragraph chunks → embeddings → ChromaDB |
-| `src/constants.py` | All thresholds, model names, colloquial source map (88 entries) |
+| `src/constants.py` | All thresholds, model names, colloquial source map (102 entries) |
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
 | `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
 | `src/clients.py` | Singleton API clients with timeout configuration |
@@ -131,11 +132,12 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 
 ## CI/CD
 
-4 GitHub Actions workflows:
+5 GitHub Actions workflows:
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (355), ruff lint, bandit security scan |
+| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (359), ruff lint, bandit security scan |
+| `deploy.yml` | push to main | Build + push image to ghcr.io; fire webhook to deploy server |
 | `docker.yml` | PRs changing Dockerfile/requirements | Docker build, .env exclusion, non-root user, /api/health check |
 | `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (24 cases, requires API keys) |
 | `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |
@@ -146,11 +148,11 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 |---|---|
 | Documents | 21 |
 | Chunks | 346 |
-| Unit tests | 355 (all mocked, no API keys) |
+| Unit tests | 359 (all mocked, no API keys) |
 | RAGAS cases | 30 |
 | Faithfulness | 0.7788 |
 | Context precision | 0.8976 |
-| Colloquial map entries | 88 |
+| Colloquial map entries | 102 |
 
 ## Known Limitations
 

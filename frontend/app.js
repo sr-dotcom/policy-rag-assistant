@@ -1200,11 +1200,13 @@ function handleCompleteEvent(data, bubble, question, rid) {
     bubble.showNotFound(answer || 'No information found in official sources.', data.suggested_topics || []);
   } else if (responseType === 'refusal') {
     bubble.showRedirectCard(data.redirect || null, answer);
+  } else if (responseType === 'input_invalid') {
+    bubble.finalizeAnswer(answer);
   } else {
     bubble.finalizeAnswer(answer);
   }
 
-  if (responseType !== 'refusal') {
+  if (responseType !== 'refusal' && responseType !== 'input_invalid') {
     bubble.showFeedback(rid);
   }
 

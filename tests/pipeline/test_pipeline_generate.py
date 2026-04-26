@@ -141,6 +141,24 @@ def test_not_found_path_yields_done_without_suggestions():
     assert "suggestions" not in d, "not_found done must not carry suggestions"
 
 
+def test_not_found_startswith_classified_as_not_found():
+    """Stream yields NOT_FOUND_RESPONSE + extra text → still DoneEvent(not_found, no citations)."""
+    from src.constants import NOT_FOUND_RESPONSE
+
+    extra = NOT_FOUND_RESPONSE + " Please contact your advisor for more information."
+    mock_client = MagicMock()
+    mock_client.messages.stream.return_value = _make_stream_mock([extra])
+
+    events = _run_generate(mock_client=mock_client)
+
+    done = next(e for e in events if isinstance(e, DoneEvent))
+    assert done.response_type == "not_found"
+    assert done.citations == []
+    d = done.to_dict()
+    assert "suggestions" not in d
+    assert done.full_answer == NOT_FOUND_RESPONSE
+
+
 # ---------------------------------------------------------------------------
 # Pre-meta fallback: stream raises before _stream_started → single CompleteEvent
 # ---------------------------------------------------------------------------

@@ -444,6 +444,10 @@ function createAssistantBubble(mode) {
   function finalizeAnswer(fullText, citations) {
     if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
     typing.remove();
+    if (!answerEl) {
+      answerEl = createEl('div', 'answer-body');
+      card.appendChild(answerEl);
+    }
     var content = fullText || rawTokens;
     if (answerEl) {
       answerEl.classList.remove('streaming-cursor');
@@ -1206,7 +1210,7 @@ function handleCompleteEvent(data, bubble, question, rid) {
     bubble.finalizeAnswer(answer);
   }
 
-  if (responseType !== 'refusal' && responseType !== 'input_invalid') {
+  if (responseType !== 'refusal' && responseType !== 'input_invalid' && responseType !== 'greeting') {
     bubble.showFeedback(rid);
   }
 

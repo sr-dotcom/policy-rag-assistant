@@ -151,6 +151,30 @@ shifted scores by **+0.0565 faithfulness / +0.1436 context_precision** — the
 upward shift reflects removal of the same-family penalty in faithfulness scoring
 and more lenient context relevance judgements from an independent judge.
 
+### What the judge change reveals
+
+The +0.144 jump in context precision when switching judges is larger than the
+noise floor of either judge run. Two effects likely combine:
+
+- **Same-family judging is harsher on stylistic drift.** Claude tended to flag
+  its own paraphrasing as "not directly supported" even when retrieval was
+  relevant. An independent judge with no investment in Claude's preferred
+  phrasing scores more on semantic alignment.
+- **Different judges have different sensitivity calibration.** gpt-4o-mini is
+  plausibly more lenient on context relevance than Claude was. The absolute
+  score level is judge-dependent.
+
+This is the standard tradeoff with LLM-as-judge methodology: scores are stable
+in their relative ranking (a code change that improves retrieval will improve
+scores under either judge) but not stable in absolute level across judge swaps.
+The honest framing is to track scores against the same judge across builds, not
+to compare absolute scores across judge changes.
+
+Going forward, all RAGAS scores in this report use gpt-4o-mini as the judge.
+The prior Claude-judge run is preserved at
+`eval/results/ragas_v4_post_m002_unification.json` for historical reference,
+not as a comparable baseline.
+
 ### What Faithfulness Measures
 
 A faithfulness score of 0.7223 means roughly 72% of the claims in generated

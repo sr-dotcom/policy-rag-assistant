@@ -112,7 +112,7 @@ Every query passes through a six-phase pipeline (`scope → retrieve → assess 
   'tertiaryColor':'#334155',
   'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
   'fontSize':'14px'
-}, 'flowchart': {'nodeSpacing': 40, 'rankSpacing': 50, 'padding': 12}}}%%
+}, 'flowchart': {'nodeSpacing': 60, 'rankSpacing': 70, 'padding': 20, 'htmlLabels': true}}}%%
 flowchart LR
     Q[Query]:::input
     Scope[scope]:::phase
@@ -132,9 +132,9 @@ flowchart LR
     Generate --> Emit
     Emit --> Out
 
-    classDef input fill:#0ea5e9,stroke:#0284c7,color:#f0f9ff,stroke-width:2px
-    classDef phase fill:#0f172a,stroke:#0ea5e9,stroke-width:2px,color:#f0f9ff
-    classDef output fill:#1e293b,stroke:#f59e0b,color:#fef3c7,stroke-width:2px
+    classDef input fill:#0ea5e9,stroke:#0284c7,color:#f0f9ff,stroke-width:2px,padding:12px
+    classDef phase fill:#0f172a,stroke:#0ea5e9,stroke-width:2px,color:#f0f9ff,padding:12px
+    classDef output fill:#1e293b,stroke:#f59e0b,color:#fef3c7,stroke-width:2px,padding:12px
 ```
 
 ---

@@ -21,8 +21,18 @@ number tells the full story.
 ## The Four Evaluation Layers
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {
+  'primaryColor':'#1e293b',
+  'primaryTextColor':'#f1f5f9',
+  'primaryBorderColor':'#475569',
+  'lineColor':'#94a3b8',
+  'secondaryColor':'#0f172a',
+  'tertiaryColor':'#334155',
+  'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
+  'fontSize':'14px'
+}, 'flowchart': {'nodeSpacing': 50, 'rankSpacing': 60, 'padding': 16, 'htmlLabels': true}}}%%
 flowchart TD
-    A["Unit Tests\n355 cases\nall mocked\nno API keys"] 
+    A["Unit Tests\n359 cases\nall mocked\nno API keys"] 
     B["Golden Tests\n24 curated cases\n5 categories\nlive pipeline"]
     C["Retrieval Evaluation\n53 queries\nRecall@4 = 0.906\nlive retrieval only"]
     D["RAGAS\n30 queries\nLLM-judged\nfaithfulness + precision"]

@@ -40,7 +40,7 @@ without exposing the origin to direct attack.
   'tertiaryColor':'#334155',
   'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
   'fontSize':'14px'
-}}}%%
+}, 'flowchart': {'nodeSpacing': 60, 'rankSpacing': 80, 'padding': 20, 'htmlLabels': true}}}%%
 flowchart LR
     U([User browser]) -->|HTTPS| CF[Cloudflare edge\npolicy.gnsr.dev]
     CF -->|Tunnel\noutbound conn| CLD[cloudflared daemon\n/opt/projects/cloudflared/]

@@ -34,7 +34,7 @@ from src.logging_utils import log_api_usage
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import CompleteEvent, DoneEvent, TokenEvent
 from src.pipeline_helpers import build_answer_messages, derive_suggested_topics
-from src.tool_schema import TOOLS, TOOLS_FOR_GENERATION
+from src.tool_schema import TOOLS
 
 logger = logging.getLogger(__name__)
 
@@ -140,16 +140,19 @@ def _sync_fallback_generate(
         question, tool_response, tool_use_block, context_string, history,
     )
     client = get_anthropic_client()
-    # tools= must be re-specified even though tool_choice=none forbids calling them.
-    # A two-turn conversation that contains a tool_use block requires the schema to be
-    # present on every subsequent call; omitting it yields content=[] / stop_reason=end_turn.
-    # See commit 1e88e41 for the full context on this Anthropic API constraint.
+    # Generation turn: tool schema intentionally omitted.
+    # On claude-sonnet-4-6, passing tools= + tool_choice=none
+    # causes content=[] when retrieved context is irrelevant
+    # to the query — the model attempts a tool re-call which
+    # tool_choice=none silently blocks. Verified via controlled
+    # API test (see commit message). Reverts D016/D017 for
+    # this model version. The conversation history retains the
+    # prior tool_use block; the API accepts this without the
+    # schema present in the request.
     response = client.messages.create(
         model=GENERATION_MODEL,
         system=active_prompt,
         messages=answer_messages,
-        tools=TOOLS_FOR_GENERATION,
-        tool_choice={"type": "none"},
         max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         temperature=0,
     )
@@ -208,16 +211,19 @@ def generate(
     _full_answer = ""
 
     try:
-        # tools= must be re-specified even though tool_choice=none forbids calling them.
-        # A two-turn conversation that contains a tool_use block requires the schema to be
-        # present on every subsequent call; omitting it yields content=[] / empty text_stream.
-        # See commit 1e88e41 for the full context on this Anthropic API constraint.
+        # Generation turn: tool schema intentionally omitted.
+        # On claude-sonnet-4-6, passing tools= + tool_choice=none
+        # causes content=[] when retrieved context is irrelevant
+        # to the query — the model attempts a tool re-call which
+        # tool_choice=none silently blocks. Verified via controlled
+        # API test (see commit message). Reverts D016/D017 for
+        # this model version. The conversation history retains the
+        # prior tool_use block; the API accepts this without the
+        # schema present in the request.
         with client.messages.stream(
             model=GENERATION_MODEL,
             system=active_prompt,
             messages=answer_messages,
-            tools=TOOLS_FOR_GENERATION,
-            tool_choice={"type": "none"},
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
             temperature=0,
         ) as stream:

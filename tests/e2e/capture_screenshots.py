@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 BASE_URL = "https://policy.gnsr.dev"
 OUTPUT_DIR = Path("docs/evidence/screenshots/current")
-VIEWPORT = {"width": 1280, "height": 800}
+VIEWPORT = {"width": 1280, "height": 2400}
 
 SCENARIOS = [
     {
@@ -52,6 +52,7 @@ SCENARIOS = [
         "query": "What is academic probation and what GPA triggers it?",
         "audience": "undergraduate",
         "scroll": "source-chips",
+        "hover_citation": True,
     },
     {
         "name": "06-suggestions.png",
@@ -149,13 +150,24 @@ def capture():
                 scroll_for_scenario(page, scenario["scroll"])
 
             if scenario.get("hover_citation"):
-                citation = page.locator(".source-chip").first
+                # Citation refs in the answer body are sup.cit-ref[data-idx].
+                # The popover is a single shared #cit-popover div (hidden attr removed on show).
+                citation = page.locator("sup.cit-ref").first
                 if citation.count() > 0 and citation.is_visible():
+                    citation.scroll_into_view_if_needed()
+                    page.wait_for_timeout(200)
                     citation.hover()
-                    page.wait_for_timeout(500)
+                    page.wait_for_timeout(1500)
+                    popover_visible = page.locator("#cit-popover:not([hidden])").count() > 0
+                    if popover_visible:
+                        print(f"  → popover visible for {scenario['name']}")
+                    else:
+                        print(f"WARN: hover popover not detected for {scenario['name']}")
+                else:
+                    print(f"WARN: no sup.cit-ref found for {scenario['name']}")
 
             output_path = OUTPUT_DIR / scenario["name"]
-            page.screenshot(path=str(output_path), full_page=False)
+            page.screenshot(path=str(output_path), full_page=True)
             size_kb = output_path.stat().st_size / 1024
             print(
                 f"Captured: {scenario['name']} ({size_kb:.1f} KB)"

@@ -11,6 +11,7 @@ from __future__ import annotations
 import functools
 import json
 import logging
+import re
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
@@ -33,11 +34,29 @@ from src.logging_utils import log_api_usage
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import CompleteEvent, DoneEvent, TokenEvent
 from src.pipeline_helpers import build_answer_messages, derive_suggested_topics
-from src.tool_schema import TOOLS
+from src.tool_schema import TOOLS, TOOLS_FOR_GENERATION
 
 logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+
+# The system prompt tells the model to call retrieve_policy_chunks on every policy
+# question. On the generation turn tool_choice=none blocks that, causing content=[].
+# Strip the tool-calling directive and replace it with a generation-phase instruction.
+_TOOL_SECTION_RE = re.compile(
+    r"You have one tool:.*?refers to a policy, requirement, process, or rule\.",
+    re.DOTALL,
+)
+_GENERATION_TOOL_REPLACEMENT = (
+    "The context passages for this question have already been retrieved "
+    "and appear in the tool result in this conversation. "
+    "You MUST NOT call any tools. Answer directly from those passages."
+)
+
+
+def _strip_tool_instruction(prompt: str) -> str:
+    """Replace the tool-calling directive with a generation-phase instruction."""
+    return _TOOL_SECTION_RE.sub(_GENERATION_TOOL_REPLACEMENT, prompt)
 
 
 @functools.lru_cache(maxsize=1)
@@ -129,7 +148,7 @@ def _sync_fallback_generate(
         model=GENERATION_MODEL,
         system=active_prompt,
         messages=answer_messages,
-        tools=TOOLS,
+        tools=TOOLS_FOR_GENERATION,
         tool_choice={"type": "none"},
         max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         temperature=0,
@@ -172,7 +191,8 @@ def generate(
     propagate — callers must not catch them (tokens are already in flight).
     """
     system_prompt = _load_system_prompt()
-    active_prompt = system_prompt + prompt_addendum
+    # Strip the tool-calling directive for the generation turn — see _strip_tool_instruction.
+    active_prompt = _strip_tool_instruction(system_prompt) + prompt_addendum
     if confidence == Confidence.GOOD:
         active_prompt = active_prompt + HEDGING_ADDENDUM
 
@@ -196,7 +216,7 @@ def generate(
             model=GENERATION_MODEL,
             system=active_prompt,
             messages=answer_messages,
-            tools=TOOLS,
+            tools=TOOLS_FOR_GENERATION,
             tool_choice={"type": "none"},
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
             temperature=0,

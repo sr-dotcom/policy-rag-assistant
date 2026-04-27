@@ -294,16 +294,30 @@ def build_answer_messages(
     the assistant's tool call, and the tool result with formatted context.
     """
     history = (conversation_history or [])[-HISTORY_ANSWER_GENERATION:]
+    # Wrap context with completeness boundary markers so the model doesn't
+    # attempt a follow-up retrieval call (which tool_choice=none would block,
+    # causing content=[]).
+    wrapped_context = (
+        "RETRIEVED CONTEXT (all results returned):\n\n"
+        + context_string
+        + "\n\n[End of retrieved context. No additional results available.]"
+    )
     return [
         *history,
         {"role": "user", "content": question},
-        {"role": "assistant", "content": response.content},
+        {"role": "assistant", "content": [
+            # Only include the specific tool_use_block we're answering. If the
+            # tool-selection response has multiple tool_use blocks (model called
+            # the tool twice), including all of them would require a tool_result
+            # for each, causing an API 400. We answer only the primary call.
+            {"type": "tool_use", "id": tool_use_block.id, "name": tool_use_block.name, "input": tool_use_block.input},
+        ]},
         {
             "role": "user",
             "content": [{
                 "type": "tool_result",
                 "tool_use_id": tool_use_block.id,
-                "content": context_string,
+                "content": wrapped_context,
             }],
         },
     ]

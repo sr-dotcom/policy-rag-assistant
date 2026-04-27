@@ -44,6 +44,22 @@ TOOLS = [
     },
 ]
 
+# Generation-turn variant: schema is identical but the imperative "MUST call"
+# language is removed. The tool schema must still be passed on the generation
+# turn (Anthropic requires the schema whenever a tool_use appears in history),
+# but the mandatory-call instruction conflicts with tool_choice=none → content=[].
+TOOLS_FOR_GENERATION = [
+    {
+        "name": "retrieve_policy_chunks",
+        "description": (
+            "Search the approved UNC Charlotte academic policy document index. "
+            "Returns the most relevant text chunks with source metadata for citation. "
+            "This tool has already been called; its results are in the conversation."
+        ),
+        "input_schema": TOOLS[0]["input_schema"],
+    },
+]
+
 # Preserved for documentation — not passed to the API
 CLARIFY_TOOL_SCHEMA = {
     "name": "clarify_question",

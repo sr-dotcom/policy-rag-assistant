@@ -85,3 +85,26 @@ Expected: **359 passed, 1 skipped** (the E2E tests are excluded by `--ignore=tes
 docker-compose pull ghcr.io/uncc-llm/policy-assistant:<previous-sha>
 docker-compose up -d
 ```
+
+## 8. Refreshing demonstration screenshots
+
+After significant UI changes, regenerate the README screenshots:
+
+```bash
+make screenshots
+```
+
+Captures six PNGs from https://policy.gnsr.dev at 1280×800 viewport using
+Playwright (`tests/e2e/capture_screenshots.py`). Old screenshots are preserved
+in `docs/evidence/screenshots/audit-pre-screenshots-*/` directories.
+
+The six scenarios captured:
+
+| File | Query / scenario |
+|---|---|
+| `01-empty-state.png` | Empty landing page with banner visible |
+| `02-in-scope-answer.png` | Academic probation — in-scope answer with citations |
+| `03-not-found.png` | Dress code — not-found card (not in corpus) |
+| `04-graduate-toggle.png` | Grad GPA minimum — grad audience toggle active |
+| `05-citation-detail.png` | Probation GPA — source chips visible |
+| `06-suggestions.png` | Academic probation — follow-up suggestion chips |

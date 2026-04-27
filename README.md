@@ -63,23 +63,23 @@ Students ask natural-language questions about UNC Charlotte academic policies �
 
 ## What it looks like
 
-![Landing page showing audience toggle, scope toggle, and example questions](docs/evidence/screenshots/current/01_landing.png)
-*The entry surface — undergraduate / graduate audience toggle, official-policies / uploaded-PDF scope toggle, and pre-populated example questions.*
+![Landing page showing disclaimer banner, audience toggle, scope toggle, and example question chips](docs/evidence/screenshots/current/01-empty-state.png)
+*The entry surface — disclaimer banner, undergraduate / graduate / auto audience toggle, official-policies / uploaded-PDF scope toggle, and pre-populated example question chips.*
 
-![Cited answer with source links, confidence indicator, and follow-up suggestions](docs/evidence/screenshots/current/02_official_answer.png)
-*A typical policy question. Each factual claim links to the source document and section anchor. Confidence tier and source list shown beneath the answer.*
+![In-scope answer about academic probation with source chips and citation superscripts](docs/evidence/screenshots/current/02-in-scope-answer.png)
+*A typical policy question. Source chips identify every retrieved document. Citation superscripts in the answer body trace each claim to a specific source. Confidence tier shown.*
 
-![Not-found response for a question outside the corpus](docs/evidence/screenshots/current/03_not_found.png)
-*When the answer is not in the corpus, the system returns the exact not-found string. No fabrication.*
+![Not-found card for a topic absent from the policy corpus](docs/evidence/screenshots/current/03-not-found.png)
+*When the topic is not in the 21-document corpus, the system returns a structured not-found card with related area chips. No fabrication.*
 
-![Out-of-scope refusal with ISSO office redirect](docs/evidence/screenshots/current/04_refusal_redirect.png)
-*Non-policy queries (immigration, CPT/OPT) are refused at the scope gate before retrieval or generation runs — zero generation cost on this path.*
+![Graduate audience toggle active, returning a grad-specific GPA requirement answer](docs/evidence/screenshots/current/04-graduate-toggle.png)
+*The Grad audience toggle filters retrieval to graduate-applicable chunks. Answer cites Academic Standing (Graduate), Doctoral, and Master's degree requirements.*
 
-![Upload mode with session-scoped PDF Q&A and unverified-source banner](docs/evidence/screenshots/current/05_upload_mode.png)
-*Session-scoped Q&A against a user-uploaded UNC Charlotte PDF. The banner makes unverified-source status explicit.*
+![Source attribution chips showing multiple retrieved policy documents](docs/evidence/screenshots/current/05-citation-detail.png)
+*Source chips below the answer summary identify every retrieved document. Each chip links to the official policy URL.*
 
-![Cited answer from an uploaded PDF with page-level citation](docs/evidence/screenshots/current/06_upload_answer.png)
-*Answer sourced from an uploaded PDF. Citations reference the filename and page number, not official source URLs.*
+![Follow-up suggestion chips after a completed answer](docs/evidence/screenshots/current/06-suggestions.png)
+*Two contextually generated follow-up questions appear after every answer. Confidence indicator and copy/print controls also shown.*
 
 ---
 

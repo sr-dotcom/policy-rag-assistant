@@ -39,15 +39,15 @@ and greeting queries invoke zero.
 }}}%%
 flowchart TD
     Q([User query]) --> SC{Scope gate\nsrc/pipeline/scope.py}
-    SC -->|OOS / greeting\n0 API calls| R0["\$0.000\nReturn canned response"]
-    SC -->|Allowed| TS["Tool selection\nAnthropic — ~830 in, ~80 out\n~\$0.004"]
-    TS --> EMB["Embedding\nOpenAI — ~20 tokens\n~\$0.000"]
+    SC -->|OOS / greeting\n0 API calls| R0["$0.000\nReturn canned response"]
+    SC -->|Allowed| TS["Tool selection\nAnthropic — ~830 in, ~80 out\n~$0.004"]
+    TS --> EMB["Embedding\nOpenAI — ~20 tokens\n~$0.000"]
     EMB --> WR{Weak\nretrieval?}
-    WR -->|No — L2 distance OK| AG["Answer generation\nAnthropic — ~1,631 in, ~500 out\n~\$0.012"]
-    WR -->|Yes — refine cycle| RF["Refinement\nAnthropic — ~100 in, ~30 out\n~\$0.001"]
-    RF --> EMB2["Second embedding\nOpenAI — ~20 tokens\n~\$0.000"]
+    WR -->|No — L2 distance OK| AG["Answer generation\nAnthropic — ~1,631 in, ~500 out\n~$0.012"]
+    WR -->|Yes — refine cycle| RF["Refinement\nAnthropic — ~100 in, ~30 out\n~$0.001"]
+    RF --> EMB2["Second embedding\nOpenAI — ~20 tokens\n~$0.000"]
     EMB2 --> AG
-    AG --> SG["Suggestions\nAnthropic — ~877 in, ~30 out\n~\$0.003"]
+    AG --> SG["Suggestions\nAnthropic — ~877 in, ~30 out\n~$0.003"]
     SG --> DONE([Return answer])
 ```
 
@@ -183,7 +183,18 @@ Blended: 0.80 × $0.019 + 0.20 × $0.000 = **$0.0152/query**.
   'secondaryColor':'#0f172a',
   'tertiaryColor':'#334155',
   'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
-  'fontSize':'14px'
+  'fontSize':'14px',
+  'xyChart': {
+    'plotColorPalette': '#0ea5e9',
+    'backgroundColor': '#1e293b',
+    'titleColor': '#f1f5f9',
+    'xAxisLabelColor': '#cbd5e1',
+    'yAxisLabelColor': '#cbd5e1',
+    'xAxisTickColor': '#94a3b8',
+    'yAxisTickColor': '#94a3b8',
+    'xAxisLineColor': '#475569',
+    'yAxisLineColor': '#475569'
+  }
 }}}%%
 xychart-beta
   title "Projected monthly API cost (USD)"

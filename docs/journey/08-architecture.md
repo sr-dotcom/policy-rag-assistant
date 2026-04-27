@@ -34,6 +34,16 @@ scope  →  retrieve  →  assess
 ```
 
 ```mermaid
+%%{init: {'theme':'base', 'themeVariables': {
+  'primaryColor':'#1e293b',
+  'primaryTextColor':'#f1f5f9',
+  'primaryBorderColor':'#475569',
+  'lineColor':'#94a3b8',
+  'secondaryColor':'#0f172a',
+  'tertiaryColor':'#334155',
+  'fontFamily':'ui-monospace, SFMono-Regular, Menlo, monospace',
+  'fontSize':'13px'
+}, 'flowchart': {'nodeSpacing': 30, 'rankSpacing': 60, 'padding': 16, 'htmlLabels': true}}}%%
 flowchart TD
     Q[/"User question"/] --> P1
 

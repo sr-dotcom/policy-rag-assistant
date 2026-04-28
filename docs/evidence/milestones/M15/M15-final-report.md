@@ -32,12 +32,12 @@ A conversational interface at **https://policy.gnsr.dev** where students type na
 | Paragraph-level chunks | 346 | ChromaDB index |
 | RAGAS faithfulness | 0.6938 | `eval/ragas_results.json` (30 queries) |
 | RAGAS context precision | 0.7536 | `eval/ragas_results.json` |
-| Retrieval recall@4 | 0.962 | `eval/retrieval_eval_report.json` (53 queries) |
+| Retrieval recall@4 | 0.906 | `eval/retrieval_eval_report.json` (53 queries) |
 | In-scope accuracy | 100% (24/24) | `eval/runners/golden_run.py` |
 | Out-of-scope rejection | 100% (10/10) | M5 (5) + M8 upload-scope (5) |
 | Security (red team) | 9/9 attacks blocked | `docs/security_audit.md` |
-| Unit tests | 309 (all mocked, <2s) | `tests/` |
-| Integration tests | 154 across 6 runners | `eval/` (6 runners) |
+| Unit tests | 359 (all mocked, <2s) | `tests/` |
+| Eval cases | 154 cases across 6 case-counting eval runners | `eval/` |
 | Codebase | ~4,665 lines across 20 Python files | `src/` + `api/` |
 | Test code | ~4,400 lines across 24 test files | `tests/` |
 | Eval code | 2,468 lines | `eval/` |
@@ -51,49 +51,25 @@ A conversational interface at **https://policy.gnsr.dev** where students type na
 
 ```mermaid
 flowchart TD
-    User([User Query]) --> App[FastAPI POST /api/query/stream]
-    App --> Agent[PolicyAgent — src/agent.py]
-    Agent --> SG{Scope Gate}
+    U([User Query]) --> F[FastAPI — POST /api/query or /api/query/stream]
+    F --> SG{Scope Gate}
 
-    subgraph ScopeGate["Scope Gate — classify_query_scope()"]
-        SG -->|Layer 1| KW[Deterministic Keyword / Regex]
-        KW -->|Match: OOS topic| Refusal[Refusal + Redirect Link]
-        KW -->|Match: Not-found topic| NF1[Exact Not Found String]
-        KW -->|Match: Greeting| Greeting[Static Greeting Response]
-        KW -->|No match| L2{Layer 2: Context-Aware LLM Check}
-        L2 -->|"Ambiguous + history"| ScopeAPI[Anthropic API — 10-token yes/no]
-        ScopeAPI -->|Out of scope| Refusal
-        L2 -->|In scope| Pass[Pass Through]
-        KW -->|No match, no ambiguity| Pass
-    end
+    SG -->|"Layer 1 regex: greeting / not-found / refusal"| CE[CompleteEvent — zero API calls]
+    SG -->|"Layer 1: no match, ambiguous"| LL[Layer 2 — LLM yes/no, 10 tokens]
+    SG -->|"Layer 1: no match, in-scope"| TS
+    LL -->|out of scope| CE
+    LL -->|in scope| TS[Tool Selection — forced retrieve_policy_chunks]
 
-    Pass --> TS[Tool Selection — Anthropic API]
-    TS -->|"forced tool_choice: any"| ToolParse{Parse Tool Response}
-    ToolParse -->|clarify_question| Clarify[Return Clarification]
-    ToolParse -->|retrieve_policy_chunks| Mode{Mode?}
+    TS --> RET[Retrieve — dense ChromaDB + BM25 + RRF, audience filter, source-title boost]
+    RET --> ASS{"Assess — HIGH / GOOD / LOW"}
+    ASS -->|"HIGH or GOOD"| GEN[Generate — Anthropic streaming, citations, follow-up suggestions]
+    ASS -->|LOW| REF[Refine — LLM rewrites query, one cycle]
+    REF --> RET2[Retrieve — second pass]
+    RET2 --> GEN
 
-    Mode -->|Official| R1[Chroma Query — index/chroma/]
-    Mode -->|Upload| R2[Chroma Query — ephemeral collection]
-
-    R1 --> Weak{"Best L2 > 1.05?"}
-    Weak -->|Yes| Refine[Reformulate Query — Anthropic API]
-    Refine --> R1b[Retry Chroma Query]
-    R1b --> Merge[Merge Chunks]
-    Weak -->|No| Merge
-    R2 --> Merge
-
-    Merge --> Answer[Answer Generation — Anthropic API]
-    Answer --> Cite[Build Citations from Chunk Metadata]
-    Cite --> Suggest[Follow-Up Suggestions — Anthropic API]
-    Suggest --> Stream[Stream Response to UI]
-
-    Refusal --> App
-    NF1 --> App
-    Greeting --> App
-    Clarify --> App
-    Stream --> App
-
-    App --> Frontend[Vanilla JS SPA — frontend/]
+    GEN --> EMIT[Emit — MetaEvent, TokenEvent, DoneEvent, CompleteEvent, ErrorEvent]
+    EMIT --> RESP([Response — JSON sync or SSE stream])
+    CE --> RESP
 ```
 
 ### 2.2 Technology Stack
@@ -114,14 +90,20 @@ flowchart TD
 |--------|:-----:|---------|
 | `api/main.py` | ~800 | FastAPI entrypoint, routes, SSE streaming, lifespan, upload handling |
 | `frontend/` | — | Vanilla JS SPA: chat UI, SSE streaming, dark mode, typeahead, print/export |
-| `src/answer_pipeline.py` | ~444 | Scope gate, pipeline orchestration, answer generation, streaming |
-| `src/pipeline_helpers.py` | 366 | Shared helpers: scope gate, tool parsing, retrieval, message building |
+| `src/pipeline/answer.py` | 234 | Canonical pipeline orchestrator: scope → retrieve → assess → refine → generate; both sync and streaming routes drain this generator |
+| `src/pipeline/scope.py` | 349 | Scope gate: regex layer + optional LLM yes/no |
+| `src/pipeline/generate.py` | 297 | Streaming generation, citations, follow-up suggestions |
+| `src/pipeline/retrieve.py` | 170 | Hybrid retrieval phase (dense + BM25 + RRF) |
+| `src/pipeline/assess.py` | 63 | Confidence assessment (HIGH / GOOD / LOW) |
+| `src/pipeline/refine.py` | 53 | Context-aware query refinement for LOW confidence |
+| `src/pipeline/emit.py` | 165 | Event types: MetaEvent, TokenEvent, DoneEvent, CompleteEvent, ErrorEvent |
+| `src/context_builder.py` | 152 | Citation building and context formatting |
+| `src/pipeline_helpers.py` | 366 | Shared helpers: tool parsing, retrieval orchestration, message building |
 | `src/retrieval.py` | 147 | ChromaDB vector search + OpenAI embeddings with retry |
 | `src/ingest.py` | 387 | Source text → paragraph chunks → embeddings → ChromaDB index |
 | `src/pdf_utils.py` | 199 | Upload PDF validation, text extraction, ephemeral collection |
 | `src/constants.py` | 171 | All named constants and thresholds |
-| `src/agent.py` | 84 | PolicyAgent — centralized logging and error boundary |
-| Other src modules | 346 | clients.py, bounded_cache.py, exceptions.py, logging_config.py, tool_schema.py |
+| Other src modules | 346 | clients.py, exceptions.py, logging_config.py, tool_schema.py |
 
 ### 2.4 Shipped UI Features (M001 Sprint)
 
@@ -133,7 +115,7 @@ The Vanilla JS SPA (`frontend/`) shipped the following user-facing features duri
 
 ### 3.1 Citations from Metadata, Not Model Output
 
-`_build_citations()` in `src/answer_pipeline.py` constructs citations from chunk metadata fields (`source_title`, `section`, `page_or_anchor`) set at ingestion time. The model's text output is never parsed for citations.
+`_build_citations()` in `src/context_builder.py` constructs citations from chunk metadata fields (`source_title`, `section`, `page_or_anchor`) set at ingestion time. The model's text output is never parsed for citations.
 
 **Why:** Eliminates hallucinated citations entirely — structurally impossible to cite a source that wasn't retrieved.
 
@@ -141,7 +123,7 @@ The Vanilla JS SPA (`frontend/`) shipped the following user-facing features duri
 
 ### 3.2 temperature=0 on All API Calls
 
-Every Anthropic API call (`src/answer_pipeline.py:375,609,691,802` and `src/pipeline_helpers.py:133,355`) uses `temperature=0`.
+Every Anthropic API call in `src/pipeline/generate.py` and `src/pipeline_helpers.py` uses `temperature=0`.
 
 **Why:** Determinism is critical for policy advice — the same question should produce the same answer.
 
@@ -157,7 +139,7 @@ We accepted a scope gate configuration that misses 4 in-scope questions to maint
 
 ### 3.4 Forced Tool Calling
 
-`tool_choice={"type": "any"}` in `src/pipeline_helpers.py:131` forces the model to invoke `retrieve_policy_chunks` or `clarify_question` on every request.
+`tool_choice={"type": "any"}` in `src/pipeline_helpers.py:131` forces the model to invoke `retrieve_policy_chunks` on every request.
 
 **Why:** The model cannot answer from training data — every answerable question goes through vector retrieval first. This is the single most important anti-hallucination safeguard.
 
@@ -202,7 +184,7 @@ Docker + Cloudflare Tunnel on a homelab server instead of managed cloud hosting.
 |--------|-------|--------|------------|
 | Faithfulness | 0.6938 | RAGAS (30 queries, LLM-judged) | `eval/ragas_results.json` |
 | Context precision | 0.7536 | RAGAS | `eval/ragas_results.json` |
-| Recall@4 | 0.962 | Retrieval eval (53 queries) | `eval/retrieval_eval_report.json` |
+| Recall@4 | 0.906 | Retrieval eval (53 queries) | `eval/retrieval_eval_report.json` |
 | In-scope accuracy | 100% (24/24) | Golden pipeline tests | `eval/runners/golden_run.py` |
 | OOS rejection | 100% (10/10) | M5 (5) + M8 upload-scope (5) | `eval/runners/golden_run.py` |
 | M5 pipeline tests | 24/24 | Automated regression | `eval/runners/golden_run.py` |
@@ -210,7 +192,7 @@ Docker + Cloudflare Tunnel on a homelab server instead of managed cloud hosting.
 | M8 upload tests | 23/23 | Upload mode correctness | `eval/run_m8_tests.py` |
 | Agent multi-turn tests | 16/16 | Pronoun resolution, OOS injection | `eval/runners/agent_run.py` |
 | Security red team | 9/9 | Attack vectors blocked | `docs/security_audit.md` |
-| Unit tests | 309/309 | All mocked, <2s runtime | `tests/` |
+| Unit tests | 359/359 | All mocked, <2s runtime | `tests/` |
 
 ### 5.2 Load Test Results
 
@@ -252,6 +234,8 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 
 4. **Structural guarantees beat probabilistic ones.** Building citations from metadata rather than parsing model output made citation accuracy a guarantee, not a hope.
 
+5. **Tool-calling API behavior is model-version-specific.** On `claude-sonnet-4-6`, passing `tools=` with `tool_choice={"type": "none"}` on the generation turn causes `content=[]` when retrieved context is irrelevant — the model attempts a tool re-call that is silently blocked. The fix (omitting both parameters) was diagnosed via controlled API testing comparing identical conversation histories with and without the `tools=` parameter. API contracts established for one model version should be re-verified when the model is updated.
+
 ### 6.2 Process
 
 1. **Test-driven development catches regressions.** 100 unit tests caught multiple regressions during prompt experiments and architecture refactors.
@@ -268,9 +252,10 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 
 1. **4/30 in-scope failures** — vocabulary mismatches between user queries and corpus terminology (e.g., "examinations" vs "qualifying exam")
 2. **Single-container architecture** — limits practical concurrency to ~5 users (API rate limits are the ceiling)
-3. **Session-level rate limiting only** — no per-IP limiting; determined attackers could open multiple sessions
+3. **Rate limiting is per source IP** — users behind a shared NAT or proxy share the same 30-requests-per-60s window
 4. **Upload mode: single PDF** — no cross-reference between uploaded PDF and official corpus
 5. **PDF validation checks page 1 only** — adversarial content on subsequent pages could pass validation
+6. **Retrieval candidate-set seeding from the colloquial source map is post-hoc re-ranking** — sources never retrieved cannot be rescued by the boost. The Latin Honors query ("What are the Latin Honors requirements at UNC Charlotte?") misses Academic Distinctions because that document does not enter the retrieval candidate set. Future work: promote colloquial source mapping from re-rank phase to candidate-seeding phase.
 
 ### 7.2 Future Work
 
@@ -294,6 +279,7 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 | M15 — Final Submission | This document |
 | Security Audit (Technical) | [docs/security_audit.md](../security_audit.md) |
 | Architecture | [docs/architecture.md](../architecture.md) |
+| CHANGELOG | [CHANGELOG.md](../../../CHANGELOG.md) |
 
 ---
 
@@ -309,21 +295,27 @@ Greeting and OOS queries complete in 0.000s (zero API calls). Answerable queries
 │   ├── app.js                      # SSE streaming, chat UI, dark mode, typeahead
 │   └── style.css                   # CSS variable theme system, @media print, mobile
 ├── src/                            # Core pipeline (~20 modules, ~4,665 lines)
-│   ├── agent.py                    # PolicyAgent — logging + error boundary
-│   ├── answer_pipeline.py          # Scope gate, RAG pipeline, streaming
-│   ├── pipeline_helpers.py         # Shared helpers: scope, tool parsing, retrieval
+│   ├── pipeline/                   # Six-phase canonical pipeline orchestrator
+│   │   ├── answer.py               # Pipeline entry point: scope → retrieve → assess → refine → generate
+│   │   ├── scope.py                # Scope gate: regex + optional LLM yes/no
+│   │   ├── generate.py             # Streaming generation, citations, follow-up suggestions
+│   │   ├── retrieve.py             # Hybrid retrieval: dense + BM25 + RRF
+│   │   ├── assess.py               # Confidence assessment: HIGH / GOOD / LOW
+│   │   ├── refine.py               # Context-aware query refinement
+│   │   └── emit.py                 # Event types: MetaEvent, TokenEvent, DoneEvent, CompleteEvent, ErrorEvent
+│   ├── context_builder.py          # Citation building and context formatting
+│   ├── pipeline_helpers.py         # Shared helpers: tool parsing, retrieval, message building
 │   ├── retrieval.py                # ChromaDB search + OpenAI embeddings
 │   ├── ingest.py                   # Source text → chunks → embeddings → ChromaDB
 │   ├── pdf_utils.py                # PDF extraction + UNC Charlotte validation
 │   ├── constants.py                # All configuration constants
 │   ├── clients.py                  # Cached API client constructors (lru_cache)
-│   ├── bounded_cache.py            # LRU-bounded embedding cache (500 entries)
 │   ├── logging_config.py           # Plain text + JSON log formatters
 │   ├── exceptions.py               # Custom exception hierarchy
 │   └── tool_schema.py              # Anthropic tool definitions
 ├── prompts/system_policy.txt       # System prompt with citation rules
-├── tests/                          # 24 files, 309 tests, all mocked, <2s
-├── eval/                           # 9 runners, 154 integration tests
+├── tests/                          # 32 files, 359 tests, all mocked, <2s
+├── eval/                           # 8 runners (6 case-counting, 2 performance/quality), 154 eval cases
 │   ├── runners/golden_run.py         # 24 regression tests
 │   ├── run_m6_tests.py             # 8 new-source validation tests
 │   ├── run_m8_tests.py             # 23 upload tests

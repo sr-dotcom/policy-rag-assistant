@@ -61,27 +61,6 @@ Students ask natural-language questions about UNC Charlotte academic policies �
 
 ---
 
-## What it looks like
-
-![Landing page showing audience toggle, scope toggle, and example questions](docs/evidence/screenshots/current/01_landing.png)
-*The entry surface — undergraduate / graduate audience toggle, official-policies / uploaded-PDF scope toggle, and pre-populated example questions.*
-
-![Cited answer with source links, confidence indicator, and follow-up suggestions](docs/evidence/screenshots/current/02_official_answer.png)
-*A typical policy question. Each factual claim links to the source document and section anchor. Confidence tier and source list shown beneath the answer.*
-
-![Not-found response for a question outside the corpus](docs/evidence/screenshots/current/03_not_found.png)
-*When the answer is not in the corpus, the system returns the exact not-found string. No fabrication.*
-
-![Out-of-scope refusal with ISSO office redirect](docs/evidence/screenshots/current/04_refusal_redirect.png)
-*Non-policy queries (immigration, CPT/OPT) are refused at the scope gate before retrieval or generation runs — zero generation cost on this path.*
-
-![Upload mode with session-scoped PDF Q&A and unverified-source banner](docs/evidence/screenshots/current/05_upload_mode.png)
-*Session-scoped Q&A against a user-uploaded UNC Charlotte PDF. The banner makes unverified-source status explicit.*
-
-![Cited answer from an uploaded PDF with page-level citation](docs/evidence/screenshots/current/06_upload_answer.png)
-*Answer sourced from an uploaded PDF. Citations reference the filename and page number, not official source URLs.*
-
----
 
 ## Headline numbers
 

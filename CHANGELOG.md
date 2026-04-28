@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [v4.0.0] — 2026-04-27
+
+### Architecture
+
+- Pipeline unification: three historical execution paths (synchronous pipeline, streaming pipeline, agent loop) collapsed into a single canonical `answer()` async generator composed of six phase modules: `scope`, `retrieve`, `assess`, `refine`, `generate`, `emit`. Both synchronous and streaming HTTP routes drain the same generator. Removed approximately 1,367 lines of duplicated logic across `src/agent.py` and `src/answer_pipeline.py`, both of which were deleted.
+
+### Fixed
+
+- Generation-turn empty-content failure on `claude-sonnet-4-6`. The combination of `tools=TOOLS_FOR_GENERATION` and `tool_choice={"type": "none"}` on the generation-turn API call caused `content=[]` responses when retrieved context was irrelevant to the query. The model attempted a tool re-call which `tool_choice=none` silently blocked. Diagnosed via controlled API testing: the same conversation history with `tools=` removed produces a normal text response. Affects three previously-failing homepage queries: academic integrity policy, grade appeal process, course registration. These now return honest text responses with citations where retrieval surfaces the relevant document, or honest partial responses naming the policy when retrieval misses.
+
+- Latent ruff F401 in `src/pipeline/generate.py`. The `TOOLS` import had been unused since an earlier refactor; the Bug A fix exposed it as the only name on the import line.
+
+### Removed
+
+- `src/agent.py` (PolicyAgent orchestrator, replaced by phase composition).
+- `src/answer_pipeline.py` (replaced by `src/pipeline/answer.py`).
+- `tools=TOOLS_FOR_GENERATION` and `tool_choice={"type": "none"}` arguments from both generation-turn API call sites in `src/pipeline/generate.py`.
+
+### Documentation
+
+- Added `LICENSE` (MIT).
+- `docs/architecture.md` updated: colloquial source map count corrected (102 → 88), Known Limitation #5 rewritten from stale "Dual pipeline maintenance" to accurate "Streaming skips source-diversity confidence."
+- `docs/journey/04-tool-calling.md` updated to reflect current generation-turn API signature.
+
+### Known Limitations
+
+- Retrieval candidate-set seeding from a colloquial-source map is post-hoc re-ranking; sources never retrieved cannot be rescued by the boost. Affects the Latin Honors query specifically (Academic Distinctions document does not enter the candidate set).
+- Out-of-scope queries surface retrieved-source pills in the UI even when the model correctly refuses to answer. Cosmetic; user-facing answer text is correct.
+
+### Metrics
+
+- Unit tests: 359 passing, 1 skipped (live baseline stub).
+- Golden tests: 24 of 24 passing across all five categories (answerable, multi-turn, not-found, out-of-scope, adversarial).
+- Retrieval recall@4: 0.906.
+- Production deployment: [policy.gnsr.dev](https://policy.gnsr.dev), self-hosted homelab via Docker and Cloudflare Tunnel.
+
+---
+
+## Earlier Releases
+
+Releases v1.0.0 through v3.1.3 (March–April 2026) are recorded as git tags. They predate this CHANGELOG and represent the project's earlier architecture. v4.0.0 is the first release with formal release notes.

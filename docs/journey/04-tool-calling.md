@@ -92,21 +92,18 @@ the context string from the returned chunks.
 
 **Call 2 — generation from context.**
 
-```python
-tool_choice={"type": "none"}
-```
+Both `tools=` and `tool_choice=` are intentionally omitted.
 
 The model receives the original conversation extended with the tool
-result (the retrieved chunks). It must respond with text — it cannot
-call tools. `generate.py` streams this response as `TokenEvent`s to
-the caller.
+result (the retrieved chunks). It responds with text, streaming
+`TokenEvent`s back to the caller via `generate.py`.
 
-The Anthropic API requires that `tools=TOOLS` be re-specified on
-Call 2 even though `tool_choice=none` forbids calling them. A
-two-turn conversation containing a `tool_use` block will produce an
-empty response if the schema is omitted on the second call. This is
-documented in the source comment at `src/pipeline/generate.py:121–124`
-with a reference to commit `1e88e41`.
+On claude-sonnet-4-6, passing `tools=` with `tool_choice={"type": "none"}` causes
+`content=[]` when the retrieved context is irrelevant to the query —
+the model attempts a tool re-call which `tool_choice=none` silently
+blocks. Both parameters are omitted on Call 2. The Anthropic API
+accepts a conversation containing a prior `tool_use` block without
+the schema present on the subsequent call.
 
 ---
 
@@ -174,12 +171,12 @@ follow a cross-reference. If a policy document refers to another
 policy, the referenced content is only available if it was also
 indexed and returned in the same retrieval round.
 
-**No tool use in the generation call.** Call 2 uses
-`tool_choice={"type": "none"}`. The model answers from the context
-it was given on Call 1. It cannot issue a second retrieval call to
-supplement weak context during generation; the assess phase handles
-this case structurally by detecting weak retrieval confidence and
-running a refinement round (Chapter 08).
+**No tool use in the generation call.** Call 2 omits both `tools=`
+and `tool_choice=`. The model answers from the context it was given
+on Call 1 and cannot issue a second retrieval call to supplement
+weak context during generation; the assess phase handles this case
+structurally by detecting weak retrieval confidence and running a
+refinement round (Chapter 08).
 
 **No external tools.** The schema contains no web search, no
 calculator, no calendar lookup. The corpus is the only source of

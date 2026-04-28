@@ -43,7 +43,7 @@ Query → detect_audience()           — grad/undergrad/none from keywords
                                       where-filter: applies_to in [audience, "both"]
       → _bm25_search()             — rank-bm25 whitespace tokenizer (2x top_k, UNFILTERED)
       → _reciprocal_rank_fusion()   — RRF merge, k=60
-      → _detect_boosted_titles()    — colloquial map (102 entries) + keyword overlap
+      → _detect_boosted_titles()    — colloquial map (88 entries) + keyword overlap
       → _boost_by_source_title()    — 0.30 L2 distance bonus for matching sources
       → group_chunks_by_source()    — cluster by source_id for coherent context
 ```
@@ -93,7 +93,7 @@ best_distance (real L2, BM25 sentinels excluded)
 | `src/pipeline_helpers.py` | Shared helpers: tool parsing, retrieval orchestration, message building |
 | `src/retrieval.py` | Dense + BM25 + RRF hybrid retrieval, audience detection |
 | `src/ingest.py` | CSV registry → documents → paragraph chunks → embeddings → ChromaDB |
-| `src/constants.py` | All thresholds, model names, colloquial source map (102 entries) |
+| `src/constants.py` | All thresholds, model names, colloquial source map (88 entries) |
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
 | `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
 | `src/clients.py` | Singleton API clients with timeout configuration |
@@ -152,7 +152,7 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 | RAGAS cases | 30 |
 | Faithfulness | 0.7788 |
 | Context precision | 0.8976 |
-| Colloquial map entries | 102 |
+| Colloquial map entries | 88 |
 
 ## Known Limitations
 
@@ -177,6 +177,7 @@ Chroma index persists in a named Docker volume (`chroma_data`).
    producer thread has no hard deadline. The frontend's 60s abort
    timer is the ultimate safety net.
 
-5. **Dual pipeline maintenance.** `run_pipeline()` (sync) and
-   `run_pipeline_streaming()` (SSE) share helpers but duplicate
-   orchestration logic. Changes must be applied to both paths.
+5. **Streaming skips source-diversity confidence.** The frontend's
+   `distanceToConfidence()` uses a simple distance threshold and
+   does not consider source diversity across chunks. The sync assess
+   loop accounts for source count; the streaming path does not.

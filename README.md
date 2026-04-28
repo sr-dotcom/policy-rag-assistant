@@ -44,6 +44,10 @@ flowchart LR
 
 ---
 
+For a condensed interactive walkthrough of the system design, open [docs/journey/system-journey.html](docs/journey/system-journey.html) in a browser. It covers the full pipeline and the engineering decisions behind it in a single self-contained file, no server required.
+
+---
+
 ## What it does
 
 Students ask natural-language questions about UNC Charlotte academic policies — probation thresholds, withdrawal deadlines, grade replacement rules, graduation requirements — and receive cited answers grounded in the retrieved text of 21 official policy documents. Every factual claim in the response traces to a specific source, section, and page anchor; out-of-scope queries (immigration, housing, financial aid) are refused with a redirect to the appropriate office; questions the corpus cannot answer return a structured "Not Found" rather than a generated guess.

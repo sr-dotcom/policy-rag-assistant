@@ -50,6 +50,8 @@ should start with **08 — System Architecture** and **09 — Evaluation**. A
 reviewer evaluating engineering judgment should add **12 — Cost Analysis**
 and **13 — Lessons Learned**.
 
+An interactive single-file version covering every phase of the system is available at [system-journey.html](./system-journey.html).
+
 ## Evidence archive
 
 Supporting artifacts (raw data, test reports, screenshots, original course

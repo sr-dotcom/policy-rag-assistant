@@ -34,7 +34,6 @@ from src.logging_utils import log_api_usage
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import CompleteEvent, DoneEvent, TokenEvent
 from src.pipeline_helpers import build_answer_messages, derive_suggested_topics
-from src.tool_schema import TOOLS
 
 logger = logging.getLogger(__name__)
 

@@ -48,6 +48,7 @@ from src.constants import (
     RATE_LIMIT_REQUESTS,
     RATE_LIMIT_WINDOW_S,
 )
+from src.client_ip import client_ip
 from src.exceptions import APIAuthenticationError, APIServiceError
 from src.logging_config import configure_logging
 from src.logging_utils import new_request_id
@@ -194,10 +195,17 @@ app.add_middleware(
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
     """Enforce per-IP sliding-window rate limit before any endpoint runs."""
-    # X-Forwarded-For is set by reverse proxies; fall back to direct client IP.
-    ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "unknown")
-    # Use only the first address when the header contains a chain.
-    ip = ip.split(",")[0].strip()
+    # Resolve the real client via the trusted-proxy chain (see src/client_ip.py).
+    # Previously this read X-Forwarded-For's leftmost entry, which is both
+    # client-spoofable and — behind cloudflared in host netns — always the Docker
+    # gateway, so every caller shared one rate-limit bucket.
+    ip = client_ip(
+        request.client.host if request.client else None,
+        request.headers,
+    )
+
+    # Expose the resolved address so endpoint handlers can log it too.
+    request.state.client_ip = ip
 
     if _is_rate_limited(ip):
         logger.warning(
@@ -210,7 +218,20 @@ async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no
                 "retry_after_s": _RATE_LIMIT_WINDOW_S,
             },
         )
-    return await call_next(request)
+
+    response = await call_next(request)
+
+    # Access log keyed on the real client. uvicorn's own --access-log reports the
+    # TCP peer (the Docker gateway behind cloudflared), so it cannot be used to
+    # attribute traffic; this line is the authoritative one.
+    logger.info(
+        "access | ip=%s method=%s path=%s status=%s",
+        ip,
+        request.method,
+        request.url.path,
+        response.status_code,
+    )
+    return response
 
 
 # ---------------------------------------------------------------------------

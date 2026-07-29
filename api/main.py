@@ -40,6 +40,7 @@ from fastapi.staticfiles import StaticFiles
 
 from api.models import FeedbackRequest, HealthResponse, QueryRequest, QueryResponse, UploadResponse
 from api.sessions import session_manager
+from src.client_ip import client_ip
 from src.constants import (
     CHROMA_PERSIST_DIR,
     COLLECTION_NAME,
@@ -48,7 +49,6 @@ from src.constants import (
     RATE_LIMIT_REQUESTS,
     RATE_LIMIT_WINDOW_S,
 )
-from src.client_ip import client_ip
 from src.exceptions import APIAuthenticationError, APIServiceError
 from src.logging_config import configure_logging
 from src.logging_utils import new_request_id

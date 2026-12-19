@@ -784,9 +784,9 @@
     <h4>Embeddings</h4>
     <p>
       <strong>OpenAI <code>text-embedding-3-small</code>.</strong> We chose it for its low
-      price and because our passages are short. We did not compare it with another embedding
-      model. Embedding search alone reaches recall@4 of 0.896 on the 48 test questions that
-      have a right document.
+      price and because our passages are short. No saved run compares it with another
+      embedding model. Embedding search alone reaches recall@4 of 0.896 on the 48 test
+      questions that have a right document.
     </p>
 
     <h4>Vector Store</h4>
@@ -976,7 +976,7 @@
         The regex layer is free and instant. It catches greetings, empty queries, and the
         obvious abuse cases (prompt injection attempts that don't even pretend to be policy
         questions) without spending a single token. Only ambiguous queries pay for the LLM
-        layer. We have not measured what share of real questions the regex layer catches.
+        layer. No saved run shows what share of real questions the regex layer catches.
       </p>
     </div>
 
@@ -1291,7 +1291,7 @@
     <p>
       Multi-cycle refinement is a sinkhole: each cycle costs another API call, and convergence
       is not guaranteed. The limit of one cycle is a design choice that keeps cost and waiting
-      time bounded. We have not measured how many questions that cycle fixes, or what a second
+      time bounded. No saved run shows how many questions that cycle fixes, or what a second
       one would add.
     </p>
 

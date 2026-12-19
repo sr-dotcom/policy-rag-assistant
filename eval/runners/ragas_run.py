@@ -157,6 +157,7 @@ def main():
             result, chunk_texts = run_case(q)
             answer_text = result.get("answer", "")
         except Exception as exc:
+            result = {"response_type": "error"}
             answer_text = f"ERROR: {exc}"
             chunk_texts = []
 

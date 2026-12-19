@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
 - `agent_run.py`, `load_run.py` and `failure_analysis.py` open the real index and RAGAS output, and write to `eval/results/`. They and `sse_baseline_capture.py` took `eval/` as the repository root.
+- The eval runners report a failure of Claude or OpenAI as an error. They took it for "Not Found", so a golden run could count it as passed.
 - `ragas_run.py` judges answers against the chunks the app used, not against a separate embedding search. The scores have not been measured again.
 
 ### Documentation

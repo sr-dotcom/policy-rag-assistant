@@ -69,6 +69,8 @@ def run_single_query(question: str, category: str, collection) -> dict:
             etype = getattr(event, "type", None)
             if etype in ("done", "complete"):
                 response_type = getattr(event, "response_type", "unknown")
+            elif etype == "error":
+                error = event.error
     except Exception as e:
         error = f"{type(e).__name__}: {e}"
     elapsed = time.perf_counter() - start

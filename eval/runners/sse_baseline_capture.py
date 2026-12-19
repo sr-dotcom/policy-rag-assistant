@@ -18,6 +18,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
+from src.exceptions import APIServiceError  # noqa: E402
 from src.pipeline import answer  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -51,6 +52,8 @@ def _collect_stream(gen) -> dict:
             # citations also appear on done for completeness; prefer meta if already set
             if not citations:
                 citations = event.get("citations", [])
+        elif etype == "error":
+            raise APIServiceError(event["error"])
 
     return {
         "events": events,

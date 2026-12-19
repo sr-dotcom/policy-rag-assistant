@@ -22,7 +22,7 @@ from fastapi.testclient import TestClient
 from api.main import _rate_limit_state, app
 from api.sessions import UploadSessionManager
 from src.pdf_utils import UploadIndex, build_upload_collection, chunk_pdf_pages
-from src.pipeline.emit import CompleteEvent, DoneEvent, MetaEvent, TokenEvent
+from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent, TokenEvent
 from src.pipeline.scope import REDIRECT_CATALOG
 
 # ---------------------------------------------------------------------------
@@ -1004,3 +1004,20 @@ def test_upload_is_deleted_after_its_session_and_the_last_search(upload, limits,
 
     del running_search
     assert stored() is None
+
+
+# ---------------------------------------------------------------------------
+# 24. Sync query — a failed service
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_query_returns_503_when_a_service_fails(mock_answer):
+    """An outage must not look like a question that the documents do not answer."""
+    mock_answer.return_value = iter([ErrorEvent(error="Service busy. Please try again in a moment.")])
+
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post("/api/query", json={"question": "What is academic probation?"})
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Service temporarily unavailable. Please retry in a moment."}

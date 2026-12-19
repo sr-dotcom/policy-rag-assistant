@@ -94,7 +94,7 @@ check and one query refinement.
 | Value | Meaning | `citations` | `retrieval_meta` |
 |---|---|---|---|
 | `"answer"` | Policy answer with citations | non-empty | present |
-| `"not_found"` | No relevant corpus content. Also when Claude or OpenAI fails: `answer` then has the error text | `[]` | present (if retrieval ran) |
+| `"not_found"` | No relevant corpus content | `[]` | present (if retrieval ran) |
 | `"refusal"` | Out-of-scope topic | `[]` | absent |
 | `"greeting"` | Hello / help intent | `[]` | absent |
 
@@ -121,6 +121,7 @@ did not run or returned no passages. The stream carries the same level in
 | `404` | `upload_session_id` not found or expired |
 | `422` | Request body validation failure (question too long, invalid mode, etc.) |
 | `429` | Rate limit exceeded (30 req/min per IP) |
+| `503` | Claude or OpenAI failed |
 
 ---
 

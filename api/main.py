@@ -485,7 +485,7 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
       token    — accumulate text deltas
       done     — terminal after tokens; full_answer, response_type, citations, suggestions
       complete — early-exit path; answer, response_type, citations, redirect, retrieval_meta
-      error    — embedding/service failure; surfaced as not_found
+      error    — Claude or OpenAI failed; raised, so the reply is a 503
     """
     result: dict = {
         "answer": "",
@@ -520,8 +520,7 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
                 result["retrieval_meta"] = d["retrieval_meta"]
             result["suggestions"] = d.get("suggestions", [])
         elif t == "error":
-            result["answer"] = d.get("error", "Service error.")
-            result["response_type"] = "not_found"
+            raise APIServiceError(d["error"])
     if text_chunks and not result["answer"]:
         result["answer"] = "".join(text_chunks)
     return result

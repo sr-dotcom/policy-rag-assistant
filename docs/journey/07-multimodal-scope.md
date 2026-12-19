@@ -23,11 +23,11 @@ mode is a full second instantiation of the RAG pipeline: the same
 pipeline phases (Chapter 08 — System Architecture), a different
 data source, a different collection, a different not-found string.
 
-The implementation is in `src/pdf_utils.py` (157 lines). The flow:
+The implementation is in `src/pdf_utils.py`. The flow:
 
 **1. Validate.** `validate_uncc_upload()` opens the PDF with PyMuPDF
 and checks the first-page text for at least one of four UNC Charlotte
-markers (`src/pdf_utils.py:19–24`):
+markers:
 
 ```python
 _UNCC_MARKERS = [

@@ -128,7 +128,7 @@ plain-language header before the policy-precise detail.
 ## Runtime addenda
 
 The prompt at `prompts/system_policy.txt` is the base. Before the answer
-call, `generate.py:195–199` changes it in up to three ways:
+call, `generate.py` changes it in up to three ways:
 
 - `_strip_tool_instruction()` replaces the paragraph about the search tool
   with a note that the passages are already there.

@@ -52,7 +52,7 @@ flowchart TD
 ```
 
 Retrieval counts as weak when the best chunk has an L2 distance of 1.05 or
-more (`CONFIDENCE_GOOD_THRESHOLD`, `src/constants.py:146`).
+more (`CONFIDENCE_GOOD_THRESHOLD`, `src/constants.py`).
 
 ---
 
@@ -227,7 +227,7 @@ that Claude writes in each run.
 
 Each defense is in a specific place in the code:
 
-**Rate limit — `src/constants.py:157` and `160`:**
+**Rate limit — `src/constants.py`:**
 `RATE_LIMIT_REQUESTS = 30`, `RATE_LIMIT_WINDOW_S = 60.0`. A sliding window
 allows each IP address 30 requests per 60 seconds. At ~$0.019 per question,
 30 questions cost about $0.57.

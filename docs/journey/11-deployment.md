@@ -207,7 +207,7 @@ scope check, the query embedding, the rewording, the answer and the
 suggestions. They share one `rid`, so they add up to the cost of the question.
 Embedding an uploaded PDF writes none. Prices are from April 2026.
 
-**Health endpoint.** `GET /api/health` (`api/main.py:325`) returns:
+**Health endpoint.** `GET /api/health` (`api/main.py`) returns:
 
 ```json
 {"status": "ok", "index_chunks": 346, "model": "claude-sonnet-4-6", "uptime_s": 3721.4}
@@ -218,7 +218,7 @@ Docker's `HEALTHCHECK` polls this every 30 s; compose health checks do
 the same.
 
 **Frontend explainer.** The "Why this answer?" collapsible section
-(`frontend/app.js:961`) surfaces `confidence_tier` and
+(`frontend/app.js`) surfaces `confidence_tier` and
 `confidence_reasoning` from the pipeline response to the user — making
 retrieval quality visible without requiring log access.
 

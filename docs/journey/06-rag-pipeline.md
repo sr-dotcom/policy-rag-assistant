@@ -159,7 +159,7 @@ to every chunk produced from that source. A document tagged
 produces chunks tagged `both`.
 
 At retrieval time, the `applies_to` field drives a `where` filter
-passed to both Chroma and the BM25 search (`src/retrieval.py:333` and `335`):
+passed to both Chroma and the BM25 search (`detect_audience()` in `src/retrieval.py`):
 
 - Graduate queries: `{"applies_to": {"$in": ["graduate", "both"]}}`
 - Undergraduate queries: `{"applies_to": {"$in": ["undergraduate", "both"]}}`
@@ -213,7 +213,7 @@ on `app.state` in the FastAPI lifespan.
 the BM25 index. BM25 does not use embeddings; it operates over raw
 token sequences built from this file. The BM25 index is loaded and
 cached at first call via `@lru_cache(maxsize=1)` in
-`_load_bm25_index()` (`src/retrieval.py:169`).
+`_load_bm25_index()` (`src/retrieval.py`).
 
 **`data/chunks_metadata_build.json`** — the same metadata fields as
 Chroma, written as a flat JSON array. Used by the BM25 path to
@@ -236,14 +236,14 @@ each retriever consumes.
 **Dense retriever:** Embeds the query (same model, `text-embedding-3-small`)
 and queries Chroma by L2 distance. Chroma stores embedding vectors;
 L2 distance is the metric. The retriever fetches `2 × top_k` chunks
-for the RRF pool (`src/retrieval.py:366`), giving the fusion step a
+for the RRF pool (`src/retrieval.py`), giving the fusion step a
 wider candidate set.
 
 **BM25 retriever:** Tokenizes query and corpus by whitespace lowercase.
 Scores chunks with `BM25Okapi` (rank-bm25 library). Also fetches
-`2 × top_k` candidates (`src/retrieval.py:374`). Audience filtering
+`2 × top_k` candidates. Audience filtering
 for BM25 is applied by zeroing out scores for non-matching audience
-tags (`src/retrieval.py:233–238`).
+tags (`_bm25_search()`).
 
 **Reciprocal Rank Fusion:** Combines the two ranked lists. RRF score
 = Σ 1/(k + rank_i) across both lists, with `k=60` (the standard

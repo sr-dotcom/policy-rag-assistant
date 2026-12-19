@@ -962,8 +962,9 @@ def test_each_upload_has_its_own_collection(upload):
 
 @pytest.mark.parametrize(("limits", "end_the_session"), [
     ({"ttl_seconds": 0}, lambda sessions: sessions.get("a")),
+    ({"ttl_seconds": 0}, lambda sessions: sessions.store("b", None, "b.pdf", 1, 1)),
     ({"max_sessions": 1}, lambda sessions: sessions.store("b", None, "b.pdf", 1, 1)),
-], ids=["expired", "evicted"])
+], ids=["expired", "expired_and_next_upload", "evicted"])
 def test_upload_is_deleted_after_its_session_and_the_last_search(upload, limits, end_the_session):
     sessions = UploadSessionManager(**limits)
     running_search = upload("Some text.")

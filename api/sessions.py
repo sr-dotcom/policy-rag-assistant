@@ -13,9 +13,9 @@ dictionary.
 
 Eviction
 --------
-When the store reaches ``MAX_SESSIONS`` entries, the *oldest* entry (by
-insertion order — Python dicts are ordered since 3.7) is removed before
-the new one is added.  Expired entries are filtered lazily on ``get()``.
+Expired entries are removed on ``get()`` and before every new entry.  When the
+store still has ``MAX_SESSIONS`` entries, the *oldest* one (by insertion
+order — Python dicts are ordered since 3.7) is removed too.
 A removed entry lets go of its collection, and Chroma then deletes the data
 (see ``build_upload_collection`` in src/pdf_utils.py).
 """
@@ -128,7 +128,7 @@ class UploadSessionManager:
             chunk_count: Number of embedding chunks stored.
         """
         with self._lock:
-            self._evict_if_full()
+            self._make_room()
             self._store[session_id] = {
                 "collection": collection,
                 "filename": filename,
@@ -148,11 +148,13 @@ class UploadSessionManager:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _evict_if_full(self) -> None:
-        """Remove the oldest entry when the store is at max capacity.
+    def _make_room(self) -> None:
+        """Remove expired entries, then the oldest one if the store is still full.
 
         Must be called with ``self._lock`` already held.
         """
+        now = time.monotonic()
+        self._store = {key: record for key, record in self._store.items() if record["expires_at"] > now}
         if len(self._store) >= self._max_sessions:
             oldest_id = next(iter(self._store))
             del self._store[oldest_id]

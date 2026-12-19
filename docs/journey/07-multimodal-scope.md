@@ -77,9 +77,10 @@ identical to the main corpus ingest path.
 **5. Store (ephemeral).** Each upload gets its own collection in an
 in-memory Chroma client (`chromadb.Client()` — not
 `PersistentClient`). No data is written to disk. An upload can be used for
-one hour. The server holds at most 20 uploads and deletes the oldest one to
-make room (`api/sessions.py`). Closing the browser ends access to an
-upload, but does not delete it from the server's memory.
+one hour. The server holds at most 20 uploads. Before it stores a new one, it
+deletes the expired uploads, and the oldest one if there is still no room
+(`api/sessions.py`). Closing the browser ends access to an upload, but does
+not delete it from the server's memory.
 
 **6. Query.** Queries in upload mode pass `upload_collection` to the
 retrieval step instead of the main Chroma collection. The not-found

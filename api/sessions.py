@@ -16,6 +16,8 @@ Eviction
 When the store reaches ``MAX_SESSIONS`` entries, the *oldest* entry (by
 insertion order — Python dicts are ordered since 3.7) is removed before
 the new one is added.  Expired entries are filtered lazily on ``get()``.
+A removed entry lets go of its collection, and Chroma then deletes the data
+(see ``build_upload_collection`` in src/pdf_utils.py).
 """
 
 from __future__ import annotations

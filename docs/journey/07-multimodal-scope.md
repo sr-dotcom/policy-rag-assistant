@@ -74,12 +74,12 @@ rather than linking to an external URL.
 `text-embedding-3-small` model in batches of `EMBED_BATCH_SIZE=100`,
 identical to the main corpus ingest path.
 
-**5. Store (ephemeral).** The upload collection is created in an
+**5. Store (ephemeral).** Each upload gets its own collection in an
 in-memory Chroma client (`chromadb.Client()` — not
-`PersistentClient`). No data is written to disk. The server holds at most
-20 uploads (`api/sessions.py`). An upload can be used for one hour.
-Closing the browser ends access to it, but does not delete it from the
-server's memory.
+`PersistentClient`). No data is written to disk. An upload can be used for
+one hour. The server holds at most 20 uploads and deletes the oldest one to
+make room (`api/sessions.py`). Closing the browser ends access to an
+upload, but does not delete it from the server's memory.
 
 **6. Query.** Queries in upload mode pass `upload_collection` to the
 retrieval step instead of the main Chroma collection. The not-found

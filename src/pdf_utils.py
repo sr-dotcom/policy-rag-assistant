@@ -1,6 +1,8 @@
 """PDF utilities: extract text, chunk, and embed uploaded PDFs for temporary retrieval."""
 
 import logging
+import weakref
+from uuid import uuid4
 
 import chromadb
 import fitz  # PyMuPDF
@@ -104,8 +106,11 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
     return chunks
 
 
-def build_upload_collection(chunks: list[dict], collection_name: str = "user_upload") -> chromadb.Collection | None:
+def build_upload_collection(chunks: list[dict]) -> chromadb.Collection | None:
     """Embed chunks and store in an ephemeral in-memory Chroma collection.
+
+    Each upload gets its own collection. Chroma deletes it when nothing holds the returned
+    object any more: its session has ended, and no question is being answered from it.
 
     Returns the collection, or None if no chunks or embedding fails.
     """
@@ -131,11 +136,8 @@ def build_upload_collection(chunks: list[dict], collection_name: str = "user_upl
 
     # Ephemeral Chroma — no persistence
     ephemeral_client = chromadb.Client()
-    existing = [c.name for c in ephemeral_client.list_collections()]
-    if collection_name in existing:
-        ephemeral_client.delete_collection(collection_name)
-
-    collection = ephemeral_client.create_collection(name=collection_name)
+    collection = ephemeral_client.create_collection(name=f"user_upload_{uuid4().hex}")
+    weakref.finalize(collection, ephemeral_client.delete_collection, collection.name)
     collection.add(
         ids=[c["chunk_id"] for c in chunks],
         documents=texts,

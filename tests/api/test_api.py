@@ -1,7 +1,7 @@
 """Tests for the FastAPI backend (api/main.py).
 
 answer() is mocked, except for off-topic questions, which end before any API call.
-Zero live API or Chroma calls.
+Zero live API calls. Only the upload tests use Chroma, in memory.
 The FastAPI TestClient runs the full ASGI stack in-process, including
 middleware and exception handlers.
 """
@@ -14,10 +14,13 @@ from datetime import UTC
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import chromadb
 import pytest
 from fastapi.testclient import TestClient
 
 from api.main import _rate_limit_state, app
+from api.sessions import UploadSessionManager
+from src.pdf_utils import build_upload_collection, chunk_pdf_pages
 from src.pipeline.emit import CompleteEvent, DoneEvent, MetaEvent, TokenEvent
 from src.pipeline.scope import REDIRECT_CATALOG
 
@@ -934,3 +937,41 @@ def test_upload_returns_a_full_length_session_id(*_mocks):
         )
 
     assert re.fullmatch(r"[0-9a-f]{32}", response.json()["upload_session_id"])
+
+
+# ---------------------------------------------------------------------------
+# 23. Uploads — each one has its own collection until its session ends
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def upload():
+    """Store a text like an uploaded PDF, in the real in-memory Chroma. Only the embedding is fake."""
+    with patch("src.pdf_utils.get_openai_client") as client:
+        client.return_value.embeddings.create.return_value.data = [MagicMock(embedding=[0.1, 0.2, 0.3])]
+        yield lambda text: build_upload_collection(chunk_pdf_pages([{"page": 1, "text": text}], "policy.pdf"))
+
+
+def test_each_upload_has_its_own_collection(upload):
+    first, second = upload("First text."), upload("Second text.")
+
+    search = {"query_embeddings": [[0.1, 0.2, 0.3]], "n_results": 1}
+    assert first.query(**search)["documents"] == [["First text."]]
+    assert second.query(**search)["documents"] == [["Second text."]]
+
+
+@pytest.mark.parametrize(("limits", "end_the_session"), [
+    ({"ttl_seconds": 0}, lambda sessions: sessions.get("a")),
+    ({"max_sessions": 1}, lambda sessions: sessions.store("b", None, "b.pdf", 1, 1)),
+], ids=["expired", "evicted"])
+def test_upload_is_deleted_after_its_session_and_the_last_search(upload, limits, end_the_session):
+    sessions = UploadSessionManager(**limits)
+    running_search = upload("Some text.")
+    name = running_search.name
+    sessions.store("a", running_search, "a.pdf", 1, 1)
+
+    end_the_session(sessions)
+    assert running_search.count() == 1
+
+    del running_search
+    assert name not in [c.name for c in chromadb.Client().list_collections()]

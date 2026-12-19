@@ -122,7 +122,10 @@ purpose (see Chapter 8). No question for another office gets through, but one is
 to the wrong office. These 45 are marked `known_wrong`.
 
 The rule was adjusted while looking at these questions, so expect more mistakes on new
-ones.
+ones. Two AI agents had written 135 others before the rule existed, and these are not in
+this repository. Of 57 policy questions with a listed word, the gate refuses 32. It
+refused all 57 before. In 22 of the 32, health or counseling comes up. Of 78 questions
+for other offices, 2 get through, the same 2 as before.
 
 ---
 

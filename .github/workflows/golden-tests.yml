@@ -13,9 +13,10 @@ jobs:
     name: "M5 Golden Test Suite"
     runs-on: ubuntu-latest
 
-    # Skip on forks — they don't have access to org secrets.
-    # The job still shows as "skipped" (not failed) for external PRs.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Needs API keys. Shows as "skipped" (not failed) until the keys are stored as
+    # repository secrets and the repository variable RUN_PAID_EVALS is "true".
+    # Always skipped on forks — they don't have access to the secrets.
+    if: vars.RUN_PAID_EVALS == 'true' && github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
       - uses: actions/checkout@v4

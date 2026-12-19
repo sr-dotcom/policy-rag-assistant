@@ -12,6 +12,10 @@ jobs:
     name: "RAGAS Faithfulness ≥ 0.65"
     runs-on: ubuntu-latest
 
+    # Needs API keys. Skipped until the keys are stored as repository secrets and
+    # the repository variable RUN_PAID_EVALS is "true".
+    if: vars.RUN_PAID_EVALS == 'true'
+
     steps:
       - uses: actions/checkout@v4
 

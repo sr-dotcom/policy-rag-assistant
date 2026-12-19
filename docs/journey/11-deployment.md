@@ -167,7 +167,8 @@ flowchart TD
 
 `golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
 0 runs of both on 18 December 2026. They need `ANTHROPIC_API_KEY` and
-`OPENAI_API_KEY` as repository secrets.
+`OPENAI_API_KEY` as repository secrets. GitHub skips them until the keys are
+stored and the repository variable `RUN_PAID_EVALS` is `true`.
 
 ---
 

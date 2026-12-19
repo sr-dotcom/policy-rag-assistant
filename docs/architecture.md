@@ -143,7 +143,8 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 | `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |
 
 `golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
-0 runs of both on 18 December 2026.
+0 runs of both on 18 December 2026. Both need API keys. GitHub skips them until the
+keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
 
 ## Current Metrics
 

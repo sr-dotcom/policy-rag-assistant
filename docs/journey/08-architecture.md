@@ -123,9 +123,10 @@ counseling, mental health or health care, also when health is only the reason fo
 withdrawal: a word list cannot tell a reason from a call for help. The same happens to
 a question that names student organizations or parking only in passing.
 
-Counseling is the first of these topics, so a person in trouble who also names tuition
-gets this office. Its list also has words such as "suicidal" and "hurt myself". The
-refusal names the counseling center, with its link and the numbers 988 and 911.
+Counseling is the first of these topics, so a message that names suicide and tuition
+gets this office. Its list also has phrases such as "hurt myself" and "want to die", but
+not every wording. The refusal names the counseling center, with its link and the
+numbers 988 and 911.
 
 **Layer 2 — LLM context check (cheap):** Only fires when an ambiguous short
 token (`opt`, `cpt`, `grant`, `loan`, `visa`) appears in a message that has

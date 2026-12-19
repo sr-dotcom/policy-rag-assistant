@@ -113,7 +113,7 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
          "hurting myself", "hurting himself", "hurting herself", "hurting themselves",
          "end my life", "end his life", "end her life", "end their life",
          "ending my life", "ending his life", "ending her life", "ending their life",
-         "take my own life", "taking my own life",
+         "take my own life", "taking my own life", "end it all", "ending it all",
          "want to die", "wants to die", "wanna die", "want to live anymore"],
         _oos_refusal("counseling", "counseling or mental health support")
         + " In a crisis, call or text 988. In an emergency, call 911.",

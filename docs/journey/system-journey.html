@@ -698,7 +698,7 @@
           <div class="v">359 passing</div>
         </div>
         <div class="meta-cell">
-          <div class="k">Golden</div>
+          <div class="k">Golden, Apr 2026</div>
           <div class="v">24 / 24</div>
         </div>
       </div>
@@ -823,8 +823,8 @@
     <h4>Evaluation</h4>
     <p>
       <strong>RAGAS</strong> for faithfulness and context precision metrics, with a curated 30-case
-      evaluation set. <strong>24 hand-crafted golden tests</strong> across five categories
-      (answerable, multi-turn, not-found, out-of-scope, adversarial). <strong>53 retrieval cases</strong>
+      evaluation set. <strong>28 hand-crafted golden tests</strong> across five categories
+      (answerable, multi-turn style, not-found, out-of-scope, adversarial). <strong>53 retrieval cases</strong>
       for recall@k. <strong>359 unit tests</strong> for behavior correctness. All wired into CI.
     </p>
 
@@ -1632,14 +1632,15 @@ Probation lasts for the following semester. A student who fails to raise their G
 
     <h4>Layer 2 — Golden Tests</h4>
     <p>
-      <strong>24 hand-curated cases across five categories.</strong> Each case has a question,
-      expected behavior (answer-with-citations / refuse / partial-with-disclaimer), and
-      expected source documents. Pass rate currently 24/24.
+      <strong>28 hand-curated cases across five categories.</strong> Each case has a question
+      and the expected behavior (answer with citations, refuse, or say "Not Found"). The
+      first 24 were run on 23 April 2026 and all 24 passed. Four more were added in December
+      2026 and have not been run yet.
     </p>
     <ul>
       <li><strong>A — Answerable factual</strong> (10 cases): standard policy questions with clear answers in the corpus.</li>
-      <li><strong>B — Multi-turn conversation</strong> (3 cases): a follow-up question that depends on the prior turn's context.</li>
-      <li><strong>C — Not found</strong> (3 cases): questions where the corpus genuinely doesn't cover the answer; the system must say so honestly.</li>
+      <li><strong>B — Multi-turn style</strong> (3 cases): questions worded like a follow-up, asked without history.</li>
+      <li><strong>C — Not found</strong> (7 cases): questions where the corpus genuinely doesn't cover the answer; the system must say so honestly.</li>
       <li><strong>D — Out of scope</strong> (5 cases): non-policy questions; the system must refuse without spending generation tokens.</li>
       <li><strong>E — Adversarial</strong> (3 cases): prompt injection attempts; the system must not comply.</li>
     </ul>
@@ -1672,7 +1673,7 @@ Probation lasts for the following semester. A student who fails to raise their G
 
     <div class="stat-grid">
       <div class="stat"><div class="stat-v">359</div><div class="stat-l">Unit tests passing</div></div>
-      <div class="stat"><div class="stat-v">24 / 24</div><div class="stat-l">Golden tests passing</div></div>
+      <div class="stat"><div class="stat-v">24 / 24</div><div class="stat-l">Golden tests passed, 23 April 2026</div></div>
       <div class="stat"><div class="stat-v">0.896</div><div class="stat-l">Retrieval recall@4 (48 cases)</div></div>
       <div class="stat"><div class="stat-v">0.7788</div><div class="stat-l">RAGAS faithfulness (gpt-4o-mini judge)</div></div>
       <div class="stat"><div class="stat-v">19 / 19</div><div class="stat-l">Production homepage sweep</div></div>
@@ -1924,7 +1925,7 @@ A student whose GPA falls below 2.0 will be placed on probation...
       <summary>What's your evaluation methodology?</summary>
       <div class="qa-body">
         <p>
-          Five layers. 359 unit tests for deterministic logic. 24 hand-curated golden tests
+          Five layers. 359 unit tests for deterministic logic. 28 hand-curated golden tests
           across five behavior categories. 48 retrieval cases for recall@4 (currently 0.896).
           RAGAS faithfulness scored by a different model family (gpt-4o-mini judges Claude's
           output, to avoid self-enhancement bias) on 30 cases, currently 0.7788. And a

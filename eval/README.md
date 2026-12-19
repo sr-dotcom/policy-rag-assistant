@@ -16,7 +16,7 @@ live system; results record performance over time; cases define correctness.
 
 | Script | Cases | What it measures | Cadence |
 |---|---|---|---|
-| `runners/golden_run.py` | 24 (from `cases/golden_24.json`) | Pipeline regression: answerable, OOS, adversarial, not-found | Every CI run |
+| `runners/golden_run.py` | 28 (from `cases/golden_28.json`) | Pipeline regression: answerable, OOS, adversarial, not-found | Every CI run |
 | `runners/ragas_run.py` | 30 (internal) | RAGAS faithfulness + context precision (gpt-4o-mini judge) | Weekly + manual |
 | `runners/retrieval_run.py` | 53 (from `cases/retrieval_53.json`) | Source-level Recall@4 | Manual |
 | `runners/agent_run.py` | Multi-turn | Multi-turn pronoun resolution, topic switching | Manual |

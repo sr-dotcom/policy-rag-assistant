@@ -129,7 +129,7 @@ flowchart TD
     PUSH[push to main] --> CI[ci.yml\nunit-tests · lint · security]
     PR[pull request → main] --> CI
     PR --> DOCKER[docker.yml\nbuild + health check\non Dockerfile / requirements changes]
-    PR --> GOLDEN[golden-tests.yml\n24 golden cases\non src / prompts / corpus changes]
+    PR --> GOLDEN[golden-tests.yml\n28 golden cases\non src / prompts / corpus changes]
     CI --> DEPLOY[deploy.yml\nbuild image → ghcr.io\n+ webhook → deploy.gnsr.dev]
     SCHED([Monday 06:00 UTC]) --> RAGAS[ragas.yml\nfaithfulness ≥ 0.65]
 ```
@@ -157,7 +157,7 @@ flowchart TD
 **`golden-tests.yml`** — triggers on PRs that touch `src/**`,
 `prompts/**`, or `data/source_registry.csv`:
 - Builds the Chroma index (cache keyed on corpus hash; skip on hit)
-- Runs `eval/runners/golden_run.py` and asserts 24/24 pass
+- Runs `eval/runners/golden_run.py` and asserts that all 28 cases pass
 - Skips on fork PRs (no access to org secrets); uploads report artifact
 
 **`ragas.yml`** — scheduled Monday 06:00 UTC, also manually dispatchable:

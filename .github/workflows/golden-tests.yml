@@ -10,7 +10,7 @@ on:
 
 jobs:
   golden-tests:
-    name: "M5 Golden Test Suite (24 cases)"
+    name: "M5 Golden Test Suite"
     runs-on: ubuntu-latest
 
     # Skip on forks — they don't have access to org secrets.
@@ -55,26 +55,27 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python eval/runners/golden_run.py
 
-      - name: Assert all 24 tests pass
+      - name: Assert all tests pass
         run: |
           python -c "
           import json, sys
+          expected = len(json.load(open('eval/cases/golden_28.json'))['tests'])
           try:
               r = json.load(open('eval/results/golden_latest.json'))
           except FileNotFoundError:
               print('ERROR: test report not found')
               sys.exit(1)
           total = len(r)
-          if total != 24:
-              print(f'ERROR: expected 24 results, got {total} — was --limit used?')
+          if total != expected:
+              print(f'ERROR: expected {expected} results, got {total} — was --limit used?')
               sys.exit(1)
           fails = [x for x in r if not x['passed']]
           if fails:
-              print(f'FAILED ({len(fails)}/24):')
+              print(f'FAILED ({len(fails)}/{total}):')
               for f in fails:
                   print(f'  {f[\"id\"]}: {f[\"reason\"]}')
               sys.exit(1)
-          print(f'PASSED: {total}/24')
+          print(f'PASSED: {total}/{total}')
           "
 
       - name: Upload test report

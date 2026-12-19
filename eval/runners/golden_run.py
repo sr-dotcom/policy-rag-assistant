@@ -22,7 +22,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 EVAL_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = EVAL_DIR.parent
-CASES_PATH = EVAL_DIR / "cases" / "golden_24.json"
+CASES_PATH = EVAL_DIR / "cases" / "golden_28.json"
 RESULTS_DIR = EVAL_DIR / "results"
 
 # Ensure repo root is on sys.path so `src.*` imports work

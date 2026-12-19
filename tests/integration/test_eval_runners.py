@@ -12,7 +12,7 @@ from eval.runners import golden_run, ragas_run, retrieval_run
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import MetaEvent
 from src.pipeline.retrieve import RetrieveResult
-from src.pipeline.scope import ScopeResult
+from src.pipeline.scope import ScopeResult, scope
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -24,15 +24,16 @@ def test_runner_finds_the_repo_root(runner):
 
 
 @pytest.mark.parametrize(
-    ("workflow", "report"),
+    ("workflow", "path"),
     [
+        ("golden-tests.yml", golden_run.CASES_PATH),
         ("golden-tests.yml", golden_run.RESULTS_DIR / "golden_latest.json"),
         ("ragas.yml", ragas_run.OUTPUT_PATH),
     ],
 )
-def test_report_lands_where_the_workflow_reads_it(workflow, report):
+def test_workflow_reads_the_files_the_runner_uses(workflow, path):
     text = (REPO_ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
-    assert report.relative_to(REPO_ROOT).as_posix() in text
+    assert path.relative_to(REPO_ROOT).as_posix() in text
 
 
 def test_golden_run_reads_every_case_and_writes_its_report(tmp_path, monkeypatch):
@@ -47,6 +48,14 @@ def test_golden_run_reads_every_case_and_writes_its_report(tmp_path, monkeypatch
     report = json.loads((tmp_path / "golden_latest.json").read_text(encoding="utf-8"))
     assert [row["id"] for row in report] == [case["id"] for case in cases]
     assert (tmp_path / "golden_latest.csv").exists()
+
+
+def test_some_off_topic_golden_questions_get_past_the_keyword_list():
+    """The keyword list answers C14-C16 by itself. C25-C28 reach search and Claude."""
+    cases = json.loads(golden_run.CASES_PATH.read_text(encoding="utf-8"))["tests"]
+    off_topic = [case for case in cases if case["category"] == "C_not_found"]
+    reach_search = [case["id"] for case in off_topic if scope(case["question"]) is None]
+    assert reach_search == ["C25", "C26", "C27", "C28"]
 
 
 def test_retrieval_run_reads_every_case_and_writes_its_report(tmp_path, monkeypatch):

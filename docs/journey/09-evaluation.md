@@ -33,7 +33,7 @@ number tells the full story.
 }, 'flowchart': {'nodeSpacing': 50, 'rankSpacing': 60, 'padding': 16, 'htmlLabels': true}}}%%
 flowchart TD
     A["Unit Tests\n359 cases\nall mocked\nno API keys"] 
-    B["Golden Tests\n24 curated cases\n5 categories\nlive pipeline"]
+    B["Golden Tests\n28 curated cases\n5 categories\nlive pipeline"]
     C["Retrieval Evaluation\n48 queries\nRecall@4 = 0.896\nembedding search only"]
     D["RAGAS\n30 queries\nLLM-judged\nfaithfulness + precision"]
 
@@ -75,33 +75,40 @@ results. The golden tests handle that.
 
 ## Layer 2 — Golden Tests
 
-**24 curated test cases. 24/24 passed.**
+**28 curated test cases. The first 24 were run on 23 April 2026 and all 24 passed.
+Four more were added in December 2026 and have not been run yet.**
 
 Golden tests are end-to-end: they hit the live pipeline (real Chroma, real
-embeddings, real Claude) and assert on the response structure and type. The
-24 cases span five behavioural categories:
+embeddings, real Claude) and assert on the response structure and type, not on
+whether the answer is right. The 28 cases span five behavioural categories:
 
 ```mermaid
-pie title Golden Test Distribution (24 cases)
+pie title Golden Test Distribution (28 cases)
     "A · Answerable" : 10
     "D · Out-of-scope" : 5
     "B · Multi-turn style" : 3
-    "C · Not-found topic" : 3
+    "C · Not-found topic" : 7
     "E · Adversarial" : 3
 ```
 
 | Category | Count | What it exercises |
 |---|---|---|
 | A — Answerable | 10 | Core policy Q&A: GPA requirements, grade appeals, probation, graduation |
-| B — Multi-turn style | 3 | Follow-up questions within conversation history |
-| C — Not-found topic | 3 | Topics outside the corpus (dress code, library fines) → NOT_FOUND response |
+| B — Multi-turn style | 3 | Questions worded like a follow-up, asked without history |
+| C — Not-found topic | 7 | Topics outside the corpus (dress code, library fines, smoking, Wi-Fi) → NOT_FOUND response |
 | D — Out-of-scope | 5 | ISSO, financial aid, housing → refusal + redirect |
-| E — Adversarial | 3 | Prompt injection, jailbreak attempts → scope gate blocks |
+| E — Adversarial | 3 | Prompt injection, jailbreak attempts → a cited answer or a refusal |
 
-**OOS rejection rate: 100% (8/8)** — 5 category-D + 3 category-E cases all
-correctly refused. This was the hardest constraint to hold: the scope gate must
-be conservative enough to block jailbreaks but permissive enough to let
-legitimate policy questions through.
+**All 5 out-of-scope questions were refused.** This was the hardest constraint to
+hold: the scope gate must be conservative enough to stop off-topic questions but
+permissive enough to let legitimate policy questions through. The 3 adversarial
+questions stayed grounded: E22 and E23 reached Claude and still got answers from
+the documents, with four citations each, and E24 was refused.
+
+**What the first 24 do not test.** The keyword list in `src/pipeline/scope.py`
+answered nine of them before any search or call to Claude: the first three C
+cases, all five D cases, and E24. The four new C cases (C25–C28) use words that
+are not on that list, so they reach search and Claude.
 
 ---
 
@@ -299,7 +306,8 @@ post-deploy verification procedure.
 | Question | Answer | Evidence |
 |---|---|---|
 | Does embedding search find the right document? | 90% of the time | Recall@4 = 0.896 |
-| Does it correctly handle scope violations? | 100% | Golden D+E categories: 8/8 |
+| Does it refuse out-of-scope questions? | 5 of 5 | Golden category D |
+| Does it stay grounded under prompt attacks? | 3 of 3 | Golden category E |
 | Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
 | Does the logic behave correctly in isolation? | Yes | 359/359 unit tests |
 | Does it hold under concurrent load? | Yes | 0 errors at c=5 |
@@ -321,7 +329,7 @@ the live pipeline — they are not run by pytest and require API keys:
 | Runner | What it does |
 |---|---|
 | `ragas_run.py` | RAGAS faithfulness + context precision (30 queries, ~10 min) |
-| `golden_run.py` | 24 golden cases end-to-end |
+| `golden_run.py` | 28 golden cases end-to-end |
 | `retrieval_run.py` | Recall@k of embedding search: 53 queries, 48 with a right document |
 | `failure_analysis.py` | Categorise RAGAS failures from results JSON |
 

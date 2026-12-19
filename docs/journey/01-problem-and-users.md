@@ -70,8 +70,8 @@ chunk metadata rather than from model output.
 the corpus rather than generating a plausible-sounding response. A
 policy assistant that fabricates an answer to a question about
 withdrawal deadlines causes direct harm — a student acts on bad
-information. Chapter 09 — Evaluation documents how the not_found
-path is verified across 24 golden test cases.
+information. Chapter 09 — Evaluation documents how the golden test
+cases check the not_found path.
 
 **Audience-aware.** Undergraduate and graduate students are governed
 by different policies, and the same question can have different

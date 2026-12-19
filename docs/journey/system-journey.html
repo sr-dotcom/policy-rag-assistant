@@ -1714,7 +1714,7 @@ Probation lasts for the following semester. A student who fails to raise their G
     <h4>The Stages</h4>
     <ol>
       <li><strong>Push to <code>main</code>.</strong> Triggers GitHub Actions.</li>
-      <li><strong>CI runs.</strong> Three workflows: unit tests, ruff lint, bandit security scan. All must pass.</li>
+      <li><strong>CI runs.</strong> Three jobs: unit tests, ruff lint, bandit security scan. The image build does not wait for them.</li>
       <li><strong>Container build.</strong> Dockerfile produces one image for amd64 and one for arm64. Both are tagged with the commit SHA and pushed to <code>ghcr.io</code> (GitHub Container Registry).</li>
       <li><strong>Server update.</strong> A separate step: a push does not change the live app. The health check confirms that the new container is responsive.</li>
       <li><strong>Cloudflare Tunnel routes traffic.</strong> The tunnel daemon points <code>policy.gnsr.dev</code> at the container's port. No origin IP exposed.</li>

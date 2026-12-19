@@ -167,8 +167,10 @@ RATE_LIMIT_REQUESTS = 30   # requests allowed per window
 RATE_LIMIT_WINDOW_S  = 60  # window duration in seconds
 ```
 
-Rate limiting is per client IP, `X-Forwarded-For` aware (Cloudflare sets this
-header). Requests over the limit receive HTTP 429. The limiter state lives in
+Rate limiting is per client IP. Behind the proxy, `src/client_ip.py` reads the
+visitor's address from `CF-Connecting-IP`, or from `X-Forwarded-For` if that is
+missing. It ignores both headers when the request does not come from a trusted
+proxy. Requests over the limit receive HTTP 429. The limiter state lives in
 `app.state` — it resets on restart and does not persist across instances.
 
 Cloudflare's edge provides an additional layer: DDoS protection, connection

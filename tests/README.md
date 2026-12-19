@@ -1,7 +1,7 @@
 # tests/
 
 Unit and integration tests for the Academic Policy Assistant.
-374 passed, 2 skipped on a fresh clone (default suite; `tests/e2e/` excluded). No API keys required — all external calls are mocked.
+More than 370 tests pass and 2 are skipped on a fresh clone (default suite; `tests/e2e/` excluded). No API keys required — all external calls are mocked.
 
 ## Layout
 
@@ -14,6 +14,8 @@ Unit and integration tests for the Academic Policy Assistant.
 | `e2e/` | 12 Playwright smoke tests (`test_smoke.py`) against the live deployment; run via `make e2e` (excluded from default `pytest -q`) |
 
 ## Files per directory
+
+**top level** — `test_client_ip.py`, `test_model_currency.py`
 
 **`api/`** — `test_api.py`, `test_audience_toggle.py`, `test_constants.py`, `test_logging_utils.py`
 

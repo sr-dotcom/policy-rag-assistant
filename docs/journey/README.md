@@ -29,7 +29,7 @@ For the original course milestone submissions as graded, see
 | [06](./06-rag-pipeline.md) | The RAG Pipeline | 21 sources, 346 chunks; paragraph-aware chunking (200–600 chars, 120-char overlap); dense + BM25 + RRF retrieval. |
 | [07](./07-multimodal-scope.md) | Multimodal Scope | PDF upload mode (PyMuPDF → paragraph chunks → ephemeral Chroma); image/audio excluded — citation contract requires retrievable text. |
 | [08](./08-architecture.md) | System Architecture | Six-phase pipeline (scope → retrieve → assess → refine → generate → emit); citations from chunk metadata, never from model output. |
-| [09](./09-evaluation.md) | Evaluation | Five layers: 374 unit tests, 24/24 golden, recall@4 = 0.896, RAGAS faithfulness 0.7788 (gpt-4o-mini judge), 12 Playwright e2e. |
+| [09](./09-evaluation.md) | Evaluation | Five layers: more than 370 unit tests, 24/24 golden, recall@4 = 0.896, RAGAS faithfulness 0.7788 (gpt-4o-mini judge), 12 Playwright e2e. |
 
 ## Operation
 *How the system runs. Security, deployment, cost, what we learned.*
@@ -37,7 +37,7 @@ For the original course milestone submissions as graded, see
 | Chapter | Topic | What it covers |
 |---|---|---|
 | [10](./10-security.md) | Security | Three threats (API-key exfiltration, LLM-cost DoS, prompt injection); rate limit, scope gate, bandit scan, non-root container. |
-| [11](./11-deployment.md) | Deployment | Homelab Ubuntu 24.04 behind Cloudflare Tunnel; single Docker container; deterministic Chroma index baked into image. |
+| [11](./11-deployment.md) | Deployment | First on a homelab Ubuntu 24.04 server behind Cloudflare Tunnel, now on an Oracle ARM server; single Docker container; deterministic Chroma index baked into image. |
 | [12](./12-cost.md) | Cost Analysis | Per-request cost model ($0.019 typical, $0 OOS); projections at 100 / 1k / 10k queries/month; cost defenses in code. |
 | [13](./13-lessons.md) | Lessons Learned | Judge bias, silent cost regression, three-pipeline debt — and what held: M002 canonical path, assess phase, test discipline. |
 

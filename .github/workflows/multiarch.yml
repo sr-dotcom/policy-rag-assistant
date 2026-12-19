@@ -1,0 +1,141 @@
+# Multi-arch (amd64 + arm64) build of the app image. The live app runs on an
+# Oracle Ampere A1 server (arm64).
+# Each architecture builds NATIVELY on its own runner — no QEMU. Per-arch builds
+# are pushed by digest, then merged into a single multi-arch manifest.
+#
+# This is the only workflow that pushes this image: a second one would write the
+# same tags. It does not deploy.
+name: Multi-arch build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ghcr.io/sr-dotcom/policy-rag-assistant
+
+jobs:
+  build:
+    name: build (${{ matrix.platform.arch }})
+    runs-on: ${{ matrix.platform.runner }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/${{ matrix.platform.arch }}
+          provenance: false
+          outputs: >-
+            type=image,
+            name=${{ env.IMAGE }},
+            push-by-digest=true,
+            name-canonical=true,
+            push=true
+          cache-from: type=gha,scope=policy-${{ matrix.platform.arch }}
+          cache-to: type=gha,mode=max,scope=policy-${{ matrix.platform.arch }}
+
+      - name: Export digest
+        run: |
+          mkdir -p /tmp/digests
+          digest='${{ steps.build.outputs.digest }}'
+          touch "/tmp/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ matrix.platform.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: merge manifest
+    needs: [build]
+    runs-on: ubuntu-24.04
+    # One at a time, so that no other run can move :latest between the check for the
+    # newest commit and the push below. `queue: max` makes the others wait. Without
+    # it GitHub cancels a waiting job when the next one arrives, and a cancelled job
+    # marks its commit red.
+    concurrency:
+      group: image-tags
+      queue: max
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create multi-arch manifest
+        working-directory: /tmp/digests
+        run: |
+          set -eux
+          ls -1
+          # :latest belongs to the newest commit on main. An older build (two quick
+          # merges, or an old run started again) gets its :<sha> tag only.
+          TAGS="-t ${IMAGE}:${GITHUB_SHA}"
+          newest=$(git ls-remote --exit-code "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main)
+          if [ "${newest%%[[:space:]]*}" = "${GITHUB_SHA}" ]; then
+            TAGS="${TAGS} -t ${IMAGE}:latest"
+          fi
+          docker buildx imagetools create ${TAGS} \
+            $(printf "${IMAGE}@sha256:%s " *)
+
+      - name: Verify manifest has both architectures
+        run: |
+          set -eux
+          docker buildx imagetools inspect "${IMAGE}:${GITHUB_SHA}" --raw > manifest.json
+          cat manifest.json
+          # Parse with jq rather than grep: `--raw` is pretty-printed, so the
+          # bytes are `"architecture": "amd64"` (with a space) and a naive
+          # substring match false-negatives on a perfectly good manifest.
+          for arch in amd64 arm64; do
+            jq -e --arg a "${arch}" \
+              '[.manifests[].platform.architecture] | index($a) != null' \
+              manifest.json > /dev/null \
+              || { echo "MISSING ${arch} in ${IMAGE}:${GITHUB_SHA}" >&2; exit 1; }
+          done
+          echo "OK: ${IMAGE} manifest contains amd64 + arm64"

@@ -695,7 +695,7 @@
         </div>
         <div class="meta-cell">
           <div class="k">Tests</div>
-          <div class="v">374 passing</div>
+          <div class="v">370+ passing</div>
         </div>
         <div class="meta-cell">
           <div class="k">Golden, Apr 2026</div>
@@ -814,10 +814,10 @@
     <h4>Deployment</h4>
     <p>
       <strong>Docker on a self-hosted Ubuntu 24.04 machine, fronted by Cloudflare Tunnel.</strong>
-      Cloudflare Tunnel absorbs DDoS and provides edge TLS without exposing the origin IP. CI/CD
-      runs through GitHub Actions: push to main triggers a container build at <code>ghcr.io</code>,
-      a webhook at <code>deploy.gnsr.dev</code> pulls and restarts. Push-to-live is roughly
-      three to five minutes.
+      Cloudflare Tunnel absorbs DDoS and provides edge TLS without exposing the origin IP. That was
+      the first deployment. The live app now runs on an Oracle Ampere A1 server (arm64). On each
+      push to main, GitHub Actions runs the tests and builds the container image for amd64 and
+      arm64 at <code>ghcr.io</code>. Updating the server is a separate step.
     </p>
 
     <h4>Evaluation</h4>
@@ -825,7 +825,7 @@
       <strong>RAGAS</strong> for faithfulness and context precision metrics, with a curated 30-case
       evaluation set. <strong>28 hand-crafted golden tests</strong> across five categories
       (answerable, multi-turn style, not-found, out-of-scope, adversarial). <strong>53 retrieval cases</strong>
-      for recall@k. <strong>374 unit tests</strong> for behavior correctness. The unit tests
+      for recall@k. <strong>More than 370 unit tests</strong> for behavior correctness. The unit tests
       run in CI. The golden and RAGAS workflows are set up but have not run in this
       repository yet.
     </p>
@@ -1626,7 +1626,7 @@ Probation lasts for the following semester. A student who fails to raise their G
 
     <h4>Layer 1 — Unit Tests</h4>
     <p>
-      <strong>374 unit tests pass.</strong> Cover the deterministic parts of the system:
+      <strong>More than 370 unit tests pass.</strong> They cover the deterministic parts of the system:
       regex matching, BM25 indexing, RRF math, audience filtering, source-title boost
       application, the Pydantic models for events and tool schemas. These run in seconds
       and gate every PR.
@@ -1676,7 +1676,7 @@ Probation lasts for the following semester. A student who fails to raise their G
     </p>
 
     <div class="stat-grid">
-      <div class="stat"><div class="stat-v">374</div><div class="stat-l">Unit tests passing</div></div>
+      <div class="stat"><div class="stat-v">370+</div><div class="stat-l">Unit tests passing</div></div>
       <div class="stat"><div class="stat-v">24 / 24</div><div class="stat-l">Golden tests passed, 23 April 2026</div></div>
       <div class="stat"><div class="stat-v">0.896</div><div class="stat-l">Retrieval recall@4 (48 cases)</div></div>
       <div class="stat"><div class="stat-v">0.7788</div><div class="stat-l">RAGAS faithfulness (gpt-4o-mini judge)</div></div>
@@ -1703,25 +1703,24 @@ Probation lasts for the following semester. A student who fails to raise their G
 <section class="chapter" id="deployment">
   <div class="chapter-head">
     <span class="chapter-num">13</span>
-    <h2>Deployment: From Push to Live in 3-5 Minutes</h2>
+    <h2>Deployment: From Push to a Published Image</h2>
   </div>
   <p class="chapter-deck">
-    The pipeline that takes a git push and turns it into a running container behind
-    Cloudflare's edge. No manual steps after merge.
+    The pipeline that takes a git push and turns it into a container image for amd64 and
+    arm64. The live app runs on an Oracle Ampere A1 server. Updating it is a separate step.
   </p>
 
   <div class="prose">
     <h4>The Stages</h4>
     <ol>
       <li><strong>Push to <code>main</code>.</strong> Triggers GitHub Actions.</li>
-      <li><strong>CI runs.</strong> Three workflows: unit tests, ruff lint, bandit security scan. All must pass.</li>
-      <li><strong>Container build.</strong> Dockerfile produces an image. Tagged with the commit SHA and pushed to <code>ghcr.io</code> (GitHub Container Registry).</li>
-      <li><strong>Webhook fires.</strong> A small endpoint at <code>deploy.gnsr.dev</code> receives a notification, validates the source, and pulls the new image.</li>
-      <li><strong>Container restart.</strong> Docker Compose stops the old container and starts the new one. Health check confirms it's responsive.</li>
+      <li><strong>CI runs.</strong> Three jobs: unit tests, ruff lint, bandit security scan. The image build does not wait for them.</li>
+      <li><strong>Container build.</strong> Dockerfile produces one image for amd64 and one for arm64. Both are tagged with the commit SHA and pushed to <code>ghcr.io</code> (GitHub Container Registry).</li>
+      <li><strong>Server update.</strong> A separate step: a push does not change the live app. The health check confirms that the new container is responsive.</li>
       <li><strong>Cloudflare Tunnel routes traffic.</strong> The tunnel daemon points <code>policy.gnsr.dev</code> at the container's port. No origin IP exposed.</li>
     </ol>
 
-    <h4>What Cloudflare Tunnel Buys Us</h4>
+    <h4>What Cloudflare Tunnel Gave Us on the Home Server</h4>
     <ul>
       <li><strong>No port forwarding</strong> on the home network. The tunnel daemon makes outbound connections to Cloudflare's edge; there's no inbound port to attack.</li>
       <li><strong>DDoS absorption at the edge.</strong> Floods don't reach the origin.</li>
@@ -1929,7 +1928,7 @@ A student whose GPA falls below 2.0 will be placed on probation...
       <summary>What's your evaluation methodology?</summary>
       <div class="qa-body">
         <p>
-          Five layers. 374 unit tests for deterministic logic. 28 hand-curated golden tests
+          Five layers. More than 370 unit tests for deterministic logic. 28 hand-curated golden tests
           across five behavior categories. 48 retrieval cases for recall@4 (currently 0.896).
           RAGAS faithfulness scored by a different model family (gpt-4o-mini judges Claude's
           output, to avoid self-enhancement bias) on 30 cases, currently 0.7788. And a

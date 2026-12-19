@@ -2,9 +2,9 @@
 
 ## 1. Deploy pipeline
 
-Push to `main` → GitHub Actions `deploy.yml` builds and pushes `ghcr.io/uncc-llm/policy-assistant:latest` → webhook fires at `https://deploy.gnsr.dev/hooks/policy-assistant` → `deploy.sh` runs `docker-compose pull && docker-compose up -d`.
+Push to `main` → GitHub Actions `multiarch.yml` builds the image for amd64 and arm64 → pushes it to `ghcr.io/sr-dotcom/policy-rag-assistant`, tagged `latest` and with the commit SHA.
 
-Typical end-to-end deploy time: 2–4 minutes.
+This does not update the live app. The live app runs on an Oracle Ampere A1 server (arm64), and the steps to update that server are not written down in this repository yet. After an update, run the checks below.
 
 ## 2. Health check
 
@@ -13,7 +13,7 @@ curl -sf https://policy.gnsr.dev/api/health
 # Expected: {"status":"ok","index_chunks":346,"model":"claude-sonnet-4-6","uptime_s":...}
 ```
 
-If this fails, the container did not start. Check `docker-compose logs policy-assistant` on the server.
+If this fails, the container did not start. Check its logs on the server.
 
 ## 3. Sync API smoke check
 
@@ -76,12 +76,14 @@ make test
 .venv/bin/python3 -m pytest -q
 ```
 
-Expected: **374 passed, 2 skipped** on a fresh clone (the E2E tests are excluded by `--ignore=tests/e2e` in `pyproject.toml`).
+Expected: all tests pass and 2 are skipped on a fresh clone (the E2E tests are excluded by `--ignore=tests/e2e` in `pyproject.toml`).
 
 ## 7. Rollback
 
-```bash
-# On the deploy server:
-docker-compose pull ghcr.io/uncc-llm/policy-assistant:<previous-sha>
-docker-compose up -d
+Every image keeps the SHA of its commit as a tag. To go back, put an earlier one on the server:
+
 ```
+ghcr.io/sr-dotcom/policy-rag-assistant:<commit-sha>
+```
+
+The steps on the Oracle server are not written down here yet (see section 1).

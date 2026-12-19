@@ -14,8 +14,8 @@ NETS = tuple(
     for c in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 )
 
-TRUSTED_PEER = "10.0.1.6"  # Traefik on the Coolify network
-GATEWAY = "10.0.1.1"  # Docker gateway — what cloudflared looks like
+TRUSTED_PEER = "10.0.0.2"  # the reverse proxy on a Docker network
+GATEWAY = "10.0.0.1"  # Docker gateway — what cloudflared looks like
 CLIENT = "203.0.113.7"  # TEST-NET-3, stands in for a real user
 
 

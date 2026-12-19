@@ -2,7 +2,8 @@
 """RAGAS evaluation — faithfulness, answer relevancy, context precision.
 
 Measures RAG pipeline quality across 30 representative queries
-covering all 8 policy topic areas in the corpus.
+covering all 8 policy topic areas in the corpus. Each answer is judged
+against the chunks the app gave Claude for that answer.
 
 Usage:
     python -m eval.runners.ragas_run
@@ -15,6 +16,7 @@ import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import patch
 
 EVAL_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = EVAL_DIR.parent
@@ -118,12 +120,20 @@ def parse_args():
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+def run_case(question: str) -> tuple[dict, list[str]]:
+    """Answer one question; return the result and the chunk texts Claude answered from."""
+    from eval.runners._pipeline_drain import drain
+    from src.pipeline import answer, generate
+
+    # answer() does not return its chunks, so read them off its call to generate().
+    with patch("src.pipeline.answer.generate", wraps=generate) as spy:
+        result = drain(answer(question, mode="official"))
+    chunks = spy.call_args.args[1] if spy.called else []
+    return result, [c["text"] for c in chunks]
+
+
 def main():
     args = parse_args()
-
-    from eval.runners._pipeline_drain import drain
-    from src.pipeline import answer
-    from src.retrieval import retrieve_policy_chunks  # noqa: E402
 
     cases = EVAL_CASES[:args.limit] if args.limit > 0 else EVAL_CASES
     total = len(cases)
@@ -144,14 +154,8 @@ def main():
 
         start = time.monotonic()
         try:
-            result = drain(answer(q, mode="official"))
+            result, chunk_texts = run_case(q)
             answer_text = result.get("answer", "")
-
-            # Get retrieved chunks for context — use the retrieval query from pipeline
-            rmeta = result.get("retrieval_meta", {})
-            rquery = rmeta.get("retrieval_query", q)
-            retrieval_result = retrieve_policy_chunks(query=rquery, top_k=6)
-            chunk_texts = [c["text"] for c in retrieval_result.get("chunks", [])]
         except Exception as exc:
             answer_text = f"ERROR: {exc}"
             chunk_texts = []

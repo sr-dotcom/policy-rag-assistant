@@ -140,7 +140,7 @@ flowchart TD
 ```
 
 **`ci.yml`** — triggers on push to `main`/`feature/**` and PRs to `main`:
-- `unit-tests`: Python 3.12, `pytest tests/` (393 tests, no API keys required)
+- `unit-tests`: Python 3.12, `pytest tests/` (no API keys required)
 - `lint`: `ruff check src/ eval/ tests/ api/`
 - `security`: `bandit -r src/ api/ -ll` (medium + high severity only)
 

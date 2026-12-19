@@ -130,7 +130,7 @@ Run tests locally before pushing:
 python -m pytest tests/ -q --no-header
 ```
 
-Expected baseline: **393 passed, 2 skipped** on a fresh clone (December 2026).
+Expected: all tests pass and 2 are skipped on a fresh clone.
 
 ---
 

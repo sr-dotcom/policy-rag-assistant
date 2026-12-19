@@ -76,7 +76,7 @@ make test
 .venv/bin/python3 -m pytest -q
 ```
 
-Expected: **393 passed, 2 skipped** on a fresh clone (the E2E tests are excluded by `--ignore=tests/e2e` in `pyproject.toml`).
+Expected: all tests pass and 2 are skipped on a fresh clone (the E2E tests are excluded by `--ignore=tests/e2e` in `pyproject.toml`).
 
 ## 7. Rollback
 

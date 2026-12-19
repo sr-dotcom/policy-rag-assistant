@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After a second search, the page shows the sources of that search. It showed those of the first search, although the answer came from the second.
 - For an off-topic question that another office answers, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
 - When Claude or OpenAI fails, the page asks the visitor to try again, and no longer says that the topic is not in the documents. The same goes for the request limit, a timeout and an expired upload: the page shows the real reason.
+- An answer that breaks off in the middle has a note that says so. It looked like a full answer.
+- If the first try to write an answer fails and the second works, the page shows the sources, the confidence level and the warning of a weak search. They were missing.
 - `/api/query` returns `503` when Claude or OpenAI fails. It returned `200` with the type `not_found`.
 - `/api/upload` returns `503` when OpenAI fails. It blamed the PDF.
 - `/api/query` fills its `confidence` field. It was always `null`.

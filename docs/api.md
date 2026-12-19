@@ -155,8 +155,8 @@ SSE event types:
 | `meta` | `citations`, `retrieval_meta`, `tool_calls`, `response_type`, `redirect`, `retrieval_explanation` | First event; citations ready |
 | `token` | `text: str` | One streaming text delta |
 | `done` | `full_answer`, `response_type`, `citations`, `suggestions` | Stream complete |
-| `complete` | Same as `done` + all `meta` fields | Early-exit (scope gate / not_found) |
-| `error` | `error: str` | Claude or OpenAI failed; the stream ends without an answer |
+| `complete` | `answer`, `response_type`, `citations`, `suggestions`, `retrieval_meta`, `tool_calls`, `redirect` | The whole response at once: early exit (scope gate / not_found), or, after `meta`, an answer whose first try failed |
+| `error` | `error: str` | Claude or OpenAI failed; `token` text that came before is not a full answer |
 | `heartbeat` | `type: "heartbeat"` | Keepalive every 15 s; ignore |
 
 **Note on `chunk_distances`:** BM25-only chunks carry a sentinel distance of `9999.0` (clamped from Python `float('inf')` which is invalid JSON). Client-side confidence calculation must filter out values `>= 100` before averaging.

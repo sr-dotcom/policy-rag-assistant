@@ -8,6 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from src.constants import PARTIAL_ANSWER_PREAMBLE, PARTIAL_ANSWER_SUFFIX
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, TokenEvent
 from src.pipeline.generate import generate
@@ -217,7 +218,11 @@ def test_pre_meta_fallback_yields_single_complete_event(caplog):
     )
 
 
-def test_stream_that_breaks_before_the_first_word_is_tried_again():
+@pytest.mark.parametrize(("confidence", "answer"), [
+    (Confidence.HIGH, "An answer."),
+    (Confidence.LOW, PARTIAL_ANSWER_PREAMBLE + "An answer." + PARTIAL_ANSWER_SUFFIX),
+])
+def test_stream_that_breaks_before_the_first_word_is_tried_again(confidence, answer):
     stream = _make_stream_mock([])
     stream.text_stream = MagicMock()
     stream.text_stream.__iter__.side_effect = RuntimeError("overloaded")
@@ -225,9 +230,9 @@ def test_stream_that_breaks_before_the_first_word_is_tried_again():
     client.messages.stream.return_value = stream
     client.messages.create.return_value = SimpleNamespace(content=[SimpleNamespace(type="text", text="An answer.")])
 
-    events = _run_generate(mock_client=client)
+    events = _run_generate(mock_client=client, confidence=confidence)
 
-    assert [(type(e), e.answer) for e in events] == [(CompleteEvent, "An answer.")]
+    assert [(type(e), e.answer) for e in events] == [(CompleteEvent, answer)]
 
 
 def test_second_failed_try_yields_error_event(caplog):
@@ -243,50 +248,25 @@ def test_second_failed_try_yields_error_event(caplog):
 
 
 # ---------------------------------------------------------------------------
-# Post-meta exception propagates: one token then raise → exception escapes
+# Claude breaks off in the middle of the answer
 # ---------------------------------------------------------------------------
 
-def test_post_meta_exception_propagates():
-    """Exception after first token is yielded propagates out — no CompleteEvent wrapping."""
-    def _token_then_raise():
-        yield "partial answer"
-        raise RuntimeError("mid-stream failure")
+def test_answer_that_breaks_off_ends_with_an_error_event(caplog):
+    """The words stay, and the last event says that the answer is not complete."""
+    def _one_token_then_the_limit():
+        yield "Until the deadline. Exception:"
+        raise RuntimeError("limit of org-123 reached")
 
-    stream = MagicMock()
-    stream.__enter__ = MagicMock(return_value=stream)
-    stream.__exit__ = MagicMock(return_value=False)
-    stream.text_stream = _token_then_raise()
+    client = MagicMock()
+    client.messages.stream.return_value = _make_stream_mock(_one_token_then_the_limit())
 
-    mock_client = MagicMock()
-    mock_client.messages.stream.return_value = stream
+    events = _run_generate(mock_client=client)
 
-    with (
-        patch("src.pipeline.generate.get_anthropic_client", return_value=mock_client),
-        patch(
-            "src.pipeline.generate.generate_follow_up_suggestions",
-            return_value=[],
-        ),
-        patch("src.pipeline.generate._load_system_prompt", return_value=_SYSTEM_PROMPT),
-    ):
-        gen = generate(
-            "What is the GPA requirement?",
-            [_CHUNK],
-            Confidence.HIGH,
-            None,
-            retrieval_meta=_RETRIEVAL_META,
-            tool_response=_TOOL_RESPONSE,
-            tool_use_block=_TOOL_USE_BLOCK,
-            tool_call_info=_TOOL_CALL_INFO,
-            mode="official",
-            prompt_addendum="",
-        )
-        # First event: the token that came through before the exception
-        first = next(gen)
-        assert isinstance(first, TokenEvent)
-        assert first.text == "partial answer"
-        # Next iteration should re-raise the RuntimeError
-        with pytest.raises(RuntimeError, match="mid-stream failure"):
-            next(gen)
+    assert events == [
+        TokenEvent(text="Until the deadline. Exception:"),
+        ErrorEvent(error="Service temporarily unavailable."),
+    ]
+    assert "org-123" in caplog.text
 
 
 # ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@
 Happy path: yields TokenEvent(s) → DoneEvent.
 Exception before the first token: one more try without streaming. It yields exactly ONE
   CompleteEvent carrying retrieval_meta + suggestions, or one ErrorEvent if it fails too.
-Later exceptions propagate — the caller has no recovery once tokens are sent.
+Exception after the first token: one ErrorEvent. The words that were sent are not a full answer.
 """
 
 from __future__ import annotations
@@ -190,8 +190,8 @@ def generate(
     """Streaming answer generator: yields TokenEvents then DoneEvent on the happy path.
 
     On an exception before the first token, yields exactly ONE event: a CompleteEvent
-    built from the sync fallback, or an ErrorEvent if that fails too.  Later exceptions
-    propagate — callers must not catch them (tokens are already in flight).
+    built from the sync fallback, or an ErrorEvent if that fails too.  A later exception
+    ends the stream with an ErrorEvent: the tokens are already sent, so there is no second try.
     """
     system_prompt = _load_system_prompt()
     # Strip the tool-calling directive for the generation turn — see _strip_tool_instruction.
@@ -244,6 +244,8 @@ def generate(
                 return
             _suggestions: list[str] | None = None
             if _response_type == "answer":
+                if confidence == Confidence.LOW:
+                    _fallback_text = PARTIAL_ANSWER_PREAMBLE + _fallback_text + PARTIAL_ANSWER_SUFFIX
                 _source_titles = list(dict.fromkeys(
                     c["source_title"] for c in citations if c.get("source_title")
                 ))
@@ -260,8 +262,9 @@ def generate(
                 suggestions=_suggestions,
             )
             return
-        # Tokens already sent: propagate
-        raise
+        logger.error("Claude unavailable (generate/in the middle of the answer): %s", exc)
+        yield ErrorEvent(error="Service temporarily unavailable.")
+        return
 
     # Happy path: stream completed normally
     final_msg = stream.get_final_message()

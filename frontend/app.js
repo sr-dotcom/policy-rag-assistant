@@ -1138,8 +1138,9 @@ async function streamQuestion(question) {
           bubble.appendToken(chunk.text || '');
           fullAnswer += chunk.text || '';
 
-        } else if (type === 'done') {
-          fullAnswer = chunk.full_answer || fullAnswer;
+        } else if (type === 'done' || (type === 'complete' && chunk.response_type === 'answer')) {
+          // "complete" with an answer: the stream broke before the first word and the second try worked
+          fullAnswer = chunk.full_answer || chunk.answer || fullAnswer;
           var serverConf = chunk.confidence || pendingServerConf;
           var doneType = chunk.response_type || 'answer';
           var isNotFound = doneType === 'not_found';  // FIX 2
@@ -1185,6 +1186,7 @@ async function streamQuestion(question) {
       // An "error" event, or a stream that broke off
       if (!fullAnswer) throw new Error('the stream ended without an answer');
       bubble.finalizeAnswer(fullAnswer, pendingCitations);
+      bubble.card.appendChild(createEl('p', 'answer-body attachment-error', 'The answer broke off here. Please ask again.'));
     }
 
   } catch (err) {

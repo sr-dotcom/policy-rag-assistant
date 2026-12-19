@@ -625,7 +625,7 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
     - ``token``     — one text token from the generation model
     - ``done``      — terminal event with full answer and suggestions
     - ``complete``  — early-exit (scope gate / not-found), equivalent to done
-    - ``error``     — Claude or OpenAI failed; there is no answer
+    - ``error``     — Claude or OpenAI failed; text that came before is not a full answer
     - ``heartbeat`` — keepalive; sent every 15 s when no tokens arrive
     """
     rid = new_request_id()

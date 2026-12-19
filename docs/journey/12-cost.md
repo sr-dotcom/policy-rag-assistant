@@ -11,20 +11,20 @@ A stateless web service pays for compute once regardless of traffic.
 An LLM-backed system pays an API toll on every request — and the toll
 scales with token count, not with wall-clock time. A weak scope gate
 means every greeting and every dining-hall question burns Anthropic
-credits. A well-tuned architecture makes worst-case spend calculable
-from code, not just estimated from intuition.
+credits.
 
-This chapter documents the per-request cost model, traces every number
-to a file in the repository, and presents three usage-volume projections.
-Prices are as of April 2026; each section notes the provider pricing page
-to consult when rates change.
+This chapter estimates the cost of one request, names the file or the
+price behind each number, and presents three usage-volume projections.
+No saved run has measured the real cost. Prices are as of April 2026; each
+section notes the provider pricing page to consult when rates change.
 
 ---
 
 ## Cost components per request
 
-Each in-scope query invokes up to four external API calls. Out-of-scope
-and greeting queries invoke zero.
+An answered question takes four API calls: three to Claude and one to
+OpenAI. A weak first search adds one of each. Greetings and questions on
+the off-topic word lists take none.
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {
@@ -40,22 +40,19 @@ and greeting queries invoke zero.
 flowchart TD
     Q([User query]) --> SC{Scope gate\nsrc/pipeline/scope.py}
     SC -->|OOS / greeting\n0 API calls| R0["$0.000\nReturn canned response"]
-    SC -->|Allowed| TS["Tool selection\nAnthropic — ~830 in, ~80 out\n~$0.004"]
+    SC -->|Allowed| TS["Tool selection\nAnthropic — ~900 in, ~80 out\n~$0.004"]
     TS --> EMB["Embedding\nOpenAI — ~20 tokens\n~$0.000"]
     EMB --> WR{Weak\nretrieval?}
-    WR -->|No — L2 distance OK| AG["Answer generation\nAnthropic — ~1,631 in, ~500 out\n~$0.012"]
+    WR -->|No — L2 distance OK| AG["Answer generation\nAnthropic — ~1,700 in, ~500 out\n~$0.013"]
     WR -->|Yes — refine cycle| RF["Refinement\nAnthropic — ~100 in, ~30 out\n~$0.001"]
     RF --> EMB2["Second embedding\nOpenAI — ~20 tokens\n~$0.000"]
     EMB2 --> AG
-    AG --> SG["Suggestions\nAnthropic — ~877 in, ~30 out\n~$0.003"]
+    AG --> SG["Suggestions\nAnthropic — ~700 in, ~30 out\n~$0.003"]
     SG --> DONE([Return answer])
 ```
 
-Weak retrieval is triggered when the best-chunk L2 distance exceeds
-`WEAK_RETRIEVAL_THRESHOLD = 1.05` (`src/constants.py:48`). In the load
-test (`eval/results/load_latest.json`, 2026-03-30), the "grade appeal"
-query ran 27.5 s at concurrency 1 — the only query with a latency spike
-consistent with a two-round refinement cycle.
+Retrieval counts as weak when the best chunk has an L2 distance of 1.05 or
+more (`CONFIDENCE_GOOD_THRESHOLD`, `src/constants.py:146`).
 
 ---
 
@@ -69,7 +66,8 @@ file sizes measured in the repository. Prices are as of April 2026; see
 
 | Component | Chars | Tokens (est.) | Source |
 |-----------|------:|:-------------:|--------|
-| System prompt | 2,710 | ~677 | `prompts/system_policy.txt` (`wc -c`) |
+| System prompt | 2,980 | ~745 | `prompts/system_policy.txt` (`wc -c`) |
+| Prompt of the suggestions call | 729 | ~182 | `src/pipeline/generate.py` |
 | Tool schema (`TOOLS` JSON) | 532 | ~133 | `src/tool_schema.py` TOOLS list |
 | Average chunk | 538 | ~134 | `data/chunks_text_cache.json` (346 chunks) |
 | 6-chunk context | — | ~854 | 6 × 134 + ~50 formatting |
@@ -88,7 +86,8 @@ file sizes measured in the repository. Prices are as of April 2026; see
 **Path A — OOS / greeting (scope gate exits):**
 
 Zero API calls. The scope gate (`src/pipeline/scope.py`) uses regex and
-keyword matching — no token spend. Cost: **$0.000**.  
+keyword matching — no token spend. Cost: **$0.000**. One exception: a word
+such as "visa" or "loan" in a follow-up question leads to one yes/no call.  
 Verified: load test queries "hello" and "What dining plans are available?"
 completed in 0.000 s at all concurrency levels.
 
@@ -96,13 +95,16 @@ completed in 0.000 s at all concurrency levels.
 
 | API Call | Input tokens | Output tokens | Cost (Apr 2026) |
 |----------|:-----------:|:-------------:|----------------:|
-| Tool selection | 677 + 133 + 20 = 830 | ~80 | $0.00249 + $0.00120 = **$0.00369** |
+| Tool selection | 745 + 133 + 20 = 898 | ~80 | $0.00269 + $0.00120 = **$0.00389** |
 | Embedding | ~20 | — | **~$0.000** |
-| Answer generation | 677 + 854 + 80 + 20 = 1,631 | ~500 | $0.00489 + $0.00750 = **$0.01239** |
-| Suggestions | 677 + 200 = 877 | ~30 | $0.00263 + $0.00045 = **$0.00308** |
-| **Total Path B** | **~3,358** | **~610** | **~$0.0192** |
+| Answer generation | 745 + 854 + 80 + 20 = 1,699 | ~500 | $0.00510 + $0.00750 = **$0.01260** |
+| Suggestions | 182 + 20 + 500 = 702 | ~30 | $0.00211 + $0.00045 = **$0.00256** |
+| **Total Path B** | **~3,299** | **~610** | **~$0.0190** |
 
-Pricing basis: Anthropic Claude Sonnet 4 (`claude-sonnet-4-6`)
+This is a first question in a chat. In a longer chat, earlier messages are sent
+along and add input tokens.
+
+Pricing basis: Anthropic Claude Sonnet 4.6 (`claude-sonnet-4-6`)
 at $3.00/1M input, $15.00/1M output (as of April 2026;
 see `anthropic.com/pricing`). OpenAI `text-embedding-3-small` at
 $0.020/1M tokens (see `openai.com/pricing`).
@@ -115,7 +117,7 @@ Adds one refinement call and one second embedding on top of Path B:
 |------------|:-----------:|:-------------:|----------------:|
 | Refinement | ~100 | ~30 | $0.00030 + $0.00045 = **$0.00075** |
 | Second embedding | ~20 | — | **~$0.000** |
-| **Total Path C** | | | **~$0.0199** |
+| **Total Path C** | | | **~$0.0198** |
 
 ---
 
@@ -137,8 +139,8 @@ evaluator_llm = LangchainLLMWrapper(
 )
 ```
 
-`gpt-4o-mini` is used rather than Claude to avoid same-family self-enhancement
-bias. Each evaluation case invokes multiple judge calls (faithfulness statement
+`gpt-4o-mini` is used so that the judge does not come from the same model family
+as the answers. Each evaluation case invokes multiple judge calls (faithfulness statement
 generation and verification; context precision per-chunk). Estimated:
 ~4,000 input tokens × 30 cases = ~120,000 tokens input; ~150 output
 tokens × 30 cases = ~4,500 tokens output.  
@@ -150,29 +152,32 @@ This would be a recurring cost: the weekly `ragas.yml` CI workflow is set up for
 every Monday at 06:00 UTC, at ~$0.02/week ≈ **~$0.08/month** in OpenAI
 evaluation spend — roughly 20× cheaper than the prior Claude-judge approach. That is
 the judge alone. Each run also has the app answer the 30 questions with Claude, at the
-per-query cost above. The workflow has not run in this repository yet (0 runs on GitHub
-on 18 December 2026).
+per-query cost above. The workflow has not run in this repository yet (Chapter 11).
 
 ---
 
 ## Recurring infrastructure cost
 
+This table is for the first deployment, on the home server. The live app has since moved
+to an Oracle server (Chapter 11). The cost of that server is not recorded here.
+
 | Resource | Monthly cost | Notes |
 |----------|:------------:|-------|
-| Homelab server | $0 | Sunk cost — electricity is fixed overhead |
+| Homelab server | $0 | Already owned; electricity is not counted |
 | Cloudflare Tunnel | $0 | Free tier, no bandwidth limits |
 | Domain registration | ~$1 | `gnsr.dev` via Cloudflare Registrar (~$12/year) |
 | GitHub Actions | $0 | Free tier for public repositories |
 | **Total infra** | **~$1/month** | |
 
-The infrastructure cost is negligible relative to API spend at any usage
-volume above ~100 queries/month.
+At 100 queries a month, ~$1 is a large part of the total (the API costs ~$1.50).
+At 1,000 queries it is small next to the API (~$15).
 
 ---
 
 ## Projections
 
-Blended cost per query assumes a typical query mix: 70% answerable
+Blended cost per query assumes this query mix, which is not taken from real
+traffic: 70% answerable
 (Path B, ~$0.019), 20% OOS/greeting (Path A, $0.000), 10% adversarial
 (goes through full retrieval in the current pipeline — same as Path B).
 Blended: 0.80 × $0.019 + 0.20 × $0.000 = **$0.0152/query**.
@@ -210,7 +215,7 @@ xychart-beta
 |----------|:-------------:|:----------------:|-------------------|
 | Course demo | 100 | **~$1.50** | None — well within any spend cap |
 | Department pilot | 1,000 | **~$15** | Rate limit (30 req/60s/IP) may throttle bursty access |
-| Scaled deployment | 10,000 | **~$152** | Single-host throughput, ChromaDB becomes a bottleneck |
+| Scaled deployment | 10,000 | **~$152** | Not known — not tested at this volume |
 
 Add ~$1 of infrastructure to each row for the total monthly spend. Once the
 weekly RAGAS check runs, it adds ~$0.08 for the judge, plus the 30 answers
@@ -220,30 +225,26 @@ that Claude writes in each run.
 
 ## Cost defenses already in place
 
-Each defense maps to a specific code path, not a vague claim:
+Each defense is in a specific place in the code:
 
-**Rate limit — `src/constants.py:130–131`:**
-`RATE_LIMIT_REQUESTS = 30`, `RATE_LIMIT_WINDOW_S = 60.0`. An IP-based
-token bucket prevents a single client from burning more than 30 queries
-per 60 seconds. At $0.019/query, worst-case spend from one IP is capped
-at $0.57/minute.
+**Rate limit — `src/constants.py:157` and `160`:**
+`RATE_LIMIT_REQUESTS = 30`, `RATE_LIMIT_WINDOW_S = 60.0`. A sliding window
+allows each IP address 30 requests per 60 seconds. At ~$0.019 per question,
+30 questions cost about $0.57.
 
 **Scope gate — `src/pipeline/scope.py`:**
-OOS and greeting queries exit before any API call. Zero tokens burned on
-dining-hall questions, visa questions, or greetings. Structurally
-enforced — not heuristic.
+Greetings and questions that match its word lists (dining, visa and others)
+get a fixed reply before any API call. An off-topic question in other words
+is not caught, and goes through the whole pipeline.
 
-**Bounded refinement — `src/constants.py:48`:**
-`WEAK_RETRIEVAL_THRESHOLD = 1.05`. The refine cycle runs at most once per
-query. There is no unbounded retry loop. The refinement call uses
-`REFINEMENT_MAX_TOKENS = 60` — the smallest token budget of any
-Anthropic call.
+**One refinement at most — `src/pipeline/answer.py`:**
+There is no retry loop. The rewording call can write at most 60 tokens
+(`REFINEMENT_MAX_TOKENS`).
 
 **Output token caps — `src/constants.py`:**
-Five separate `max_tokens` constants, each tuned to the minimum the call
-needs. `SCOPE_CHECK_MAX_TOKENS = 10` for a yes/no answer;
-`ANSWER_GENERATION_MAX_TOKENS = 2048` for full cited answers. No call
-runs open-ended.
+Five separate `max_tokens` constants, one per kind of call.
+`SCOPE_CHECK_MAX_TOKENS = 10` for a yes/no answer;
+`ANSWER_GENERATION_MAX_TOKENS = 2048` for full cited answers.
 
 **Provider spend caps:**
 Hard monthly limits set at Anthropic and OpenAI dashboards. These are
@@ -255,14 +256,13 @@ configured cap. Not in code; configured at the provider console.
 ## What M14 projected vs. what we know now
 
 The M14 submission (March 2026) computed per-query cost as ~$0.017 for
-Path B. The current canonical pipeline yields ~$0.019. The ~$0.002
-increase (~12%) comes from two changes:
+Path B. The same method gives ~$0.019 for the current pipeline. The
+~$0.002 increase (~10%) comes mostly from two changes:
 
-**System prompt growth:** `prompts/system_policy.txt` grew from ~1,579
-chars (~394 tokens, M14) to 2,710 chars (~677 tokens, current) during
-corpus expansion and the assess-decide-act framing introduced in the
-M002 pipeline unification. This adds ~283 tokens to every Anthropic
-call. Impact: +~$0.002/query across three calls.
+**System prompt growth:** `prompts/system_policy.txt` grew from 1,579
+chars (~394 tokens, M14) to 2,980 chars (~745 tokens) in April 2026. Two
+calls send it: tool selection and answer generation. Impact: ~351 more
+tokens in each, +~$0.002/query.
 
 **Tool schema reduction:** M14 included `clarify_question` in `TOOLS`
 (~398 tokens total for two tools). After M14, `clarify_question` was
@@ -288,19 +288,21 @@ answerable query (~$0.019). The load test's "clarification" response type
 
 There is no CI assertion on per-query token count or average response
 length. A prompt change that increased typical output from 500 to 700
-tokens would cost ~3% more per query and would not fail any build today.
+tokens would cost almost 20% more per query and would not fail any build
+today. (200 tokens more in the answer, and again in the input of the
+suggestions call: $0.0036.)
 
 **What catches it now:**
 - The weekly `ragas.yml` run, once it runs, includes the OpenAI (gpt-4o-mini judge) call —
   its token counts are visible in the provider dashboard.
-- `src/logging_utils.py` emits `api_usage` log lines with `cost_usd`
-  per call. In production, `docker compose logs` reveals per-request
-  spend. With `LOG_FORMAT=json`, these lines are machine-parseable.
-- Provider dashboards show monthly spend trajectories with 24-hour lag.
+- `src/logging_utils.py` writes `api_usage` log lines with `cost_usd`, but
+  not for every call. The answer call and the rewording call are not logged
+  yet, so most of the cost of a question is missing from the log.
+- Provider dashboards show the spend afterwards.
 
 **What does not catch it:**
-- No CI threshold on tokens-per-query (would require a live API call in
-  CI, which golden-tests.yml already does but does not assert on cost).
+- No CI threshold on tokens-per-query. It would need live API calls in CI.
+  `golden-tests.yml` is set up to make them, but it does not check cost.
 - No alerting when spend exceeds a daily threshold.
 - No automated rollback when a prompt change causes a cost spike.
 
@@ -310,18 +312,14 @@ These gaps are documented as deferred in Chapter 11.
 
 ## What this analysis buys
 
-- Worst-case spend per query is computable from `src/constants.py` alone:
-  `max_tokens` constants set an upper bound on output cost; prompt sizes
-  set an upper bound on input cost.
-- Cost defenses are architectural (scope gate, rate limit, `max_tokens`
-  caps) rather than heuristic. They cannot be accidentally removed
-  without breaking the pipeline or failing tests.
+- The estimate can be checked: every input is a file size, a constant or a
+  published price.
+- Unit tests cover the scope gate and the rate limit, so removing one of
+  them fails the build. For the `max_tokens` caps, the tests only check that
+  each one is above zero.
 - The ingest cost is under $0.01 and does not recur at deploy time —
   the committed Chroma index eliminates re-embedding on every container
   start.
-- Reproducible: the load test in `eval/results/load_latest.json` and
-  the RAGAS eval in `eval/results/ragas_v4_post_m002_unification.json`
-  give a concrete record of what was observed at a given commit.
 
 ## What it doesn't buy
 
@@ -329,8 +327,7 @@ These gaps are documented as deferred in Chapter 11.
   simple queries, Sonnet for complex), no full-answer response cache
   for repeated questions, and no Anthropic prompt caching for the
   system prompt prefix.
-- No projection above 10,000 queries/month with confidence. At that
-  volume, single-host throughput, in-process ChromaDB, and the absence
-  of a shared embedding cache become uncharacterized bottlenecks.
+- No projection above 10,000 queries/month. The app has not been tested at
+  such a volume.
 - No per-tenant cost allocation. All API usage is billed to one key.
   If deployed to multiple courses, there is no breakdown by cohort.

@@ -137,7 +137,7 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (374), ruff lint, bandit security scan |
+| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (393), ruff lint, bandit security scan |
 | `multiarch.yml` | push to main, manual workflow_dispatch | Build the image for amd64 and arm64 and push it to ghcr.io; does not update the live app |
 | `docker.yml` | PRs changing Dockerfile/requirements | Docker build, .env exclusion, non-root user, /api/health check |
 | `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (28 cases, requires API keys) |
@@ -153,7 +153,7 @@ keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
 |---|---|
 | Documents | 21 |
 | Chunks | 346 |
-| Unit tests | 374 (all mocked, no API keys) |
+| Unit tests | 393 (all mocked, no API keys) |
 | RAGAS cases | 30 |
 | Faithfulness | 0.7788 |
 | Context precision | 0.8976 |

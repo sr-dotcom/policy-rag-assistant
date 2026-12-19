@@ -695,7 +695,7 @@
         </div>
         <div class="meta-cell">
           <div class="k">Tests</div>
-          <div class="v">374 passing</div>
+          <div class="v">393 passing</div>
         </div>
         <div class="meta-cell">
           <div class="k">Golden, Apr 2026</div>
@@ -825,7 +825,7 @@
       <strong>RAGAS</strong> for faithfulness and context precision metrics, with a curated 30-case
       evaluation set. <strong>28 hand-crafted golden tests</strong> across five categories
       (answerable, multi-turn style, not-found, out-of-scope, adversarial). <strong>53 retrieval cases</strong>
-      for recall@k. <strong>374 unit tests</strong> for behavior correctness. The unit tests
+      for recall@k. <strong>393 unit tests</strong> for behavior correctness. The unit tests
       run in CI. The golden and RAGAS workflows are set up but have not run in this
       repository yet.
     </p>
@@ -1626,7 +1626,7 @@ Probation lasts for the following semester. A student who fails to raise their G
 
     <h4>Layer 1 — Unit Tests</h4>
     <p>
-      <strong>374 unit tests pass.</strong> Cover the deterministic parts of the system:
+      <strong>393 unit tests pass.</strong> Cover the deterministic parts of the system:
       regex matching, BM25 indexing, RRF math, audience filtering, source-title boost
       application, the Pydantic models for events and tool schemas. These run in seconds
       and gate every PR.
@@ -1676,7 +1676,7 @@ Probation lasts for the following semester. A student who fails to raise their G
     </p>
 
     <div class="stat-grid">
-      <div class="stat"><div class="stat-v">374</div><div class="stat-l">Unit tests passing</div></div>
+      <div class="stat"><div class="stat-v">393</div><div class="stat-l">Unit tests passing</div></div>
       <div class="stat"><div class="stat-v">24 / 24</div><div class="stat-l">Golden tests passed, 23 April 2026</div></div>
       <div class="stat"><div class="stat-v">0.896</div><div class="stat-l">Retrieval recall@4 (48 cases)</div></div>
       <div class="stat"><div class="stat-v">0.7788</div><div class="stat-l">RAGAS faithfulness (gpt-4o-mini judge)</div></div>
@@ -1928,7 +1928,7 @@ A student whose GPA falls below 2.0 will be placed on probation...
       <summary>What's your evaluation methodology?</summary>
       <div class="qa-body">
         <p>
-          Five layers. 374 unit tests for deterministic logic. 28 hand-curated golden tests
+          Five layers. 393 unit tests for deterministic logic. 28 hand-curated golden tests
           across five behavior categories. 48 retrieval cases for recall@4 (currently 0.896).
           RAGAS faithfulness scored by a different model family (gpt-4o-mini judges Claude's
           output, to avoid self-enhancement bias) on 30 cases, currently 0.7788. And a

@@ -9,11 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `.github/workflows/multiarch.yml` builds the image for amd64 and arm64 on every push to `main` and publishes it as `ghcr.io/sr-dotcom/policy-rag-assistant`. The live app runs on an arm64 server. A push does not update it.
+- An access log line with the visitor's real IP address (`src/client_ip.py`).
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
 - Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".
 
+### Changed
+
+- `docker-compose.yml` uses the image from `multiarch.yml`. `GHCR_OWNER` is no longer needed.
+- The golden and RAGAS workflows are skipped until API keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
+
+### Removed
+
+- `.github/workflows/deploy.yml`. It built the image for amd64 only, and its last step called the old home server at an address that no longer exists.
+
 ### Fixed
 
+- The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
 - `ragas_run.py` judges answers against the chunks the app used, not against a separate embedding search. The scores have not been measured again.
 

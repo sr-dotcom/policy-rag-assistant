@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `.github/workflows/multiarch.yml` builds the image for amd64 and arm64 on every push to `main` and publishes it as `ghcr.io/sr-dotcom/policy-rag-assistant`. The live app runs on an arm64 server. A push does not update it.
+- `.github/workflows/multiarch.yml` builds the image for amd64 and arm64 on every push to `main` and publishes it as `ghcr.io/sr-dotcom/policy-rag-assistant`. Only the newest commit on `main` moves the `latest` tag. The live app runs on an arm64 server. A push does not update it.
 - An access log line with the visitor's real IP address (`src/client_ip.py`).
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
 - Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".

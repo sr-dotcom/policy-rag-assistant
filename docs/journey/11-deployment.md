@@ -149,6 +149,8 @@ flowchart TD
 - Builds the image on an amd64 runner and on an arm64 runner
 - Publishes both as `ghcr.io/sr-dotcom/policy-rag-assistant`, tagged `latest`
   and with the commit SHA; fails if one of the two is missing
+- Only the newest commit on `main` moves `latest`, so an older build that
+  finishes late cannot overwrite a newer one
 - GHA layer cache (`cache-from: type=gha`) keeps rebuild time down
 - Does not update the live app. An earlier workflow, `deploy.yml`, called the
   home server after each build. It was removed in December 2026, because the

@@ -82,6 +82,13 @@ jobs:
     name: merge manifest
     needs: [build]
     runs-on: ubuntu-24.04
+    # One at a time per branch, so that no other run can move :latest between the
+    # check for the newest commit and the push below. `queue: max` makes the others
+    # wait. Without it GitHub cancels a waiting job when the next one arrives, and a
+    # cancelled job marks its commit red.
+    concurrency:
+      group: image-tags-${{ github.ref }}
+      queue: max
     permissions:
       contents: read
       packages: write
@@ -105,6 +112,8 @@ jobs:
 
       - name: Create multi-arch manifest
         working-directory: /tmp/digests
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eux
           ls -1
@@ -113,7 +122,12 @@ jobs:
           # before cutover. Mission B deploys by immutable digest regardless.
           TAGS="-t ${IMAGE}:${GITHUB_SHA}"
           if [ "${GITHUB_REF_NAME}" = "main" ]; then
-            TAGS="${TAGS} -t ${IMAGE}:latest"
+            # Only the newest commit on main moves :latest. A run for an older commit
+            # that finishes late, or is started again, publishes its :<sha> only.
+            newest="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
+            if [ "${newest}" = "${GITHUB_SHA}" ]; then
+              TAGS="${TAGS} -t ${IMAGE}:latest"
+            fi
           else
             TAGS="${TAGS} -t ${IMAGE}:migration"
           fi

@@ -63,7 +63,7 @@ information produced by this system. Use of this application is at your own risk
 
 For questions about this project, contact the course team:
 
-- **Naga Sathwik Reddy Gona** · GitHub: [@gnsathwikreddy](https://github.com/gnsathwikreddy)
+- **Naga Sathwik Reddy Gona** · GitHub: [@sr-dotcom](https://github.com/sr-dotcom)
 - **Esha Mattoo**
 
 **Course:** DSBA 6010 / ITIS 6010, Spring 2026  

@@ -68,10 +68,7 @@ def test_legal_banner_dismisses(page_with_banner):
 # ---------------------------------------------------------------------------
 
 def test_disclaimer_link_opens_tab(page_with_banner):
-    """Clicking 'Full disclaimer' opens a new tab pointing to GitHub.
-
-    The linked repo is private — only assert the URL, not HTTP status.
-    """
+    """Clicking 'Full disclaimer' opens a new tab pointing to GitHub."""
     with page_with_banner.expect_popup() as popup_info:
         page_with_banner.click(".legal-banner-link")
     popup = popup_info.value

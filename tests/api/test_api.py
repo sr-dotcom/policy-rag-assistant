@@ -9,7 +9,9 @@ middleware and exception handlers.
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -881,3 +883,15 @@ def test_query_runs_beside_other_requests(mock_answer):
         response = client.post("/api/query", json={"question": "What is academic probation?"})
 
     assert response.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# 21. Page — disclaimer links
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("file", ["frontend/index.html", "DISCLAIMER.md"])
+def test_disclaimer_links_open_for_visitors(file):
+    """The old links went to a private repository and a hidden account: a 404 for visitors."""
+    text = (Path(__file__).resolve().parents[2] / file).read_text(encoding="utf-8")
+    assert re.findall(r"https://github\.com/([\w-]+)", text) == ["sr-dotcom"]

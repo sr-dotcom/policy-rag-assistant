@@ -1,14 +1,25 @@
 """Tests for classify_query_scope — deterministic keyword/regex, no API calls."""
 
+import json
 import re
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from src.pipeline.scope import _NOT_FOUND_PHRASES, _OOS_RULES, classify_query_scope
+from src.pipeline.scope import (
+    _ACADEMIC_MATTER_RE,
+    _HEALTH_REASON_RE,
+    _MONEY,
+    _NOT_FOUND_PHRASES,
+    _OOS_RULES,
+    _ORDINARY_VERBS_RE,
+    classify_query_scope,
+)
 
-DEMO_PAGE = Path(__file__).resolve().parents[2] / "docs" / "journey" / "system-journey.html"
+ROOT = Path(__file__).resolve().parents[2]
+DEMO_PAGE = ROOT / "docs" / "journey" / "system-journey.html"
+CASES = json.loads((ROOT / "eval" / "cases" / "scope_gate.json").read_text(encoding="utf-8"))["tests"]
 
 
 class TestScopeAllowed:
@@ -117,15 +128,44 @@ class TestScopeWholeWords:
     def test_other_forms_of_a_word_still_match(self, question, expected):
         assert classify_query_scope(question)[0] == expected
 
-    def test_the_demo_page_has_the_same_word_lists(self):
-        """docs/journey/system-journey.html copies the lists into JavaScript."""
+    def test_the_demo_page_has_the_same_rules(self):
+        """docs/journey/system-journey.html copies the lists and patterns into JavaScript."""
         page = DEMO_PAGE.read_text(encoding="utf-8")
         demo = {
             name: re.findall(r'"(.+?)"', entries)
-            for name, entries in re.findall(r"const (NOT_FOUND|OFF_TOPIC) = \[(.+?)\];", page, re.S)
+            for name, entries in re.findall(r"const (NOT_FOUND|OFF_TOPIC|MONEY) = \[(.+?)\];", page, re.S)
         }
         assert demo["NOT_FOUND"] == _NOT_FOUND_PHRASES
         assert demo["OFF_TOPIC"] == [p for phrases, _, _ in _OOS_RULES for p in phrases]
+        assert demo["MONEY"] == _MONEY
+        assert f"const ORDINARY_VERBS = /{_ORDINARY_VERBS_RE.pattern}/g;" in page
+        assert f"const HEALTH_REASON = /{_HEALTH_REASON_RE.pattern}/g;" in page
+        assert f"const ACADEMIC_MATTER = /{_ACADEMIC_MATTER_RE.pattern}/;" in page
+
+
+class TestScopeOrdinaryMeaning:
+    """A listed word does not count when the question uses it in its ordinary meaning."""
+
+    def test_question_set(self):
+        """The gate gets every question of eval/cases/scope_gate.json right, except those marked known_wrong."""
+        wrong = []
+        for case in CASES:
+            label, _, office = classify_query_scope(case["question"])
+            if (label, office) != (case["expected"], case.get("office")):
+                wrong.append(case["question"])
+        assert wrong == [case["question"] for case in CASES if case.get("known_wrong")]
+
+    @pytest.mark.parametrize(("question", "office"), [
+        ("can i apply for opt in my last semester?", "isso"),
+        ("how do i change from opt to h1b?", "isso"),
+        ("What is the due date for my account balance?", "student_accounts"),
+        ("Is there a grant the Graduate School offers?", None),
+        ("Are there any grants students can apply for?", None),
+        ("I need to withdraw. Where can I get mental health support?", None),
+        ("I withdrew from my classes. Can I still go to the counseling center?", None),
+    ])
+    def test_the_other_meaning_is_still_refused(self, question, office):
+        assert classify_query_scope(question)[::2] == ("out_of_scope_refusal", office)
 
 
 class TestScopeInputValidation:

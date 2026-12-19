@@ -112,8 +112,14 @@ layers, ordered cheapest-first:
 not-found topics (dress code, library fees, parking tickets), and out-of-scope
 topic buckets (ISSO/immigration, financial aid, student accounts, housing,
 dining, parking). The lists match whole words only, so "bus" does not stop a
-question about business. A match returns immediately with an appropriate static
+question about business. Some listed words also have an ordinary meaning, and then
+they do not count: "opt out" and "grant an extension", a due date that has nothing
+to do with money, and health as the reason for an academic matter, such as a
+withdrawal or an appeal. A match returns immediately with an appropriate static
 response or refusal.
+
+A word list cannot judge every question. A policy question that names counseling,
+health care, a student organization or parking only in passing can still be refused.
 
 **Layer 2 — LLM context check (cheap):** Only fires when an ambiguous short
 token (`opt`, `cpt`, `grant`, `loan`, `visa`) appears in a message that has

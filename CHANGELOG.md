@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.github/workflows/multiarch.yml` builds the image for amd64 and arm64 on every push to `main` and publishes it as `ghcr.io/sr-dotcom/policy-rag-assistant`. Only the newest commit on `main` moves the `latest` tag. The live app runs on an arm64 server. A push does not update it.
 - An access log line with the visitor's real IP address (`src/client_ip.py`).
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
+- 495 questions for the scope gate (`eval/cases/scope_gate.json`). The unit tests check that policy questions get through and that questions for other offices are refused. 14 that the gate still gets wrong are marked.
 - Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".
 - `retrieval_run.py --hybrid` measures the search that the app uses, and saves the result in its own file. It has not been run yet.
 
@@ -30,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The scope gate matches whole words. "bus" is on its off-topic list, so it refused questions with "business" or "syllabus". It sent questions with "Missouri" to the immigration office, because of the entry "isso".
+- The scope gate no longer refuses policy questions that use a listed word in its ordinary meaning: "Can I opt out of grade replacement?", "Who can grant an exception?", "What is the due date for a grade appeal?", "Can I withdraw for mental health reasons?".
 - After a second search, the page shows the sources of that search. It showed those of the first search, although the answer came from the second.
 - For an off-topic question that another office answers, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
 - `/api/query` fills its `confidence` field. It was always `null`.

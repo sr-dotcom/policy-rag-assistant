@@ -61,7 +61,7 @@ Key test files:
 
 | File | Tests | What it checks |
 |---|---|---|
-| `tests/pipeline/test_scope.py` | 37 | Scope gate regex rules, whole-word matching + Layer 2 LLM gate |
+| `tests/pipeline/test_scope.py` | 45 | Scope gate regex rules, whole-word matching, 495 questions + Layer 2 LLM gate |
 | `tests/api/test_api.py` | 38 | FastAPI endpoints: shapes, rate limits, error handling, upload sessions |
 | `tests/pipeline/test_pipeline_assess.py` | 36 | When a search counts as high, good or low |
 | `tests/pipeline/test_graduated_confidence.py` | 18 | What each level changes in the answer |
@@ -110,6 +110,14 @@ answers from the documents, with four citations each, and E24 was refused.
 answered nine of them before any search or call to Claude: the first three C
 cases, all five D cases, and E24. The four new C cases (C25–C28) use words that
 are not on that list, so they reach search and Claude.
+
+**The keyword list has its own questions.** `eval/cases/scope_gate.json` holds 322
+policy questions that must get through and 173 questions for other offices that must be
+refused. They need no API key, so the unit tests run them every time. AI agents that
+had not seen the code wrote almost all of them, and 178 were written to contain a listed
+word. Before the gate knew the ordinary meaning of these words, it refused 108 of the
+policy questions, such as "Can I opt out of grade replacement?". It still refuses 13,
+and it lets one question for another office through. These 14 are marked `known_wrong`.
 
 ---
 

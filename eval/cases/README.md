@@ -9,8 +9,9 @@ contract: changing a case is a behavior change, not a housekeeping task.
 |---|---|---|---|
 | `golden_28.json` | 28 | `id`, `category`, `expected`, `question` | `runners/golden_run.py` |
 | `retrieval_53.json` | 53 | `id`, `category`, `query`, `expected_source_ids`, `top_k` | `runners/retrieval_run.py` |
+| `scope_gate.json` | 495 | `id`, `expected`, `source` or `office`, `question`, `known_wrong` | `tests/pipeline/test_scope.py` |
 
-Both files are JSON objects with a `notes` key (metadata) and a `tests` key
+All files are JSON objects with a `notes` key (metadata) and a `tests` key
 (array of cases). `retrieval_53.json` also carries `default_top_k`.
 
 ### golden_28.json
@@ -33,6 +34,22 @@ in the top-4 retrieved chunks. Used to compute Recall@4. Covers single-source,
 multi-source, and not-found query types. The five not-found queries have no right
 document, so Recall@4 is published over the other 48. Written by hand, in git since
 17 March 2026.
+
+### scope_gate.json
+
+495 questions for the word lists in `src/pipeline/scope.py`: 322 about an academic
+policy, which must get through, and 173 for another office, which must be refused. They
+run with the unit tests and need no API key. AI agents wrote almost all of them on
+19 December 2026, without a look at the code. Every label was checked. P001 to P232 name
+the document they are about. P233 to P322 and O86 to O173 were written to contain a
+listed word, such as "due date" or "grant".
+
+`known_wrong` marks the 14 questions that the gate still gets wrong. The test fails when
+one of them starts to work, so that somebody removes the mark.
+
+Questions about a refund, financial aid or housing after a withdrawal count as questions
+for another office. The withdrawal policy mentions these subjects, but the app sends
+them to the office in charge.
 
 ## Adding a case
 

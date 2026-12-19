@@ -956,15 +956,17 @@
     <p>
       Each of these produces a <code>CompleteEvent</code> with a fixed answer and zero API
       calls. The lists match whole words only, so "bus" does not stop a question about
-      business. Every other question goes on.
+      business. A listed word does not count when the question uses it in its ordinary
+      meaning, as in "opt out of grade replacement" or "the due date for my thesis". Every
+      other question goes on.
     </p>
 
     <h4>Layer 2 — LLM Yes/No</h4>
     <p>
       The words <em>opt</em>, <em>cpt</em>, <em>visa</em>, <em>grant</em> and <em>loan</em> can
-      mean something harmless inside a conversation, as in "can I opt out of that?". In a first
-      question they lead to a refusal. In a follow-up question the app asks Claude first, with
-      room for a <strong>10-token</strong> answer:
+      belong to a policy question inside a conversation, as in "does a loan change that?" after
+      a question about a withdrawal. In a first question they lead to a refusal. In a follow-up
+      question the app asks Claude first, with room for a <strong>10-token</strong> answer:
     </p>
 
     <pre class="code"><span class="com"># src/pipeline/scope.py, shortened</span>
@@ -2164,15 +2166,30 @@ next evaluation.</pre>
   ];
   const OFF_TOPIC_WORDS = /\b(?:opt|cpt|visa|grants?|loans?)\b/;
 
+  // Some listed words also have an ordinary meaning: "opt out", "the dean may grant an extension",
+  // the due date of a thesis, a withdrawal for health reasons. They are cut out then.
+  const ORDINARY_VERBS = /\bopt(?:[\s-]+out|-in)\b|\b((?!(?:an?|the|any|my|your|what|which|there|is|are|does|have|get|find|use|start|of|for|from|on|with|about|after|before|pell|research|travel|stem)\b)\w+\s+)(?:opt(?=\s+(?:in|into|for|to|not)\b)|grants?(?=\s+(?:me|us|them|students?|an?|one|two|the|my|any|more|extra|transfer|retroactive|advanced|credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission)\b))/g;
+  const MONEY = ["pay", "paid", "paying", "payment", "bill", "fee", "balance", "deposit", "account", "owe", "money"];
+  const HEALTH_REASON = /\b(?:mental health|medical treatment)\b(?!\s+(?:support|services?|resources?|help|care|center|clinic|on campus)\b)|\bin counseling\b/g;
+  const ACADEMIC_MATTER = /\b(?:withdr[ae]w\w*|drop(?:ping)?\s+(?:an?|the|my|this|all|out|class(?:es)?|courses?)|late drop|incompletes?|extensions?|extenuating|leave of absence|appeal(?:s|ing)?|petition(?:s|ing)?|readmi\w+|repeat\w*|retak\w+|suspended|suspension|probation|good standing|thesis|dissertation|overload|integrity|pass.no credit)\b/;
+
   // Whole words, also in the plural: "bus" finds "buses", not "business".
   const mentions = (phrases, text) =>
     new RegExp("\\b(?:" + phrases.join("|") + ")(?:e?s)?\\b").test(text);
+
+  function withoutOrdinaryUses(text) {
+    text = text.replace(ORDINARY_VERBS, "$1");
+    if (!mentions(MONEY, text)) text = text.replaceAll("due date", " ");
+    if (ACADEMIC_MATTER.test(text)) text = text.replace(HEALTH_REASON, " ");
+    return text;
+  }
 
   function classifyQuery(q) {
     const lower = q.toLowerCase().trim();
     if (GREETING.test(lower) || HELP.test(lower)) return "greeting";
     if (mentions(NOT_FOUND, lower)) return "not_found";
-    if (mentions(OFF_TOPIC, lower) || OFF_TOPIC_WORDS.test(lower)) return "out_of_scope";
+    const text = withoutOrdinaryUses(lower);
+    if (mentions(OFF_TOPIC, text) || OFF_TOPIC_WORDS.test(text)) return "out_of_scope";
     return "answer";
   }
 

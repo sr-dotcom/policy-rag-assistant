@@ -783,9 +783,10 @@
 
     <h4>Embeddings</h4>
     <p>
-      <strong>OpenAI <code>text-embedding-3-small</code>.</strong> We tested it against a
-      sentence-transformers baseline on our 53-case retrieval evaluation. The OpenAI model
-      produced higher recall@4 with comparable cost (~$0.00002 per query at our chunk volume).
+      <strong>OpenAI <code>text-embedding-3-small</code>.</strong> We chose it for its low
+      price and because our passages are short. We did not compare it with another embedding
+      model. Embedding search alone reaches recall@4 of 0.896 on the 48 test questions that
+      have a right document.
     </p>
 
     <h4>Vector Store</h4>

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The docs now say that the golden and RAGAS workflows have not run in this repository yet.
 - The README and Chapter 13 no longer say that the gates are worth more than a better model. No saved run measures that.
 - `system-journey.html` describes the model comparison as it was run, and no longer gives results for the scope gate and the retry that no saved run supports.
+- The docs no longer say that the embeddings were tested against another model. No such run exists.
 
 ## [v4.0.0] — 2026-04-27
 

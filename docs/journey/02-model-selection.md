@@ -140,12 +140,10 @@ project's development.
 ## Embedding model
 
 `text-embedding-3-small` (OpenAI, `src/constants.py:12`) handles
-query and document embeddings. The M03 evaluation focused on
-generation quality; embedding model selection was determined
-separately during corpus and retrieval experiments (Chapter 06 —
-RAG Pipeline). The embedding model was not a contested decision: the
-cost (~$0.020 per 1M tokens) and retrieval quality on short policy
-passages made it the straightforward choice.
+query and document embeddings. M03 compared generation models only,
+and no other embedding model was tested. This one was chosen for its
+cost (~$0.020 per 1M tokens) and because the policy passages are short
+(Chapter 06 — RAG Pipeline).
 
 ---
 

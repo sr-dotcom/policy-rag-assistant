@@ -862,3 +862,22 @@ def test_query_returns_the_confidence_level(mock_answer):
         response = client.post("/api/query", json={"question": "What is academic probation?"})
 
     assert response.json()["confidence"] == "high"
+
+
+# ---------------------------------------------------------------------------
+# 20. Sync query — runs beside other requests
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_query_runs_beside_other_requests(mock_answer):
+    """/api/health replies while /api/query works on its answer."""
+    with TestClient(app, raise_server_exceptions=False) as client:
+        def answer_during_another_request(**_kwargs):
+            assert client.get("/api/health").status_code == 200
+            return _stream_events()
+
+        mock_answer.side_effect = answer_during_another_request
+        response = client.post("/api/query", json={"question": "What is academic probation?"})
+
+    assert response.status_code == 200

@@ -538,8 +538,9 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
     summary="Answer a policy question (synchronous)",
     tags=["Query"],
 )
-async def query(request: Request, body: QueryRequest) -> QueryResponse:
+def query(request: Request, body: QueryRequest) -> QueryResponse:
     """Run the full RAG pipeline synchronously and return the complete answer."""
+    # No async: FastAPI then runs this in a worker thread.
     rid = new_request_id()
     logger.info(
         "query | rid=%s mode=%s question=%s",

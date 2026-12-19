@@ -59,14 +59,14 @@ tests verify module logic in isolation.
 
 Key test files:
 
-| File | Tests | What it checks |
-|---|---|---|
-| `tests/pipeline/test_scope.py` | 45 | Scope gate regex rules, whole-word matching, 495 questions + Layer 2 LLM gate |
-| `tests/api/test_api.py` | 39 | FastAPI endpoints: shapes, rate limits, error handling, upload sessions |
-| `tests/pipeline/test_pipeline_assess.py` | 36 | When a search counts as high, good or low |
-| `tests/pipeline/test_graduated_confidence.py` | 18 | What each level changes in the answer |
-| `tests/pipeline/test_synonym_map_and_tools.py` | 28 | Colloquial map coverage + tool schema |
-| `tests/integration/test_failure_analysis.py` | 24 | RAGAS failure categorisation logic |
+| File | What it checks |
+|---|---|
+| `tests/pipeline/test_scope.py` | Scope gate regex rules, whole-word matching, 495 questions + Layer 2 LLM gate |
+| `tests/api/test_api.py` | FastAPI endpoints: shapes, rate limits, error handling, upload sessions |
+| `tests/pipeline/test_pipeline_assess.py` | When a search counts as high, good or low |
+| `tests/pipeline/test_graduated_confidence.py` | What each level changes in the answer |
+| `tests/pipeline/test_synonym_map_and_tools.py` | Colloquial map coverage + tool schema |
+| `tests/integration/test_failure_analysis.py` | RAGAS failure categorisation logic |
 
 The mocking boundary is intentional: unit tests verify that the code correctly
 calls the right API with the right parameters, not that the API returns useful
@@ -118,6 +118,11 @@ had not seen the code wrote almost all of them, and 178 were written to contain 
 word. Before the gate knew the ordinary meaning of these words, it refused 108 of the
 policy questions, such as "Can I opt out of grade replacement?". It still refuses 13,
 and it lets one question for another office through. These 14 are marked `known_wrong`.
+
+The rule was adjusted while looking at these questions, so 13 of 322 is not what to
+expect from new ones. On 180 questions with a listed word that were written after an
+earlier state of the rule, that state refused 19 of 90 policy questions and let 3 of 90
+questions for other offices through.
 
 ---
 

@@ -103,8 +103,8 @@ check and one query refinement.
 Only a `"refusal"` can have one, and it is `null` when there is no such office. The stream
 sends the same object in its `complete` event.
 
-`confidence` says how well the search matched the question. It is `null` when the app did
-not search or found nothing. The stream carries the same level in
+`confidence` says how well the search matched the question. It is `null` when the search
+did not run or returned no passages. The stream carries the same level in
 `meta.retrieval_explanation.confidence_tier`:
 
 | Value | Condition |

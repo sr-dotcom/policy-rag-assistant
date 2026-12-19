@@ -1410,7 +1410,7 @@ next evaluation.</pre>
     <pre class="code"><span class="com"># api/main.py, shortened — both routes drive the same generator</span>
 
 <span class="kw">@app.post</span>(<span class="str">"/api/query"</span>)
-<span class="kw">async def</span> <span class="fn">query</span>(request, body: QueryRequest) -> QueryResponse:
+<span class="kw">def</span> <span class="fn">query</span>(request, body: QueryRequest) -> QueryResponse:
     result = <span class="fn">_pipeline_result_from_events</span>(<span class="fn">answer</span>(question=body.question, ...))
     <span class="kw">return</span> <span class="fn">_build_query_response</span>(result)
 

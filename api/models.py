@@ -187,7 +187,7 @@ class QueryResponse(BaseModel):
     confidence: Literal["high", "good", "low"] | None = Field(
         default=None,
         description=(
-            "How well the search matched the question. Null when the app did not search or found nothing. "
+            "How well the search matched the question. Null when the search did not run or returned no passages. "
             "The stream carries it in meta.retrieval_explanation.confidence_tier. "
             "high: best_distance < 0.85; good: < 1.05; low: >= 1.05 (partial answer)."
         ),

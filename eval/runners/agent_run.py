@@ -6,8 +6,8 @@ that mode switches reset history, and that out-of-scope turns
 do not corrupt the conversation thread.
 
 Usage:
-    python eval/run_agent_tests.py
-    python eval/run_agent_tests.py --limit 3
+    python -m eval.runners.agent_run
+    python -m eval.runners.agent_run --limit 3
 """
 
 import argparse
@@ -22,8 +22,9 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+EVAL_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = EVAL_DIR.parent
+RESULTS_DIR = EVAL_DIR / "results"
 
 sys.path.insert(0, str(REPO_ROOT))
 
@@ -219,7 +220,7 @@ def main():
     # ------------------------------------------------------------------
     # Write CSV
     # ------------------------------------------------------------------
-    csv_path = SCRIPT_DIR / "agent_test_report.csv"
+    csv_path = RESULTS_DIR / "agent_latest.csv"
     fieldnames = [
         "test_id", "turn", "query", "expect_scope", "actual_scope",
         "passed", "answer_preview", "citations_count", "history_len",
@@ -233,7 +234,7 @@ def main():
     # ------------------------------------------------------------------
     # Write JSON
     # ------------------------------------------------------------------
-    json_path = SCRIPT_DIR / "agent_test_report.json"
+    json_path = RESULTS_DIR / "agent_latest.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 

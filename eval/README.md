@@ -35,11 +35,16 @@ April 2026, before this repository was published.
 python -m eval.runners.golden_run
 python -m eval.runners.ragas_run
 python -m eval.runners.retrieval_run
+python -m eval.runners.agent_run
+python -m eval.runners.load_run
+
+# Needs no keys, but reads the output of ragas_run
+python -m eval.runners.failure_analysis
 ```
 
-The golden and retrieval runners write to `eval/results/` and overwrite the
-`*_latest.*` files. The RAGAS runner writes `eval/ragas_results.json`, which git
-ignores. To keep a run, copy it to `eval/results/` under a new name.
+These runners write to `eval/results/` and overwrite the `*_latest.*` files, except
+the RAGAS runner. It writes `eval/ragas_results.json`, which git ignores. To keep a
+run, copy it to `eval/results/` under a new name.
 
 ## Root-level legacy files
 

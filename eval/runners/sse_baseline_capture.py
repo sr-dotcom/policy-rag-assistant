@@ -5,8 +5,8 @@ Each recording is saved to eval/fixtures/sse_baseline/live/query_NN.json.
 Requires ANTHROPIC_API_KEY + OPENAI_API_KEY + a built Chroma index.
 
 Usage:
-    python eval/capture_sse_live_baseline.py
-    python eval/capture_sse_live_baseline.py --output-dir /custom/dir
+    python -m eval.runners.sse_baseline_capture
+    python -m eval.runners.sse_baseline_capture --output-dir /custom/dir
 """
 
 import argparse
@@ -15,8 +15,7 @@ import sys
 import traceback
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 from src.pipeline import answer  # noqa: E402

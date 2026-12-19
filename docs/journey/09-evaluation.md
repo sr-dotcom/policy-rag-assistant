@@ -61,8 +61,8 @@ Key test files:
 
 | File | Tests | What it checks |
 |---|---|---|
-| `tests/pipeline/test_scope.py` | 25 | Scope gate regex rules + Layer 2 LLM gate |
-| `tests/api/test_api.py` | 27 | FastAPI endpoints: shapes, rate limits, error handling |
+| `tests/pipeline/test_scope.py` | 37 | Scope gate regex rules, whole-word matching + Layer 2 LLM gate |
+| `tests/api/test_api.py` | 35 | FastAPI endpoints: shapes, rate limits, error handling |
 | `tests/pipeline/test_pipeline_assess.py` | 36 | When a search counts as high, good or low |
 | `tests/pipeline/test_graduated_confidence.py` | 18 | What each level changes in the answer |
 | `tests/pipeline/test_synonym_map_and_tools.py` | 28 | Colloquial map coverage + tool schema |

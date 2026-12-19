@@ -55,7 +55,6 @@ chunk carries:
 
 ```python
 {
-    "chunk_id": "upload_N",
     "source_id": "user_upload",
     "source_title": "User Upload",
     "section": "Page N",

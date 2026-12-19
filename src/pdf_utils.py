@@ -81,7 +81,6 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
     Uses paragraph-splitting logic matching ingest.py conventions.
     """
     chunks = []
-    chunk_idx = 0
 
     for page_info in pages:
         page_num = page_info["page"]
@@ -89,7 +88,6 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
 
         for para in split_paragraphs(page_text):
             chunks.append({
-                "chunk_id": f"upload_{chunk_idx}",
                 "source_id": "user_upload",
                 "source_title": "User Upload",
                 "official_url": "",
@@ -99,7 +97,6 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
                 "source_type": "user_upload",
                 "filename": filename,
             })
-            chunk_idx += 1
 
     logger.info("Chunked uploaded PDF '%s': %d chunks from %d pages", filename, len(chunks), len(pages))
     return chunks

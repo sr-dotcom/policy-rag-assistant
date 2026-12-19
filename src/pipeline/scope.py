@@ -294,7 +294,7 @@ class ScopeResult:
     """Structured result returned by the scope() pipeline adapter for non-allowed queries."""
     label: str
     response: str = ""
-    redirect: str | None = None
+    redirect: dict[str, str] | None = None
     catalog_key: str | None = None
 
 
@@ -338,12 +338,9 @@ def scope(
         )
 
     # out_of_scope_refusal
-    redirect_url: str | None = None
-    if catalog_key and catalog_key in REDIRECT_CATALOG:
-        redirect_url = REDIRECT_CATALOG[catalog_key]["url"]
     return ScopeResult(
         label="out_of_scope_refusal",
         response=message,
-        redirect=redirect_url,
+        redirect=REDIRECT_CATALOG[catalog_key] if catalog_key else None,
         catalog_key=catalog_key,
     )

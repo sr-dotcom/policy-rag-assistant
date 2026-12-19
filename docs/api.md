@@ -98,6 +98,11 @@ check and one query refinement.
 | `"refusal"` | Out-of-scope topic | `[]` | absent |
 | `"greeting"` | Hello / help intent | `[]` | absent |
 
+`redirect` names the office to ask, for example
+`{"office": "Office of Financial Aid", "url": "https://financialaid.charlotte.edu/"}`.
+Only a `"refusal"` can have one, and it is `null` when there is no such office. The stream
+sends the same object in its `complete` event.
+
 `confidence` is always `null` for now. The stream carries the level in
 `meta.retrieval_explanation.confidence_tier`:
 

@@ -1,6 +1,7 @@
 """Tests for the FastAPI backend (api/main.py).
 
-All answer() calls are mocked — zero live API or Chroma calls.
+answer() is mocked, except for off-topic questions, which end before any API call.
+Zero live API or Chroma calls.
 The FastAPI TestClient runs the full ASGI stack in-process, including
 middleware and exception handlers.
 """
@@ -16,6 +17,7 @@ from fastapi.testclient import TestClient
 
 from api.main import _rate_limit_state, app
 from src.pipeline.emit import CompleteEvent, DoneEvent, MetaEvent, TokenEvent
+from src.pipeline.scope import REDIRECT_CATALOG
 
 # ---------------------------------------------------------------------------
 # Helpers — canonical pipeline event sequences
@@ -820,3 +822,27 @@ def test_analytics_returns_correct_shape(monkeypatch, tmp_path):
     assert data["positive"] == 1
     assert data["negative"] == 1
     assert data["positive_rate"] == 0.5
+
+
+# ---------------------------------------------------------------------------
+# 18. Off-topic question with an office link — the real scope gate, not a mock
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("question", "office"), [
+    ("When is tuition due?", "student_accounts"),
+    ("How do I get a CPT?", "isso"),
+])
+def test_off_topic_question_names_the_office_to_ask(question, office):
+    """Both endpoints send the name and the web address of the office, as the page expects."""
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post("/api/query", json={"question": question})
+        stream = client.post("/api/query/stream", json={"question": question})
+
+    event = json.loads(stream.text.removeprefix("data: "))
+    assert event["redirect"] == REDIRECT_CATALOG[office]
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["response_type"] == "refusal"
+    assert data["redirect"] == REDIRECT_CATALOG[office]

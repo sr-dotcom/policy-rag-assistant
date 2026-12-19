@@ -110,8 +110,8 @@ layers, ordered cheapest-first:
 
 **Layer 1 — Regex / keyword (zero cost):** Matches greeting patterns, known
 not-found topics (dress code, library fees, parking tickets), and out-of-scope
-topic buckets (ISSO/immigration, financial aid, student accounts, housing,
-dining, parking). The lists match whole words only, so "bus" does not stop a
+topic buckets (counseling, ISSO/immigration, financial aid, student accounts,
+housing, dining, parking). The lists match whole words only, so "bus" does not stop a
 question about business. Some listed words also have an ordinary meaning. They do
 not count in a few clear forms: "can I opt out", "the dean may grant an extension",
 the due date of a thesis or a grade appeal. Any other wording goes to the office,
@@ -122,6 +122,10 @@ So the gate still refuses some policy questions. It refuses every question that 
 counseling, mental health or health care, also when health is only the reason for a
 withdrawal: a word list cannot tell a reason from a call for help. The same happens to
 a question that names a student organization or parking only in passing.
+
+Counseling is the first of these topics, so a person in trouble who also names tuition
+gets this office. Its list also has words such as "suicidal" and "hurt myself". The
+refusal names the counseling center, with its link and the numbers 988 and 911.
 
 **Layer 2 — LLM context check (cheap):** Only fires when an ambiguous short
 token (`opt`, `cpt`, `grant`, `loan`, `visa`) appears in a message that has

@@ -73,6 +73,10 @@ REDIRECT_CATALOG: dict[str, dict[str, str]] = {
         "office": "Housing and Residence Life",
         "url": "https://housing.charlotte.edu/",
     },
+    "counseling": {
+        "office": "Center for Counseling and Psychological Services (CAPS)",
+        "url": "https://caps.charlotte.edu/",
+    },
 }
 
 
@@ -97,6 +101,16 @@ _OOS_GENERIC_REFUSAL = (
 
 # _mentions() matches whole words and plurals. Any other form of a word needs its own entry.
 _OOS_RULES: list[tuple[list[str], str, str | None]] = [
+    (
+        # First, so that a person in trouble who also names tuition or a visa gets this office.
+        ["counseling", "counselling", "mental health", "suicide", "suicidal", "self-harm", "self harm",
+         "harm myself", "harming myself", "hurt myself", "hurting myself", "kill myself", "killing myself",
+         "kill himself", "kill herself", "kill themselves", "end my life", "ending my life",
+         "want to die", "want to live anymore"],
+        _oos_refusal("counseling", "counseling or mental health support")
+        + " In a crisis, call or text 988. In an emergency, call 911.",
+        "counseling",
+    ),
     (
         ["immigration", "sevis", "isso"],
         _oos_refusal("isso", "immigration, visa, or ISSO-related topics"),
@@ -124,8 +138,7 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
         "housing",
     ),
     (
-        ["medical advice", "health care", "healthcare", "medical treatment",
-         "mental health counseling", "counseling", "mental health"],
+        ["medical advice", "health care", "healthcare", "medical treatment"],
         _OOS_REDIRECT_REFUSAL,
         None,
     ),

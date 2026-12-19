@@ -87,10 +87,10 @@ RAG Pipeline covers the implementation.
 Not a general university chatbot. The system has no knowledge of
 parking, dining, housing, financial aid, immigration, campus
 events, course content, or faculty-specific policies. The scope gate
-refuses questions with common words for dining, housing, financial aid
-and immigration, and names an office to ask. Other off-topic questions
-reach Claude. The prompt tells it to send immigration questions to the
-ISSO, and to answer "Not Found" when the documents have no answer.
+refuses questions with common words for dining, housing, financial aid,
+immigration and counseling, and names an office to ask. Other off-topic
+questions reach Claude. The prompt tells it to send immigration questions
+to the ISSO, and to answer "Not Found" when the documents have no answer.
 Chapter 10 — Security covers where that boundary is and why it matters
 for cost and safety.
 

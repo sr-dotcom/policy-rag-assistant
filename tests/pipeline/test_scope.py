@@ -86,6 +86,22 @@ class TestScopeRefusal:
         assert scope == "out_of_scope_refusal"
         assert key == "student_accounts"
 
+    @pytest.mark.parametrize("question", [
+        "Where can I get counseling?",
+        "Is counselling free for exchange students?",
+        "I feel suicidal",
+        "hi, i got suspended and i want to die",
+        "I don't want to live anymore",
+        "My friend wants to kill herself. What can I do?",
+        "I want to hurt myself because I can't pay my tuition",
+    ])
+    def test_a_person_in_trouble_gets_the_counseling_office(self, question):
+        scope, msg, key = classify_query_scope(question)
+        assert (scope, key) == ("out_of_scope_refusal", "counseling")
+        assert "Center for Counseling and Psychological Services (CAPS)" in msg
+        assert "call or text 988" in msg
+        assert "call 911" in msg
+
     def test_generic_upload_query(self):
         scope, msg, key = classify_query_scope("Summarize this document")
         assert scope == "out_of_scope_refusal"
@@ -173,10 +189,10 @@ class TestScopeOrdinaryMeaning:
         ("Do state grants transfer to another school?", None),
         ("How do I request an NSF grant extension?", None),
         ("Do I have to pay back a university grant after a withdrawal?", None),
-        ("I need to withdraw. Where can I get mental health support?", None),
-        ("I withdrew from my classes. Can I still go to the counseling center?", None),
-        ("My mental health is so bad that I'm on academic probation now. Where do I get help?", None),
-        ("Can I stay in counseling on campus if I withdraw this semester?", None),
+        ("I need to withdraw. Where can I get mental health support?", "counseling"),
+        ("I withdrew from my classes. Can I still go to the counseling center?", "counseling"),
+        ("My mental health is so bad that I'm on academic probation now. Where do I get help?", "counseling"),
+        ("Can I stay in counseling on campus if I withdraw this semester?", "counseling"),
     ])
     def test_the_other_meaning_is_still_refused(self, question, office):
         assert classify_query_scope(question)[::2] == ("out_of_scope_refusal", office)

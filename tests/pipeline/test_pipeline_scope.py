@@ -55,7 +55,7 @@ class TestScopeAdapterRefusal:
         assert result.catalog_key == "housing"
 
     def test_refusal_no_catalog_key(self):
-        result = scope("I need mental health counseling")
+        result = scope("Where can I get medical treatment?")
         assert isinstance(result, ScopeResult)
         assert result.label == "out_of_scope_refusal"
         assert result.catalog_key is None

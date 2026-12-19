@@ -839,6 +839,7 @@ def test_analytics_returns_correct_shape(monkeypatch, tmp_path):
 @pytest.mark.parametrize(("question", "office"), [
     ("When is tuition due?", "student_accounts"),
     ("How do I get a CPT?", "isso"),
+    ("Where can I get counseling?", "counseling"),
 ])
 def test_off_topic_question_names_the_office_to_ask(question, office):
     """Both endpoints send the name and the web address of the office, as the page expects."""

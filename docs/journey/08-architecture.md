@@ -121,7 +121,7 @@ A match returns immediately with an appropriate static response or refusal.
 So the gate still refuses some policy questions. It refuses every question that names
 counseling, mental health or health care, also when health is only the reason for a
 withdrawal: a word list cannot tell a reason from a call for help. The same happens to
-a question that names a student organization or parking only in passing.
+a question that names student organizations or parking only in passing.
 
 Counseling is the first of these topics, so a person in trouble who also names tuition
 gets this office. Its list also has words such as "suicidal" and "hurt myself". The

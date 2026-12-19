@@ -1,6 +1,6 @@
 # Architecture
 
-**Last updated:** 2026-04-09
+**Last updated:** 2026-12-18
 
 ## System Overview
 
@@ -10,48 +10,57 @@ mount at `/` with `html=True`.
 
 ## Request Lifecycle
 
+`/api/query` and `/api/query/stream` run the same generator, `answer()` in
+`src/pipeline/answer.py`. The stream sends each event to the browser as it
+arrives. The sync endpoint collects the events into one JSON response.
+
 ```
 Browser → POST /api/query/stream (SSE)
-  → api/main.py: rate limit → spawn producer thread
-    → PolicyAgent.stream()
-      → run_pipeline_streaming()
-        1. check_scope_gate()          — keyword/regex + optional LLM yes/no
+  → api/main.py: rate limit → producer thread → queue (heartbeat every 15s)
+    → answer()
+        1. scope()                      — keyword/regex + optional LLM yes/no
         2. make_tool_selection_call()   — Anthropic (forced tool_use, 256 tokens)
-        3. parse_tool_response()        — extract query + top_k
-        4. retrieve_chunks_for_query()  — hybrid retrieval (see below)
-        5. _build_citations()           — from chunk metadata, not LLM output
-        6. yield {"type": "meta"}       — citations + retrieval_meta to frontend
-        7. client.messages.stream()     — Anthropic streaming (2048 tokens)
-        8. yield {"type": "token"}      — one per delta
+        3. parse_tool_response()        — the search query that Claude wrote
+        4. retrieve()                   — hybrid retrieval (see below)
+        5. assess()                     — HIGH, GOOD or LOW (see Confidence)
+        6. refine()                     — LOW only: reword the query (60 tokens),
+                                          then retrieve() and assess() once more
+        7. yield {"type": "meta"}       — citations (from chunk metadata, not LLM
+                                          output), retrieval_meta, retrieval_explanation
+        8. generate()                   — Anthropic streaming (2048 tokens),
+                                          one {"type": "token"} per delta
         9. generate_follow_up_suggestions() — Anthropic (120 tokens, 10s timeout)
-       10. yield {"type": "done"}       — full answer + suggestions
+       10. yield {"type": "done"}       — full answer + citations + suggestions
 
-Early exits (greeting, refusal, not-found) yield {"type": "complete"}
-and return before step 2. Zero API cost for scope-gated queries.
+Early exits (greeting, refusal, not-found topic) yield {"type": "complete"}
+and return before step 2, with no API call.
 ```
 
-The sync `/api/query` endpoint uses `PolicyAgent.run()` which adds an
-Assess-Decide-Act loop between steps 4 and 7 (see Known Limitations).
+There is one exception to "no API call". If a question has a word such as "visa" or
+"loan" and follows earlier turns, `scope()` asks Claude for a yes or no (10 tokens).
+A failed tool call or an empty search also ends with `complete` and the not-found text.
 
 ## Retrieval Pipeline
 
 21 documents → 346 paragraph-level chunks in ChromaDB.
 
 ```
-Query → detect_audience()           — grad/undergrad/none from keywords
+Query → detect_audience()           — grad/undergrad/none from keywords, unless the
+                                      user picked an audience in the UI
       → retrieve_policy_chunks()    — OpenAI text-embedding-3-small → Chroma L2 (2x top_k)
                                       where-filter: applies_to in [audience, "both"]
-      → _bm25_search()             — rank-bm25 whitespace tokenizer (2x top_k, UNFILTERED)
-      → _reciprocal_rank_fusion()   — RRF merge, k=60
-      → _detect_boosted_titles()    — colloquial map (88 entries) + keyword overlap
+      → _bm25_search()              — rank-bm25 whitespace tokenizer (2x top_k),
+                                      same audience filter
+      → _reciprocal_rank_fusion()   — RRF merge, k=60, keeps top_k (6)
+      → _detect_boosted_titles()    — colloquial map (102 entries) + keyword overlap
       → _boost_by_source_title()    — 0.30 L2 distance bonus for matching sources
       → group_chunks_by_source()    — cluster by source_id for coherent context
 ```
 
-Two-round refinement: if best L2 distance > 1.05, a context-aware
+Two-round refinement: if the best L2 distance is 1.05 or more, a context-aware
 prompt tells the model what was retrieved and asks for a vocabulary-
-corrected rewrite. If the rewrite improves distance, those chunks
-replace the originals.
+corrected rewrite. The chunks of the second search replace the first ones
+whenever it finds any. The two distances are not compared.
 
 ### Chunk Metadata
 
@@ -67,17 +76,16 @@ Each chunk in Chroma carries 7 metadata fields:
 | `applies_to` | `undergraduate` / `graduate` / `both` | Audience filtering |
 | `policy_type` | `grading` / `enrollment` / `standing` / `graduation` / `conduct` / `transfer` / `calendar` | Topic classification |
 
-### PolicyAgent Assess-Decide-Act Loop (sync only)
+### Confidence
 
-After retrieval, `PolicyAgent.run()` assesses quality:
+`assess()` rates each search, for both endpoints:
 
 ```
 best_distance (real L2, BM25 sentinels excluded)
   < 0.85  → HIGH   → standard generation
   < 1.05  → GOOD   → generation + hedging addendum
-  >= 1.05 → LOW    → context-aware query refinement
-                      → if improved: re-assess and generate
-                      → if not improved: graduated partial answer
+  >= 1.05 → LOW    → one refinement, then assess() again
+                      → still LOW: the answer gets a warning before and after it
 ```
 
 ## Module Responsibilities
@@ -87,13 +95,18 @@ best_distance (real L2, BM25 sentinels excluded)
 | `api/main.py` | FastAPI app: health, query, stream, upload, feedback, analytics, static files |
 | `api/models.py` | Pydantic request/response models (QueryRequest, QueryResponse, CitationItem) |
 | `api/sessions.py` | Thread-safe LRU upload session manager (20 sessions, 1h TTL) |
-| `src/pipeline/answer.py` | Six-phase pipeline orchestrator: `answer()` (sync) and `stream()` (SSE) |
+| `src/pipeline/answer.py` | Six-phase pipeline orchestrator: `answer()`, used by both query endpoints |
 | `src/pipeline/scope.py` | Scope gate: regex layer + optional LLM yes/no layer |
-| `src/pipeline/generate.py` | Streaming generation, citation building, follow-up suggestions |
-| `src/pipeline_helpers.py` | Shared helpers: tool parsing, retrieval orchestration, message building |
+| `src/pipeline/retrieve.py` | Hybrid search, source-title boost, `meta` event |
+| `src/pipeline/assess.py` | Confidence level from the best distance |
+| `src/pipeline/refine.py` | One LLM rewrite of a query with a weak result |
+| `src/pipeline/generate.py` | Streaming generation, not-found check, follow-up suggestions |
+| `src/pipeline/emit.py` | Event types for the stream |
+| `src/pipeline_helpers.py` | Shared helpers: tool-selection call, tool parsing, source boost, message building |
+| `src/context_builder.py` | Prompt context, citation building, search in an uploaded PDF |
 | `src/retrieval.py` | Dense + BM25 + RRF hybrid retrieval, audience detection |
 | `src/ingest.py` | CSV registry → documents → paragraph chunks → embeddings → ChromaDB |
-| `src/constants.py` | All thresholds, model names, colloquial source map (88 entries) |
+| `src/constants.py` | All thresholds, model names, colloquial source map (102 entries) |
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
 | `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
 | `src/clients.py` | Singleton API clients with timeout configuration |
@@ -106,7 +119,7 @@ best_distance (real L2, BM25 sentinels excluded)
 
 Vanilla HTML/CSS/JS. No build step. No framework.
 
-- `frontend/index.html` — shell with ARIA roles, mode toggle, 8 topic cards
+- `frontend/index.html` — shell with ARIA roles, audience and mode toggles, topic buttons in five groups
 - `frontend/style.css` — design system: Inter font, UNC Charlotte green (#00703C)
 - `frontend/app.js` — state machine, SSE via fetch+ReadableStream, marked.js+DOMPurify
 - `frontend/vendor/` — marked.min.js, purify.min.js (vendored, no CDN)
@@ -121,14 +134,13 @@ feedback thumbs up/down, scroll-to-latest pill.
 
 ```
 docker compose up -d
-docker compose exec policy-api python -m src.ingest  # first run only
 ```
 
-Two services:
-- `policy-api` — FastAPI + frontend on :8000, healthcheck on /api/health
-- `cloudflared` — Cloudflare Tunnel, depends on policy-api healthy
-
-Chroma index persists in a named Docker volume (`chroma_data`).
+One service: `policy-assistant` — FastAPI + frontend on :8000, healthcheck on /api/health.
+It runs the `policy-assistant` image from ghcr.io, under the account in `GHCR_OWNER`
+(`.env`). The Chroma index is part of that image, so there is no volume and no ingest
+step. The Cloudflare Tunnel runs as a separate stack (see
+[Chapter 11](journey/11-deployment.md)).
 
 ## CI/CD
 
@@ -155,32 +167,29 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 | RAGAS cases | 30 |
 | Faithfulness | 0.7788 |
 | Context precision | 0.8976 |
-| Colloquial map entries | 88 |
+| Colloquial map entries | 102 |
 
 ## Known Limitations
 
-1. **Streaming skips the assess loop.** `PolicyAgent.stream()` delegates
-   directly to `run_pipeline_streaming()`, which does not run the
-   Assess-Decide-Act quality assessment. The sync `/api/query` endpoint
-   gets graduated confidence; streaming does not.
+1. **Two confidence labels can disagree.** The "Why this answer?" panel
+   shows the level from `assess()`, which uses the best distance. The
+   colored border of the answer card comes from `distanceToConfidence()`
+   in app.js, which uses the average distance.
 
-2. **Confidence divergence.** Streaming responses do not include a
-   server-computed `confidence` field. The frontend computes confidence
-   client-side via `distanceToConfidence()` in app.js using a simpler
-   distance-threshold algorithm that does not consider source diversity.
-   The sync endpoint uses the agent's `_assess_retrieval()`.
+2. **`/api/query` does not return the confidence level.** The stream
+   carries it in `meta.retrieval_explanation.confidence_tier`. The
+   `confidence` field of the JSON response is always `null`.
 
-3. **BM25 not filtered by audience.** `detect_audience()` produces a
-   Chroma where-filter applied to the dense retrieval path only. BM25
-   searches the full 346-chunk corpus regardless of audience signal.
-   RRF merge may surface audience-mismatched chunks from BM25.
+3. **The page can show the wrong sources after a second search.** Claude
+   answers from the chunks of the second search, and `done.citations`
+   lists them. The `meta` event still carries the citations of the first
+   search, and those are the ones app.js shows.
 
 4. **No client-side request timeout enforcement.** API clients use
    configured timeouts (60s Anthropic, 30s OpenAI) but the SSE
    producer thread has no hard deadline. The frontend's 60s abort
    timer is the ultimate safety net.
 
-5. **Streaming skips source-diversity confidence.** The frontend's
-   `distanceToConfidence()` uses a simple distance threshold and
-   does not consider source diversity across chunks. The sync assess
-   loop accounts for source count; the streaming path does not.
+5. **Source count does not affect confidence.** `assess()` asks for at
+   least one source (`_HIGH_CONF_MIN_SOURCES = 1`), so an answer that
+   rests on one document can still be HIGH.

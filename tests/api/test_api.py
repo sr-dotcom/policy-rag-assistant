@@ -895,3 +895,42 @@ def test_disclaimer_links_open_for_visitors(file):
     """The old links went to a private repository and a hidden account: a 404 for visitors."""
     text = (Path(__file__).resolve().parents[2] / file).read_text(encoding="utf-8")
     assert re.findall(r"https://github\.com/([\w-]+)", text) == ["sr-dotcom"]
+
+
+# ---------------------------------------------------------------------------
+# 22. Size of the chat history and of the upload id
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_chat_history_keeps_only_what_the_pipeline_uses(mock_answer):
+    """The page sends the whole chat, so a long chat must still get an answer."""
+    mock_answer.return_value = _stream_events()
+    history = [
+        {"role": role, "content": f"{role} {n} " + "x" * 12_000}
+        for n in range(30) for role in ("user", "assistant")
+    ]
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "What is academic probation?", "conversation_history": history},
+        )
+
+    assert response.status_code == 200
+    kept = mock_answer.call_args.kwargs["conversation_history"]
+    assert [turn["content"][:12] for turn in (kept[0], kept[-1])] == ["user 25 xxxx", "assistant 29"]
+    assert [len(turn["content"]) for turn in kept] == [10_000] * 10
+
+
+@patch("api.main.build_upload_collection", return_value=MagicMock())
+@patch("api.main.chunk_pdf_pages", return_value=[{"text": "chunk"}])
+@patch("api.main.extract_text_by_page", return_value=[{"text": "page"}])
+@patch("api.main.validate_uncc_upload", return_value=(True, ""))
+def test_upload_returns_a_full_length_session_id(*_mocks):
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/upload", files={"file": ("policy.pdf", b"%PDF-1.4", "application/pdf")}
+        )
+
+    assert re.fullmatch(r"[0-9a-f]{32}", response.json()["upload_session_id"])

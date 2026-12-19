@@ -119,7 +119,7 @@ class UploadSessionManager:
         """Persist an upload session, evicting the oldest if at capacity.
 
         Args:
-            session_id:  Short opaque token (e.g. ``uuid4().hex[:8]``).
+            session_id:  Opaque token (``uuid4().hex``).
             collection:  The Chroma ``Collection`` object holding the PDF chunks.
             filename:    Original filename of the uploaded PDF.
             page_count:  Number of pages extracted.

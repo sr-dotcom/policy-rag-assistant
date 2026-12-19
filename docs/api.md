@@ -53,7 +53,7 @@ check and one query refinement.
 |---|---|---|---|
 | `question` | `str` | ✅ | 1–500 characters |
 | `mode` | `"official" \| "upload"` | — | Default: `"official"` |
-| `conversation_history` | `ConversationTurn[]` | — | Prior turns for multi-turn context |
+| `conversation_history` | `ConversationTurn[]` | — | Earlier messages of the chat. Only the last 10 are used, and the first 10,000 characters of each |
 | `upload_session_id` | `str \| null` | Required when `mode="upload"` | ID from `POST /api/upload` |
 
 **Response `200 OK`:**
@@ -177,7 +177,7 @@ Upload a UNC Charlotte PDF, validate it, embed it, and receive a session ID for 
 **Response `200 OK`:**
 ```json
 {
-  "upload_session_id": "a1b2c3d4",
+  "upload_session_id": "7c9e6679742540de944be07fc1f90ae7",
   "page_count": 3,
   "chunk_count": 14,
   "filename": "academic_integrity_policy.pdf"

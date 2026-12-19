@@ -151,7 +151,7 @@ SOURCE_TEXT_PREVIEW_LEN: int = 500
 # max characters shown in the source text viewer to avoid UI overflow
 
 # ---------------------------------------------------------------------------
-# API rate limiting — FastAPI sliding-window rate limiter
+# API limits — sliding-window rate limiter and chat history
 # ---------------------------------------------------------------------------
 
 RATE_LIMIT_REQUESTS: int = 30
@@ -159,6 +159,9 @@ RATE_LIMIT_REQUESTS: int = 30
 
 RATE_LIMIT_WINDOW_S: float = 60.0
 # Sliding window size in seconds for the per-IP rate limiter
+
+MAX_HISTORY_MESSAGE_CHARS: int = 10_000
+# characters kept of one chat message; the longest answer (2,048 tokens) has about 8,000
 
 # ---------------------------------------------------------------------------
 # Generation — system prompt addenda

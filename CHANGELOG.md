@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The API keeps the last 10 messages of the chat history and shortens long ones.
+- The id of an uploaded PDF has 32 characters.
 - `docker-compose.yml` uses the image from `multiarch.yml`. `GHCR_OWNER` is no longer needed.
 - The golden and RAGAS workflows are skipped until API keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
 

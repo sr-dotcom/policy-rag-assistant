@@ -432,7 +432,7 @@ async def upload(
         )
 
     # ---- Register session --------------------------------------------------
-    session_id = uuid4().hex[:8]
+    session_id = uuid4().hex
     page_count = len(pages)
     chunk_count = len(chunks)
 

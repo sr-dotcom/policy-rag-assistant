@@ -309,3 +309,25 @@ def test_hedging_addendum_applied_for_good_confidence():
         "Expected HEDGING_ADDENDUM in system prompt, "
         f"got: {captured_call_kwargs[0].get('system', '')!r}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Cost line: the answer call costs the most, so the log must show it
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("stream_works", "call"), [(True, "answer_stream"), (False, "answer")])
+def test_answer_call_writes_a_cost_line(stream_works, call, caplog):
+    message = SimpleNamespace(
+        content=[SimpleNamespace(type="text", text="An answer.")],
+        usage=SimpleNamespace(input_tokens=1700, output_tokens=500),
+    )
+    stream = _make_stream_mock(["An answer."])
+    stream.get_final_message.return_value = message
+    client = MagicMock()
+    client.messages.stream.side_effect = [stream if stream_works else RuntimeError("no stream")]
+    client.messages.create.return_value = message
+
+    with caplog.at_level(logging.INFO):
+        _run_generate(mock_client=client)
+
+    assert f"call={call} in_tok=1700 out_tok=500" in caplog.text

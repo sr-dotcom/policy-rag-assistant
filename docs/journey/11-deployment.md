@@ -202,10 +202,10 @@ line with the tokens and the estimated cost of a call, for example:
 api_usage | rid=a3f1b2c4 provider=anthropic call=tool_selection in_tok=898 out_tok=80 cost_usd=0.00389
 ```
 
-The app logs the search-query call, the yes/no scope check, the suggestions
-and the query embedding. It does not log the answer call and the rewording
-call yet, so the log does not show the full cost of a question. Prices are
-from April 2026.
+Every finished call for a question writes one: the search query, the yes/no
+scope check, the query embedding, the rewording, the answer and the
+suggestions. They share one `rid`, so they add up to the cost of the question.
+Embedding an uploaded PDF writes none. Prices are from April 2026.
 
 **Health endpoint.** `GET /api/health` (`api/main.py:325`) returns:
 

@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For an off-topic question that another office answers, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
 - `/api/query` fills its `confidence` field. It was always `null`.
 - `/api/query` runs in a worker thread.
+- The log has a cost line for the call that writes the answer and for the one that rewords a weak search query. Both were missing.
 - The "Full disclaimer" link on the page and the GitHub link in `DISCLAIMER.md` open. Both led to pages that visitors cannot see.
 - The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
@@ -55,7 +56,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Chapters 9 and 13 give the history of the RAGAS judge as git shows it. They no longer explain why the two judges scored differently, because no run shows it.
 - Chapters 1 to 5, 8, 10 and 13 and the README separate what the code enforces from what the prompt only asks for. They called wrong citations and answers from training data impossible.
 - Chapter 12 uses the current size of the system prompt (2,980 characters, not 2,710). The estimate for a typical question stays at ~$0.019.
-- Chapter 11 says which API calls write a cost line to the log. The call that writes the answer does not.
 - Chapter 9 says that the load test called the pipeline directly, not the live site, and gives the answer times (7 to 65 seconds).
 - Chapter 6 says that source links open the official page at the top. The official pages do not have the section anchors.
 - Chapter 7 says that an uploaded PDF stays in the server's memory after the browser is closed.

@@ -185,10 +185,9 @@ The adversarial cost regression would have been caught immediately by a
 CI step asserting that the average Anthropic token count per query type
 stays within N% of a recorded baseline. Neither the gate nor the
 baseline exists. `eval/results/load_latest.json` holds response times,
-not token counts. The app logs the tokens of some calls
-(`log_api_usage()` in `src/logging_utils.py`), but not of the call that
-writes the answer, which costs the most. That line has to come first.
-Then one run of the golden suite can record the baseline.
+not token counts. Since December 2026 the app logs the tokens of every
+call for a question (`log_api_usage()` in `src/logging_utils.py`), so one
+run of the golden suite can record the baseline.
 
 ### Documentation that runs
 

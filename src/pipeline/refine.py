@@ -10,6 +10,7 @@ import logging
 
 from src.clients import get_anthropic_client
 from src.constants import GENERATION_MODEL, REFINEMENT_MAX_TOKENS
+from src.logging_utils import log_api_usage
 from src.pipeline.assess import Confidence
 from src.pipeline_helpers import _build_refinement_prompt
 
@@ -47,6 +48,7 @@ def refine(query: str, chunks: list[dict], confidence: Confidence) -> str | None
             temperature=0,
             messages=[{"role": "user", "content": prompt}],
         )
+        log_api_usage(response, call_type="query_refinement")
         return response.content[0].text.strip()
     except Exception as exc:
         logger.warning("refine: LLM refinement failed: %s", exc)

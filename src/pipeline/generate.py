@@ -155,6 +155,7 @@ def _sync_fallback_generate(
         max_tokens=ANSWER_GENERATION_MAX_TOKENS,
         temperature=0,
     )
+    log_api_usage(response, call_type="answer")
     answer_text = ""
     for block in response.content:
         if block.type == "text":
@@ -264,9 +265,10 @@ def generate(
         raise
 
     # Happy path: stream completed normally
+    final_msg = stream.get_final_message()
+    log_api_usage(final_msg, call_type="answer_stream")
     stripped = _full_answer.strip()
     if not stripped or not_found_str in stripped:
-        final_msg = stream.get_final_message()
         logger.warning(
             "generate: not-found sentinel or empty stream | q=%r stripped=%r stop_reason=%s",
             question[:80],

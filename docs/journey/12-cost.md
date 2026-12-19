@@ -295,9 +295,8 @@ suggestions call: $0.0036.)
 **What catches it now:**
 - The weekly `ragas.yml` run, once it runs, includes the OpenAI (gpt-4o-mini judge) call —
   its token counts are visible in the provider dashboard.
-- `src/logging_utils.py` writes `api_usage` log lines with `cost_usd`, but
-  not for every call. The answer call and the rewording call are not logged
-  yet, so most of the cost of a question is missing from the log.
+- `src/logging_utils.py` writes an `api_usage` log line with `cost_usd` for
+  every finished call that a question needs. Nothing adds them up yet.
 - Provider dashboards show the spend afterwards.
 
 **What does not catch it:**

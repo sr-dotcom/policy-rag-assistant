@@ -94,7 +94,7 @@ check and one query refinement.
 | Value | Meaning | `citations` | `retrieval_meta` |
 |---|---|---|---|
 | `"answer"` | Policy answer with citations | non-empty | present |
-| `"not_found"` | No relevant corpus content | `[]` | present (if retrieval ran) |
+| `"not_found"` | No relevant corpus content. Also when Claude or OpenAI fails: `answer` then has the error text | `[]` | present (if retrieval ran) |
 | `"refusal"` | Out-of-scope topic | `[]` | absent |
 | `"greeting"` | Hello / help intent | `[]` | absent |
 
@@ -121,7 +121,6 @@ not search or found nothing. The stream carries the same level in
 | `404` | `upload_session_id` not found or expired |
 | `422` | Request body validation failure (question too long, invalid mode, etc.) |
 | `429` | Rate limit exceeded (30 req/min per IP) |
-| `503` | Anthropic API unavailable or authentication error |
 
 ---
 
@@ -156,6 +155,7 @@ SSE event types:
 | `token` | `text: str` | One streaming text delta |
 | `done` | `full_answer`, `response_type`, `citations`, `suggestions` | Stream complete |
 | `complete` | Same as `done` + all `meta` fields | Early-exit (scope gate / not_found) |
+| `error` | `error: str` | Claude or OpenAI failed; the stream ends without an answer |
 | `heartbeat` | `type: "heartbeat"` | Keepalive every 15 s; ignore |
 
 **Note on `chunk_distances`:** BM25-only chunks carry a sentinel distance of `9999.0` (clamped from Python `float('inf')` which is invalid JSON). Client-side confidence calculation must filter out values `>= 100` before averaging.
@@ -191,6 +191,7 @@ Upload a UNC Charlotte PDF, validate it, embed it, and receive a session ID for 
 | `400` | PDF rejected (not a UNC Charlotte document) |
 | `413` | File exceeds 20 MB limit |
 | `422` | No file provided |
+| `503` | OpenAI could not embed the PDF |
 
 ---
 

@@ -12,6 +12,7 @@ from src.constants import (
     UPLOAD_DISTANCE_THRESHOLD,
     UPLOAD_TOP_K,
 )
+from src.exceptions import EmbeddingError
 from src.retrieval import retrieve_policy_chunks
 
 if TYPE_CHECKING:
@@ -147,6 +148,8 @@ def _retrieve_upload_chunks(
         if not upload_chunks:
             logger.info("Upload chunks dropped: all below relevance threshold.")
         return upload_chunks
+    except EmbeddingError:
+        raise  # a failed service is not an empty search
     except (openai.OpenAIError, Exception) as e:
         logger.warning("Upload chunk retrieval failed: %s", e)
         return []

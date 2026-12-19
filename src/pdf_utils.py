@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 
 from src.clients import get_openai_client
 from src.constants import EMBED_BATCH_SIZE, EMBEDDING_MODEL
+from src.exceptions import APIServiceError
 from src.text_utils import split_paragraphs
 
 load_dotenv()
@@ -112,7 +113,7 @@ def build_upload_collection(chunks: list[dict]) -> chromadb.Collection | None:
     Each upload gets its own collection. Chroma deletes it when nothing holds the returned
     object any more: its session has ended, and no question is being answered from it.
 
-    Returns the collection, or None if no chunks or embedding fails.
+    Returns the collection, or None if there are no chunks.
     """
     if not chunks:
         return None
@@ -132,7 +133,7 @@ def build_upload_collection(chunks: list[dict]) -> chromadb.Collection | None:
             embeddings.extend(item.embedding for item in response.data)
         except openai.OpenAIError as e:
             logger.error("Embedding generation failed for upload chunks: %s", e)
-            return None
+            raise APIServiceError("Embedding generation failed") from e
 
     # Ephemeral Chroma — no persistence
     ephemeral_client = chromadb.Client()

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.exceptions import EmbeddingError
+from src.exceptions import APIServiceError, EmbeddingError
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent, TokenEvent
 from src.pipeline.retrieve import RetrieveResult
@@ -319,6 +319,19 @@ def test_answer_embedding_error_yields_error_event():
     assert len(events) == 1, f"Expected exactly 1 event, got {len(events)}: {events}"
     assert isinstance(events[0], ErrorEvent), f"Expected ErrorEvent, got {type(events[0])}"
     assert events[0].error == err_msg
+
+
+def test_failed_first_call_to_claude_yields_error_event(caplog):
+    """The documents were not searched, so the reply must not be "Not Found"."""
+    with (
+        patch(f"{_MOD}.scope", return_value=None),
+        patch(f"{_MOD}.make_tool_selection_call", side_effect=APIServiceError("Service busy.")),
+    ):
+        from src.pipeline.answer import answer
+        events = list(answer("What are graduation requirements?"))
+
+    assert events == [ErrorEvent(error="Service busy.")]
+    assert "Service busy." in caplog.text
 
 
 # ---------------------------------------------------------------------------

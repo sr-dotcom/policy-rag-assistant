@@ -13,7 +13,7 @@ from collections.abc import Generator
 from typing import Any
 
 from src.constants import DEFAULT_TOP_K, NOT_FOUND_RESPONSE, NOT_FOUND_UPLOAD_RESPONSE
-from src.exceptions import EmbeddingError
+from src.exceptions import EmbeddingError, PolicyAssistantError
 from src.logging_utils import new_request_id
 from src.pipeline.assess import Confidence, assess
 from src.pipeline.emit import CompleteEvent, ErrorEvent, Event, MetaEvent
@@ -90,8 +90,9 @@ def answer(
 
     Yields:
         MetaEvent → TokenEvent(s) → DoneEvent  — happy path
-        CompleteEvent                           — scope gate / tool error /
-                                                  empty retrieve / pre-meta fallback
+        CompleteEvent                           — scope gate / no tool call /
+                                                  empty retrieve / second try
+        ErrorEvent                              — Claude or OpenAI failed
     """
     new_request_id()
     not_found_str = NOT_FOUND_UPLOAD_RESPONSE if mode == "upload" else NOT_FOUND_RESPONSE
@@ -118,16 +119,9 @@ def answer(
     system_prompt = _load_system_prompt()
     try:
         response = make_tool_selection_call(question, system_prompt, conversation_history)
-    except Exception:
-        yield CompleteEvent(
-            answer=not_found_str,
-            citations=[],
-            tool_calls=[],
-            redirect=None,
-            response_type="not_found",
-            retrieval_meta=None,
-            suggested_topics=derive_suggested_topics(question),
-        )
+    except PolicyAssistantError as e:
+        logger.error("Claude unavailable (answer/tool-selection): %s", e)
+        yield ErrorEvent(error=str(e))
         return
 
     tool_use_block, tool_call_info = parse_tool_response(response)

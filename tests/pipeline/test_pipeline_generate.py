@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from src.pipeline.assess import Confidence
-from src.pipeline.emit import CompleteEvent, DoneEvent, TokenEvent
+from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, TokenEvent
 from src.pipeline.generate import generate
 
 # ---------------------------------------------------------------------------
@@ -215,6 +215,31 @@ def test_pre_meta_fallback_yields_single_complete_event(caplog):
     assert any("generate" in r.message for r in caplog.records if r.levelno == logging.WARNING), (
         "Expected WARNING log mentioning 'generate'"
     )
+
+
+def test_stream_that_breaks_before_the_first_word_is_tried_again():
+    stream = _make_stream_mock([])
+    stream.text_stream = MagicMock()
+    stream.text_stream.__iter__.side_effect = RuntimeError("overloaded")
+    client = MagicMock()
+    client.messages.stream.return_value = stream
+    client.messages.create.return_value = SimpleNamespace(content=[SimpleNamespace(type="text", text="An answer.")])
+
+    events = _run_generate(mock_client=client)
+
+    assert [(type(e), e.answer) for e in events] == [(CompleteEvent, "An answer.")]
+
+
+def test_second_failed_try_yields_error_event(caplog):
+    """Claude did not read the documents, so the reply must not be "Not Found". The details stay in the log."""
+    client = MagicMock()
+    client.messages.stream.side_effect = RuntimeError("no stream")
+    client.messages.create.side_effect = RuntimeError("limit of org-123 reached")
+
+    events = _run_generate(mock_client=client)
+
+    assert events == [ErrorEvent(error="Service temporarily unavailable.")]
+    assert "org-123" in caplog.text
 
 
 # ---------------------------------------------------------------------------

@@ -15,6 +15,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import chromadb
+import openai
 import pytest
 from fastapi.testclient import TestClient
 
@@ -937,6 +938,21 @@ def test_upload_returns_a_full_length_session_id(*_mocks):
         )
 
     assert re.fullmatch(r"[0-9a-f]{32}", response.json()["upload_session_id"])
+
+
+@patch("src.pdf_utils.get_openai_client")
+@patch("api.main.extract_text_by_page", return_value=[{"page": 1, "text": "Some text."}])
+@patch("api.main.validate_uncc_upload", return_value=(True, ""))
+def test_upload_does_not_blame_the_pdf_when_openai_fails(_validate, _extract, openai_client):
+    openai_client.return_value.embeddings.create.side_effect = openai.APIConnectionError(request=MagicMock())
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/upload", files={"file": ("policy.pdf", b"%PDF-1.4", "application/pdf")}
+        )
+
+    assert response.status_code == 503
+    assert "unavailable" in response.json()["detail"]
 
 
 # ---------------------------------------------------------------------------

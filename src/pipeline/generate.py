@@ -1,9 +1,9 @@
 """src/pipeline/generate.py — streaming answer generator (M002 S03).
 
 Happy path: yields TokenEvent(s) → DoneEvent.
-Pre-meta exception (before any event is yielded): yields exactly ONE CompleteEvent
-  carrying retrieval_meta + suggestions and returns.
-Post-meta exceptions propagate — the caller has no recovery once tokens are sent.
+Exception before the first token: one more try without streaming. It yields exactly ONE
+  CompleteEvent carrying retrieval_meta + suggestions, or one ErrorEvent if it fails too.
+Later exceptions propagate — the caller has no recovery once tokens are sent.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from src.constants import (
 from src.context_builder import _build_citations, _format_context
 from src.logging_utils import log_api_usage
 from src.pipeline.assess import Confidence
-from src.pipeline.emit import CompleteEvent, DoneEvent, TokenEvent
+from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, TokenEvent
 from src.pipeline_helpers import build_answer_messages, derive_suggested_topics
 
 logger = logging.getLogger(__name__)
@@ -128,7 +128,7 @@ def _sync_fallback_generate(
     history: list[dict] | None,
     mode: str,
 ) -> tuple[str, str]:
-    """Non-streaming generation used when the stream context manager raises pre-meta.
+    """Non-streaming generation used when the stream fails before the first token.
 
     Returns:
         (answer_text, response_type)  — response_type is "answer" or "not_found".
@@ -186,11 +186,11 @@ def generate(
     upload_collection: Any = None,
     upload_filename: str = "",
     top_k_override: int | None = None,
-) -> Generator[TokenEvent | DoneEvent | CompleteEvent, None, None]:
+) -> Generator[TokenEvent | DoneEvent | CompleteEvent | ErrorEvent, None, None]:
     """Streaming answer generator: yields TokenEvents then DoneEvent on the happy path.
 
-    On a pre-meta exception (raised before _stream_started flips), yields exactly
-    ONE CompleteEvent built from the sync fallback and returns.  Post-meta exceptions
+    On an exception before the first token, yields exactly ONE event: a CompleteEvent
+    built from the sync fallback, or an ErrorEvent if that fails too.  Later exceptions
     propagate — callers must not catch them (tokens are already in flight).
     """
     system_prompt = _load_system_prompt()
@@ -207,7 +207,6 @@ def generate(
     not_found_str = NOT_FOUND_UPLOAD_RESPONSE if mode == "upload" else NOT_FOUND_RESPONSE
 
     client = get_anthropic_client()
-    _stream_started = False
     _full_answer = ""
 
     try:
@@ -227,22 +226,22 @@ def generate(
             max_tokens=ANSWER_GENERATION_MAX_TOKENS,
             temperature=0,
         ) as stream:
-            _stream_started = True
             for delta in stream.text_stream:
                 _full_answer += delta
                 yield TokenEvent(text=delta)
 
     except Exception as exc:
-        if not _stream_started:
-            logger.warning("generate: pre-meta stream failure, invoking sync fallback: %s", exc)
+        if not _full_answer:
+            logger.warning("generate: stream failed before the first token, invoking sync fallback: %s", exc)
             try:
                 _fallback_text, _response_type = _sync_fallback_generate(
                     question, chunks, active_prompt,
                     tool_response, tool_use_block, history, mode,
                 )
-            except Exception:
-                _fallback_text = not_found_str
-                _response_type = "not_found"
+            except Exception as second_exc:
+                logger.error("Claude unavailable (generate/sync fallback): %s", second_exc)
+                yield ErrorEvent(error="Service temporarily unavailable.")
+                return
             _suggestions: list[str] | None = None
             if _response_type == "answer":
                 _source_titles = list(dict.fromkeys(
@@ -261,7 +260,7 @@ def generate(
                 suggestions=_suggestions,
             )
             return
-        # Post-meta exception: propagate — tokens already sent
+        # Tokens already sent: propagate
         raise
 
     # Happy path: stream completed normally

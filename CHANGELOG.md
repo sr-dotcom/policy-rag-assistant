@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The scope gate no longer refuses policy questions that use a listed word in its ordinary meaning: "Can I opt out of grade replacement?", "Who can grant an exception?", "What is the due date for a grade appeal?", "Can I withdraw for mental health reasons?".
 - After a second search, the page shows the sources of that search. It showed those of the first search, although the answer came from the second.
 - For an off-topic question that another office answers, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
+- When Claude or OpenAI fails, the page asks the visitor to try again, and no longer says that the topic is not in the documents. The same goes for the request limit, a timeout and an expired upload: the page shows the real reason.
+- `/api/upload` returns `503` when OpenAI fails. It blamed the PDF.
 - `/api/query` fills its `confidence` field. It was always `null`.
 - `/api/query` runs in a worker thread.
 - The log has a cost line for the call that writes the answer and for the one that rewords a weak search query. Both were missing.

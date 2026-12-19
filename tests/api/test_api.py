@@ -95,6 +95,7 @@ def _stream_events():
             tool_calls=[],
             response_type="answer",
             redirect=None,
+            retrieval_explanation={"confidence_tier": "high"},
         ),
         TokenEvent(text="Students "),
         TokenEvent(text="on probation "),
@@ -846,3 +847,18 @@ def test_off_topic_question_names_the_office_to_ask(question, office):
     data = response.json()
     assert data["response_type"] == "refusal"
     assert data["redirect"] == REDIRECT_CATALOG[office]
+
+
+# ---------------------------------------------------------------------------
+# 19. Sync query — confidence level
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_query_returns_the_confidence_level(mock_answer):
+    mock_answer.return_value = _stream_events()
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post("/api/query", json={"question": "What is academic probation?"})
+
+    assert response.json()["confidence"] == "high"

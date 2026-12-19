@@ -180,15 +180,11 @@ keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
    colored border of the answer card comes from `distanceToConfidence()`
    in app.js, which uses the average distance.
 
-2. **`/api/query` does not return the confidence level.** The stream
-   carries it in `meta.retrieval_explanation.confidence_tier`. The
-   `confidence` field of the JSON response is always `null`.
-
-3. **No client-side request timeout enforcement.** API clients use
+2. **No client-side request timeout enforcement.** API clients use
    configured timeouts (60s Anthropic, 30s OpenAI) but the SSE
    producer thread has no hard deadline. The frontend's 60s abort
    timer is the ultimate safety net.
 
-4. **Source count does not affect confidence.** `assess()` asks for at
+3. **Source count does not affect confidence.** `assess()` asks for at
    least one source (`_HIGH_CONF_MIN_SOURCES = 1`), so an answer that
    rests on one document can still be HIGH.

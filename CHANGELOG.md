@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - After a second search, the page shows the sources of that search. It showed those of the first search, although the answer came from the second.
 - For an off-topic question that another office answers, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
+- `/api/query` fills its `confidence` field. It was always `null`.
 - The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
 - `agent_run.py`, `load_run.py` and `failure_analysis.py` open the real index and RAGAS output, and write to `eval/results/`. They and `sse_baseline_capture.py` took `eval/` as the repository root.
@@ -41,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `system-journey.html` describes the model comparison as it was run, and no longer gives results for the scope gate and the retry that no saved run supports.
 - The docs no longer say that the embeddings were tested against another model. No such run is saved in the repository.
 - `docs/architecture.md` describes the current pipeline in `src/pipeline/`. It still described `PolicyAgent` and a keyword search with no audience filter.
-- `docs/api.md` says that both query endpoints run the same pipeline, and that the `confidence` field of `/api/query` is always `null`.
+- `docs/api.md` says that both query endpoints run the same pipeline.
 - Chapter 12 gives one figure for the RAGAS judge, ~$0.08 a month. The ~$1.70 was from the old Claude judge. It also says that the 30 answers of each run cost extra.
 - Recall@4 over all 53 questions fell from 0.953 to 0.906 in April 2026 because six documents were added. Chapters 9 and 13 blamed changes in OpenAI's vectors.
 - The docs no longer say that hybrid search came out level with embedding search. No saved run measures Recall@4 with hybrid search.

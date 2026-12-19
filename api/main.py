@@ -481,7 +481,7 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
     """Drain the answer() generator and collect results into a dict for _build_query_response().
 
     Event semantics:
-      meta     — capture citations + retrieval_meta (precedes tokens)
+      meta     — capture citations, retrieval_meta + confidence level (precedes tokens)
       token    — accumulate text deltas
       done     — terminal after tokens; full_answer, response_type, citations, suggestions
       complete — early-exit path; answer, response_type, citations, redirect, retrieval_meta
@@ -503,6 +503,7 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
         if t == "meta":
             result["citations"] = d.get("citations", [])
             result["retrieval_meta"] = d.get("retrieval_meta")
+            result["confidence"] = d.get("retrieval_explanation", {}).get("confidence_tier")
         elif t == "token":
             text_chunks.append(d.get("text", ""))
         elif t == "done":

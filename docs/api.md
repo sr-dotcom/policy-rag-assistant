@@ -85,7 +85,7 @@ check and one query refinement.
     "What GPA qualifies for the Chancellor's List?",
     "Can part-time students qualify for the Dean's List?"
   ],
-  "confidence": null
+  "confidence": "high"
 }
 ```
 
@@ -103,7 +103,8 @@ check and one query refinement.
 Only a `"refusal"` can have one, and it is `null` when there is no such office. The stream
 sends the same object in its `complete` event.
 
-`confidence` is always `null` for now. The stream carries the level in
+`confidence` says how well the search matched the question. It is `null` when the app did
+not search or found nothing. The stream carries the same level in
 `meta.retrieval_explanation.confidence_tier`:
 
 | Value | Condition |

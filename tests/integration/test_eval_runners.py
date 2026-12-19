@@ -104,3 +104,13 @@ def test_ragas_contexts_are_empty_when_claude_was_not_asked():
     with patch("src.pipeline.answer.scope", return_value=refusal):
         _, contexts = ragas_run.run_case("When is tuition due?")
     assert contexts == []
+
+
+def test_readme_recall_matches_the_saved_run():
+    """Questions with no right document always score recall 1.0, so the README leaves them out."""
+    saved = json.loads((retrieval_run.RESULTS_DIR / "retrieval_latest.json").read_text(encoding="utf-8"))
+    rows = retrieval_run.with_right_document(saved)
+    recall = sum(row["recall"] for row in rows) / len(rows)
+
+    assert all(row["recall"] == 1.0 for row in saved if row not in rows)
+    assert f"{recall:.3f} on {len(rows)} questions" in (REPO_ROOT / "README.md").read_text(encoding="utf-8")

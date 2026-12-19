@@ -1646,11 +1646,11 @@ Probation lasts for the following semester. A student who fails to raise their G
 
     <h4>Layer 3 — Retrieval Recall@k</h4>
     <p>
-      <strong>53 retrieval evaluation cases. Recall@4 = 0.906.</strong> Each case has a query
-      and the set of chunks that should appear in the top-K. Recall@4 means: across 53 queries,
-      90.6% of the time the correct chunk appears in the top 4 retrieved. The 9.4% miss rate
-      is dominated by a few documents that fail to enter the candidate set (Latin Honors is
-      the canonical example).
+      <strong>48 retrieval evaluation cases. Recall@4 = 0.896.</strong> Each case has a query
+      and the documents that should appear in the top 4. Recall@4 is the share of those
+      documents that do appear, averaged over the 48 queries and measured on embedding search
+      alone. Three queries found none of their documents and four found one of two.
+      Five more cases have no right document in the corpus, so they are left out.
     </p>
 
     <h4>Layer 4 — RAGAS</h4>
@@ -1673,7 +1673,7 @@ Probation lasts for the following semester. A student who fails to raise their G
     <div class="stat-grid">
       <div class="stat"><div class="stat-v">359</div><div class="stat-l">Unit tests passing</div></div>
       <div class="stat"><div class="stat-v">24 / 24</div><div class="stat-l">Golden tests passing</div></div>
-      <div class="stat"><div class="stat-v">0.906</div><div class="stat-l">Retrieval recall@4 (53 cases)</div></div>
+      <div class="stat"><div class="stat-v">0.896</div><div class="stat-l">Retrieval recall@4 (48 cases)</div></div>
       <div class="stat"><div class="stat-v">0.7788</div><div class="stat-l">RAGAS faithfulness (gpt-4o-mini judge)</div></div>
       <div class="stat"><div class="stat-v">19 / 19</div><div class="stat-l">Production homepage sweep</div></div>
       <div class="stat"><div class="stat-v">3 / 3</div><div class="stat-l">Adversarial / prompt-injection cases</div></div>
@@ -1925,7 +1925,7 @@ A student whose GPA falls below 2.0 will be placed on probation...
       <div class="qa-body">
         <p>
           Five layers. 359 unit tests for deterministic logic. 24 hand-curated golden tests
-          across five behavior categories. 53 retrieval cases for recall@k (currently 0.906).
+          across five behavior categories. 48 retrieval cases for recall@4 (currently 0.896).
           RAGAS faithfulness scored by a different model family (gpt-4o-mini judges Claude's
           output, to avoid self-enhancement bias) on 30 cases, currently 0.7788. And a
           manual production sweep against the live URL for end-to-end behavior including
@@ -1985,8 +1985,8 @@ A student whose GPA falls below 2.0 will be placed on probation...
           Dense alone misses queries with UNCC-specific vocabulary that doesn't embed well.
           Policy codes (UP-407), course prefix conventions, and acronyms get treated as
           near-OOV by the embedding model. BM25 catches those queries because it's
-          tf-idf-style lexical matching. We tested dense-only versus hybrid on the 53-case
-          retrieval set; hybrid produced higher recall. Reciprocal Rank Fusion combines them
+          tf-idf-style lexical matching. On our retrieval set it did not raise the overall
+          score: the wins and losses cancelled out. Reciprocal Rank Fusion combines them
           without requiring score normalization between the two systems.
         </p>
       </div>

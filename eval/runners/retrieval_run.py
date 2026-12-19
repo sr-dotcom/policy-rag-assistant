@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Phase 4 — Retrieval precision@k / recall@k evaluation runner.
 
-Calls retrieve_policy_chunks() directly (no API cost, no scope gate).
-50 labeled queries across all 15 sources.
+Calls retrieve_policy_chunks() directly: embedding search alone, no BM25, no
+scope gate, no Claude. Needs OPENAI_API_KEY for the query embeddings. A hit is
+the right document in the top k, not the right passage.
+53 queries, 5 of them with no right document in the corpus.
 
 Usage:
     python -m eval.runners.retrieval_run              # full run
@@ -59,6 +61,11 @@ def compute_precision_recall(
     precision = len(hits) / len(retrieved_set) if retrieved_set else 0.0
     recall = len(hits) / len(expected_set)
     return precision, recall
+
+
+def with_right_document(results: list[dict]) -> list[dict]:
+    """Leave out queries with no right document: their recall is always 1.0."""
+    return [r for r in results if json.loads(r["expected_source_ids"])]
 
 
 # ---------------------------------------------------------------------------
@@ -169,9 +176,10 @@ def main():
             f"  {cat}: precision={avg_p:.3f}, recall={avg_r:.3f} ({len(cat_rows)} queries)"
         )
 
-    overall_p = sum(r["precision"] for r in results) / len(results)
-    overall_r = sum(r["recall"] for r in results) / len(results)
-    print(f"  overall: precision={overall_p:.3f}, recall={overall_r:.3f}")
+    for label, rows in (("overall", results), ("with a right document", with_right_document(results))):
+        avg_p = sum(r["precision"] for r in rows) / len(rows)
+        avg_r = sum(r["recall"] for r in rows) / len(rows)
+        print(f"  {label}: precision={avg_p:.3f}, recall={avg_r:.3f} ({len(rows)} queries)")
 
 
 if __name__ == "__main__":

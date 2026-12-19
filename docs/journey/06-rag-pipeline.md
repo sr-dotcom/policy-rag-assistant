@@ -255,10 +255,11 @@ value from Cormack et al., 2009). Each output chunk is tagged with
 
 The BM25 and dense retrievers are complementary: dense handles
 semantic similarity and paraphrase; BM25 handles exact terminology
-and vocabulary overlap. Hybrid retrieval with RRF outperforms either
-alone on vocabulary-mismatch queries — the Recall@4 = 0.906 result
-across 53 queries (Chapter 09 — Evaluation) was measured against this
-hybrid configuration.
+and vocabulary overlap. That is the reason for running both. It did
+not raise the overall score: the published Recall@4 of 0.896 on 48
+queries (Chapter 09 — Evaluation) was measured on dense retrieval
+alone, and on the same queries the wins and losses of hybrid
+retrieval cancelled out.
 
 ---
 

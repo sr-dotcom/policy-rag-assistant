@@ -34,12 +34,12 @@ number tells the full story.
 flowchart TD
     A["Unit Tests\n359 cases\nall mocked\nno API keys"] 
     B["Golden Tests\n24 curated cases\n5 categories\nlive pipeline"]
-    C["Retrieval Evaluation\n53 queries\nRecall@4 = 0.906\nlive retrieval only"]
+    C["Retrieval Evaluation\n48 queries\nRecall@4 = 0.896\nembedding search only"]
     D["RAGAS\n30 queries\nLLM-judged\nfaithfulness + precision"]
 
     A -->|"do modules\nbehave correctly?"| Q1["✓ Logic"]
     B -->|"does the end-to-end\nsystem work?"| Q2["✓ Behavior"]
-    C -->|"does retrieval find\nthe right chunks?"| Q3["✓ Coverage"]
+    C -->|"does retrieval find\nthe right documents?"| Q3["✓ Coverage"]
     D -->|"are answers\ngrounded in evidence?"| Q4["✓ Quality"]
 ```
 
@@ -107,19 +107,25 @@ legitimate policy questions through.
 
 ## Layer 3 — Retrieval Evaluation
 
-**53 queries. Average Recall@4 = 0.906. 46/53 queries at perfect recall.**
+**48 queries. Average Recall@4 = 0.896. 41/48 queries at perfect recall.**
 
-Retrieval evaluation runs the dense retrieval engine in isolation — no LLM
-generation, no assessment loop. For each query, it checks whether the expected
-source document appears in the top-4 retrieved chunks.
+Retrieval evaluation runs the dense retrieval engine in isolation — no BM25, no
+LLM generation, no assessment loop. For each query, it checks whether the expected
+source document appears in the top-4 retrieved chunks. A hit means the right
+document, not the right passage.
+
+The case file has 53 queries, but five of them (R49–R53) have no right document in
+the corpus. There is nothing to find, so the runner scores their recall as 1.0. The
+numbers here leave them out. Counting them gives 0.906, the figure published before
+December 2026. The runner prints both.
 
 | Metric | Value |
 |---|---|
-| Queries evaluated | 53 |
+| Queries with a right document | 48 |
 | Top-k | 4 |
-| Average recall | 0.906 |
-| Perfect-recall queries | 46 / 53 |
-| Average precision | 0.478 |
+| Average recall | 0.896 |
+| Perfect-recall queries | 41 / 48 |
+| Average precision | 0.528 |
 
 The 7 queries without perfect recall fall into two groups: vocabulary-mismatch
 cases where the expected source uses different terminology than the query, and
@@ -127,15 +133,15 @@ multi-source cases where one of two expected sources ranks just outside top-4.
 Vocabulary mismatch is the primary retrieval failure mode; multi-source partial
 misses reflect the precision-recall tradeoff at k=4.
 
-Average precision at 0.478 is expected for top-4 retrieval: the system
+Average precision at 0.528 is expected for top-4 retrieval: the system
 intentionally retrieves multiple potential sources rather than committing to one,
 so precision-at-k trades off against recall.
 
 ### What the retrieval re-baseline revealed
 
 The pre-merge audit caught a gap between the previously published recall@4
-number (0.953) and what the current system actually produces (0.906). Three
-causes:
+number (0.953) and what the current system actually produces (0.906, both
+over all 53 queries). Three causes:
 
 1. **Index drift across re-ingest.** OpenAI's `text-embedding-3-small` returns
    slightly different vectors across calls on the same input. The April 7
@@ -156,9 +162,10 @@ causes:
    signals and bypass the filter. Production was silently misclassifying these
    queries. Fixed in the same commit as this re-baseline.
 
-The published number is now **0.906**, measured against the current index
-with the current code. Reproducible: clone the repo, run
-`python -m eval.runners.retrieval_run`, verify the same number.
+The published number is now **0.896**: the same saved run
+(`eval/results/retrieval_latest.json`, 2026-04-26) over the 48 queries that
+have a right document. To measure again, set `OPENAI_API_KEY` and run
+`python -m eval.runners.retrieval_run`.
 
 ---
 
@@ -291,13 +298,13 @@ post-deploy verification procedure.
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Does the system retrieve the right material? | 91% of the time | Recall@4 = 0.906 |
+| Does embedding search find the right document? | 90% of the time | Recall@4 = 0.896 |
 | Does it correctly handle scope violations? | 100% | Golden D+E categories: 8/8 |
 | Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
 | Does the logic behave correctly in isolation? | Yes | 359/359 unit tests |
 | Does it hold under concurrent load? | Yes | 0 errors at c=5 |
 
-The gap between retrieval recall (0.906) and faithfulness (0.779) is expected.
+The gap between retrieval recall (0.896) and faithfulness (0.779) is expected.
 Even when the right chunk is retrieved, the generation model sometimes draws
 inferences the text doesn't explicitly support. Closing this gap would require
 either more restrictive generation prompting (at the cost of answer completeness)
@@ -315,7 +322,7 @@ the live pipeline — they are not run by pytest and require API keys:
 |---|---|
 | `ragas_run.py` | RAGAS faithfulness + context precision (30 queries, ~10 min) |
 | `golden_run.py` | 24 golden cases end-to-end |
-| `retrieval_run.py` | Recall@k across 53 queries |
+| `retrieval_run.py` | Recall@k of embedding search: 53 queries, 48 with a right document |
 | `failure_analysis.py` | Categorise RAGAS failures from results JSON |
 
 GitHub Actions runs `ragas_run.py` weekly (`.github/workflows/ragas.yml`) with

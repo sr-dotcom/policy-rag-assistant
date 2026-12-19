@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The scope gate matches whole words. "bus" is on its off-topic list, so it refused questions with "business" or "syllabus". It sent questions with "Missouri" to the immigration office, because of the entry "isso".
 - The scope gate refuses fewer policy questions that use a listed word in its ordinary meaning, such as "Can I opt out of grade replacement?" or "What is the due date for a grade appeal?". It refuses 44 of the 322 policy questions in `eval/cases/scope_gate.json`. Before, it refused 109.
 - After a second search, the page shows the sources of that search. It showed those of the first search, although the answer came from the second. If the second search fails, the app answers from the first.
-- For an off-topic question that another office answers, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
+- For an off-topic question with an office on the app's list, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
 - When Claude or OpenAI fails, the page asks the visitor to try again, and no longer says that the topic is not in the documents. The same goes for the request limit, a timeout and an expired upload: the page shows the real reason.
 - An answer that breaks off in the middle has a note that says so. It looked like a full answer.
 - If the first try to write an answer fails and the second works, the page shows the sources, the confidence level and the warning of a weak search. They were missing.
@@ -49,7 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
 - `agent_run.py`, `load_run.py` and `failure_analysis.py` open the real index and RAGAS output, and write to `eval/results/`. They and `sse_baseline_capture.py` took `eval/` as the repository root.
-- `docker.yml` can pass. Its check for `.env` and `.venv` in the image started the app instead of `ls`.
+- `docker.yml` can pass. Its check for `.env` and `.venv` in the image passed `ls` to the app instead of running it.
 - The eval runners report a failure of Claude or OpenAI as an error. They took it for "Not Found", so a golden run could count it as passed.
 - `ragas_run.py` judges answers against the chunks the app used, not against a separate embedding search. The scores have not been measured again.
 

@@ -115,7 +115,7 @@ are not on that list, so they reach search and Claude.
 policy questions that must get through and 173 questions for other offices that must be
 refused. They need no API key, so the unit tests run them every time. AI agents that
 had not seen the code wrote almost all of them, and 178 were written to contain a listed
-word. Before the gate knew the ordinary meaning of these words, it refused 108 of the
+word. Before the gate knew the ordinary meaning of these words, it refused 109 of the
 policy questions, such as "Can I opt out of grade replacement?". It still refuses 44.
 In 36 of them health or counseling comes up, and such a question goes to the office on
 purpose (see Chapter 8). No question for another office gets through, but one is sent

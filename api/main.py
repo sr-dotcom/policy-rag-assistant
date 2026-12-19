@@ -10,7 +10,8 @@ re-initialising per request.
 
 Rate limiting
 -------------
-A simple in-process sliding-window counter is used (30 req/min per IP).
+A simple in-process sliding-window counter is used (30 req/min per visitor),
+and questions and uploads have a limit per day, because they cost money.
 This is sufficient for the academic-project deployment footprint; a
 production service would replace this with Redis + token-bucket.
 """
@@ -24,27 +25,33 @@ import math
 import os
 import threading
 import time
-from collections import deque
+from collections import Counter, deque
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 import chromadb
-from fastapi import FastAPI, File, Request, UploadFile, status
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from api.models import FeedbackRequest, HealthResponse, QueryRequest, QueryResponse, UploadResponse
 from api.sessions import session_manager
-from src.client_ip import client_ip
+from src.client_ip import client_ip, visitor_key
 from src.constants import (
     CHROMA_PERSIST_DIR,
     COLLECTION_NAME,
     GENERATION_MODEL,
+    MAX_PAID_REQUESTS_PER_DAY,
+    MAX_PAID_REQUESTS_PER_VISITOR,
+    MAX_PARALLEL_UPLOADS,
+    MAX_REQUEST_BYTES,
     MAX_UPLOAD_CHUNKS,
     MAX_UPLOAD_SIZE_MB,
     RATE_LIMIT_REQUESTS,
@@ -99,16 +106,25 @@ _CORS_ORIGINS: list[str] = [
     if o.strip()
 ]
 
+_MAX_UPLOAD_BYTES: int = MAX_UPLOAD_SIZE_MB * 1024 * 1024
+
 # Rate limit thresholds — imported from src.constants (single source of truth)
 _RATE_LIMIT_REQUESTS: int = RATE_LIMIT_REQUESTS
 _RATE_LIMIT_WINDOW_S: float = RATE_LIMIT_WINDOW_S
 
 # ---------------------------------------------------------------------------
-# In-process rate limiter (sliding window, keyed by client IP)
+# In-process limits (keyed by visitor_key(ip))
 # ---------------------------------------------------------------------------
 
-# Maps IP -> deque of request timestamps (floats, seconds since epoch)
+# Maps visitor -> deque of request timestamps (floats, seconds since epoch)
 _rate_limit_state: dict[str, deque[float]] = {}
+
+# The count of the day is in memory, so a restart sets it to 0. The last protection is
+# the monthly limit in the Claude and OpenAI accounts.
+_paid_today: Counter[str] = Counter()
+_paid_day: date | None = None
+
+_DAILY_LIMIT_TEXT: str = "This free demo has a daily limit, and today it is used up. Please come back tomorrow."
 
 
 def _is_rate_limited(ip: str) -> bool:
@@ -118,6 +134,9 @@ def _is_rate_limited(ip: str) -> bool:
     """
     now = time.monotonic()
     window_start = now - _RATE_LIMIT_WINDOW_S
+    if len(_rate_limit_state) > 10_000:
+        for idle in [key for key, times in _rate_limit_state.items() if times[-1] < window_start]:
+            del _rate_limit_state[idle]
     q = _rate_limit_state.setdefault(ip, deque())
     # Evict timestamps older than the window
     while q and q[0] < window_start:
@@ -125,6 +144,19 @@ def _is_rate_limited(ip: str) -> bool:
     if len(q) >= _RATE_LIMIT_REQUESTS:
         return True
     q.append(now)
+    return False
+
+
+def _daily_limit_reached(visitor: str) -> bool:
+    """Count one question or upload, unless the day (UTC) is used up."""
+    global _paid_day
+    today = datetime.now(UTC).date()
+    if today != _paid_day:
+        _paid_day = today
+        _paid_today.clear()
+    if _paid_today[visitor] >= MAX_PAID_REQUESTS_PER_VISITOR or _paid_today.total() >= MAX_PAID_REQUESTS_PER_DAY:
+        return True
+    _paid_today[visitor] += 1
     return False
 
 
@@ -189,13 +221,41 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------------------------------
+# Request size
+# ---------------------------------------------------------------------------
+
+
+class _BodyLimit:
+    """Stop reading a request that is too large. Its Content-Length header may be missing or wrong."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        left = _MAX_UPLOAD_BYTES + MAX_REQUEST_BYTES if scope.get("path") == "/api/upload" else MAX_REQUEST_BYTES
+
+        async def limited_receive() -> Message:
+            nonlocal left
+            message = await receive()
+            left -= len(message.get("body", b""))
+            if left < 0:
+                raise HTTPException(status_code=413, detail="The request is too large.")
+            return message
+
+        await self.app(scope, limited_receive, send)
+
+
+app.add_middleware(_BodyLimit)
+
+
+# ---------------------------------------------------------------------------
 # Rate-limiting middleware
 # ---------------------------------------------------------------------------
 
 
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
-    """Enforce per-IP sliding-window rate limit before any endpoint runs."""
+    """Enforce the rate limit and the daily limit before any endpoint runs."""
     # Resolve the real client via the trusted-proxy chain (see src/client_ip.py).
     # Previously this read X-Forwarded-For's leftmost entry, which is both
     # client-spoofable and — behind cloudflared in host netns — always the Docker
@@ -208,7 +268,8 @@ async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no
     # Expose the resolved address so endpoint handlers can log it too.
     request.state.client_ip = ip
 
-    if _is_rate_limited(ip):
+    visitor = visitor_key(ip)
+    if _is_rate_limited(visitor):
         logger.warning(
             "rate_limited | ip=%s path=%s", ip, request.url.path
         )
@@ -218,6 +279,14 @@ async def rate_limit_middleware(request: Request, call_next):  # type: ignore[no
                 "detail": "Rate limit exceeded. Maximum 30 requests per minute.",
                 "retry_after_s": _RATE_LIMIT_WINDOW_S,
             },
+        )
+
+    costs_money = request.method == "POST" and request.scope["path"].startswith(("/api/query", "/api/upload"))
+    if costs_money and _daily_limit_reached(visitor):
+        logger.warning("daily_limit | ip=%s path=%s", ip, request.url.path)
+        return JSONResponse(  # the page shows "error" for a question and "detail" for an upload
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"error": _DAILY_LIMIT_TEXT, "detail": _DAILY_LIMIT_TEXT},
         )
 
     response = await call_next(request)
@@ -263,10 +332,11 @@ async def service_error_handler(request: Request, exc: APIServiceError) -> JSONR
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     """Return 422 with structured error details for invalid request bodies."""
-    logger.info("validation_error | %s %s: %s", request.method, request.url.path, exc.errors())
+    errors = [{key: e[key] for key in ("type", "loc", "msg")} for e in exc.errors()]  # without the input
+    logger.info("validation_error | %s %s: %s", request.method, request.url.path, errors)
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        content={"detail": exc.errors()},
+        content={"detail": errors},
     )
 
 
@@ -359,12 +429,18 @@ async def health(request: Request) -> HealthResponse:
 # Upload endpoint
 # ---------------------------------------------------------------------------
 
-_MAX_UPLOAD_BYTES: int = MAX_UPLOAD_SIZE_MB * 1024 * 1024
+_UPLOAD_SLOTS = asyncio.Semaphore(MAX_PARALLEL_UPLOADS)
+
+
+async def _upload_slot() -> AsyncIterator[None]:
+    async with _UPLOAD_SLOTS:
+        yield
 
 
 @app.post(
     "/api/upload",
     response_model=UploadResponse,
+    dependencies=[Depends(_upload_slot)],
     summary="Upload a UNC Charlotte policy PDF for temporary retrieval",
     tags=["Upload"],
 )
@@ -383,7 +459,7 @@ async def upload(
     - 422 if no file is provided (standard FastAPI validation).
     """
     rid = new_request_id()
-    filename = file.filename or "upload.pdf"
+    filename = (file.filename or "upload.pdf")[:200]
     logger.info("upload | rid=%s filename=%s", rid, filename)
 
     # ---- Read bytes -------------------------------------------------------
@@ -406,7 +482,7 @@ async def upload(
         )
 
     # ---- UNC Charlotte validation ------------------------------------------
-    accepted, reason = validate_uncc_upload(pdf_bytes)
+    accepted, reason = await asyncio.to_thread(validate_uncc_upload, pdf_bytes)
     if not accepted:
         logger.info("upload | rid=%s filename=%s rejected: %s", rid, filename, reason)
         return JSONResponse(  # type: ignore[return-value]
@@ -444,7 +520,7 @@ async def upload(
         logger.warning("upload | rid=%s filename=%s — no chunks produced", rid, filename)
         return JSONResponse(  # type: ignore[return-value]
             status_code=status.HTTP_400_BAD_REQUEST,
-            content={"detail": "No extractable text found in the PDF."},
+            content={"detail": "Could not read the text of the PDF."},
         )
 
     # ---- Register session --------------------------------------------------

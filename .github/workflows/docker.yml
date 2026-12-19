@@ -11,7 +11,7 @@ on:
 jobs:
   docker-build:
     name: "Docker Build + Health Check"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm  # the live server is arm64 too
 
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +61,9 @@ jobs:
             status=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/health || true)
             if [ "$status" = "200" ]; then
               echo "PASS: /api/health returned 200 after ${i}s"
+              # This refusal proves that the process for PDFs works in the image.
+              docker exec api-ci python -c "import pymupdf; d = pymupdf.open(); d.new_page().insert_text((72, 72), 'Hello'); d.save('/tmp/a.pdf')"
+              docker exec api-ci curl -s -F "file=@/tmp/a.pdf" http://localhost:8000/api/upload | grep "Only official UNC Charlotte"
               docker stop api-ci
               exit 0
             fi

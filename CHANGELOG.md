@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `.github/workflows/multiarch.yml` builds the image for amd64 and arm64 on every push to `main` and publishes it as `ghcr.io/sr-dotcom/policy-rag-assistant`. Only the newest commit on `main` moves the `latest` tag. The live app runs on an arm64 server. A push does not update it.
 - An access log line with the visitor's real IP address (`src/client_ip.py`).
+- A limit of 100 questions and uploads a day for all visitors together, and 50 for one address (`src/constants.py`). When it is used up, the page says so.
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
 - 495 questions for the scope gate (`eval/cases/scope_gate.json`). The unit tests check that policy questions get through and that questions for other offices are refused. The 45 that the gate gets wrong are marked.
 - A question about counseling, and a message with a listed phrase about suicide or self-harm, gets the link of the counseling center and the numbers 988 and 911. Other wordings do not.
@@ -20,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The API keeps the last 10 messages of the chat history and shortens long ones.
+- An uploaded PDF is read in a process of its own (`src/pdf_reader.py`), with limits for time and memory. PyMuPDF is 2.3 or newer.
+- A request can have 1 MB, an upload 20 MB, and an id 64 characters.
+- The container test runs on arm64, like the live server, and reads a PDF in the image.
 - The id of an uploaded PDF has 32 characters.
 - Each uploaded PDF is kept apart from the others, in memory and outside Chroma. An upload that has expired after one hour is deleted at the next upload, or when somebody asks with its id.
 - An upload may have 5,000 passages at most. `/api/upload` refuses a longer PDF with `413`, and the page says what to do.

@@ -42,7 +42,7 @@ from __future__ import annotations
 import ipaddress
 import os
 
-__all__ = ["client_ip", "trusted_networks"]
+__all__ = ["client_ip", "trusted_networks", "visitor_key"]
 
 # Loopback + RFC1918. Docker networks (172.16/12, 10/8) and typical LAN ranges
 # (192.168/16) all fall inside these.
@@ -148,3 +148,14 @@ def client_ip(
 
     # (c) Everything upstream was a trusted proxy (or no headers at all).
     return str(peer_addr)
+
+
+def visitor_key(ip: str) -> str:
+    """Return what the limits count: the address, or for IPv6 its first 64 bits.
+
+    One computer can use many addresses with the same first 64 bits.
+    """
+    addr = _to_addr(ip)
+    if addr is None or addr.version == 4 or addr.ipv4_mapped:
+        return ip
+    return str(ipaddress.ip_network((addr, 64), strict=False))

@@ -52,7 +52,7 @@ with a second LLM.
 
 ## Layer 1 — Unit Tests
 
-**More than 370 tests pass and 2 are skipped on a fresh clone. Run time: a few seconds. No API keys required.**
+**More than 370 tests pass and 2 are skipped (3 on Windows and Mac) on a fresh clone. Run time: a few seconds. No API keys required.**
 
 Calls to Claude and OpenAI are mocked. The API tests open the real Chroma index. The
 tests verify module logic in isolation.

@@ -1,14 +1,17 @@
 """PDF utilities: extract text, chunk, and embed uploaded PDFs for temporary retrieval."""
 
+import json
 import logging
+import subprocess
+import sys
+from pathlib import Path
 
-import fitz  # PyMuPDF
 import numpy as np
 import openai
 from dotenv import load_dotenv
 
 from src.clients import get_openai_client
-from src.constants import EMBED_BATCH_SIZE, EMBEDDING_MODEL
+from src.constants import EMBED_BATCH_SIZE, EMBEDDING_MODEL, PDF_TIMEOUT_S
 from src.exceptions import APIServiceError
 from src.text_utils import split_paragraphs
 
@@ -25,23 +28,30 @@ _UNCC_MARKERS = [
 ]
 
 
+def read_pages(pdf_bytes: bytes, *which: str) -> list[str] | None:
+    """Return the text of each page, or None if the PDF cannot be read with the limits of src/pdf_reader.py."""
+    command = [sys.executable, "-I", str(Path(__file__).with_name("pdf_reader.py")), *which]
+    try:
+        done = subprocess.run(command, input=pdf_bytes, capture_output=True, timeout=PDF_TIMEOUT_S, check=True)
+        return json.loads(done.stdout)
+    except (subprocess.SubprocessError, ValueError) as exc:
+        logger.warning("PDF not readable: %s", type(exc).__name__)
+        return None
+
+
 def validate_uncc_upload(pdf_bytes: bytes) -> tuple[bool, str]:
     """Check whether a PDF appears to be an official UNC Charlotte document.
 
     Examines the first page text for UNC Charlotte markers.
     Returns ``(accepted, reason)`` — *reason* is empty on success.
     """
-    try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        if len(doc) == 0:
-            doc.close()
-            return False, "PDF has no pages."
-        first_page_text = doc[0].get_text("text").strip().lower()
-        doc.close()
-    except Exception as e:  # Intentional broad catch: PyMuPDF raises various internal errors for corrupt PDFs
-        logger.debug("PDF validation failed: %s", e)
+    pages = read_pages(pdf_bytes, "first")
+    if pages is None:
         return False, "Could not read the PDF."
+    if not pages:
+        return False, "PDF has no pages."
 
+    first_page_text = pages[0].lower()
     if not first_page_text:
         return False, "First page has no extractable text."
 
@@ -61,18 +71,7 @@ def extract_text_by_page(pdf_bytes: bytes) -> list[dict]:
 
     Pages are 1-indexed. Pages with no extractable text are skipped.
     """
-    pages = []
-    try:
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
-        for page_num in range(len(doc)):
-            page = doc[page_num]
-            text = page.get_text("text").strip()
-            if text:
-                pages.append({"page": page_num + 1, "text": text})
-        doc.close()
-    except Exception as e:  # Intentional broad catch: PyMuPDF raises various errors for malformed pages
-        logger.exception("Failed to extract text from PDF: %s", e)
-    return pages
+    return [{"page": n, "text": text} for n, text in enumerate(read_pages(pdf_bytes) or [], start=1) if text]
 
 
 def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:

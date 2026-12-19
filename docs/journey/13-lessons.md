@@ -282,8 +282,8 @@ corrupted — a write failure during a future ingest, a malformed chunk,
 a SQLite lock — there is no automated rebuild path. Restoring requires a
 manual `git checkout` and a container rebuild.
 
-The in-process rate limiter resets on container restart. After a restart
-the count of every visitor starts again at zero.
+The rate limit and the daily limit count in memory. After a restart of the
+container, every count starts again at zero.
 
 The deployment is single-host with no failover. Hardware failure is
 downtime, full stop.

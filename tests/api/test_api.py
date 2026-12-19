@@ -10,19 +10,27 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import weakref
-from datetime import UTC
+from datetime import UTC, date
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import openai
+import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 
-from api.main import _rate_limit_state, app
+from api.main import _paid_today, _rate_limit_state, app
 from api.sessions import UploadSessionManager
 from src.constants import MAX_UPLOAD_CHUNKS
-from src.pdf_utils import UploadIndex, build_upload_collection, chunk_pdf_pages
+from src.pdf_utils import (
+    UploadIndex,
+    build_upload_collection,
+    chunk_pdf_pages,
+    extract_text_by_page,
+    validate_uncc_upload,
+)
 from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent, TokenEvent
 from src.pipeline.scope import REDIRECT_CATALOG
 
@@ -128,10 +136,12 @@ def _stream_events():
 
 @pytest.fixture(autouse=True)
 def _clear_rate_limit_state():
-    """Reset the module-level rate-limit dict before every test."""
+    """Reset the module-level counters before every test."""
     _rate_limit_state.clear()
+    _paid_today.clear()
     yield
     _rate_limit_state.clear()
+    _paid_today.clear()
 
 
 # ---------------------------------------------------------------------------
@@ -891,6 +901,20 @@ def test_query_runs_beside_other_requests(mock_answer):
     assert response.status_code == 200
 
 
+@patch("api.main.build_upload_collection", return_value=MagicMock())
+def test_upload_runs_beside_other_requests(_mock):
+    """/api/health replies while /api/upload waits for the process that reads the PDF."""
+    with TestClient(app) as client:
+        def read_during_another_request(_pdf, *_which):
+            assert client.get("/api/health").status_code == 200
+            return ["UNC Charlotte: grades are final after one year."]
+
+        with patch("src.pdf_utils.read_pages", read_during_another_request):
+            response = client.post("/api/upload", files={"file": ("a.pdf", b"%PDF-1.4", "application/pdf")})
+
+    assert response.status_code == 200
+
+
 # ---------------------------------------------------------------------------
 # 21. Page — disclaimer links
 # ---------------------------------------------------------------------------
@@ -913,7 +937,7 @@ def test_chat_history_keeps_only_what_the_pipeline_uses(mock_answer):
     """The page sends the whole chat, so a long chat must still get an answer."""
     mock_answer.return_value = _stream_events()
     history = [
-        {"role": role, "content": f"{role} {n} " + "x" * 12_000}
+        {"role": role, "content": f"{role} {n} " + "x\u00e9" * 4_000}
         for n in range(30) for role in ("user", "assistant")
     ]
 
@@ -925,8 +949,8 @@ def test_chat_history_keeps_only_what_the_pipeline_uses(mock_answer):
 
     assert response.status_code == 200
     kept = mock_answer.call_args.kwargs["conversation_history"]
-    assert [turn["content"][:12] for turn in (kept[0], kept[-1])] == ["user 25 xxxx", "assistant 29"]
-    assert [len(turn["content"]) for turn in kept] == [10_000] * 10
+    assert [turn["content"][:12] for turn in (kept[0], kept[-1])] == ["user 25 x\u00e9x\u00e9", "assistant 29"]
+    assert {len(turn["content"].encode()) for turn in kept} <= {3_999, 4_000}  # a letter is never cut in half
 
 
 @patch("api.main.build_upload_collection", return_value=MagicMock())
@@ -1043,3 +1067,80 @@ def test_query_returns_503_when_a_service_fails(mock_answer):
 
     assert response.status_code == 503
     assert response.json() == {"detail": "Service temporarily unavailable. Please retry in a moment."}
+
+
+# ---------------------------------------------------------------------------
+# 25. Limits: paid requests per day, size of a request, time and memory for a PDF
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.MAX_PAID_REQUESTS_PER_DAY", 3)
+@patch("api.main.MAX_PAID_REQUESTS_PER_VISITOR", 2)
+@patch("api.main.answer", side_effect=lambda **_: _answer_events())
+def test_questions_and_uploads_have_a_daily_limit(mock_answer):
+    with TestClient(app, client=("10.0.0.2", 1)) as client:
+        def ask(ip, path="/api/query"):
+            return client.post(path, json={"question": "How do I appeal a grade?"}, headers={"CF-Connecting-IP": ip})
+
+        assert [ask("2001:db8::1").status_code, ask("2001:db8::2", "/api/query/stream").status_code] == [200, 200]
+        refused = [ask("2001:db8::3"), ask("2001:db8::4", "/api/query/stream"), ask("2001:db8::5", "/api/upload")]
+        assert [r.status_code for r in refused] == [503, 503, 503]
+        assert all("come back tomorrow" in r.json()[key] for r in refused for key in ("error", "detail"))
+
+        assert ask("203.0.113.7").status_code == 200, "another visitor can still ask"
+        assert ask("203.0.113.8").status_code == 503, "the day is used up for everybody"
+        assert client.get("/api/health").status_code == 200, "only paid requests count"
+        with patch("api.main._paid_day", date(2000, 1, 1)):
+            assert ask("203.0.113.8").status_code == 200, "a new day starts at 0"
+    assert mock_answer.call_count == 4
+
+
+@pytest.mark.parametrize(("path", "megabytes"), [("/api/query", 1.1), ("/api/feedback", 1.1), ("/api/upload", 22.1)])
+def test_a_request_that_is_too_large_is_refused_without_a_length_header(path, megabytes):
+    body = (b" " * 100_000 for _ in range(int(megabytes * 10)))
+    headers = {"Content-Type": "multipart/form-data; boundary=x" if path == "/api/upload" else "application/json"}
+
+    with TestClient(app) as client:
+        response = client.post(path, content=body, headers=headers)
+
+    assert response.status_code == 413
+    assert response.json() == {"detail": "The request is too large."}
+
+
+def test_a_long_feedback_id_is_refused_and_not_repeated():
+    with TestClient(app) as client:
+        response = client.post("/api/feedback", json={"request_id": "x" * 65, "session_id": "x" * 65, "signal": "positive"})
+
+    assert response.status_code == 422
+    assert len(response.json()["detail"]) == 2
+    assert "xxx" not in response.text
+
+
+def _pdf(text: str, repeat: int = 1) -> bytes:
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), text)
+    drawing = page.get_contents()[-1]
+    doc.update_stream(drawing, doc.xref_stream(drawing) * repeat)
+    return doc.tobytes(deflate=True)
+
+
+def test_a_pdf_is_read_in_a_process_of_its_own():
+    pdf = _pdf("UNC Charlotte: grades are final after one year.")
+
+    assert validate_uncc_upload(pdf) == (True, "")
+    assert extract_text_by_page(pdf) == [{"page": 1, "text": "UNC Charlotte: grades are final after one year."}]
+
+
+@patch("src.pdf_utils.PDF_TIMEOUT_S", 0.001)
+def test_a_pdf_that_takes_too_long_is_refused():
+    assert validate_uncc_upload(_pdf("UNC Charlotte")) == (False, "Could not read the PDF.")
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="only Linux has such a memory limit for a process")
+@patch("src.pdf_utils.PDF_TIMEOUT_S", 60)  # so that only the memory limit can be the reason
+def test_a_pdf_that_needs_too_much_memory_is_refused():
+    pdf = _pdf("UNC Charlotte " + "a" * 200, repeat=400_000)
+
+    assert len(pdf) < 1_000_000
+    assert validate_uncc_upload(pdf) == (False, "Could not read the PDF.")

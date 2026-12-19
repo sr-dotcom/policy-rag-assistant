@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from src.constants import HISTORY_TOOL_SELECTION, MAX_HISTORY_MESSAGE_CHARS, MAX_QUESTION_CHARS
+from src.constants import HISTORY_TOOL_SELECTION, MAX_HISTORY_MESSAGE_BYTES, MAX_QUESTION_CHARS
 
 # ---------------------------------------------------------------------------
 # Enumerations (expressed as Literal / pattern-constrained str)
@@ -69,11 +69,12 @@ class QueryRequest(BaseModel):
         description=(
             "Earlier messages of the chat. "
             f"Only the last {HISTORY_TOOL_SELECTION} are used, "
-            f"and the first {MAX_HISTORY_MESSAGE_CHARS} characters of each."
+            f"and the first {MAX_HISTORY_MESSAGE_BYTES} bytes of each."
         ),
     )
     upload_session_id: str | None = Field(
         default=None,
+        max_length=64,
         description=(
             "Upload session identifier returned by POST /api/upload. "
             "Required when mode='upload'; ignored otherwise."
@@ -93,7 +94,7 @@ class QueryRequest(BaseModel):
         """Shorten instead of reject: the page always sends the whole chat."""
         turns = turns[-HISTORY_TOOL_SELECTION:]
         for turn in turns:
-            turn.content = turn.content[:MAX_HISTORY_MESSAGE_CHARS]
+            turn.content = turn.content.encode()[:MAX_HISTORY_MESSAGE_BYTES].decode(errors="ignore")
         return turns
 
 
@@ -102,11 +103,13 @@ class FeedbackRequest(BaseModel):
 
     session_id: str | None = Field(
         default=None,
+        max_length=64,
         description="Client session identifier (optional).",
     )
     request_id: str = Field(
         ...,
         min_length=1,
+        max_length=64,
         description="Unique identifier of the query turn being rated.",
     )
     signal: FeedbackSignal = Field(

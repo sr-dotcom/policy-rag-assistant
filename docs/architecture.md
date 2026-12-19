@@ -16,7 +16,7 @@ arrives. The sync endpoint collects the events into one JSON response.
 
 ```
 Browser → POST /api/query/stream (SSE)
-  → api/main.py: rate limit → producer thread → queue (heartbeat every 15s)
+  → api/main.py: rate limit, daily limit → producer thread → queue (heartbeat every 15s)
     → answer()
         1. scope()                      — keyword/regex + optional LLM yes/no
         2. make_tool_selection_call()   — Anthropic (forced tool_use, 256 tokens)
@@ -114,8 +114,9 @@ best_distance (real L2, BM25 sentinels excluded)
 | `src/constants.py` | All thresholds, model names, colloquial source map (102 entries) |
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
 | `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, search in memory |
+| `src/pdf_reader.py` | Reads the text of one PDF in a process of its own, with limits for time and memory |
 | `src/clients.py` | Singleton API clients with timeout configuration |
-| `src/client_ip.py` | The visitor's real IP address behind the proxy, for the rate limit and the access log |
+| `src/client_ip.py` | The visitor's real IP address behind the proxy, for the limits and the access log |
 | `src/exceptions.py` | Custom exception hierarchy: auth, service, embedding, retrieval |
 | `src/text_utils.py` | Paragraph splitting shared by ingest and pdf_utils |
 | `src/logging_config.py` | Root logger configuration |

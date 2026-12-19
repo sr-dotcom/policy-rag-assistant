@@ -36,7 +36,7 @@ For the original course milestone submissions as graded, see
 
 | Chapter | Topic | What it covers |
 |---|---|---|
-| [10](./10-security.md) | Security | Three threats (API-key exfiltration, LLM-cost DoS, prompt injection); rate limit, scope gate, bandit scan, non-root container. |
+| [10](./10-security.md) | Security | Three threats (API-key exfiltration, LLM-cost DoS, prompt injection); rate limit, daily limit, scope gate, bandit scan, non-root container. |
 | [11](./11-deployment.md) | Deployment | First on a homelab Ubuntu 24.04 server behind Cloudflare Tunnel, now on an Oracle ARM server; single Docker container; Chroma index baked into the image. |
 | [12](./12-cost.md) | Cost Analysis | Per-request cost estimate (~$0.019 typical, $0 for word-list refusals); projections at 100 / 1k / 10k queries/month; cost defenses in code. |
 | [13](./13-lessons.md) | Lessons Learned | The RAGAS judge, silent cost regression, three-pipeline debt — and what held: M002 canonical path, assess phase, test discipline. |

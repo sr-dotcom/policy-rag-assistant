@@ -1,7 +1,7 @@
 # tests/
 
 Unit and integration tests for the Academic Policy Assistant.
-More than 370 tests pass and 2 are skipped on a fresh clone (default suite; `tests/e2e/` excluded). No API keys required — all external calls are mocked.
+More than 370 tests pass and 2 are skipped (3 on Windows and Mac) on a fresh clone (default suite; `tests/e2e/` excluded). No API keys required — all external calls are mocked.
 
 ## Layout
 

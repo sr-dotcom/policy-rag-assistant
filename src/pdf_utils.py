@@ -1,11 +1,9 @@
 """PDF utilities: extract text, chunk, and embed uploaded PDFs for temporary retrieval."""
 
 import logging
-import weakref
-from uuid import uuid4
 
-import chromadb
 import fitz  # PyMuPDF
+import numpy as np
 import openai
 from dotenv import load_dotenv
 
@@ -107,13 +105,37 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
     return chunks
 
 
-def build_upload_collection(chunks: list[dict]) -> chromadb.Collection | None:
-    """Embed chunks and store in an ephemeral in-memory Chroma collection.
+class UploadIndex:
+    """The chunks of one uploaded PDF with their vectors.
 
-    Each upload gets its own collection. Chroma deletes it when nothing holds the returned
-    object any more: its session has ended, and no question is being answered from it.
+    It has the two methods of a Chroma collection that the search uses. Chroma itself is not
+    used here: with several collections in memory, some came back empty at the second question.
+    """
 
-    Returns the collection, or None if there are no chunks.
+    def __init__(self, documents: list[str], metadatas: list[dict], embeddings: list[list[float]]) -> None:
+        self._documents = documents
+        self._metadatas = metadatas
+        self._vectors = np.array(embeddings, dtype=np.float32)
+
+    def count(self) -> int:
+        return len(self._documents)
+
+    def query(self, query_embeddings: list[list[float]], n_results: int, include: list[str] | None = None) -> dict:
+        """Compare the question with every chunk. The reply always has all three lists, whatever *include* says."""
+        question = np.array(query_embeddings[0], dtype=np.float32)
+        distances = ((self._vectors - question) ** 2).sum(axis=1)  # squared L2, as in Chroma
+        best = distances.argsort()[:n_results]
+        return {
+            "documents": [[self._documents[i] for i in best]],
+            "metadatas": [[self._metadatas[i] for i in best]],
+            "distances": [[float(distances[i]) for i in best]],
+        }
+
+
+def build_upload_collection(chunks: list[dict]) -> UploadIndex | None:
+    """Embed the chunks and keep them in memory, as long as something holds the returned object.
+
+    Returns None if there are no chunks.
     """
     if not chunks:
         return None
@@ -135,26 +157,17 @@ def build_upload_collection(chunks: list[dict]) -> chromadb.Collection | None:
             logger.error("Embedding generation failed for upload chunks: %s", e)
             raise APIServiceError("Embedding generation failed") from e
 
-    # Ephemeral Chroma — no persistence
-    ephemeral_client = chromadb.Client()
-    collection = ephemeral_client.create_collection(name=f"user_upload_{uuid4().hex}")
-    weakref.finalize(collection, ephemeral_client.delete_collection, collection.name)
-    collection.add(
-        ids=[c["chunk_id"] for c in chunks],
-        documents=texts,
-        embeddings=embeddings,
-        metadatas=[
-            {
-                "source_id": c["source_id"],
-                "title": c["source_title"],
-                "official_url": "",
-                "section": c["section"],
-                "page_or_anchor": c["page_or_anchor"],
-                "source_type": "user_upload",
-                "filename": c["filename"],
-            }
-            for c in chunks
-        ],
-    )
-    logger.info("Built ephemeral upload collection: %d chunks", len(chunks))
-    return collection
+    metadatas = [
+        {
+            "source_id": c["source_id"],
+            "title": c["source_title"],
+            "official_url": "",
+            "section": c["section"],
+            "page_or_anchor": c["page_or_anchor"],
+            "source_type": "user_upload",
+            "filename": c["filename"],
+        }
+        for c in chunks
+    ]
+    logger.info("Built the index of an upload: %d chunks", len(chunks))
+    return UploadIndex(texts, metadatas, embeddings)

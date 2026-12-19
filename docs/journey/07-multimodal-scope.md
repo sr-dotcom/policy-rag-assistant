@@ -74,16 +74,17 @@ rather than linking to an external URL.
 `text-embedding-3-small` model in batches of `EMBED_BATCH_SIZE=100`,
 identical to the main corpus ingest path.
 
-**5. Store (ephemeral).** Each upload gets its own collection in an
-in-memory Chroma client (`chromadb.Client()` — not
-`PersistentClient`). No data is written to disk. An upload can be used for
-one hour. The server holds at most 20 uploads. Before it stores a new one, it
-deletes the expired uploads, and the oldest one if there is still no room
-(`api/sessions.py`). Closing the browser ends access to an upload, but does
-not delete it from the server's memory.
+**5. Store (in memory).** The chunks and their vectors stay in the server's
+memory, separately for each upload (`UploadIndex` in `src/pdf_utils.py`). No
+data is written to disk. An upload can be used for one hour. The server holds
+at most 20 uploads. Before it stores a new one, it deletes the expired
+uploads, and the oldest one if there is still no room (`api/sessions.py`).
+Closing the browser ends access to an upload, but does not delete it from the
+server's memory.
 
 **6. Query.** Queries in upload mode pass `upload_collection` to the
-retrieval step instead of the main Chroma collection. The not-found
+retrieval step instead of the main Chroma collection. The question is compared
+with every chunk of the PDF, by the same L2 distance as in Chroma. The not-found
 string changes from `NOT_FOUND_RESPONSE` (`"Not Found in official sources."`)
 to `NOT_FOUND_UPLOAD_RESPONSE` (`"Not Found in uploaded PDF."`). The
 scope gate still applies: an immigration question is refused with an

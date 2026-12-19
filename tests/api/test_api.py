@@ -1,7 +1,7 @@
 """Tests for the FastAPI backend (api/main.py).
 
 answer() is mocked, except for off-topic questions, which end before any API call.
-Zero live API calls. Only the upload tests use Chroma, in memory.
+Zero live API calls.
 The FastAPI TestClient runs the full ASGI stack in-process, including
 middleware and exception handlers.
 """
@@ -10,18 +10,18 @@ from __future__ import annotations
 
 import json
 import re
+import weakref
 from datetime import UTC
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import chromadb
 import openai
 import pytest
 from fastapi.testclient import TestClient
 
 from api.main import _rate_limit_state, app
 from api.sessions import UploadSessionManager
-from src.pdf_utils import build_upload_collection, chunk_pdf_pages
+from src.pdf_utils import UploadIndex, build_upload_collection, chunk_pdf_pages
 from src.pipeline.emit import CompleteEvent, DoneEvent, MetaEvent, TokenEvent
 from src.pipeline.scope import REDIRECT_CATALOG
 
@@ -956,24 +956,36 @@ def test_upload_does_not_blame_the_pdf_when_openai_fails(_validate, _extract, op
 
 
 # ---------------------------------------------------------------------------
-# 23. Uploads — each one has its own collection until its session ends
+# 23. Uploads — each one keeps its own text until its session ends
 # ---------------------------------------------------------------------------
 
 
 @pytest.fixture
 def upload():
-    """Store a text like an uploaded PDF, in the real in-memory Chroma. Only the embedding is fake."""
+    """Store a text like an uploaded PDF. Only the embedding is fake."""
     with patch("src.pdf_utils.get_openai_client") as client:
         client.return_value.embeddings.create.return_value.data = [MagicMock(embedding=[0.1, 0.2, 0.3])]
         yield lambda text: build_upload_collection(chunk_pdf_pages([{"page": 1, "text": text}], "policy.pdf"))
 
 
-def test_each_upload_has_its_own_collection(upload):
-    first, second = upload("First text."), upload("Second text.")
+def test_each_upload_keeps_its_own_text(upload):
+    """Also for a second question, after visitors with other uploads have asked theirs."""
+    texts = [f"Text {n}." for n in range(50)]
+    uploads = [upload(text) for text in texts]
 
-    search = {"query_embeddings": [[0.1, 0.2, 0.3]], "n_results": 1}
-    assert first.query(**search)["documents"] == [["First text."]]
-    assert second.query(**search)["documents"] == [["Second text."]]
+    for _ in range(2):
+        found = [one.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)["documents"] for one in uploads]
+        assert found == [[[text]] for text in texts]
+
+
+def test_upload_search_puts_the_closest_chunk_first():
+    index = UploadIndex(["far", "exact", "near"], [{"n": 0}, {"n": 1}, {"n": 2}], [[3.0, 4.0], [0.0, 0.0], [1.0, 1.0]])
+
+    assert index.query(query_embeddings=[[0.0, 0.0]], n_results=2) == {
+        "documents": [["exact", "near"]],
+        "metadatas": [[{"n": 1}, {"n": 2}]],
+        "distances": [[0.0, 2.0]],  # squared L2: UPLOAD_DISTANCE_THRESHOLD was chosen for it
+    }
 
 
 @pytest.mark.parametrize(("limits", "end_the_session"), [
@@ -984,11 +996,11 @@ def test_each_upload_has_its_own_collection(upload):
 def test_upload_is_deleted_after_its_session_and_the_last_search(upload, limits, end_the_session):
     sessions = UploadSessionManager(**limits)
     running_search = upload("Some text.")
-    name = running_search.name
+    stored = weakref.ref(running_search)
     sessions.store("a", running_search, "a.pdf", 1, 1)
 
     end_the_session(sessions)
     assert running_search.count() == 1
 
     del running_search
-    assert name not in [c.name for c in chromadb.Client().list_collections()]
+    assert stored() is None

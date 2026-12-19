@@ -110,7 +110,7 @@ best_distance (real L2, BM25 sentinels excluded)
 | `src/ingest.py` | CSV registry → documents → paragraph chunks → embeddings → ChromaDB |
 | `src/constants.py` | All thresholds, model names, colloquial source map (102 entries) |
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
-| `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
+| `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, search in memory |
 | `src/clients.py` | Singleton API clients with timeout configuration |
 | `src/client_ip.py` | The visitor's real IP address behind the proxy, for the rate limit and the access log |
 | `src/exceptions.py` | Custom exception hierarchy: auth, service, embedding, retrieval |

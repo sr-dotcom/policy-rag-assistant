@@ -27,7 +27,7 @@ For the original course milestone submissions as graded, see
 | Chapter | Topic | What it covers |
 |---|---|---|
 | [06](./06-rag-pipeline.md) | The RAG Pipeline | 21 sources, 346 chunks; paragraph-aware chunking (200–600 chars, 120-char overlap); dense + BM25 + RRF retrieval. |
-| [07](./07-multimodal-scope.md) | Multimodal Scope | PDF upload mode (PyMuPDF → paragraph chunks → ephemeral Chroma); image/audio excluded — citation contract requires retrievable text. |
+| [07](./07-multimodal-scope.md) | Multimodal Scope | PDF upload mode (PyMuPDF → paragraph chunks → vectors in memory); image/audio excluded — citation contract requires retrievable text. |
 | [08](./08-architecture.md) | System Architecture | Six-phase pipeline (scope → retrieve → assess → refine → generate → emit); source list from chunk metadata, never from model output. |
 | [09](./09-evaluation.md) | Evaluation | Five layers: more than 370 unit tests, 24/24 golden, recall@4 = 0.896, RAGAS faithfulness 0.7788 (gpt-4o-mini judge), 12 Playwright e2e. |
 

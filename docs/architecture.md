@@ -96,7 +96,7 @@ best_distance (real L2, BM25 sentinels excluded)
 |--------|---------------|
 | `api/main.py` | FastAPI app: health, query, stream, upload, feedback, analytics, static files |
 | `api/models.py` | Pydantic request/response models (QueryRequest, QueryResponse, CitationItem) |
-| `api/sessions.py` | Thread-safe LRU upload session manager (20 sessions, 1h TTL) |
+| `api/sessions.py` | Thread-safe upload session manager (20 sessions, 1h TTL) |
 | `src/pipeline/answer.py` | Six-phase pipeline orchestrator: `answer()`, used by both query endpoints |
 | `src/pipeline/scope.py` | Scope gate: regex layer + optional LLM yes/no layer |
 | `src/pipeline/retrieve.py` | Hybrid search, source-title boost, `meta` event |

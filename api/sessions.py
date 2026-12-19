@@ -1,7 +1,7 @@
 """In-memory upload session manager for the UNC Charlotte Academic Policy Assistant.
 
 The chunks and vectors of an uploaded PDF stay in memory for the duration of
-the upload session.  This module keeps a bounded, LRU-evicting registry of
+the upload session.  This module keeps a bounded registry of
 those sessions so the query endpoints can look them up by a short opaque token.
 
 Thread safety
@@ -51,7 +51,7 @@ SessionRecord = dict[str, Any]
 
 
 class UploadSessionManager:
-    """Thread-safe, LRU-evicting registry of in-memory upload sessions.
+    """Thread-safe registry of in-memory upload sessions.
 
     Usage::
 

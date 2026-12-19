@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The scope gate matches whole words. "bus" is on its off-topic list, so it refused questions with "business" or "syllabus". It sent questions with "Missouri" to the immigration office, because of the entry "isso".
-- The scope gate lets policy questions through that clearly use a listed word in its ordinary meaning: "Can I opt out of grade replacement?", "Who can grant an exception?", "What is the due date for a grade appeal?".
+- The scope gate refuses fewer policy questions that use a listed word in its ordinary meaning, such as "Can I opt out of grade replacement?" or "What is the due date for a grade appeal?". It refuses 44 of the 322 policy questions in `eval/cases/scope_gate.json`. Before, it refused 109.
 - After a second search, the page shows the sources of that search. It showed those of the first search, although the answer came from the second.
 - For an off-topic question that another office answers, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
 - When Claude or OpenAI fails, the page asks the visitor to try again, and no longer says that the topic is not in the documents. The same goes for the request limit, a timeout and an expired upload: the page shows the real reason.

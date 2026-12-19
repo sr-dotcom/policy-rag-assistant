@@ -956,9 +956,10 @@
     <p>
       Each of these produces a <code>CompleteEvent</code> with a fixed answer and zero API
       calls. The lists match whole words only, so "bus" does not stop a question about
-      business. A listed word does not count when the question clearly uses it in its
-      ordinary meaning, as in "Can I opt out of grade replacement?" or "the due date for my
-      thesis". Every other question goes on.
+      business. A listed word does not count in a few clear forms, such as "Can I opt out of
+      grade replacement?" or "the due date for my thesis". Any other use of it is refused, so
+      the gate still stops some policy questions: 44 of the 322 in
+      <code>eval/cases/scope_gate.json</code>. A question without a listed word goes on.
     </p>
 
     <h4>Layer 2 — LLM Yes/No</h4>

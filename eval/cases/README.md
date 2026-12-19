@@ -20,9 +20,9 @@ out-of-scope, adversarial. Each case gives the question and the expected kind of
 response. It names no source, so the suite checks that an answer has citations,
 not that the answer is right.
 
-24 cases were hand-authored at M05 against the 21 official policy sources. The
-keyword list in `src/pipeline/scope.py` answers nine of them before any search or
-call to Claude. C25–C28 were added on 18 December 2026 and have not been run yet:
+24 cases were written by hand. They have been in git since 17 March 2026, when the
+corpus had 15 documents (it has 21 since 9 April). The keyword list in
+`src/pipeline/scope.py` answers nine of them before any search or call to Claude. C25–C28 were added on 18 December 2026 and have not been run yet:
 off-topic questions whose words are not on that list, so they do reach search and
 Claude.
 
@@ -31,7 +31,8 @@ Claude.
 53 queries with `expected_source_ids` — the source documents expected to appear
 in the top-4 retrieved chunks. Used to compute Recall@4. Covers single-source,
 multi-source, and not-found query types. The five not-found queries have no right
-document, so Recall@4 is published over the other 48. Hand-authored at M07.
+document, so Recall@4 is published over the other 48. Written by hand, in git since
+17 March 2026.
 
 ## Adding a case
 

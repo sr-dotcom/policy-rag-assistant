@@ -3,7 +3,7 @@ Load test for UNC Charlotte Academic Policy Assistant.
 Tests pipeline throughput and latency under concurrent usage.
 
 Usage:
-    python eval/run_load_test.py
+    python -m eval.runners.load_run
 """
 
 import json
@@ -14,8 +14,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+EVAL_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = EVAL_DIR.parent
+RESULTS_DIR = EVAL_DIR / "results"
 sys.path.insert(0, str(REPO_ROOT))
 
 from dotenv import load_dotenv
@@ -173,9 +174,10 @@ def main():
         "concurrency_levels": CONCURRENCY_LEVELS,
         "levels": all_results,
     }
-    with open(SCRIPT_DIR / "load_test_report.json", "w") as f:
+    report_path = RESULTS_DIR / "load_latest.json"
+    with open(report_path, "w") as f:
         json.dump(report, f, indent=2)
-    print("\nReport saved to eval/load_test_report.json")
+    print(f"\nReport saved to {report_path}")
 
 
 if __name__ == "__main__":

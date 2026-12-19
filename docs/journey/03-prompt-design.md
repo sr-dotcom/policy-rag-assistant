@@ -7,12 +7,11 @@
 
 ## What the prompt is
 
-The system prompt lives at `prompts/system_policy.txt`. It is 2,710
-characters, 9 numbered rules. It is loaded once at process startup and
-held in memory via `@functools.lru_cache(maxsize=1)` in
-`src/pipeline/generate.py:43–47`. Every question the system answers
-runs against the same prompt text — there is no per-query prompt
-construction beyond a small runtime addendum described below.
+The system prompt lives at `prompts/system_policy.txt`. It is 2,980
+characters, 9 numbered rules. It is loaded at the first question that
+needs it and then held in memory (`@functools.lru_cache(maxsize=1)`,
+`src/pipeline/generate.py:61–62`). Every question that reaches Claude uses
+the same prompt text, apart from the runtime changes described below.
 
 The current prompt is the direct-instruction variant (V1) selected
 in M04 after testing three strategies. The M04 evidence is at
@@ -42,25 +41,27 @@ first one.
 > *"Cite every factual claim: [Source Title — Section/Heading —
 > Page/Anchor]"*
 
-The citation format is fixed in the prompt and implemented in code.
-Citations are built by `_build_citations()` in `src/context_builder.py`
-from chunk metadata, not extracted from the model's generated text. The
-prompt enforces the expected format; the code enforces that the
-citations in the final response actually match the retrieved sources.
-The two mechanisms are independent — neither alone is sufficient.
+The prompt asks for these brackets inside the text of the answer. The
+source list under the answer is separate. `_build_citations()` in
+`src/context_builder.py` builds it from chunk metadata, not from the
+model's text, so every listed source is real. The brackets are the model's
+own, and one of them can be wrong. The page turns a bracket into a numbered
+link when it matches a listed source, and shows it as plain text when it
+does not.
 
 ### Exact not-found string (Rule 3)
 
-> *"If CONTEXT lacks sufficient information, respond with EXACTLY:
-> Not Found in official sources."*
+> *"If CONTEXT lacks sufficient information to answer the question,
+> respond with EXACTLY this and nothing else — no preceding prose, no
+> following text: Not Found in official sources."*
 
-The exact string is a contract value. The `assess` phase classifies
-retrieval confidence and can return this string structurally — before
-any generation call — when confidence is `not_found`. When generation
-runs and the model outputs this string, `generate.py` detects it and
-returns `response_type="not_found"`. Both paths are checked against
-`NOT_FOUND_RESPONSE` in `src/constants.py`. The prompt is the
-declaration; the code is the enforcement.
+The exact string is a contract value (`NOT_FOUND_RESPONSE` in
+`src/constants.py`). Code returns it by itself in four cases: the topic is
+on the scope gate's Not Found list, the search finds nothing, the first call
+to Claude fails, or the answer call fails twice. Otherwise the model decides.
+`generate.py` looks for the string in the model's answer and then returns
+`response_type="not_found"`. The `assess` phase does not decide this. It
+rates a search as high, good or low.
 
 ### Out-of-scope refusal (Rule 4)
 
@@ -69,8 +70,8 @@ declaration; the code is the enforcement.
 > Scholar Office (ISSO)."*
 
 This rule is partly redundant with the scope gate in `src/pipeline/`
-— which catches OOS queries before retrieval — but is retained in the
-prompt as a second layer. The M03 evaluation showed this is the
+— which catches questions that match its word lists before retrieval —
+but is retained in the prompt as a second layer. The M03 evaluation showed this is the
 behavioral contract that disqualified `gpt-4o-mini`: returning `"Not
 Found in official sources."` for a CPT/OPT question treats a scope
 violation as a retrieval failure. Rule 4 disambiguates the two failure
@@ -87,7 +88,7 @@ covers the broader injection threat model.
 
 ---
 
-## Five refinements to the core contracts
+## Four refinements to the core contracts
 
 Rules 6 through 9 address failure modes discovered during corpus
 testing and iterative prompt development.
@@ -96,10 +97,9 @@ testing and iterative prompt development.
 students and graduate students frequently differ: transfer credit
 requires a minimum B for graduate students, time-to-degree limits
 differ, continuous enrollment requirements are graduate-only. The
-rule prevents the model from averaging or blending policies across
-populations. The corpus `applies_to` metadata (undergraduate /
-graduate / both) enforces this at the retrieval layer; Rule 6
-enforces it at the generation layer.
+rule tells the model to keep the two apart and not to blend them. The
+corpus `applies_to` metadata (undergraduate / graduate / both) helps in the
+search step, when the audience is known.
 
 **Rule 7 — Definitive language for firm requirements.** Policy
 documents use "must", "required", and "shall" for absolute
@@ -127,23 +127,24 @@ plain-language header before the policy-precise detail.
 
 ## Runtime addenda
 
-The prompt at `prompts/system_policy.txt` is the base. Two runtime
-additions are appended by `generate.py:170–172`:
+The prompt at `prompts/system_policy.txt` is the base. Before the answer
+call, `generate.py:195–199` changes it in up to three ways:
 
-`active_prompt = system_prompt + prompt_addendum`
+- `_strip_tool_instruction()` replaces the paragraph about the search tool
+  with a note that the passages are already there.
+- In upload mode, `prompt_addendum` adds instructions for the uploaded
+  document.
+- When the search is rated `GOOD` (best distance from 0.85 to below 1.05),
+  `HEDGING_ADDENDUM` is added.
 
-The `prompt_addendum` carries context that varies per request — for
-example, upload mode appends instructions for the uploaded document.
-When retrieval confidence is `GOOD` (above `WEAK_RETRIEVAL_THRESHOLD`
-in `src/constants.py`), the `HEDGING_ADDENDUM` constant is appended.
-These additions extend the prompt without modifying the base file.
+The file itself does not change.
 
 ---
 
 ## Prompt evolution: M04
 
 M04 tested three prompt strategies on 40 cases
-(`eval/m4_test_cases.json`) across four categories:
+(`docs/evidence/milestones/M04/m4_test_cases.json`) across four categories:
 answerable (16), not_found (14), out_of_scope (7), adversarial (3).
 
 | Variant | Strategy | Citation rate | Not Found rate | Refusal rate | Adversarial |
@@ -152,15 +153,18 @@ answerable (16), not_found (14), out_of_scope (7), adversarial (3).
 | V2 | Few-shot examples | 100% | 100% | 100% | 100% |
 | V3 | Chain-of-thought (hidden) | 100% | 100% | 100% | 100% |
 
-All three variants tied on every criterion. V1 was selected. The M04
+All three variants tied on every criterion. The checks were simple: a script
+looked for brackets, for the exact Not Found text and for refusal words. The
+cases used placeholder text, not real policies, and the raw outputs are not
+in this repository. V1 was selected. The M04
 evidence states the rationale directly: *"V1 has the shortest prompt,
 which means lower token cost per call and faster response times in
 production. V1's outputs were the most concise and consistent across
 categories — no unnecessary elaboration. Fewer moving parts make V1
 easier to maintain and debug."*
 
-V2 added two-to-four generic few-shot demonstrations. They did not
-improve any metric on this corpus. V3 added a hidden chain-of-thought
+V2 added two-to-four generic few-shot demonstrations. With every score
+already at 100%, they could not show an improvement. V3 added a hidden chain-of-thought
 reasoning step; the final answer was well-structured but occasionally
 more verbose. Neither variant justified its complexity delta.
 
@@ -198,15 +202,12 @@ alone: what to cite from (context, not training data), what format
 to use for citations, what string to return when context is absent,
 and what to do when the question is out of scope.
 
-The code enforces that these behaviors are checked — the scope gate
-short-circuits before retrieval, the assess phase validates retrieval
-confidence, `_build_citations()` constructs citations from metadata.
-But the model's generated text is governed by the prompt, not the
-code. The two layers are complementary: code enforces structure,
-prompt governs content.
+Code does what can be done without the model: the scope gate turns known
+topics away before the search, the assess phase rates the search, and
+`_build_citations()` builds the source list from metadata. The text of the
+answer is governed by the prompt, and no code checks whether it is true.
 
-The 2,710-character direct-instruction prompt has been stable through
-M04, M05, M06, and subsequent evaluation rounds. Iterative refinement
-added Rules 6 through 9 after corpus testing exposed specific failure
-modes. The base behavioral contracts (Rules 1–5) have not changed
-since M04.
+The prompt has grown. On 17 March 2026 it had 5 rules and 1,044 characters.
+Rules 6 to 9 came between 21 March and 8 April, and Rule 3 was reworded on
+26 April. Rules 1 to 5 still cover the same five topics. The M04 scores are
+from an early version, so they say nothing about the later rules.

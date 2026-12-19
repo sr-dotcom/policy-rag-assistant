@@ -8,19 +8,30 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from eval.runners import golden_run, ragas_run, retrieval_run
+from eval.runners import (
+    agent_run,
+    failure_analysis,
+    golden_run,
+    load_run,
+    ragas_run,
+    retrieval_run,
+    sse_baseline_capture,
+)
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import MetaEvent
 from src.pipeline.retrieve import RetrieveResult
 from src.pipeline.scope import ScopeResult, scope
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+REFUSAL = ScopeResult(label="out_of_scope_refusal", response="Please contact the office.")
 
 
-@pytest.mark.parametrize("runner", [golden_run, retrieval_run, ragas_run])
-def test_runner_finds_the_repo_root(runner):
+def test_runners_look_in_the_real_folders():
     """The workflows run these files as scripts, so `src` and `eval` must be importable."""
-    assert runner.REPO_ROOT == REPO_ROOT
+    runners = [agent_run, golden_run, load_run, ragas_run, retrieval_run, sse_baseline_capture]
+    assert {r.__name__: r.REPO_ROOT for r in runners} == {r.__name__: REPO_ROOT for r in runners}
+    assert failure_analysis.DEFAULT_INPUT == ragas_run.OUTPUT_PATH
+    assert failure_analysis.DEFAULT_OUTPUT.exists()
 
 
 @pytest.mark.parametrize(
@@ -39,15 +50,41 @@ def test_workflow_reads_the_files_the_runner_uses(workflow, path):
 def test_golden_run_reads_every_case_and_writes_its_report(tmp_path, monkeypatch):
     monkeypatch.setattr(golden_run, "RESULTS_DIR", tmp_path)
     monkeypatch.setattr(sys, "argv", ["golden_run"])
-    refusal = ScopeResult(label="out_of_scope_refusal", response="Please contact the office.")
 
-    with patch("src.pipeline.answer.scope", return_value=refusal):
+    with patch("src.pipeline.answer.scope", return_value=REFUSAL):
         golden_run.main()
 
     cases = json.loads(golden_run.CASES_PATH.read_text(encoding="utf-8"))["tests"]
     report = json.loads((tmp_path / "golden_latest.json").read_text(encoding="utf-8"))
     assert [row["id"] for row in report] == [case["id"] for case in cases]
     assert (tmp_path / "golden_latest.csv").exists()
+
+
+def test_agent_run_writes_every_turn_to_its_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(agent_run, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["agent_run"])
+
+    with patch("src.pipeline.answer.scope", return_value=REFUSAL):
+        agent_run.main()
+
+    turns = [turn["query"] for case in agent_run.TESTS for turn in case["turns"]]
+    report = json.loads((tmp_path / "agent_latest.json").read_text(encoding="utf-8"))
+    assert [row["query"] for row in report] == turns
+    assert (tmp_path / "agent_latest.csv").exists()
+
+
+def test_load_run_opens_the_real_index_and_writes_its_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(load_run, "RESULTS_DIR", tmp_path)
+
+    with (
+        patch.object(load_run.chromadb, "PersistentClient") as client,
+        patch("src.pipeline.answer.scope", return_value=REFUSAL),
+    ):
+        load_run.main()
+
+    assert Path(client.call_args.kwargs["path"]) == REPO_ROOT / load_run.CHROMA_PERSIST_DIR
+    report = json.loads((tmp_path / "load_latest.json").read_text(encoding="utf-8"))
+    assert [level["summary"]["errors"] for level in report["levels"]] == [0, 0, 0]
 
 
 def test_some_off_topic_golden_questions_get_past_the_keyword_list():
@@ -109,8 +146,7 @@ def test_ragas_contexts_are_the_chunks_claude_answered_from():
 
 
 def test_ragas_contexts_are_empty_when_claude_was_not_asked():
-    refusal = ScopeResult(label="out_of_scope_refusal", response="Please contact the office.")
-    with patch("src.pipeline.answer.scope", return_value=refusal):
+    with patch("src.pipeline.answer.scope", return_value=REFUSAL):
         _, contexts = ragas_run.run_case("When is tuition due?")
     assert contexts == []
 

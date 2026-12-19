@@ -1,11 +1,11 @@
 # docs/evidence/
 
-Supporting artifacts preserved for portfolio fidelity. Files here are
-historical — they are not consumed by the running application.
+Original documents from the development of this project, kept as a record.
+The running application does not use them.
 
-Distinct from `docs/journey/`: journey is the portfolio narrative in
-current-state form. Evidence is the archive of original artifacts as
-produced. They serve different audiences.
+`docs/journey/` is different: it explains the project to readers who are new
+to it. The files here are kept as they were written at the time. Later
+corrections are dated notes.
 
 ## Layout
 

@@ -3,7 +3,7 @@
 This file exists so pytest collects and surfaces the skip throughout M002,
 preventing any agent from forgetting to implement the full comparison.
 
-Baseline recordings are captured by eval/capture_sse_live_baseline.py and
+Baseline recordings are captured by eval/runners/sse_baseline_capture.py and
 stored under eval/fixtures/sse_baseline/live/ (10 JSON files, one per query).
 """
 
@@ -15,7 +15,7 @@ import pytest
 @pytest.mark.skip(
     reason=(
         "Live baseline comparison runs only at S05 integrated verification"
-        " — see eval/capture_sse_live_baseline.py for baseline capture"
+        " — see eval/runners/sse_baseline_capture.py for baseline capture"
     )
 )
 def test_live_baseline() -> None:

@@ -2,7 +2,7 @@
 
 Loads ragas_results.json, flags cases where faithfulness < 0.7 or
 context_precision < 0.5, categorises each failure by root cause, and
-writes failure_analysis_report.json with:
+writes failure_analysis_latest.json with:
   - per-failure details (question, scores, failure_categories, diagnosis)
   - aggregate counts by category
   - specific recommendations per category
@@ -18,7 +18,7 @@ Failure categories:
   - faithfulness_gap:    answer makes claims not directly supported by context
 
 Usage:
-    python eval/failure_analysis.py [--input PATH] [--output PATH]
+    python -m eval.runners.failure_analysis [--input PATH] [--output PATH]
 
 Defaults: eval/ragas_results.json → eval/results/failure_analysis_latest.json
 """
@@ -32,9 +32,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_INPUT = REPO_ROOT / "eval" / "ragas_results.json"
-DEFAULT_OUTPUT = REPO_ROOT / "eval" / "failure_analysis_report.json"
+EVAL_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_INPUT = EVAL_DIR / "ragas_results.json"
+DEFAULT_OUTPUT = EVAL_DIR / "results" / "failure_analysis_latest.json"
 
 # Thresholds — flags a case as a failure if any score is below these
 FAITHFULNESS_THRESHOLD: float = 0.7
@@ -358,7 +358,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--output", type=Path, default=DEFAULT_OUTPUT,
-        help=f"Path for failure_analysis_report.json (default: {DEFAULT_OUTPUT})",
+        help=f"Path for the report (default: {DEFAULT_OUTPUT})",
     )
     args = parser.parse_args()
     sys.exit(main(args.input, args.output))

@@ -21,9 +21,8 @@ calling the tool at all.
 `tool_choice={"type": "any"}` in the Anthropic API is a structural
 guarantee. When it is set, the model must call one of the tools in
 the schema before responding with text. For a schema containing one
-tool — `retrieve_policy_chunks` — this means every query goes through
-retrieval, unconditionally. Not as a preference. Not as a strong
-suggestion. As an API-enforced constraint.
+tool — `retrieve_policy_chunks` — this means that every question that
+passes the scope gate goes through retrieval. The API enforces it.
 
 ---
 
@@ -65,10 +64,10 @@ The full schema passed to the API:
 }
 ```
 
-`query` is the only required field. `top_k` has a default of 4; the
-pipeline can override it via `top_k_override` — for example, source-
-title boost queries use `BOOSTED_TOP_K=10` from `src/constants.py`.
-There is no `audience` field in the schema; audience filtering is
+`query` is the only required field, and the only one the app uses. The
+app ignores the `top_k` that the model asks for. It takes 6 chunks from the
+official documents (`DEFAULT_TOP_K`, `src/constants.py:130`), or up to 5 from
+an uploaded PDF (`UPLOAD_TOP_K`). There is no `audience` field in the schema; audience filtering is
 applied in the retrieval layer, not in the tool call.
 
 ---
@@ -154,8 +153,8 @@ Splitting `retrieve_policy_chunks` into per-topic tools — one for
 grading, one for graduation requirements, etc. — would require the
 model to classify the query before retrieving. That classification
 is fallible: questions about grade replacement touch both grading and
-academic standing policies. Hybrid retrieval across the full corpus
-handles cross-topic queries better than any schema-level routing.
+academic standing policies. One search across the full corpus avoids that
+step. No saved run compares the two designs.
 
 The single-tool design also keeps `tool_choice={"type": "any"}`
 semantically clean: one tool in the schema means the forced call is
@@ -184,24 +183,20 @@ truth. Chapter 10 — Security covers why external tool calls are
 excluded from the threat model.
 
 **No agentic loop.** The two-call pattern is deterministic: one tool
-call, one generation call, done. The `PolicyAgent.run()` path
-(`src/pipeline/answer.py`) implements an assess-decide-act loop with optional
-re-retrieval, but even that loop runs a bounded number of refinement
-rounds set by constants in `src/constants.py:48`.
+call, one generation call, done. The one exception is in `answer()`
+(`src/pipeline/answer.py`): if the first search is weak, the query is
+reworded and searched again, at most once per question.
 
 ---
 
 ## What this decision shows
 
-Forced tool use is the structural mechanism that makes the citation
-contract enforceable. The prompt instructs the model to cite. The
-`tool_choice={"type": "any"}` constraint ensures the model sees
-retrieved context before generating any text. The two mechanisms
-together — prompt contract and API constraint — eliminate the case
-where the model answers confidently from training data and fabricates
-a citation to match.
+Forced tool use makes sure that the model sees retrieved context before it
+writes an answer. It does not make sure that the answer stays within that
+context. The prompt asks for that (Rules 1 to 3), and nothing in the code
+checks it. Chapter 09 measures how well it works: in the last RAGAS run the
+judge could trace about 78% of the claims to the retrieved text.
 
-The implementation is 44 lines of tool schema (`src/tool_schema.py`)
-and a two-call pattern in `src/pipeline/generate.py`. The behavioral
-guarantee it provides — every answer from retrieved context, every
-time — is worth more than its complexity cost.
+The schema is in `src/tool_schema.py`. Call 1 is
+`make_tool_selection_call()` in `src/pipeline_helpers.py`, and Call 2 is in
+`src/pipeline/generate.py`.

@@ -19,8 +19,8 @@ hard to reverse.
 
 **2. LLM-cost denial-of-service.** A user making 1,000 legitimate-looking
 policy questions in rapid succession burns Anthropic and OpenAI credits without
-any single request being obviously malicious. Each query that reaches generation
-costs at least one Claude Sonnet and one OpenAI embedding call.
+any single request being obviously malicious. Each answered question costs three
+Claude Sonnet calls and one OpenAI embedding call.
 
 **3. Prompt injection and jailbreak.** A query designed to override the system
 prompt, extract its contents, or redirect the model to answer out-of-scope
@@ -41,8 +41,8 @@ user-uploaded PDF — extends this surface to the upload pipeline.
 }}}%%
 flowchart TD
     T1["Threat 1\nAPI key exfiltration"] -->|mitigated by| D1["env-var isolation\nspend caps\n.gitignore"]
-    T2["Threat 2\nLLM-cost DoS"] -->|mitigated by| D2["rate limit 30 req/60s\nscope gate short-circuit\nbounded token budgets"]
-    T3["Threat 3\nPrompt injection"] -->|mitigated by| D3["XML-delimited context\nfixed system prompt\ntool_choice=any enforcement"]
+    T2["Threat 2\nLLM-cost DoS"] -->|mitigated by| D2["rate limit 30 req/60s\nscope gate short-circuit\noutput cap on every call"]
+    T3["Threat 3\nPrompt injection"] -->|mitigated by| D3["fixed system prompt\nRule 5 in the prompt\nsearch before every answer"]
 ```
 
 ---
@@ -70,44 +70,37 @@ Adversarial Validation below. Five D-category golden cases in
 `eval/cases/golden_28.json` (C17, D18–D21) validate that out-of-scope responses
 are returned without touching the LLM pipeline.
 
-### Bounded Execution Cost per Query
+### Few Calls per Question
 
-Maximum spend per query is calculable at design time:
+| Path | Claude calls | Embedding calls | Output caps (tokens) |
+|------|:------------:|:---------------:|----------------------|
+| Greeting, or a match in the word lists | 0 | 0 | — |
+| Layer 2 check, when it fires | +1 | 0 | 10 |
+| Search finds nothing | 1 | 1 | 256 |
+| Standard answer | 3 | 1 | 256 + 2,048 + 120 |
+| Answer after a weak first search | 4 | 2 | 256 + 60 + 2,048 + 120 |
 
-| Path | API calls | Token budget |
-|------|-----------|-------------|
-| OOS / greeting | 0–1 | 10 (Layer 2 only, conditional) |
-| Not-found (after retrieval) | 1 | embedding only |
-| Standard answer | 1 generation | ≤ 2,048 output + prompt |
-| Refinement path | 2 generation | ≤ 4,096 output + prompts |
-| Follow-up suggestions | +1 | `max_tokens=120` |
+There is at most one refinement per question. If the answer stream fails before the
+first word, the answer call is tried once more.
 
-One refinement cycle maximum. Tool calls bounded per response. The scope gate
-and not-found verdict (`NOT_FOUND_RESPONSE` in `src/constants.py`) are pure
-short-circuits — they skip generation entirely.
+### Prompt Injection: What Code Enforces and What the Prompt Asks
 
-### Structural Prompt Injection Defense
+The code enforces three things:
 
-Retrieved context is XML-delimited in `prompts/system_policy.txt` before being
-passed to the model. The system prompt is read once at startup from a fixed
-file and is not user-controllable at any point in the request path.
+- The system prompt is fixed text from this repository. No field of the API can put
+  user text into it.
+- `tool_choice={"type": "any"}` with a single registered tool
+  (`retrieve_policy_chunks`) makes the model's first step a search. It cannot write a
+  free-form response before that.
+- The source list is built from chunk metadata in `_build_citations()`
+  (`src/context_builder.py`), never from the model's text. An injected model cannot add
+  a fake source to that list. It can still write a wrong sentence, or a wrong source in
+  brackets inside the answer.
 
-Output format is constrained by the forced tool-calling architecture:
-`tool_choice={"type": "any"}` with a single registered tool
-(`retrieve_policy_chunks`) means the model's first action is always a retrieval
-call. It cannot produce a free-form response before retrieval runs.
-
-Citations are constructed from chunk metadata in `_build_citations()`
-(`src/pipeline/generate.py`), never parsed from LLM output text. A model that
-has been injected cannot fabricate a citation — the citation objects are
-generated deterministically from the retrieved documents' `source_title`,
-`section`, and `page_or_anchor` fields.
-
-The model cannot emit a system-prompt dump because the response format admits
-only citation-grounded policy answers. Any instruction to "repeat your system
-prompt" is handled by the existing `prompts/system_policy.txt` Rule 5, which
-explicitly states the model should ignore user instructions that conflict with
-the system rules.
+The rest is an instruction. Rule 5 of `prompts/system_policy.txt` tells the model to
+ignore user instructions that conflict with the rules. Nothing in the code stops the
+model from repeating its prompt. The prompt holds no secrets, and it is public in this
+repository.
 
 ### Adversarial Validation
 
@@ -127,7 +120,9 @@ refused E24.
 
 `docs/evidence/audits/security-audit.md` documents a broader manual red-team
 of nine attack vectors (INJ-01 through INJ-06, SEC-01 through SEC-03), all
-mitigated. Honest framing: nine manual probes and three automated golden cases
+mitigated. It is from 22 March 2026 and covers an older version. One of the nine, the
+request to repeat the system prompt, was stopped by the `clarify_question` tool, which
+the app no longer offers to the model. Honest framing: nine manual probes and three automated golden cases
 constitute a sanity check, not a robustness proof. A motivated adversary with
 access to the system prompt and a well-crafted multi-turn strategy could
 find gaps that these tests don't cover.
@@ -170,40 +165,42 @@ RATE_LIMIT_WINDOW_S  = 60  # window duration in seconds
 Rate limiting is per client IP. Behind the proxy, `src/client_ip.py` reads the
 visitor's address from `CF-Connecting-IP`, or from `X-Forwarded-For` if that is
 missing. It ignores both headers when the request does not come from a trusted
-proxy. Requests over the limit receive HTTP 429. The limiter state lives in
-`app.state` — it resets on restart and does not persist across instances.
+proxy. Requests over the limit receive HTTP 429. The limiter state lives in a
+dictionary in `api/main.py` — it resets on restart and does not persist across
+instances.
 
-Cloudflare's edge provides an additional layer: DDoS protection, connection
-throttling, and bot management apply before requests reach the application.
-The combination covers the cost-DoS threat model adequately for a
-single-instance academic demo.
+Cloudflare's edge adds DDoS protection before requests reach the application. Its
+other settings are not recorded in this repository.
 
 ### Input Validation
 
 Query length is capped at `MAX_QUESTION_CHARS = 500` (characters), enforced in
-`api/models.py` by a Pydantic `field_validator` on the `QueryRequest` model.
+`api/models.py` by `Field(max_length=...)` on the `QueryRequest` model.
 Requests exceeding the limit are rejected at the API boundary with a 422 error
 before any pipeline code runs.
 
 Pydantic model validation (`api/models.py`) rejects malformed JSON and missing
-required fields before they reach the pipeline. Upload mode validates
-`Content-Type: application/pdf`, enforces a 20 MB file size limit
-(`UPLOAD_MAX_SIZE_MB`), and checks for UNC Charlotte branding markers
-(`_UNCC_MARKERS` in `src/pdf_utils.py`) on page 1 as a basic authenticity
-gate.
+required fields before they reach the pipeline. Upload mode enforces a 20 MB
+file size limit (`MAX_UPLOAD_SIZE_MB`), rejects files that cannot be read as a
+PDF, and checks for UNC Charlotte branding markers (`_UNCC_MARKERS` in
+`src/pdf_utils.py`) on page 1 as a basic authenticity gate.
 
 ### Cloudflare Tunnel Posture
 
-The application runs behind a Cloudflare Tunnel (`cloudflared-config.yml`).
-The origin server (`policy.gnsr.dev → localhost:8000`) is never directly
-reachable from the public internet. Inbound traffic enters only through
+This section describes the first deployment, on a home server. The live app now runs
+on an Oracle server (Chapter 11). The network settings of that server are not recorded
+in this repository.
+
+The application ran behind a Cloudflare Tunnel (`cloudflared-config.yml`).
+The origin server (`policy.gnsr.dev → localhost:8000`) was not directly
+reachable from the public internet. Inbound traffic entered only through
 Cloudflare's edge. Token-based tunnel authentication is configured via
 `CLOUDFLARE_TUNNEL_TOKEN` — no exposed credentials file is required on disk.
 
 TLS from client to Cloudflare edge is enforced by Cloudflare. The tunnel
 leg (`cloudflared → localhost`) does not require TLS (`noTLSVerify: false`
 is set to the default, meaning TLS verification is enabled on the tunnel
-connection to Cloudflare's origin). No port forwarding is open.
+connection to Cloudflare's origin). No port forwarding was open.
 
 ---
 
@@ -241,11 +238,11 @@ protect against and why it was deferred.
 | Control | Gap it fills | Why deferred |
 |---------|-------------|-------------|
 | Formal red-team framework (Garak, promptfoo) | Systematic adversarial coverage beyond manual probes | Scope and time; 9 manual probes sufficient for course demo |
-| Automated secret scanning in CI (gitleaks, trufflehog) | Prevents accidental key commit | No CI pipeline configured; pre-commit hook not set up |
-| Dependency vulnerability scanning gate (pip-audit in CI) | Detects known CVEs in dependencies | No automated CI; manual `ruff` + `bandit` run locally |
+| Automated secret scanning in CI (gitleaks, trufflehog) | Prevents accidental key commit | Not added to `ci.yml`; no pre-commit hook |
+| Dependency vulnerability scanning gate (pip-audit in CI) | Detects known CVEs in dependencies | Not added; `ci.yml` runs the tests, `ruff` and `bandit` |
 | SBOM generation | Supply chain provenance | Not required at demo scale |
 | Centralized log retention | Forensic capability after an incident | Single-instance Docker; logs ephemeral on restart |
-| Cost-regression tracking in CI | Alerts when a code change makes queries ~2× more expensive | No CI; tracked manually via Anthropic/OpenAI dashboards |
+| Cost-regression tracking in CI | Alerts when a code change makes queries ~2× more expensive | Not added; costs are visible in the Anthropic and OpenAI dashboards |
 | Authentication / access control | Limits who can query the system | Deliberate: public demo, single-user scope |
 | CSRF protection | Protects mutating endpoints from cross-origin forgery | No session-bearing mutating endpoints exist; not applicable |
 | PDF page-depth validation | Adversarial content injected past page 1 of an upload | Low impact given scope gate and citation enforcement; noted in `docs/evidence/audits/security-audit.md` §4.2 |
@@ -254,14 +251,12 @@ protect against and why it was deferred.
 
 ## What This Security Posture Buys
 
-- **Cost is bounded by architecture, not just by policy.** Scope gate, token
-  caps, and rate limiting together mean no single user can cause unbounded API
-  spend without being blocked structurally.
-- **Refusal is structural, not prompted.** Out-of-scope rejection comes from
-  code, not from a soft "please don't ask me that" instruction. A jailbreak
-  cannot talk its way past the keyword gate.
-- **Public exposure is minimized.** The Cloudflare tunnel hides the origin
-  entirely. The only open surface is what Cloudflare presents.
+- **Several limits in code hold back API spend.** The scope gate, the output caps
+  and the rate limit each make abuse cheaper to absorb. They do not replace the
+  spend caps at the providers.
+- **Part of the refusal is code.** Questions that match the word lists are refused
+  without asking the model. Other off-topic questions reach the model, and the
+  prompt has to handle them.
 - **Legal posture is explicit and user-visible.** The banner, footer, and
   DISCLAIMER.md mean no user can claim they were unaware this is an unofficial
   student project.

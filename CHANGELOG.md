@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
+- `agent_run.py`, `load_run.py` and `failure_analysis.py` open the real index and RAGAS output, and write to `eval/results/`. They and `sse_baseline_capture.py` took `eval/` as the repository root.
 - `ragas_run.py` judges answers against the chunks the app used, not against a separate embedding search. The scores have not been measured again.
 
 ### Documentation
@@ -34,6 +35,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/deployment.md`, `docs/architecture.md` and Chapter 8 describe the one container that `docker-compose.yml` starts. They named containers and volumes that do not exist.
 - Recall@4 is 0.896, on the 48 questions that have a right document. The earlier 0.906 counted five questions with no right document as hits.
 - The docs now say that the golden and RAGAS workflows have not run in this repository yet.
+- The README and Chapter 13 no longer say that the gates are worth more than a better model. No saved run measures that.
+- `system-journey.html` describes the model comparison as it was run, and no longer gives results for the scope gate and the retry that no saved run supports.
+- The docs no longer say that the embeddings were tested against another model. No such run is saved in the repository.
+- `docs/architecture.md` describes the current pipeline in `src/pipeline/`. It still described `PolicyAgent` and a keyword search with no audience filter.
+- `docs/api.md` says that both query endpoints run the same pipeline, and that the `confidence` field of `/api/query` is always `null`.
+- Chapter 12 gives one figure for the RAGAS judge, ~$0.08 a month. The ~$1.70 was from the old Claude judge. It also says that the 30 answers of each run cost extra.
+- Recall@4 over all 53 questions fell from 0.953 to 0.906 in April 2026 because six documents were added. Chapters 9 and 13 blamed changes in OpenAI's vectors.
+- The docs no longer say that hybrid search came out level with embedding search. No saved run measures Recall@4 with hybrid search.
+- Chapters 9 and 13 give the history of the RAGAS judge as git shows it. They no longer explain why the two judges scored differently, because no run shows it.
+- Chapters 1 to 5, 8, 10 and 13 and the README separate what the code enforces from what the prompt only asks for. They called wrong citations and answers from training data impossible.
+- Chapter 12 uses the current size of the system prompt (2,980 characters, not 2,710). The estimate for a typical question stays at ~$0.019.
+- Chapter 11 says which API calls write a cost line to the log. The call that writes the answer does not.
+- Chapter 9 says that the load test called the pipeline directly, not the live site, and gives the answer times (7 to 65 seconds).
+- Chapter 6 says that source links open the official page at the top. The official pages do not have the section anchors.
+- Chapter 7 says that an uploaded PDF stays in the server's memory after the browser is closed.
+- Chapter 5 names both runs of the M06 tests: 8 of 8 on 11 March 2026, and 7 of 8 on 22 March, the one saved in the repository.
+- `eval/cases/README.md` says that the golden and retrieval questions were written when the corpus had 15 documents. It said 21.
 
 ## [v4.0.0] — 2026-04-27
 

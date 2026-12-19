@@ -76,9 +76,10 @@ identical to the main corpus ingest path.
 
 **5. Store (ephemeral).** The upload collection is created in an
 in-memory Chroma client (`chromadb.Client()` — not
-`PersistentClient`). It exists for the session. No data is written
-to disk. Closing the browser or starting a new session drops the
-upload collection entirely.
+`PersistentClient`). No data is written to disk. The server holds at most
+20 uploads (`api/sessions.py`). An upload can be used for one hour.
+Closing the browser ends access to it, but does not delete it from the
+server's memory.
 
 **6. Query.** Queries in upload mode pass `upload_collection` to the
 retrieval step instead of the main Chroma collection. The not-found
@@ -99,17 +100,15 @@ policy use case that requires reading an image. A student asking
 "what are the Dean's List requirements?" does not benefit from the
 system being able to read a photograph.
 
-**2. Image queries fail differently, and the architecture can't
-catch the failures.** The citation contract (Chapter 01 — Problem &
+**2. Image queries fail differently, and the failures are harder to
+check.** The citation contract (Chapter 01 — Problem &
 Users) requires every factual claim to trace to a retrieved text
 passage. A vision model that reads an image — a screenshot of a
 policy table, a scan of an old catalog — can hallucinate text it
-"sees." That hallucination cannot be caught by the same mechanism
-that catches text hallucinations: there is no ground-truth retrieved
-passage to compare against. The citation would point to an image
-region, not a text anchor.
+"sees." A reader would have no retrieved passage to compare it with.
+The citation would point to an image region, not a text anchor.
 
-**3. The model selected is not a vision model.** `claude-sonnet-4-6`
+**3. The pipeline is built for text.** `claude-sonnet-4-6`
 accepts image inputs via the Anthropic API, but the pipeline was
 designed around tool-forced text retrieval (Chapter 04 — Tool
 Calling). Wiring image inputs into that pipeline requires a separate
@@ -182,10 +181,11 @@ parsing" and "multimodal interaction" requirements with a feature that
 has actual user value — students can ask questions about any official
 UNC Charlotte PDF they already have, not just the 21 in the corpus.
 
-**Validated separation.** The M08 test suite (`eval/m8_test_cases.json`,
-23 test cases) verified that upload mode does not leak into policy
-mode and vice versa, and that the changed citation format and
-not-found string are correct. 23/23 passed.
+**Validated separation.** The M08 test suite
+(`docs/evidence/milestones/M08/m8_test_cases.json`, 23 test cases)
+checked that upload mode does not leak into policy mode and vice versa,
+and that the changed citation format and not-found string are correct.
+All 23 passed on 16 March 2026.
 
 ---
 
@@ -195,7 +195,7 @@ not-found string are correct. 23/23 passed.
 retrieval. Image inputs would require a handling path the pipeline
 does not have and the evaluation suite does not cover.
 
-**No session persistence.** Closing the browser drops the upload.
+**No session persistence.** Closing the browser ends access to the upload.
 Acceptable for a demo; not a feature for repeated use. A returning
 user who wants to ask questions about the same PDF must re-upload.
 
@@ -218,8 +218,8 @@ Multimodal is often read as "support every input type." The more
 useful framing is: support the input types your users actually have,
 for problems your architecture can solve correctly. PDF upload
 satisfies both criteria. Image queries satisfy neither: UNC Charlotte
-policy documents are not image-only, and image hallucinations cannot
-be caught by the citation contract. Audio satisfies the first but not
+policy documents are not image-only, and a wrong reading of an image
+leaves no text to check. Audio satisfies the first but not
 the second: students do speak questions, but transcription errors
 corrupt the retrieval query in ways the pipeline cannot detect.
 

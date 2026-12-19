@@ -36,8 +36,8 @@ Returns service status, index size, model identifier, and server uptime.
 ### `POST /api/query`
 
 Synchronous RAG pipeline — returns the complete answer in one response.
-Exercises the full PolicyAgent Assess-Decide-Act loop including graduated
-confidence and context-aware query refinement.
+Runs the same `answer()` pipeline as the stream, including the confidence
+check and one query refinement.
 
 **Request body:**
 ```json
@@ -85,7 +85,7 @@ confidence and context-aware query refinement.
     "What GPA qualifies for the Chancellor's List?",
     "Can part-time students qualify for the Dean's List?"
   ],
-  "confidence": "high"
+  "confidence": null
 }
 ```
 
@@ -98,13 +98,14 @@ confidence and context-aware query refinement.
 | `"refusal"` | Out-of-scope topic | `[]` | absent |
 | `"greeting"` | Hello / help intent | `[]` | absent |
 
-`confidence` values (present only for `response_type="answer"`):
+`confidence` is always `null` for now. The stream carries the level in
+`meta.retrieval_explanation.confidence_tier`:
 
 | Value | Condition |
 |---|---|
 | `"high"` | Best real L2 distance < 0.85 |
 | `"good"` | Best real L2 distance < 1.05 (hedging addendum applied) |
-| `"low"` | Refinement did not improve retrieval; graduated partial answer returned |
+| `"low"` | Still 1.05 or more after one refinement; graduated partial answer returned |
 
 **Error responses:**
 
@@ -121,7 +122,7 @@ confidence and context-aware query refinement.
 ### `POST /api/query/stream`
 
 SSE streaming variant. Sends Server-Sent Events as the answer generates.
-Uses `run_pipeline_streaming()` directly (optimised for first-token latency).
+Runs the same `answer()` pipeline as `POST /api/query`.
 
 **Request body:** Same as `POST /api/query`.
 
@@ -130,7 +131,7 @@ Uses `run_pipeline_streaming()` directly (optimised for first-token latency).
 SSE event sequence for a policy answer:
 
 ```
-data: {"type": "meta", "citations": [...], "retrieval_meta": {...}, "tool_calls": [...], "response_type": "answer", "redirect": null}
+data: {"type": "meta", "citations": [...], "retrieval_meta": {...}, "tool_calls": [...], "response_type": "answer", "redirect": null, "retrieval_explanation": {...}}
 
 data: {"type": "token", "text": "For the Dean"}
 
@@ -145,7 +146,7 @@ SSE event types:
 
 | Type | Payload fields | Meaning |
 |---|---|---|
-| `meta` | `citations`, `retrieval_meta`, `tool_calls`, `response_type`, `redirect` | First event; citations ready |
+| `meta` | `citations`, `retrieval_meta`, `tool_calls`, `response_type`, `redirect`, `retrieval_explanation` | First event; citations ready |
 | `token` | `text: str` | One streaming text delta |
 | `done` | `full_answer`, `response_type`, `citations`, `suggestions` | Stream complete |
 | `complete` | Same as `done` + all `meta` fields | Early-exit (scope gate / not_found) |

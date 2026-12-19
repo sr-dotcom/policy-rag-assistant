@@ -11,28 +11,28 @@
 
 ## Why self-hosted, why Cloudflare Tunnel
 
-The deployment target is a homelab server running Ubuntu 24.04. That
-choice is deliberate, not accidental:
+At first, the app ran on a home server with Ubuntu 24.04. That choice was
+deliberate:
 
 - **Cost is bounded.** Provider spend caps on the Anthropic and OpenAI
-  dashboards set hard limits on what a burst of traffic can cost. There's
-  no compute bill that scales with load.
-- **Latency is predictable.** The server is always warm; there's no cold
-  start, no Lambda spin-up, no container recycling under idle.
+  dashboards set hard limits on what a burst of traffic can cost. There was
+  no compute bill that grew with the load.
+- **No cold start.** The server was always on; there was no Lambda spin-up
+  and no container recycling under idle.
 - **The deployment story is honest.** A course project that runs "in the
   cloud" often means "in a free tier that will vanish in 90 days." A
-  homelab server that works is better than a cloud deployment that
-  expires.
+  home server that worked was better than a cloud deployment that would
+  expire.
 
-The server has no static IP and no open inbound ports. Cloudflare Tunnel
-bridges that gap: the `cloudflared` daemon on the host opens an outbound
-connection to Cloudflare's edge, and all traffic reaches the container
+That server had no static IP and no open inbound ports. Cloudflare Tunnel
+bridged that gap: the `cloudflared` daemon on the host opened an outbound
+connection to Cloudflare's edge, and all traffic reached the container
 through that tunnel without a port-forward, without a public IP, and
 without exposing the origin to direct attack.
 
 ---
 
-## Production topology
+## Topology of the first deployment
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {
@@ -173,10 +173,10 @@ flowchart TD
 - Asserts faithfulness ≥ 0.65 (current baseline: 0.7788)
 - Uploads `eval/ragas_results.json` artifact (retained 90 days)
 
-`golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
-0 runs of both on 18 December 2026. They need `ANTHROPIC_API_KEY` and
-`OPENAI_API_KEY` as repository secrets. GitHub skips them until the keys are
-stored and the repository variable `RUN_PAID_EVALS` is `true`.
+`golden-tests.yml` and `ragas.yml` have not run their questions in this
+repository yet. They need `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` as
+repository secrets. GitHub skips them until the keys are stored and the
+repository variable `RUN_PAID_EVALS` is `true`.
 
 ---
 
@@ -195,15 +195,17 @@ hex UUID per pipeline invocation via a `ContextVar`. Every log line in
 that request's lifetime carries `rid=<id>`. The contextvar is coroutine-
 scoped, not thread-scoped, so it remains correct across async call sites.
 
-**API cost logging.** `log_api_usage()` and `log_embed_usage()` emit a
-structured log line after every Anthropic and OpenAI call:
+**API cost logging.** `log_api_usage()` and `log_embed_usage()` write a log
+line with the tokens and the estimated cost of a call, for example:
 
 ```
-api_usage | rid=a3f1b2c4 provider=anthropic call=answer in_tok=1842 out_tok=312 cost_usd=0.02223
+api_usage | rid=a3f1b2c4 provider=anthropic call=tool_selection in_tok=898 out_tok=80 cost_usd=0.00389
 ```
 
-These are estimates based on published pricing (2026-04). They are useful
-for per-query cost visibility without any external billing integration.
+The app logs the search-query call, the yes/no scope check, the suggestions
+and the query embedding. It does not log the answer call and the rewording
+call yet, so the log does not show the full cost of a question. Prices are
+from April 2026.
 
 **Health endpoint.** `GET /api/health` (`api/main.py:325`) returns:
 
@@ -216,7 +218,7 @@ Docker's `HEALTHCHECK` polls this every 30 s; compose health checks do
 the same.
 
 **Frontend explainer.** The "Why this answer?" collapsible section
-(`frontend/app.js:951`) surfaces `confidence_tier` and
+(`frontend/app.js:961`) surfaces `confidence_tier` and
 `confidence_reasoning` from the pipeline response to the user — making
 retrieval quality visible without requiring log access.
 
@@ -260,8 +262,8 @@ All runtime configuration passes through `.env`, loaded by compose via
 Secrets (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CLOUDFLARE_TUNNEL_TOKEN`)
 never enter the repository. `.dockerignore` explicitly excludes `.env`
 and all `*.env.*` files to prevent accidental image inclusion.
-`docker.yml` CI actively asserts that `.env` is absent from the built
-image before any push.
+`docker.yml` is set up to check on pull requests that `.env` is absent from
+the built image. It has not run in this repository yet.
 
 Provider spend caps are configured at the Anthropic and OpenAI dashboards
 and are the primary cost guardrail — the rate limiter in the app is a
@@ -282,32 +284,32 @@ docker compose up -d
 The Chroma index is committed to the repository at `index/chroma/` and
 baked into the image at build time. Any clone of the same commit produces
 a container that serves the same 346 chunks with the same embedding
-vectors, yielding the same retrieval results. RAGAS scores are
-reproducible against the same query set.
+vectors. RAGAS scores can still differ between two runs, because Claude and
+the judge write new text each time.
 
 This is a deliberate property: the index is treated as a build artifact,
 not a runtime dependency. The tradeoff is that index updates require a
 new image build and push. The benefit is that every deployed image tag is
-fully auditable — reviewers can `docker pull` a specific SHA tag and
-reproduce any query's retrieval behavior exactly.
+auditable — reviewers can `docker pull` a specific SHA tag and search the
+same index.
 
 ---
 
 ## What this deployment buys
 
 - **Cost-bounded.** Provider spend caps + a 30-req/60-s rate limiter
-  (per IP) prevent runaway API spend from traffic bursts.
-- **Origin hidden.** Cloudflare Tunnel masks the homelab IP; the origin
-  is never directly reachable from the internet.
+  (per IP) limit API spend from traffic bursts.
+- **Origin hidden.** Cloudflare Tunnel hid the IP address of the home
+  server, so that server was never directly reachable from the internet.
 - **One-command local reproduction.** `docker compose up` is the entire
   local setup after filling in `.env`.
-- **Deterministic retrieval.** The committed Chroma index means every
-  image tag serves identical embeddings.
+- **The same index everywhere.** The Chroma index is part of the image, so
+  every copy of an image tag searches the same vectors.
 - **Automatic restart.** `restart: unless-stopped` brings the container
   back after an OOM kill or crash without manual intervention.
-- **Validated images.** The `docker.yml` CI workflow asserts `.env`
-  exclusion, non-root user, and `/api/health` liveness before any PR
-  that touches the container definition is mergeable.
+- **A container check in CI.** `docker.yml` is set up to check `.env`
+  exclusion, the non-root user and `/api/health` on PRs that touch the
+  container definition. It has not run in this repository yet.
 
 ---
 

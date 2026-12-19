@@ -773,11 +773,12 @@
   <div class="prose">
     <h4>Generation Model</h4>
     <p>
-      <strong>Anthropic Claude Sonnet 4.6.</strong> We tested Claude Sonnet, GPT-4o, and an
-      open-source HuggingFace alternative on a curated set of UNCC policy queries. Claude won
-      on citation faithfulness — it followed our citation-only formatting prompt more
-      reliably than GPT-4o on the same prompt template, and the open-source model produced
-      lower citation faithfulness on policy text.
+      <strong>Anthropic Claude Sonnet 4.6.</strong> In February 2026 we gave Claude Sonnet 4.0,
+      GPT-4o mini and Llama 3.1 8B the same three questions: one with an answer in the text we
+      gave them, one without, and one out of scope. Claude scored 30 of 30, Llama 28 and GPT-4o
+      mini 23. GPT-4o mini was ruled out because it answered "Not Found" to an immigration
+      question instead of refusing and naming the right office. The app moved to Sonnet 4.6 in
+      April, and no saved run compares the two versions.
     </p>
 
     <h4>Embeddings</h4>
@@ -974,8 +975,7 @@
         The regex layer is free and instant. It catches greetings, empty queries, and the
         obvious abuse cases (prompt injection attempts that don't even pretend to be policy
         questions) without spending a single token. Only ambiguous queries pay for the LLM
-        layer. This compounds: at 100 queries per day, roughly 15-20% are caught by regex
-        alone, which is real money saved over a year.
+        layer. We have not measured what share of real questions the regex layer catches.
       </p>
     </div>
 
@@ -1289,9 +1289,9 @@
     <h4>Why Just One Cycle?</h4>
     <p>
       Multi-cycle refinement is a sinkhole: each cycle costs another API call, and convergence
-      is not guaranteed. We measured that a single cycle handled the majority of fixable cases
-      and that beyond one cycle the marginal benefit dropped sharply. Failures after one cycle
-      are typically genuine corpus gaps, not query-formulation problems.
+      is not guaranteed. The limit of one cycle is a design choice that keeps cost and waiting
+      time bounded. We have not measured how many questions that cycle fixes, or what a second
+      one would add.
     </p>
 
     <div class="callout">
@@ -2069,10 +2069,9 @@ A student whose GPA falls below 2.0 will be placed on probation...
           Most of the engineering work in a RAG system isn't the model and isn't the
           embeddings. It's the boundaries: the scope gate that decides whether to engage
           at all, the retrieval candidate set construction, the confidence assessment that
-          decides whether to refine or refuse, and the citation discipline that prevents
-          drift. Choosing Claude Sonnet 4.6 over GPT-4o moved one metric a few points.
-          Tightening the scope gate moved cost down by 15-20%. The boundaries are where
-          the wins are.
+          decides whether to search again or add a warning, and the citation discipline that
+          prevents drift. We have not measured how much each of these is worth: no saved run
+          switches one off, and none compares two models in this pipeline.
         </p>
       </div>
     </details>

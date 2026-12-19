@@ -76,9 +76,10 @@ identical to the main corpus ingest path.
 
 **5. Store (ephemeral).** The upload collection is created in an
 in-memory Chroma client (`chromadb.Client()` — not
-`PersistentClient`). It exists for the session. No data is written
-to disk. Closing the browser or starting a new session drops the
-upload collection entirely.
+`PersistentClient`). No data is written to disk. The server holds at most
+20 uploads (`api/sessions.py`). An upload can be used for one hour.
+Closing the browser ends access to it, but does not delete it from the
+server's memory.
 
 **6. Query.** Queries in upload mode pass `upload_collection` to the
 retrieval step instead of the main Chroma collection. The not-found
@@ -109,7 +110,7 @@ that catches text hallucinations: there is no ground-truth retrieved
 passage to compare against. The citation would point to an image
 region, not a text anchor.
 
-**3. The model selected is not a vision model.** `claude-sonnet-4-6`
+**3. The pipeline is built for text.** `claude-sonnet-4-6`
 accepts image inputs via the Anthropic API, but the pipeline was
 designed around tool-forced text retrieval (Chapter 04 — Tool
 Calling). Wiring image inputs into that pipeline requires a separate
@@ -182,8 +183,8 @@ parsing" and "multimodal interaction" requirements with a feature that
 has actual user value — students can ask questions about any official
 UNC Charlotte PDF they already have, not just the 21 in the corpus.
 
-**Validated separation.** The M08 test suite (`eval/m8_test_cases.json`,
-23 test cases) verified that upload mode does not leak into policy
+**Validated separation.** The M08 test suite
+(`docs/evidence/milestones/M08/m8_test_cases.json`, 23 test cases) verified that upload mode does not leak into policy
 mode and vice versa, and that the changed citation format and
 not-found string are correct. 23/23 passed.
 
@@ -195,7 +196,7 @@ not-found string are correct. 23/23 passed.
 retrieval. Image inputs would require a handling path the pipeline
 does not have and the evaluation suite does not cover.
 
-**No session persistence.** Closing the browser drops the upload.
+**No session persistence.** Closing the browser ends access to the upload.
 Acceptable for a demo; not a feature for repeated use. A returning
 user who wants to ask questions about the same PDF must re-upload.
 

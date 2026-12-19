@@ -25,10 +25,12 @@ and its constraints.
 
 ### 1. Performance was already saturating — fine-tuning had nothing to improve
 
-By the time M06 was written, the pipeline passed all measurable
-criteria: 24/24 golden test cases (M05), 8/8 new-source test cases
-(M06), 100% citation rate, 100% not-found rate, 100% OOS refusal
-rate across all tested categories.
+By the time M06 was written, the pipeline passed all its tests: 24/24
+golden test cases (M05), 8/8 new-source test cases (M06), 100% citation
+rate, 100% not-found rate, 100% OOS refusal rate across all tested
+categories. The 8/8 is from 11 March 2026. The M06 report in this
+repository is from a second run, on 22 March, and shows 7/8: one answer
+did not use an expected phrase.
 
 Fine-tuning is a tool for closing a performance gap. There was no
 gap to close. The M06 evidence states directly: *"Task performance:
@@ -53,13 +55,13 @@ easier to enforce when the model is explicitly told "use ONLY the
 provided context" than when the model has internalized policy facts
 that compete with that instruction.
 
-The critical behavioral guarantees in this system (exact
-`not_found` string, OOS refusal with ISSO redirect, citation from
-chunk metadata) are all enforced in code, not by the model's
-disposition. Fine-tuning cannot replicate code-level guarantees.
+Part of the critical behavior is in code, not in the model: the scope
+gate refuses the topics on its word lists, and the source list is built
+from chunk metadata. Fine-tuning cannot replace code.
 The M06 evidence notes: *"Output constraints: Scope gate, Not Found
 string, and citation building are enforced in code — fine-tuning
-cannot replicate code-level guarantees."*
+cannot replicate code-level guarantees."* In the current pipeline the
+model can also decide on "Not Found" (Chapter 03).
 
 ### 3. The maintenance cost of fine-tuning is real
 
@@ -102,7 +104,7 @@ was resolved by testing three variants on 40 cases:
 All three variants tied on every measured criterion. V1 — direct
 instruction — was selected because it is the shortest, uses the
 fewest tokens, and adds the least complexity. The system prompt at
-`prompts/system_policy.txt` (2,710 chars as of April 2026) is the
+`prompts/system_policy.txt` (2,980 chars as of April 2026) is the
 direct-instruction variant grown through iterative refinement.
 
 ---
@@ -134,8 +136,9 @@ are stated honestly.
 
 The temptation to fine-tune often comes from confusing two different
 problems: "make the model more knowledgeable about my domain" and
-"make the model more constrained to my corpus." RAG solves the
-second problem structurally. Fine-tuning may help with the first,
+"make the model more constrained to my corpus." RAG helps with the
+second problem, because it puts the right text in front of the model.
+Fine-tuning may help with the first,
 but only when the base model genuinely lacks the vocabulary or
 reasoning patterns needed — which Claude Sonnet 4 does not lack for
 UNC Charlotte policy text.

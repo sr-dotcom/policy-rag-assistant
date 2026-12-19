@@ -44,12 +44,12 @@ graduation credit hour minimums.
 from undergraduate rules: continuous enrollment requirements,
 time-to-degree limits, transfer credit conditions (minimum grade of B,
 Graduate Academic Petition required), advisor approval requirements.
-Graduate and undergraduate policies share the same sources but often
-have different answers — the system must distinguish between them.
+Seven of the 21 documents cover both levels. The others cover only one,
+and the answers can differ — the system must distinguish between them.
 
 **Advisors and staff** verifying their own understanding before giving
-guidance to students. The system is faster than a catalog search for
-a quick policy confirmation.
+guidance to students. Each answer lists its sources, so they can open
+the policy and check it.
 
 ---
 
@@ -62,8 +62,8 @@ constraints shaped the architecture more than any model choice.
 document, section, and page anchor. Authority belongs to the official
 policy, not to the system. An uncited answer to a policy question is
 not a weaker answer — it is an unacceptable one. Chapter 04 — Tool
-Calling covers how the retrieval tool enforces this contract, and
-Chapter 08 — System Architecture covers how citations are built from
+Calling covers how every answer starts with a search, and
+Chapter 08 — System Architecture covers how the source list is built from
 chunk metadata rather than from model output.
 
 **Bounded.** The system must refuse questions it cannot answer from
@@ -86,10 +86,13 @@ RAG Pipeline covers the implementation.
 
 Not a general university chatbot. The system has no knowledge of
 parking, dining, housing, financial aid, immigration, campus
-events, course content, or faculty-specific policies. Queries on
-these topics are refused with a redirect to the appropriate office.
-Chapter 10 — Security covers how that boundary is enforced and
-why enforcing it matters for cost and safety.
+events, course content, or faculty-specific policies. The scope gate
+refuses questions with common words for dining, housing, financial aid
+and immigration, and names an office to ask. Other off-topic questions
+reach Claude. The prompt tells it to send immigration questions to the
+ISSO, and to answer "Not Found" when the documents have no answer.
+Chapter 10 — Security covers where that boundary is and why it matters
+for cost and safety.
 
 Not a substitute for an advisor. The system surfaces what the policy
 document says; it does not interpret the policy to a student's
@@ -110,9 +113,8 @@ source. That forcing function is not a feature — it is a constraint
 that shaped every architectural decision in the chapters that follow.
 
 The scope gate (Chapter 08), the assess phase, the citation contract,
-the `not_found` path, the audience filter — all of these are
-structural answers to the requirement that the system never fabricate
-and always cite. A general-purpose chatbot has none of these
+the `not_found` path, the audience filter — all of these serve one
+requirement: do not invent, and always cite. A general-purpose chatbot has none of these
 requirements. The narrowness of the problem is what makes an honest,
 bounded implementation achievable.
 

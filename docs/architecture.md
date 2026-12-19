@@ -70,9 +70,9 @@ Each chunk in Chroma carries 7 metadata fields:
 |---|---|---|
 | `source_id` | `grading-ug` | Dedup key, grouping |
 | `title` | `Grading (Undergraduate)` | Citation, source-title boosting |
-| `official_url` | `https://provost.charlotte.edu/...` | Deep links in UI |
+| `official_url` | `https://provost.charlotte.edu/...` | Link to the official page |
 | `section` | `Grade Point Average` | Citation, context header |
-| `page_or_anchor` | `#grade-point-average` | URL fragment for deep links |
+| `page_or_anchor` | `#grade-point-average` | Section part of the link. The official pages do not have these anchors, so a link opens the top of the page |
 | `applies_to` | `undergraduate` / `graduate` / `both` | Audience filtering |
 | `policy_type` | `grading` / `enrollment` / `standing` / `graduation` / `conduct` / `transfer` / `calendar` | Topic classification |
 
@@ -126,7 +126,7 @@ Vanilla HTML/CSS/JS. No build step. No framework.
 - `frontend/vendor/` — marked.min.js, purify.min.js (vendored, no CDN)
 - `frontend/fonts/` — Inter woff2 weights 400/500/600/700 (local, no CDN)
 
-UI components: source chips (deep-linked to official URLs), expandable
+UI components: source chips (linked to the official pages), expandable
 confidence panel, collapsible source detail cards, suggestion chips
 (auto-submit on click), redirect cards for out-of-scope topics,
 feedback thumbs up/down, scroll-to-latest pill.
@@ -156,8 +156,8 @@ The live app runs on an Oracle Ampere A1 server (arm64).
 | `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (28 cases, requires API keys) |
 | `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |
 
-`golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
-0 runs of both on 18 December 2026. Both need API keys. GitHub skips them until the
+`golden-tests.yml` and `ragas.yml` have not run their questions in this repository
+yet. Both need API keys. GitHub skips them until the
 keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
 
 ## Current Metrics

@@ -11,28 +11,28 @@
 
 ## Why self-hosted, why Cloudflare Tunnel
 
-The deployment target is a homelab server running Ubuntu 24.04. That
-choice is deliberate, not accidental:
+At first, the app ran on a home server with Ubuntu 24.04. That choice was
+deliberate:
 
 - **Cost is bounded.** Provider spend caps on the Anthropic and OpenAI
-  dashboards set hard limits on what a burst of traffic can cost. There's
-  no compute bill that scales with load.
-- **No cold start.** The server is always warm; there's no Lambda spin-up
+  dashboards set hard limits on what a burst of traffic can cost. There was
+  no compute bill that grew with the load.
+- **No cold start.** The server was always on; there was no Lambda spin-up
   and no container recycling under idle.
 - **The deployment story is honest.** A course project that runs "in the
   cloud" often means "in a free tier that will vanish in 90 days." A
-  homelab server that works is better than a cloud deployment that
-  expires.
+  home server that worked was better than a cloud deployment that would
+  expire.
 
-The server has no static IP and no open inbound ports. Cloudflare Tunnel
-bridges that gap: the `cloudflared` daemon on the host opens an outbound
-connection to Cloudflare's edge, and all traffic reaches the container
+That server had no static IP and no open inbound ports. Cloudflare Tunnel
+bridged that gap: the `cloudflared` daemon on the host opened an outbound
+connection to Cloudflare's edge, and all traffic reached the container
 through that tunnel without a port-forward, without a public IP, and
 without exposing the origin to direct attack.
 
 ---
 
-## Production topology
+## Topology of the first deployment
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {
@@ -299,8 +299,8 @@ same index.
 
 - **Cost-bounded.** Provider spend caps + a 30-req/60-s rate limiter
   (per IP) limit API spend from traffic bursts.
-- **Origin hidden.** Cloudflare Tunnel masks the homelab IP; the origin
-  is never directly reachable from the internet.
+- **Origin hidden.** Cloudflare Tunnel hid the IP address of the home
+  server, so that server was never directly reachable from the internet.
 - **One-command local reproduction.** `docker compose up` is the entire
   local setup after filling in `.env`.
 - **The same index everywhere.** The Chroma index is part of the image, so

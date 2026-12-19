@@ -816,9 +816,9 @@
 
     <h4>Deployment</h4>
     <p>
-      <strong>Docker on a self-hosted Ubuntu 24.04 machine, fronted by Cloudflare Tunnel.</strong>
-      Cloudflare Tunnel absorbs DDoS and provides edge TLS without exposing the origin IP. That was
-      the first deployment. The live app now runs on an Oracle Ampere A1 server (arm64). On each
+      <strong>At first, Docker on a home server with Ubuntu 24.04, fronted by Cloudflare Tunnel.</strong>
+      Cloudflare Tunnel absorbs DDoS and provides edge TLS without exposing the origin IP. The live
+      app now runs on an Oracle Ampere A1 server (arm64). On each
       push to main, GitHub Actions runs the tests and builds the container image for amd64 and
       arm64 at <code>ghcr.io</code>. Updating the server is a separate step.
     </p>
@@ -1713,10 +1713,10 @@ next evaluation.</pre>
 
     <h4>What Cloudflare Tunnel Gave Us on the Home Server</h4>
     <ul>
-      <li><strong>No port forwarding</strong> on the home network. The tunnel daemon makes outbound connections to Cloudflare's edge; there's no inbound port to attack.</li>
+      <li><strong>No port forwarding</strong> on the home network. The tunnel daemon made outbound connections to Cloudflare's edge, so there was no inbound port to attack.</li>
       <li><strong>DDoS absorption at the edge.</strong> Floods don't reach the origin.</li>
       <li><strong>Free TLS</strong> with auto-renewing certs. We don't manage them.</li>
-      <li><strong>Origin IP stays private.</strong> Anyone who tries to find the homelab IP gets Cloudflare's edge IPs.</li>
+      <li><strong>Origin IP stayed private.</strong> Anyone who looked for the home server's IP address got Cloudflare's edge IPs.</li>
     </ul>
 
     <h4>Rate Limiting</h4>
@@ -2054,7 +2054,7 @@ next evaluation.</pre>
       <div class="author">Naga Sathwik Reddy Gona · Esha Mattoo</div>
       <div>University of North Carolina at Charlotte · Instructor: Dr. Archit Parnami</div>
       <div style="margin-top: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;">
-        Repository: <code>uncc-llm/Spring-2026-DSBA-6010-Group-10-UNC_Charlotte_Academic_Policy_Assistant</code>
+        Repository: <code>sr-dotcom/policy-rag-assistant</code>
       </div>
     </footer>
 

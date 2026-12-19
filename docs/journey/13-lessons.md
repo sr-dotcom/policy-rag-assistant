@@ -260,12 +260,18 @@ quality was high throughout; commit granularity was not.
 
 ## What this project shows about how to build RAG
 
-**Architecture matters more than model choice past a quality threshold.**
-At Recall@4 = 0.896 across 48 queries, the measurable difference between
-model families on answer grounding is smaller than the difference between
-a well-bounded pipeline and an unbounded one. Scope gating, assess-phase confidence classification, and
-one-round refinement are worth more than a model upgrade on a
-well-retrieved corpus.
+**What the gates are worth has not been measured.** The scope gate turns
+off-topic questions away, the `assess` phase rates the search results, and
+a weak result gets one reworded search. No saved run switches any of these
+off, and none compares two models in this pipeline, so this project cannot
+say whether they are worth more than a better model. The one saved model
+comparison is M03: three models, three questions, outside the pipeline.
+All three got full marks for groundedness, and `gpt-4o-mini` was ruled out
+because it answered "Not Found" to an immigration question that it should
+have refused. M11 also reports four scope-gate settings on 40 questions,
+but the outputs were not saved. The missing test is to run the golden and
+RAGAS suites with each step switched off, and then with another Claude
+model in `src/constants.py`.
 
 **Citations are not a polish feature.** A system that must cite specific
 source documents and page anchors cannot fabricate without exposing

@@ -207,7 +207,7 @@ The Chroma index is committed to the repository — retrievals are deterministic
 
 ## What this project shows
 
-At Recall@4 = 0.896, the measurable gap between model families on answer grounding is smaller than the gap between a well-bounded pipeline and an unbounded one — scope gating, assess-phase confidence classification, and one-round refinement are worth more than a model upgrade on a well-retrieved corpus. Citations are not a polish feature: a system that must cite specific source documents and page anchors cannot fabricate without exposing itself, which is what makes the faithfulness score meaningful rather than gameable. Refusal is harder to build than fluent answering, and more useful — a RAG system that answers every query confidently is broken.
+The scope gate, the confidence check and the single retry decide when the app refuses, adds a warning or searches again. How much they are worth next to a better model has not been measured: no saved run turns one off, and none compares two models in this pipeline. The one saved model comparison ([Chapter 2](docs/journey/02-model-selection.md)) gave three models the same three questions outside the pipeline. It ruled out `gpt-4o-mini` for missing a refusal, not for poor grounding. Citations are not a polish feature: a system that must cite specific source documents and page anchors cannot fabricate without exposing itself, which is what makes the faithfulness score meaningful rather than gameable. Refusal is harder to build than fluent answering, and more useful — a RAG system that answers every query confidently is broken.
 
 ---
 

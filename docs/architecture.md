@@ -1,6 +1,6 @@
 # Architecture
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-19
 
 ## System Overview
 
@@ -60,7 +60,8 @@ Query → detect_audience()           — grad/undergrad/none from keywords, unl
 Two-round refinement: if the best L2 distance is 1.05 or more, a context-aware
 prompt tells the model what was retrieved and asks for a vocabulary-
 corrected rewrite. The chunks of the second search replace the first ones
-whenever it finds any. The two distances are not compared.
+whenever it finds any, and the `meta` event then describes the second search.
+The two distances are not compared.
 
 ### Chunk Metadata
 
@@ -183,16 +184,11 @@ keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
    carries it in `meta.retrieval_explanation.confidence_tier`. The
    `confidence` field of the JSON response is always `null`.
 
-3. **The page can show the wrong sources after a second search.** Claude
-   answers from the chunks of the second search, and `done.citations`
-   lists them. The `meta` event still carries the citations of the first
-   search, and those are the ones app.js shows.
-
-4. **No client-side request timeout enforcement.** API clients use
+3. **No client-side request timeout enforcement.** API clients use
    configured timeouts (60s Anthropic, 30s OpenAI) but the SSE
    producer thread has no hard deadline. The frontend's 60s abort
    timer is the ultimate safety net.
 
-5. **Source count does not affect confidence.** `assess()` asks for at
+4. **Source count does not affect confidence.** `assess()` asks for at
    least one source (`_HIGH_CONF_MIN_SOURCES = 1`), so an answer that
    rests on one document can still be HIGH.

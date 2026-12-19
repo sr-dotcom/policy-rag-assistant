@@ -192,11 +192,13 @@ def answer(
                 question, refined_query, mode, top_k, audience_where,
                 collection, embedding_cache, upload_collection, upload_filename, tool_call_info,
             )
+            _meta2: MetaEvent | None = None
             _result2: RetrieveResult | None = None
             try:
                 while True:
                     _event2 = next(_retrieve_gen2)
-                    # Intentionally discard _meta2 — exactly ONE MetaEvent per request
+                    if isinstance(_event2, MetaEvent):
+                        _meta2 = _event2
             except StopIteration as _stop2:
                 _result2 = _stop2.value if _stop2.value is not None else None
             except EmbeddingError as e:
@@ -204,8 +206,9 @@ def answer(
                 yield ErrorEvent(error=str(e))
                 return
             if _result2 is not None and _result2.chunks:
-                _result = _result2
-                confidence = assess(_result.chunks, refined_query)
+                # Switch all three together: the one MetaEvent must describe the chunks Claude gets.
+                _result, _meta, retrieval_query = _result2, _meta2, refined_query
+                confidence = assess(_result.chunks, retrieval_query)
 
     # Emit the ONE MetaEvent for this request before any tokens
     if _meta is not None:

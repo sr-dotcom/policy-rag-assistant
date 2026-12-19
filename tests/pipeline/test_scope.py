@@ -8,8 +8,7 @@ from unittest.mock import patch
 import pytest
 
 from src.pipeline.scope import (
-    _ACADEMIC_MATTER_RE,
-    _HEALTH_REASON_RE,
+    _ACADEMIC_DUE_DATE_RE,
     _MONEY,
     _NOT_FOUND_PHRASES,
     _OOS_RULES,
@@ -139,8 +138,7 @@ class TestScopeWholeWords:
         assert demo["OFF_TOPIC"] == [p for phrases, _, _ in _OOS_RULES for p in phrases]
         assert demo["MONEY"] == _MONEY
         assert f"const ORDINARY_VERBS = /{_ORDINARY_VERBS_RE.pattern}/g;" in page
-        assert f"const HEALTH_REASON = /{_HEALTH_REASON_RE.pattern}/g;" in page
-        assert f"const ACADEMIC_MATTER = /{_ACADEMIC_MATTER_RE.pattern}/;" in page
+        assert f"const ACADEMIC_DUE_DATE = /{_ACADEMIC_DUE_DATE_RE.pattern}/;" in page
 
 
 class TestScopeOrdinaryMeaning:
@@ -155,14 +153,30 @@ class TestScopeOrdinaryMeaning:
                 wrong.append(case["question"])
         assert wrong == [case["question"] for case in CASES if case.get("known_wrong")]
 
+    def test_opt_out_with_a_hyphen(self):
+        assert classify_query_scope("Can I opt-out of grade replacement?")[0] == "allowed"
+
     @pytest.mark.parametrize(("question", "office"), [
         ("can i apply for opt in my last semester?", "isso"),
         ("how do i change from opt to h1b?", "isso"),
+        ("can i opt in my last semester?", "isso"),
+        ("do i need opt to work after graduation?", "isso"),
+        ("Will OPT for STEM majors be extended?", "isso"),
+        ("I want to OPT for a company in my field. Is that allowed?", "isso"),
+        ("Can I do OPT out of state?", "isso"),
         ("What is the due date for my account balance?", "student_accounts"),
+        ("What is the due date for the spring semester?", "student_accounts"),
+        ("What is the due date for the graduation application fee?", "student_accounts"),
+        ("Will my classes be dropped if I miss the due date?", "student_accounts"),
         ("Is there a grant the Graduate School offers?", None),
         ("Are there any grants students can apply for?", None),
+        ("Do state grants transfer to another school?", None),
+        ("How do I request an NSF grant extension?", None),
+        ("Do I have to pay back a university grant after a withdrawal?", None),
         ("I need to withdraw. Where can I get mental health support?", None),
         ("I withdrew from my classes. Can I still go to the counseling center?", None),
+        ("My mental health is so bad that I'm on academic probation now. Where do I get help?", None),
+        ("Can I stay in counseling on campus if I withdraw this semester?", None),
     ])
     def test_the_other_meaning_is_still_refused(self, question, office):
         assert classify_query_scope(question)[::2] == ("out_of_scope_refusal", office)

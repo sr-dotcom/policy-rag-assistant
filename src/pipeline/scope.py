@@ -141,33 +141,28 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
 _OOS_WORDS_ISSO_RE = re.compile(r"\b(?:opt|cpt|visa)\b", re.IGNORECASE)
 _OOS_WORDS_GENERIC_RE = re.compile(r"\b(?:grants?|loans?)\b", re.IGNORECASE)
 
-# Some listed words also have an ordinary meaning. _without_ordinary_uses() cuts them out then.
+# Some listed words also have an ordinary meaning. _without_ordinary_uses() cuts them out, but only in
+# forms that leave no doubt. Any other wording goes to the office: "apply for opt in May", "any grants
+# students can get", "the due date for spring". Health words have no exception.
 # docs/journey/system-journey.html has a copy of these patterns, and a test compares them.
-#
-# Verbs: "opt out", "my daughter can opt to", "the dean may grant an extension". A word such as "for"
-# or "any" in front makes it a noun: "apply for opt in May", "any grants students can get".
 _ORDINARY_VERBS_RE = re.compile(
-    r"\bopt(?:[\s-]+out|-in)\b"
-    r"|\b((?!(?:an?|the|any|my|your|what|which|there|is|are|does|have|get|find|use|start|of|for|from|on|with"
-    r"|about|after|before|pell|research|travel|stem)\b)\w+\s+)"
-    r"(?:opt(?=\s+(?:in|into|for|to|not)\b)"
-    r"|grants?(?=\s+(?:me|us|them|students?|an?|one|two|the|my|any|more|extra|transfer|retroactive|advanced"
-    r"|credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission)\b))"
+    r"\bopt-(?:out|in)\b"
+    r"|\b(?:(?:i|you|we|they|who|students?|son|daughter)(?:\s+(?:can|could|may|might|should))?"
+    r"|(?:want|need|have|like|able|allowed|possible|get|how|way)\s+to)\s+opt\s+(?:out|in\s*to|for|to|not)\b"
+    r"|\b(?:who|they|to|can|may|will|university|college|school|charlotte|department|program|committee|office"
+    r"|dean|registrar|advisor|chair|faculty|professors?|instructors?|exam)\s+grants?\s+"
+    r"(?:(?:me|us|them|students?)\s+)?(?:(?:an?|the|any|more)\s+(?:\w+\s+)?|(?:college|transfer)\s+)?"
+    r"(?:credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission|leaves?"
+    r"|incompletes?|exam|change)\b"
 )
-# A due date is a matter for Student Accounts only if the question is about money.
+# The due date of something academic, or of a step such as "to withdraw". A money word makes it a payment.
+_ACADEMIC_DUE_DATE_RE = re.compile(
+    r"\b(?:appeal|petition|application|thesis|dissertation|assignment|incomplete|grade replacement"
+    r"|leave of absence|credit by exam|pass.no credit|integrity)s?\b"
+    r"|\bdue dates? (?:to|for)(?: \w+ to)? (?:add|apply|chang|declar|dropp?|register|request|submitt?"
+    r"|withdraw)(?:e|ing)?\b"
+)
 _MONEY = ["pay", "paid", "paying", "payment", "bill", "fee", "balance", "deposit", "account", "owe", "money"]
-# Health can be the reason for an academic matter, such as a withdrawal. A person who looks for help
-# is still refused and sent on: "mental health support", "the counseling center".
-_HEALTH_REASON_RE = re.compile(
-    r"\b(?:mental health|medical treatment)\b(?!\s+(?:support|services?|resources?|help|care|center|clinic"
-    r"|on campus)\b)|\bin counseling\b"
-)
-_ACADEMIC_MATTER_RE = re.compile(
-    r"\b(?:withdr[ae]w\w*|drop(?:ping)?\s+(?:an?|the|my|this|all|out|class(?:es)?|courses?)|late drop"
-    r"|incompletes?|extensions?|extenuating|leave of absence|appeal(?:s|ing)?|petition(?:s|ing)?|readmi\w+"
-    r"|repeat\w*|retak\w+|suspended|suspension|probation|good standing|thesis|dissertation|overload"
-    r"|integrity|pass.no credit)\b"
-)
 
 _NOT_FOUND_PHRASES = [
     "dress code",
@@ -216,13 +211,13 @@ def _mentions(phrases: list[str], text: str) -> bool:
     return re.search(rf"\b(?:{'|'.join(map(re.escape, phrases))})(?:e?s)?\b", text) is not None
 
 
-def _without_ordinary_uses(text: str) -> str:
+def _without_ordinary_uses(question: str) -> str:
     """Cut out the listed words that the question uses in their ordinary meaning."""
-    text = _ORDINARY_VERBS_RE.sub(r"\1", text)
-    if not _mentions(_MONEY, text):
+    text = question.lower()
+    if not re.search(r"\bOPT\b", question):  # in capitals it is always the work permit
+        text = _ORDINARY_VERBS_RE.sub(" ", text)
+    if _ACADEMIC_DUE_DATE_RE.search(text) and not _mentions(_MONEY, text):
         text = text.replace("due date", " ")
-    if _ACADEMIC_MATTER_RE.search(text):
-        text = _HEALTH_REASON_RE.sub(" ", text)
     return text
 
 
@@ -258,7 +253,7 @@ def classify_query_scope(
     if _mentions(_NOT_FOUND_PHRASES, lower):
         return "not_found_topic", "", None
 
-    text = _without_ordinary_uses(lower)
+    text = _without_ordinary_uses(stripped)
     for phrases, msg, catalog_key in _OOS_RULES:
         if _mentions(phrases, text):
             return "out_of_scope_refusal", msg, catalog_key

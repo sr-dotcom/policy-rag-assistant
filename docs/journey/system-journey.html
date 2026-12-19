@@ -956,9 +956,9 @@
     <p>
       Each of these produces a <code>CompleteEvent</code> with a fixed answer and zero API
       calls. The lists match whole words only, so "bus" does not stop a question about
-      business. A listed word does not count when the question uses it in its ordinary
-      meaning, as in "opt out of grade replacement" or "the due date for my thesis". Every
-      other question goes on.
+      business. A listed word does not count when the question clearly uses it in its
+      ordinary meaning, as in "Can I opt out of grade replacement?" or "the due date for my
+      thesis". Every other question goes on.
     </p>
 
     <h4>Layer 2 — LLM Yes/No</h4>
@@ -2166,21 +2166,20 @@ next evaluation.</pre>
   ];
   const OFF_TOPIC_WORDS = /\b(?:opt|cpt|visa|grants?|loans?)\b/;
 
-  // Some listed words also have an ordinary meaning: "opt out", "the dean may grant an extension",
-  // the due date of a thesis, a withdrawal for health reasons. They are cut out then.
-  const ORDINARY_VERBS = /\bopt(?:[\s-]+out|-in)\b|\b((?!(?:an?|the|any|my|your|what|which|there|is|are|does|have|get|find|use|start|of|for|from|on|with|about|after|before|pell|research|travel|stem)\b)\w+\s+)(?:opt(?=\s+(?:in|into|for|to|not)\b)|grants?(?=\s+(?:me|us|them|students?|an?|one|two|the|my|any|more|extra|transfer|retroactive|advanced|credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission)\b))/g;
+  // Some listed words also have an ordinary meaning: "can I opt out", "the dean may grant an extension",
+  // the due date of a thesis. They are cut out, but only in forms that leave no doubt.
+  const ORDINARY_VERBS = /\bopt-(?:out|in)\b|\b(?:(?:i|you|we|they|who|students?|son|daughter)(?:\s+(?:can|could|may|might|should))?|(?:want|need|have|like|able|allowed|possible|get|how|way)\s+to)\s+opt\s+(?:out|in\s*to|for|to|not)\b|\b(?:who|they|to|can|may|will|university|college|school|charlotte|department|program|committee|office|dean|registrar|advisor|chair|faculty|professors?|instructors?|exam)\s+grants?\s+(?:(?:me|us|them|students?)\s+)?(?:(?:an?|the|any|more)\s+(?:\w+\s+)?|(?:college|transfer)\s+)?(?:credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission|leaves?|incompletes?|exam|change)\b/g;
   const MONEY = ["pay", "paid", "paying", "payment", "bill", "fee", "balance", "deposit", "account", "owe", "money"];
-  const HEALTH_REASON = /\b(?:mental health|medical treatment)\b(?!\s+(?:support|services?|resources?|help|care|center|clinic|on campus)\b)|\bin counseling\b/g;
-  const ACADEMIC_MATTER = /\b(?:withdr[ae]w\w*|drop(?:ping)?\s+(?:an?|the|my|this|all|out|class(?:es)?|courses?)|late drop|incompletes?|extensions?|extenuating|leave of absence|appeal(?:s|ing)?|petition(?:s|ing)?|readmi\w+|repeat\w*|retak\w+|suspended|suspension|probation|good standing|thesis|dissertation|overload|integrity|pass.no credit)\b/;
+  const ACADEMIC_DUE_DATE = /\b(?:appeal|petition|application|thesis|dissertation|assignment|incomplete|grade replacement|leave of absence|credit by exam|pass.no credit|integrity)s?\b|\bdue dates? (?:to|for)(?: \w+ to)? (?:add|apply|chang|declar|dropp?|register|request|submitt?|withdraw)(?:e|ing)?\b/;
 
   // Whole words, also in the plural: "bus" finds "buses", not "business".
   const mentions = (phrases, text) =>
     new RegExp("\\b(?:" + phrases.join("|") + ")(?:e?s)?\\b").test(text);
 
-  function withoutOrdinaryUses(text) {
-    text = text.replace(ORDINARY_VERBS, "$1");
-    if (!mentions(MONEY, text)) text = text.replaceAll("due date", " ");
-    if (ACADEMIC_MATTER.test(text)) text = text.replace(HEALTH_REASON, " ");
+  function withoutOrdinaryUses(question) {
+    let text = question.toLowerCase();
+    if (!/\bOPT\b/.test(question)) text = text.replace(ORDINARY_VERBS, " "); // in capitals it is always the work permit
+    if (ACADEMIC_DUE_DATE.test(text) && !mentions(MONEY, text)) text = text.replaceAll("due date", " ");
     return text;
   }
 
@@ -2188,7 +2187,7 @@ next evaluation.</pre>
     const lower = q.toLowerCase().trim();
     if (GREETING.test(lower) || HELP.test(lower)) return "greeting";
     if (mentions(NOT_FOUND, lower)) return "not_found";
-    const text = withoutOrdinaryUses(lower);
+    const text = withoutOrdinaryUses(q);
     if (mentions(OFF_TOPIC, text) || OFF_TOPIC_WORDS.test(text)) return "out_of_scope";
     return "answer";
   }

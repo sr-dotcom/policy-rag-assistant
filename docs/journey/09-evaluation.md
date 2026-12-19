@@ -116,13 +116,13 @@ policy questions that must get through and 173 questions for other offices that 
 refused. They need no API key, so the unit tests run them every time. AI agents that
 had not seen the code wrote almost all of them, and 178 were written to contain a listed
 word. Before the gate knew the ordinary meaning of these words, it refused 108 of the
-policy questions, such as "Can I opt out of grade replacement?". It still refuses 13,
-and it lets one question for another office through. These 14 are marked `known_wrong`.
+policy questions, such as "Can I opt out of grade replacement?". It still refuses 44.
+In 36 of them health or counseling comes up, and such a question goes to the office on
+purpose (see Chapter 8). No question for another office gets through, but one is sent
+to the wrong office. These 45 are marked `known_wrong`.
 
-The rule was adjusted while looking at these questions, so 13 of 322 is not what to
-expect from new ones. On 180 questions with a listed word that were written after an
-earlier state of the rule, that state refused 19 of 90 policy questions and let 3 of 90
-questions for other offices through.
+The rule was adjusted while looking at these questions, so expect more mistakes on new
+ones.
 
 ---
 

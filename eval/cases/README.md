@@ -44,10 +44,12 @@ run with the unit tests and need no API key. AI agents wrote almost all of them 
 the document they are about. P233 to P322 and O86 to O173 were written to contain a
 listed word, such as "due date" or "grant".
 
-`known_wrong` marks the 14 questions that the gate still gets wrong. The test fails when
-one of them starts to work, so that somebody removes the mark. The rule was adjusted
-while looking at these questions, so expect more mistakes on new ones. Chapter 9 of
-`docs/journey/` has the numbers.
+`known_wrong` marks the 45 questions that the gate gets wrong: it refuses 44 policy
+questions and sends one question to the wrong office. 36 of the 44 name health or
+counseling. Such a question goes to the office by design, because a word list cannot
+tell a reason for a withdrawal from a call for help. The test fails when a marked
+question starts to work, so that somebody removes the mark. The rule was adjusted while
+looking at these questions, so expect more mistakes on new ones.
 
 Questions about a refund, financial aid or housing after a withdrawal count as questions
 for another office. The withdrawal policy mentions these subjects, but the app sends

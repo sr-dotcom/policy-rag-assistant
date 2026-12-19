@@ -181,7 +181,7 @@ def main():
             try:
                 res = drain(answer(query, conversation_history=conversation_history))
             except Exception as exc:
-                res = {"answer": f"ERROR: {exc}", "citations": [], "tool_calls": [], "response_type": "not_found"}
+                res = {"answer": f"ERROR: {exc}", "citations": [], "tool_calls": [], "response_type": "error"}
             latency = round(time.monotonic() - start, 2)
 
             actual = classify_actual_scope(res)

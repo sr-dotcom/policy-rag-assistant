@@ -955,15 +955,19 @@
     </ul>
     <p>
       Each of these produces a <code>CompleteEvent</code> with a fixed answer and zero API
-      calls. Every other question goes on.
+      calls. The lists match whole words only, so "bus" does not stop a question about
+      business. A listed word does not count in a few clear forms, such as "Can I opt out of
+      grade replacement?" or "the due date for my thesis". Any other use of it is refused, so
+      the gate still stops some policy questions: 44 of the 322 in
+      <code>eval/cases/scope_gate.json</code>. A question without a listed word goes on.
     </p>
 
     <h4>Layer 2 — LLM Yes/No</h4>
     <p>
       The words <em>opt</em>, <em>cpt</em>, <em>visa</em>, <em>grant</em> and <em>loan</em> can
-      mean something harmless inside a conversation, as in "can I opt out of that?". In a first
-      question they lead to a refusal. In a follow-up question the app asks Claude first, with
-      room for a <strong>10-token</strong> answer:
+      belong to a policy question inside a conversation, as in "does a loan change that?" after
+      a question about a withdrawal. In a first question they lead to a refusal. In a follow-up
+      question the app asks Claude first, with room for a <strong>10-token</strong> answer:
     </p>
 
     <pre class="code"><span class="com"># src/pipeline/scope.py, shortened</span>
@@ -1407,7 +1411,7 @@ next evaluation.</pre>
     <pre class="code"><span class="com"># api/main.py, shortened — both routes drive the same generator</span>
 
 <span class="kw">@app.post</span>(<span class="str">"/api/query"</span>)
-<span class="kw">async def</span> <span class="fn">query</span>(request, body: QueryRequest) -> QueryResponse:
+<span class="kw">def</span> <span class="fn">query</span>(request, body: QueryRequest) -> QueryResponse:
     result = <span class="fn">_pipeline_result_from_events</span>(<span class="fn">answer</span>(question=body.question, ...))
     <span class="kw">return</span> <span class="fn">_build_query_response</span>(result)
 
@@ -2151,23 +2155,52 @@ next evaluation.</pre>
   const HELP = /^(?:help|help\s+me|what\s+can\s+you\s+do|how\s+can\s+you\s+help(?:\s+me)?|what\s+do\s+you\s+do|how\s+do\s+you\s+work|what\s+can\s+i\s+ask(?:\s+you)?|what\s+are\s+you|who\s+are\s+you)[?!.\s]*$/;
   const NOT_FOUND = ["dress code", "parking ticket", "parking fine", "library late fee", "library fee"];
   const OFF_TOPIC = [
+    "counseling", "counselling", "mental health", "suicide", "suicidal",
+    "self-harm", "self harm", "self-harming", "self harming", "cutting myself",
+    "kill myself", "kill himself", "kill herself", "kill themselves",
+    "killing myself", "killing himself", "killing herself", "killing themselves",
+    "harm myself", "harm himself", "harm herself", "harm themselves",
+    "harming myself", "harming himself", "harming herself", "harming themselves",
+    "hurt myself", "hurt himself", "hurt herself", "hurt themselves",
+    "hurting myself", "hurting himself", "hurting herself", "hurting themselves",
+    "end my life", "end his life", "end her life", "end their life",
+    "ending my life", "ending his life", "ending her life", "ending their life",
+    "take my own life", "taking my own life", "end it all", "ending it all",
+    "want to die", "wants to die", "wanna die", "want to live anymore",
     "immigration", "sevis", "isso",
     "financial aid", "fafsa", "scholarship",
     "tuition", "payment deadline", "billing", "due date", "student accounts", "bursar",
-    "refund",
-    "housing", "dorm", "residence hall", "meal plan", "dining",
+    "refund", "refunded", "refundable",
+    "housing", "dorm", "dormitory", "dormitories", "residence hall", "meal plan", "dining",
     "medical advice", "health care", "healthcare", "medical treatment",
-    "mental health counseling", "counseling", "mental health",
     "parking", "transportation", "shuttle", "bus", "student clubs", "student organizations",
-    "recreation", "gym", "intramural",
+    "recreation", "recreational", "gym", "gymnasium", "intramural",
   ];
   const OFF_TOPIC_WORDS = /\b(?:opt|cpt|visa|grants?|loans?)\b/;
+
+  // Some listed words also have an ordinary meaning: "can I opt out", "the dean may grant an extension",
+  // the due date of a thesis. They are cut out, but only in forms that leave no doubt.
+  const ORDINARY_VERBS = /\bopt-(?:out|in)\b|\b(?:(?:i|you|we|they|who|students?|son|daughter)(?:\s+(?:can|could|may|might|should))?|(?:want|need|have|like|able|allowed|possible|get|how|way)\s+to)\s+opt\s+(?:out|in\s*to|for|to|not)\b|\b(?:who|they|to|can|may|will|university|college|school|charlotte|department|program|committee|office|dean|registrar|advisor|chair|faculty|professors?|instructors?|exam)\s+grants?(?=\s+(?:(?:me|us|them|students?)\s+)?(?:(?:an?|the|any|more)\s+(?:\w+\s+)?|(?:college|transfer|ap|late)\s+)?(?:credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission|leaves?|incompletes?|exam|change)\b)/g;
+  const MONEY = ["pay", "paid", "paying", "payment", "bill", "fee", "balance", "deposit", "account", "owe", "money"];
+  const ACADEMIC_DUE_DATE = /\b(?:appeal|petition|application|thesis|dissertation|assignment|incomplete|grade replacement|leave of absence|credit by exam|pass.no credit|integrity)s?\b|\bdue dates? (?:to|for)(?: \w+ to)? (?:add|apply|chang|declar|dropp?|register|request|submitt?|withdraw)(?:e|ing)?\b/;
+
+  // Whole words, also in the plural: "bus" finds "buses", not "business".
+  const mentions = (phrases, text) =>
+    new RegExp("\\b(?:" + phrases.join("|") + ")(?:e?s)?\\b").test(text);
+
+  function withoutOrdinaryUses(question) {
+    let text = question.toLowerCase();
+    if (!/\bOPT\b/.test(question)) text = text.replace(ORDINARY_VERBS, " "); // in capitals it is always the work permit
+    if (ACADEMIC_DUE_DATE.test(text) && !mentions(MONEY, text)) text = text.replaceAll("due date", " ");
+    return text;
+  }
 
   function classifyQuery(q) {
     const lower = q.toLowerCase().trim();
     if (GREETING.test(lower) || HELP.test(lower)) return "greeting";
-    if (NOT_FOUND.some(p => lower.includes(p))) return "not_found";
-    if (OFF_TOPIC.some(p => lower.includes(p)) || OFF_TOPIC_WORDS.test(lower)) return "out_of_scope";
+    if (mentions(NOT_FOUND, lower)) return "not_found";
+    const text = withoutOrdinaryUses(q);
+    if (mentions(OFF_TOPIC, text) || OFF_TOPIC_WORDS.test(text)) return "out_of_scope";
     return "answer";
   }
 

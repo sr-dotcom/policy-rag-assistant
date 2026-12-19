@@ -6,8 +6,12 @@ scope gate, no Claude. Needs OPENAI_API_KEY for the query embeddings. A hit is
 the right document in the top k, not the right passage.
 53 queries, 5 of them with no right document in the corpus.
 
+With --hybrid it measures the search of the app instead: embeddings and BM25, the
+app's own top_k, and its audience filter. The result goes into its own file.
+
 Usage:
     python -m eval.runners.retrieval_run              # full run
+    python -m eval.runners.retrieval_run --hybrid     # the search of the app
     python -m eval.runners.retrieval_run --limit 10   # first 10 cases only
 """
 import argparse
@@ -34,6 +38,9 @@ def parse_args():
     )
     parser.add_argument(
         "--limit", type=int, default=0, help="Run only first N cases (0 = all)"
+    )
+    parser.add_argument(
+        "--hybrid", action="store_true", help="Measure the search of the app, not embeddings alone"
     )
     return parser.parse_args()
 
@@ -82,7 +89,11 @@ def main():
         cases = cases[: args.limit]
 
     # Import retrieval (loads .env, connects to Chroma)
-    from src.retrieval import retrieve_policy_chunks  # noqa: E402
+    from src.constants import DEFAULT_TOP_K  # noqa: E402
+    from src.retrieval import retrieve_policy_chunks, retrieve_policy_chunks_hybrid  # noqa: E402
+
+    search = retrieve_policy_chunks_hybrid if args.hybrid else retrieve_policy_chunks
+    report = "retrieval_hybrid_latest" if args.hybrid else "retrieval_latest"
 
     total = len(cases)
     print("Phase 4 Retrieval Eval Runner (precision@k / recall@k)")
@@ -93,7 +104,7 @@ def main():
     for i, case in enumerate(cases, 1):
         cid = case["id"]
         query = case["query"]
-        top_k = case.get("top_k", data.get("default_top_k", 4))
+        top_k = DEFAULT_TOP_K if args.hybrid else case.get("top_k", data.get("default_top_k", 4))
         expected = case["expected_source_ids"]
         category = case["category"]
 
@@ -101,7 +112,7 @@ def main():
 
         start = time.monotonic()
         try:
-            result = retrieve_policy_chunks(query, top_k=top_k)
+            result = search(query, top_k=top_k)
             retrieved_ids = list(
                 dict.fromkeys(c["source_id"] for c in result["chunks"])
             )
@@ -143,7 +154,7 @@ def main():
         "latency_s",
         "timestamp",
     ]
-    csv_path = RESULTS_DIR / "retrieval_latest.csv"
+    csv_path = RESULTS_DIR / f"{report}.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
@@ -152,7 +163,7 @@ def main():
     # ------------------------------------------------------------------
     # Write JSON
     # ------------------------------------------------------------------
-    json_path = RESULTS_DIR / "retrieval_latest.json"
+    json_path = RESULTS_DIR / f"{report}.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 

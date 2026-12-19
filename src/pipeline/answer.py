@@ -13,7 +13,7 @@ from collections.abc import Generator
 from typing import Any
 
 from src.constants import DEFAULT_TOP_K, NOT_FOUND_RESPONSE, NOT_FOUND_UPLOAD_RESPONSE
-from src.exceptions import EmbeddingError
+from src.exceptions import EmbeddingError, PolicyAssistantError
 from src.logging_utils import new_request_id
 from src.pipeline.assess import Confidence, assess
 from src.pipeline.emit import CompleteEvent, ErrorEvent, Event, MetaEvent
@@ -90,8 +90,9 @@ def answer(
 
     Yields:
         MetaEvent → TokenEvent(s) → DoneEvent  — happy path
-        CompleteEvent                           — scope gate / tool error /
-                                                  empty retrieve / pre-meta fallback
+        CompleteEvent                           — scope gate / no tool call /
+                                                  empty retrieve / second try
+        ErrorEvent                              — Claude or OpenAI failed
     """
     new_request_id()
     not_found_str = NOT_FOUND_UPLOAD_RESPONSE if mode == "upload" else NOT_FOUND_RESPONSE
@@ -118,16 +119,9 @@ def answer(
     system_prompt = _load_system_prompt()
     try:
         response = make_tool_selection_call(question, system_prompt, conversation_history)
-    except Exception:
-        yield CompleteEvent(
-            answer=not_found_str,
-            citations=[],
-            tool_calls=[],
-            redirect=None,
-            response_type="not_found",
-            retrieval_meta=None,
-            suggested_topics=derive_suggested_topics(question),
-        )
+    except PolicyAssistantError as e:
+        logger.error("Claude unavailable (answer/tool-selection): %s", e)
+        yield ErrorEvent(error=str(e))
         return
 
     tool_use_block, tool_call_info = parse_tool_response(response)
@@ -192,20 +186,22 @@ def answer(
                 question, refined_query, mode, top_k, audience_where,
                 collection, embedding_cache, upload_collection, upload_filename, tool_call_info,
             )
+            _meta2: MetaEvent | None = None
             _result2: RetrieveResult | None = None
             try:
                 while True:
                     _event2 = next(_retrieve_gen2)
-                    # Intentionally discard _meta2 — exactly ONE MetaEvent per request
+                    if isinstance(_event2, MetaEvent):
+                        _meta2 = _event2
             except StopIteration as _stop2:
                 _result2 = _stop2.value if _stop2.value is not None else None
             except EmbeddingError as e:
+                # The answer then comes from the first search.
                 logger.error("Embedding service unavailable (answer/refine-retrieve): %s", e)
-                yield ErrorEvent(error=str(e))
-                return
             if _result2 is not None and _result2.chunks:
-                _result = _result2
-                confidence = assess(_result.chunks, refined_query)
+                # Switch all three together: the one MetaEvent must describe the chunks Claude gets.
+                _result, _meta, retrieval_query = _result2, _meta2, refined_query
+                confidence = assess(_result.chunks, retrieval_query)
 
     # Emit the ONE MetaEvent for this request before any tokens
     if _meta is not None:

@@ -73,6 +73,10 @@ REDIRECT_CATALOG: dict[str, dict[str, str]] = {
         "office": "Housing and Residence Life",
         "url": "https://housing.charlotte.edu/",
     },
+    "counseling": {
+        "office": "Center for Counseling and Psychological Services (CAPS)",
+        "url": "https://caps.charlotte.edu/",
+    },
 }
 
 
@@ -95,7 +99,26 @@ _OOS_GENERIC_REFUSAL = (
     "document-chat assistant."
 )
 
+# _mentions() matches whole words and plurals. Any other form of a word needs its own entry.
 _OOS_RULES: list[tuple[list[str], str, str | None]] = [
+    (
+        # First, so that a person in trouble who also names tuition or a visa gets this office.
+        ["counseling", "counselling", "mental health", "suicide", "suicidal",
+         "self-harm", "self harm", "self-harming", "self harming", "cutting myself",
+         "kill myself", "kill himself", "kill herself", "kill themselves",
+         "killing myself", "killing himself", "killing herself", "killing themselves",
+         "harm myself", "harm himself", "harm herself", "harm themselves",
+         "harming myself", "harming himself", "harming herself", "harming themselves",
+         "hurt myself", "hurt himself", "hurt herself", "hurt themselves",
+         "hurting myself", "hurting himself", "hurting herself", "hurting themselves",
+         "end my life", "end his life", "end her life", "end their life",
+         "ending my life", "ending his life", "ending her life", "ending their life",
+         "take my own life", "taking my own life", "end it all", "ending it all",
+         "want to die", "wants to die", "wanna die", "want to live anymore"],
+        _oos_refusal("counseling", "counseling or mental health support")
+        + " In a crisis, call or text 988. In an emergency, call 911.",
+        "counseling",
+    ),
     (
         ["immigration", "sevis", "isso"],
         _oos_refusal("isso", "immigration, visa, or ISSO-related topics"),
@@ -113,25 +136,24 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
         "student_accounts",
     ),
     (
-        ["refund"],
+        ["refund", "refunded", "refundable"],
         _oos_refusal("student_accounts", "refund inquiries"),
         "student_accounts",
     ),
     (
-        ["housing", "dorm", "residence hall", "meal plan", "dining"],
+        ["housing", "dorm", "dormitory", "dormitories", "residence hall", "meal plan", "dining"],
         _oos_refusal("housing", "housing or dining questions"),
         "housing",
     ),
     (
-        ["medical advice", "health care", "healthcare", "medical treatment",
-         "mental health counseling", "counseling", "mental health"],
+        ["medical advice", "health care", "healthcare", "medical treatment"],
         _OOS_REDIRECT_REFUSAL,
         None,
     ),
     (
         ["parking", "transportation", "shuttle", "bus",
          "student clubs", "student organizations",
-         "recreation", "gym", "intramural"],
+         "recreation", "recreational", "gym", "gymnasium", "intramural"],
         _OOS_REDIRECT_REFUSAL,
         None,
     ),
@@ -139,6 +161,29 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
 
 _OOS_WORDS_ISSO_RE = re.compile(r"\b(?:opt|cpt|visa)\b", re.IGNORECASE)
 _OOS_WORDS_GENERIC_RE = re.compile(r"\b(?:grants?|loans?)\b", re.IGNORECASE)
+
+# Some listed words also have an ordinary meaning. _without_ordinary_uses() cuts them out, but only in
+# forms that leave no doubt. Any other wording goes to the office: "apply for opt in May", "any grants
+# students can get", "the due date for spring". Health words have no exception.
+# docs/journey/system-journey.html has a copy of these patterns, and a test compares them.
+_ORDINARY_VERBS_RE = re.compile(
+    r"\bopt-(?:out|in)\b"
+    r"|\b(?:(?:i|you|we|they|who|students?|son|daughter)(?:\s+(?:can|could|may|might|should))?"
+    r"|(?:want|need|have|like|able|allowed|possible|get|how|way)\s+to)\s+opt\s+(?:out|in\s*to|for|to|not)\b"
+    r"|\b(?:who|they|to|can|may|will|university|college|school|charlotte|department|program|committee|office"
+    r"|dean|registrar|advisor|chair|faculty|professors?|instructors?|exam)\s+grants?(?=\s+"
+    r"(?:(?:me|us|them|students?)\s+)?(?:(?:an?|the|any|more)\s+(?:\w+\s+)?|(?:college|transfer|ap|late)\s+)?"
+    r"(?:credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission|leaves?"
+    r"|incompletes?|exam|change)\b)"
+)
+# The due date of something academic, or of a step such as "to withdraw". A money word makes it a payment.
+_ACADEMIC_DUE_DATE_RE = re.compile(
+    r"\b(?:appeal|petition|application|thesis|dissertation|assignment|incomplete|grade replacement"
+    r"|leave of absence|credit by exam|pass.no credit|integrity)s?\b"
+    r"|\bdue dates? (?:to|for)(?: \w+ to)? (?:add|apply|chang|declar|dropp?|register|request|submitt?"
+    r"|withdraw)(?:e|ing)?\b"
+)
+_MONEY = ["pay", "paid", "paying", "payment", "bill", "fee", "balance", "deposit", "account", "owe", "money"]
 
 _NOT_FOUND_PHRASES = [
     "dress code",
@@ -182,6 +227,21 @@ _GENERIC_UPLOAD_PHRASES = [
 ]
 
 
+def _mentions(phrases: list[str], text: str) -> bool:
+    """Match whole words, also in the plural: "bus" finds "buses", not "business"."""
+    return re.search(rf"\b(?:{'|'.join(map(re.escape, phrases))})(?:e?s)?\b", text) is not None
+
+
+def _without_ordinary_uses(question: str) -> str:
+    """Cut out the listed words that the question uses in their ordinary meaning."""
+    text = question.lower()
+    if not re.search(r"\bOPT\b", question):  # in capitals it is always the work permit
+        text = _ORDINARY_VERBS_RE.sub(" ", text)
+    if _ACADEMIC_DUE_DATE_RE.search(text) and not _mentions(_MONEY, text):
+        text = text.replace("due date", " ")
+    return text
+
+
 def classify_query_scope(
     question: str,
     conversation_history: list[dict] | None = None,
@@ -211,16 +271,15 @@ def classify_query_scope(
     if _GREETING_RE.match(stripped) or _HELP_RE.match(stripped):
         return "greeting", "", None
 
-    for phrase in _NOT_FOUND_PHRASES:
-        if phrase in lower:
-            return "not_found_topic", "", None
+    if _mentions(_NOT_FOUND_PHRASES, lower):
+        return "not_found_topic", "", None
 
+    text = _without_ordinary_uses(stripped)
     for phrases, msg, catalog_key in _OOS_RULES:
-        for phrase in phrases:
-            if phrase in lower:
-                return "out_of_scope_refusal", msg, catalog_key
+        if _mentions(phrases, text):
+            return "out_of_scope_refusal", msg, catalog_key
 
-    if _OOS_WORDS_ISSO_RE.search(question):
+    if _OOS_WORDS_ISSO_RE.search(text):
         if not conversation_history or not _context_scope_check(
             question, conversation_history
         ):
@@ -230,15 +289,14 @@ def classify_query_scope(
                 "isso",
             )
 
-    if _OOS_WORDS_GENERIC_RE.search(question):
+    if _OOS_WORDS_GENERIC_RE.search(text):
         if not conversation_history or not _context_scope_check(
             question, conversation_history
         ):
             return "out_of_scope_refusal", _OOS_REDIRECT_REFUSAL, None
 
-    for phrase in _GENERIC_UPLOAD_PHRASES:
-        if phrase in lower:
-            return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
+    if _mentions(_GENERIC_UPLOAD_PHRASES, lower):
+        return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
 
     return "allowed", "", None
 
@@ -294,7 +352,7 @@ class ScopeResult:
     """Structured result returned by the scope() pipeline adapter for non-allowed queries."""
     label: str
     response: str = ""
-    redirect: str | None = None
+    redirect: dict[str, str] | None = None
     catalog_key: str | None = None
 
 
@@ -338,12 +396,9 @@ def scope(
         )
 
     # out_of_scope_refusal
-    redirect_url: str | None = None
-    if catalog_key and catalog_key in REDIRECT_CATALOG:
-        redirect_url = REDIRECT_CATALOG[catalog_key]["url"]
     return ScopeResult(
         label="out_of_scope_refusal",
         response=message,
-        redirect=redirect_url,
+        redirect=REDIRECT_CATALOG[catalog_key] if catalog_key else None,
         catalog_key=catalog_key,
     )

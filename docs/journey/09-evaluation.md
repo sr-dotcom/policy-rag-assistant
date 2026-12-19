@@ -59,14 +59,14 @@ tests verify module logic in isolation.
 
 Key test files:
 
-| File | Tests | What it checks |
-|---|---|---|
-| `tests/pipeline/test_scope.py` | 25 | Scope gate regex rules + Layer 2 LLM gate |
-| `tests/api/test_api.py` | 27 | FastAPI endpoints: shapes, rate limits, error handling |
-| `tests/pipeline/test_pipeline_assess.py` | 36 | When a search counts as high, good or low |
-| `tests/pipeline/test_graduated_confidence.py` | 18 | What each level changes in the answer |
-| `tests/pipeline/test_synonym_map_and_tools.py` | 28 | Colloquial map coverage + tool schema |
-| `tests/integration/test_failure_analysis.py` | 24 | RAGAS failure categorisation logic |
+| File | What it checks |
+|---|---|
+| `tests/pipeline/test_scope.py` | Scope gate regex rules, whole-word matching, 495 questions + Layer 2 LLM gate |
+| `tests/api/test_api.py` | FastAPI endpoints: shapes, rate limits, error handling, upload sessions |
+| `tests/pipeline/test_pipeline_assess.py` | When a search counts as high, good or low |
+| `tests/pipeline/test_graduated_confidence.py` | What each level changes in the answer |
+| `tests/pipeline/test_synonym_map_and_tools.py` | Colloquial map coverage + tool schema |
+| `tests/integration/test_failure_analysis.py` | RAGAS failure categorisation logic |
 
 The mocking boundary is intentional: unit tests verify that the code correctly
 calls the right API with the right parameters, not that the API returns useful
@@ -110,6 +110,22 @@ answers from the documents, with four citations each, and E24 was refused.
 answered nine of them before any search or call to Claude: the first three C
 cases, all five D cases, and E24. The four new C cases (C25–C28) use words that
 are not on that list, so they reach search and Claude.
+
+**The keyword list has its own questions.** `eval/cases/scope_gate.json` holds 322
+policy questions that must get through and 173 questions for other offices that must be
+refused. They need no API key, so the unit tests run them every time. AI agents that
+had not seen the code wrote almost all of them, and 178 were written to contain a listed
+word. Before the gate knew the ordinary meaning of these words, it refused 109 of the
+policy questions, such as "Can I opt out of grade replacement?". It still refuses 44.
+In 36 of them health or counseling comes up, and such a question goes to the office on
+purpose (see Chapter 8). No question for another office gets through, but one is sent
+to the wrong office. These 45 are marked `known_wrong`.
+
+The rule was adjusted while looking at these questions, so expect more mistakes on new
+ones. Two AI agents had written 135 others before the rule existed, and these are not in
+this repository. Of 57 policy questions with a listed word, the gate refuses 32. It
+refused all 57 before. In 22 of the 32, health or counseling comes up. Of 78 questions
+for other offices, 2 get through, the same 2 as before.
 
 ---
 
@@ -166,7 +182,8 @@ both, 127 of their vectors are identical, and the other 50 differ by at most 0.0
 Two more things to know about this run:
 
 - **It covers embedding search only.** The app uses hybrid search (embeddings, BM25 and
-  RRF). No saved run measures Recall@4 with hybrid search.
+  RRF). No saved run measures it. `python -m eval.runners.retrieval_run --hybrid` can, with
+  the app's own top 6 and audience filter, and writes its own file.
 - **The same audit found a bug in the app.** `detect_audience()` in `src/retrieval.py`
   found "graduate" inside "undergraduate", so questions about "undergraduate students"
   were searched without the audience filter. It was fixed in the same commit, `1463f5d`.
@@ -323,7 +340,7 @@ the live pipeline — they are not run by pytest and require API keys:
 |---|---|
 | `ragas_run.py` | RAGAS faithfulness + context precision (30 queries) |
 | `golden_run.py` | 28 golden cases end-to-end |
-| `retrieval_run.py` | Recall@k of embedding search: 53 queries, 48 with a right document |
+| `retrieval_run.py` | Recall@k of embedding search, or of the app's search with `--hybrid`: 53 queries, 48 with a right document |
 | `failure_analysis.py` | Categorise RAGAS failures from results JSON |
 
 Two GitHub Actions workflows are set up for these runners: `golden-tests.yml` for

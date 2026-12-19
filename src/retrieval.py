@@ -96,7 +96,7 @@ def retrieve_policy_chunks(
                 if hasattr(response, "usage") and response.usage:
                     log_embed_usage(response.usage.total_tokens, call_type="query_embed")
                 break
-            except openai.RateLimitError:
+            except openai.RateLimitError as e:
                 if attempt < 2:
                     logger.warning(
                         "Rate limited, retrying in %ds (attempt %d/3)", backoff, attempt + 1
@@ -104,7 +104,8 @@ def retrieve_policy_chunks(
                     time.sleep(backoff)
                     backoff *= 2
                 else:
-                    raise
+                    logger.error("Embedding API limit reached: %s", e)
+                    raise EmbeddingError("Embedding API limit reached") from e
             except openai.AuthenticationError as e:
                 logger.error("Embedding API authentication failed: %s", e)
                 raise EmbeddingError("Embedding API authentication failed") from e

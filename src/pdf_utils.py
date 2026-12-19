@@ -2,13 +2,14 @@
 
 import logging
 
-import chromadb
 import fitz  # PyMuPDF
+import numpy as np
 import openai
 from dotenv import load_dotenv
 
 from src.clients import get_openai_client
 from src.constants import EMBED_BATCH_SIZE, EMBEDDING_MODEL
+from src.exceptions import APIServiceError
 from src.text_utils import split_paragraphs
 
 load_dotenv()
@@ -80,7 +81,6 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
     Uses paragraph-splitting logic matching ingest.py conventions.
     """
     chunks = []
-    chunk_idx = 0
 
     for page_info in pages:
         page_num = page_info["page"]
@@ -88,7 +88,6 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
 
         for para in split_paragraphs(page_text):
             chunks.append({
-                "chunk_id": f"upload_{chunk_idx}",
                 "source_id": "user_upload",
                 "source_title": "User Upload",
                 "official_url": "",
@@ -98,16 +97,42 @@ def chunk_pdf_pages(pages: list[dict], filename: str) -> list[dict]:
                 "source_type": "user_upload",
                 "filename": filename,
             })
-            chunk_idx += 1
 
     logger.info("Chunked uploaded PDF '%s': %d chunks from %d pages", filename, len(chunks), len(pages))
     return chunks
 
 
-def build_upload_collection(chunks: list[dict], collection_name: str = "user_upload") -> chromadb.Collection | None:
-    """Embed chunks and store in an ephemeral in-memory Chroma collection.
+class UploadIndex:
+    """The chunks of one uploaded PDF with their vectors.
 
-    Returns the collection, or None if no chunks or embedding fails.
+    It has the two methods of a Chroma collection that the search uses. Chroma itself is not
+    used here: with several collections in memory, some came back empty at the second question.
+    """
+
+    def __init__(self, documents: list[str], metadatas: list[dict], embeddings: list[list[float]]) -> None:
+        self._documents = documents
+        self._metadatas = metadatas
+        self._vectors = np.array(embeddings, dtype=np.float32)
+
+    def count(self) -> int:
+        return len(self._documents)
+
+    def query(self, query_embeddings: list[list[float]], n_results: int, include: list[str] | None = None) -> dict:
+        """Compare the question with every chunk. The reply always has all three lists, whatever *include* says."""
+        question = np.array(query_embeddings[0], dtype=np.float32)
+        distances = ((self._vectors - question) ** 2).sum(axis=1)  # squared L2, as in Chroma
+        best = distances.argsort()[:n_results]
+        return {
+            "documents": [[self._documents[i] for i in best]],
+            "metadatas": [[self._metadatas[i] for i in best]],
+            "distances": [[float(distances[i]) for i in best]],
+        }
+
+
+def build_upload_collection(chunks: list[dict]) -> UploadIndex | None:
+    """Embed the chunks and keep them in memory, as long as something holds the returned object.
+
+    Returns None if there are no chunks.
     """
     if not chunks:
         return None
@@ -127,31 +152,19 @@ def build_upload_collection(chunks: list[dict], collection_name: str = "user_upl
             embeddings.extend(item.embedding for item in response.data)
         except openai.OpenAIError as e:
             logger.error("Embedding generation failed for upload chunks: %s", e)
-            return None
+            raise APIServiceError("Embedding generation failed") from e
 
-    # Ephemeral Chroma — no persistence
-    ephemeral_client = chromadb.Client()
-    existing = [c.name for c in ephemeral_client.list_collections()]
-    if collection_name in existing:
-        ephemeral_client.delete_collection(collection_name)
-
-    collection = ephemeral_client.create_collection(name=collection_name)
-    collection.add(
-        ids=[c["chunk_id"] for c in chunks],
-        documents=texts,
-        embeddings=embeddings,
-        metadatas=[
-            {
-                "source_id": c["source_id"],
-                "title": c["source_title"],
-                "official_url": "",
-                "section": c["section"],
-                "page_or_anchor": c["page_or_anchor"],
-                "source_type": "user_upload",
-                "filename": c["filename"],
-            }
-            for c in chunks
-        ],
-    )
-    logger.info("Built ephemeral upload collection: %d chunks", len(chunks))
-    return collection
+    metadatas = [
+        {
+            "source_id": c["source_id"],
+            "title": c["source_title"],
+            "official_url": "",
+            "section": c["section"],
+            "page_or_anchor": c["page_or_anchor"],
+            "source_type": "user_upload",
+            "filename": c["filename"],
+        }
+        for c in chunks
+    ]
+    logger.info("Built the index of an upload: %d chunks", len(chunks))
+    return UploadIndex(texts, metadatas, embeddings)

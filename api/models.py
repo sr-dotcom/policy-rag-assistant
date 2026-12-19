@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-from src.constants import MAX_QUESTION_CHARS
+from src.constants import HISTORY_TOOL_SELECTION, MAX_HISTORY_MESSAGE_CHARS, MAX_QUESTION_CHARS
 
 # ---------------------------------------------------------------------------
 # Enumerations (expressed as Literal / pattern-constrained str)
@@ -66,7 +66,11 @@ class QueryRequest(BaseModel):
     )
     conversation_history: list[ConversationTurn] = Field(
         default_factory=list,
-        description="Recent conversation turns for multi-turn context.",
+        description=(
+            "Earlier messages of the chat. "
+            f"Only the last {HISTORY_TOOL_SELECTION} are used, "
+            f"and the first {MAX_HISTORY_MESSAGE_CHARS} characters of each."
+        ),
     )
     upload_session_id: str | None = Field(
         default=None,
@@ -82,6 +86,15 @@ class QueryRequest(BaseModel):
             "Null (default) preserves existing auto-detect behavior."
         ),
     )
+
+    @field_validator("conversation_history")
+    @classmethod
+    def _keep_what_the_pipeline_uses(cls, turns: list[ConversationTurn]) -> list[ConversationTurn]:
+        """Shorten instead of reject: the page always sends the whole chat."""
+        turns = turns[-HISTORY_TOOL_SELECTION:]
+        for turn in turns:
+            turn.content = turn.content[:MAX_HISTORY_MESSAGE_CHARS]
+        return turns
 
 
 class FeedbackRequest(BaseModel):
@@ -174,7 +187,7 @@ class QueryResponse(BaseModel):
     confidence: Literal["high", "good", "low"] | None = Field(
         default=None,
         description=(
-            "Always null for now: the pipeline does not pass it to this endpoint. "
+            "How well the search matched the question. Null when the search did not run or returned no passages. "
             "The stream carries it in meta.retrieval_explanation.confidence_tier. "
             "high: best_distance < 0.85; good: < 1.05; low: >= 1.05 (partial answer)."
         ),

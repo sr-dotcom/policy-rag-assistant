@@ -1,6 +1,6 @@
 # Architecture
 
-**Last updated:** 2026-12-18
+**Last updated:** 2026-12-19
 
 ## System Overview
 
@@ -38,7 +38,11 @@ and return before step 2, with no API call.
 
 There is one exception to "no API call". If a question has a word such as "visa" or
 "loan" and follows earlier turns, `scope()` asks Claude for a yes or no (10 tokens).
-A failed tool call or an empty search also ends with `complete` and the not-found text.
+An empty search also ends with `complete` and the not-found text.
+
+If Claude or OpenAI fails in step 2, 4 or 8, the stream ends with `error`, and
+`/api/query` returns `503`. Step 8 is tried once more if no token was sent yet. If step 6
+or 9 fails, the app answers without it.
 
 ## Retrieval Pipeline
 
@@ -60,7 +64,8 @@ Query → detect_audience()           — grad/undergrad/none from keywords, unl
 Two-round refinement: if the best L2 distance is 1.05 or more, a context-aware
 prompt tells the model what was retrieved and asks for a vocabulary-
 corrected rewrite. The chunks of the second search replace the first ones
-whenever it finds any. The two distances are not compared.
+whenever it finds any, and the `meta` event then describes the second search.
+The two distances are not compared.
 
 ### Chunk Metadata
 
@@ -94,7 +99,7 @@ best_distance (real L2, BM25 sentinels excluded)
 |--------|---------------|
 | `api/main.py` | FastAPI app: health, query, stream, upload, feedback, analytics, static files |
 | `api/models.py` | Pydantic request/response models (QueryRequest, QueryResponse, CitationItem) |
-| `api/sessions.py` | Thread-safe LRU upload session manager (20 sessions, 1h TTL) |
+| `api/sessions.py` | Thread-safe upload session manager (20 sessions, 1h TTL) |
 | `src/pipeline/answer.py` | Six-phase pipeline orchestrator: `answer()`, used by both query endpoints |
 | `src/pipeline/scope.py` | Scope gate: regex layer + optional LLM yes/no layer |
 | `src/pipeline/retrieve.py` | Hybrid search, source-title boost, `meta` event |
@@ -108,7 +113,7 @@ best_distance (real L2, BM25 sentinels excluded)
 | `src/ingest.py` | CSV registry → documents → paragraph chunks → embeddings → ChromaDB |
 | `src/constants.py` | All thresholds, model names, colloquial source map (102 entries) |
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
-| `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
+| `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, search in memory |
 | `src/clients.py` | Singleton API clients with timeout configuration |
 | `src/client_ip.py` | The visitor's real IP address behind the proxy, for the rate limit and the access log |
 | `src/exceptions.py` | Custom exception hierarchy: auth, service, embedding, retrieval |
@@ -179,20 +184,11 @@ keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
    colored border of the answer card comes from `distanceToConfidence()`
    in app.js, which uses the average distance.
 
-2. **`/api/query` does not return the confidence level.** The stream
-   carries it in `meta.retrieval_explanation.confidence_tier`. The
-   `confidence` field of the JSON response is always `null`.
-
-3. **The page can show the wrong sources after a second search.** Claude
-   answers from the chunks of the second search, and `done.citations`
-   lists them. The `meta` event still carries the citations of the first
-   search, and those are the ones app.js shows.
-
-4. **No client-side request timeout enforcement.** API clients use
+2. **No client-side request timeout enforcement.** API clients use
    configured timeouts (60s Anthropic, 30s OpenAI) but the SSE
    producer thread has no hard deadline. The frontend's 60s abort
    timer is the ultimate safety net.
 
-5. **Source count does not affect confidence.** `assess()` asks for at
+3. **Source count does not affect confidence.** `assess()` asks for at
    least one source (`_HIGH_CONF_MIN_SOURCES = 1`), so an answer that
    rests on one document can still be HIGH.

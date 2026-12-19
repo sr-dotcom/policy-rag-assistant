@@ -56,12 +56,12 @@ does not.
 > following text: Not Found in official sources."*
 
 The exact string is a contract value (`NOT_FOUND_RESPONSE` in
-`src/constants.py`). Code returns it by itself in four cases: the topic is
-on the scope gate's Not Found list, the search finds nothing, the first call
-to Claude fails, or the answer call fails twice. Otherwise the model decides.
-`generate.py` looks for the string in the model's answer and then returns
-`response_type="not_found"`. The `assess` phase does not decide this. It
-rates a search as high, good or low.
+`src/constants.py`). Code returns it by itself when the topic is on the
+scope gate's Not Found list, and when the search finds nothing. Otherwise the
+model decides. `generate.py` looks for the string in the model's answer and
+then returns `response_type="not_found"`. The `assess` phase does not decide
+this. It rates a search as high, good or low. If Claude or OpenAI fails, the
+pipeline sends an `error` event, and the page asks the visitor to try again.
 
 ### Out-of-scope refusal (Rule 4)
 
@@ -128,7 +128,7 @@ plain-language header before the policy-precise detail.
 ## Runtime addenda
 
 The prompt at `prompts/system_policy.txt` is the base. Before the answer
-call, `generate.py:195–199` changes it in up to three ways:
+call, `generate.py` changes it in up to three ways:
 
 - `_strip_tool_instruction()` replaces the paragraph about the search tool
   with a note that the passages are already there.

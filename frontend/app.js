@@ -793,8 +793,16 @@ function createAssistantBubble(mode) {
     scrollToBottom();
   }
 
+  /** The server gave no answer: say why, and nothing about the documents */
+  function showError(text) {
+    typing.remove();
+    if (answerEl) { answerEl.remove(); answerEl = null; }
+    card.appendChild(createEl('p', 'answer-body', text));
+    scrollToBottom();
+  }
+
   /** Not-found response — redesigned card with topic chips */
-  function showNotFound(text, suggestedTopics) {
+  function showNotFound(suggestedTopics) {
     typing.remove();
     if (answerEl) { answerEl.remove(); answerEl = null; }
 
@@ -1028,7 +1036,7 @@ function createAssistantBubble(mode) {
     showContextBar: showContextBar,
     showMultiPolicyAlert: showMultiPolicyAlert,
     showSuggestions: showSuggestions, showFeedback: showFeedback,
-    showRedirectCard: showRedirectCard, showNotFound: showNotFound,
+    showRedirectCard: showRedirectCard, showNotFound: showNotFound, showError: showError,
     showCopyButton: showCopyButton,
     showPrintButton: showPrintButton,
     showRetrievalExplainer: showRetrievalExplainer,
@@ -1041,6 +1049,10 @@ function createAssistantBubble(mode) {
 
 async function streamQuestion(question) {
   if (state.isStreaming) return;
+  if (state.mode === 'upload' && !state.uploadSessionId) {
+    showUploadWarning('Please upload a PDF first');
+    return;
+  }
 
   var rid = newRequestId();
   state.currentRequestId = rid;
@@ -1081,11 +1093,14 @@ async function streamQuestion(question) {
     });
 
     if (resp.status === 429) {
-      bubble.showNotFound('Rate limit reached \u2014 please wait a moment and try again.', []);
+      bubble.showError('Rate limit reached \u2014 please wait a moment and try again.');
       return;
     }
     if (!resp.ok) {
-      throw new Error('HTTP ' + resp.status + ' \u2014 ' + resp.statusText);
+      var body = await resp.json().catch(function() { return {}; });
+      if (!body.error) throw new Error('HTTP ' + resp.status + ' \u2014 ' + resp.statusText);
+      bubble.showError(body.error);  // the upload has expired
+      return;
     }
 
     var reader = resp.body.getReader();
@@ -1127,8 +1142,9 @@ async function streamQuestion(question) {
           bubble.appendToken(chunk.text || '');
           fullAnswer += chunk.text || '';
 
-        } else if (type === 'done') {
-          fullAnswer = chunk.full_answer || fullAnswer;
+        } else if (type === 'done' || (type === 'complete' && chunk.response_type === 'answer')) {
+          // "complete" with an answer: the stream broke before the first word and the second try worked
+          fullAnswer = chunk.full_answer || chunk.answer || fullAnswer;
           var serverConf = chunk.confidence || pendingServerConf;
           var doneType = chunk.response_type || 'answer';
           var isNotFound = doneType === 'not_found';  // FIX 2
@@ -1144,7 +1160,7 @@ async function streamQuestion(question) {
           }
           // FIX 1: route not_found to redesigned card instead of finalizeAnswer
           if (isNotFound) {
-            bubble.showNotFound(fullAnswer, chunk.suggested_topics || []);
+            bubble.showNotFound(chunk.suggested_topics);
           } else {
             bubble.finalizeAnswer(fullAnswer, doneType === 'answer' ? pendingCitations : []);
           }
@@ -1170,16 +1186,19 @@ async function streamQuestion(question) {
       }
     }
 
-    if (!responseDone && fullAnswer) {
+    if (!responseDone) {
+      // An "error" event, or a stream that broke off
+      if (!fullAnswer) throw new Error('the stream ended without an answer');
       bubble.finalizeAnswer(fullAnswer, pendingCitations);
+      bubble.card.appendChild(createEl('p', 'answer-body attachment-error', 'The answer broke off here. Please ask again.'));
     }
 
   } catch (err) {
     if (err.name === 'AbortError') {
-      bubble.showNotFound('Request timed out. Please try again.');
+      bubble.showError('Request timed out. Please try again.');
     } else {
       console.error('[ssa] stream error:', err);
-      bubble.showNotFound('Something went wrong. Please try again.');
+      bubble.showError('Something went wrong. Please try again.');
     }
   } finally {
     clearTimeout(abortTimer);
@@ -1202,7 +1221,7 @@ function handleCompleteEvent(data, bubble, question, rid) {
   if (responseType === 'greeting') {
     bubble.finalizeAnswer(answer);
   } else if (responseType === 'not_found') {
-    bubble.showNotFound(answer || 'No information found in official sources.', data.suggested_topics || []);
+    bubble.showNotFound(data.suggested_topics);
   } else if (responseType === 'refusal') {
     bubble.showRedirectCard(data.redirect || null, answer);
   } else if (responseType === 'input_invalid') {
@@ -1745,6 +1764,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if ($fileInput) {
     $fileInput.addEventListener('change', function() {
       var file = $fileInput.files[0];
+      $fileInput.value = '';  // else choosing the same file again does nothing
       if (file) handleUpload(file);
     });
   }

@@ -52,7 +52,7 @@ flowchart TD
 ```
 
 Retrieval counts as weak when the best chunk has an L2 distance of 1.05 or
-more (`CONFIDENCE_GOOD_THRESHOLD`, `src/constants.py:146`).
+more (`CONFIDENCE_GOOD_THRESHOLD`, `src/constants.py`).
 
 ---
 
@@ -227,7 +227,7 @@ that Claude writes in each run.
 
 Each defense is in a specific place in the code:
 
-**Rate limit — `src/constants.py:157` and `160`:**
+**Rate limit — `src/constants.py`:**
 `RATE_LIMIT_REQUESTS = 30`, `RATE_LIMIT_WINDOW_S = 60.0`. A sliding window
 allows each IP address 30 requests per 60 seconds. At ~$0.019 per question,
 30 questions cost about $0.57.
@@ -295,9 +295,8 @@ suggestions call: $0.0036.)
 **What catches it now:**
 - The weekly `ragas.yml` run, once it runs, includes the OpenAI (gpt-4o-mini judge) call —
   its token counts are visible in the provider dashboard.
-- `src/logging_utils.py` writes `api_usage` log lines with `cost_usd`, but
-  not for every call. The answer call and the rewording call are not logged
-  yet, so most of the cost of a question is missing from the log.
+- `src/logging_utils.py` writes an `api_usage` log line with `cost_usd` for
+  every finished call that a question needs. Nothing adds them up yet.
 - Provider dashboards show the spend afterwards.
 
 **What does not catch it:**

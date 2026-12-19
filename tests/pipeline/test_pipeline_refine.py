@@ -82,3 +82,14 @@ def test_low_confidence_llm_raises_returns_none_with_warning(monkeypatch, caplog
     assert "refine" in caplog.text, (
         f"Expected 'refine' in WARNING log output, got: {caplog.text!r}"
     )
+
+
+def test_refinement_call_writes_a_cost_line(monkeypatch, caplog):
+    client = _mock_client()
+    client.messages.create.return_value.usage = SimpleNamespace(input_tokens=100, output_tokens=30)
+    monkeypatch.setattr("src.pipeline.refine.get_anthropic_client", lambda: client)
+
+    with caplog.at_level(logging.INFO):
+        refine("gpa rules", [_chunk(1.2)], Confidence.LOW)
+
+    assert "call=query_refinement in_tok=100 out_tok=30" in caplog.text

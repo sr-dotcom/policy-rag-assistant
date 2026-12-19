@@ -45,7 +45,7 @@ class TestScopeAdapterRefusal:
         assert isinstance(result, ScopeResult)
         assert result.label == "out_of_scope_refusal"
         assert result.catalog_key == "financial_aid"
-        assert result.redirect == REDIRECT_CATALOG["financial_aid"]["url"]
+        assert result.redirect == REDIRECT_CATALOG["financial_aid"]
         assert len(result.response) > 0
 
     def test_refusal_housing(self):
@@ -55,7 +55,7 @@ class TestScopeAdapterRefusal:
         assert result.catalog_key == "housing"
 
     def test_refusal_no_catalog_key(self):
-        result = scope("I need mental health counseling")
+        result = scope("Where can I get medical treatment?")
         assert isinstance(result, ScopeResult)
         assert result.label == "out_of_scope_refusal"
         assert result.catalog_key is None

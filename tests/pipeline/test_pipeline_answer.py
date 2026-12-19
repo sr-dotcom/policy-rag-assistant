@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from src.exceptions import EmbeddingError
+import pytest
+
+from src.exceptions import APIServiceError, EmbeddingError
 from src.pipeline.assess import Confidence
 from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent, TokenEvent
 from src.pipeline.retrieve import RetrieveResult
@@ -177,7 +179,7 @@ def test_refinement_trigger_exactly_one_meta_event():
     result1 = _make_retrieve_result()
     result2 = _make_retrieve_result(chunks=[{**_CHUNK, "distance": 0.3}])
 
-    # First retrieve yields MetaEvent + returns result1; second yields (discarded) + returns result2
+    # First retrieve yields MetaEvent (discarded) + returns result1; second yields meta2 + returns result2
     meta2 = _make_meta_event()
     retrieve_calls = [
         _gen_retrieve(meta, result1),
@@ -317,3 +319,59 @@ def test_answer_embedding_error_yields_error_event():
     assert len(events) == 1, f"Expected exactly 1 event, got {len(events)}: {events}"
     assert isinstance(events[0], ErrorEvent), f"Expected ErrorEvent, got {type(events[0])}"
     assert events[0].error == err_msg
+
+
+def test_failed_first_call_to_claude_yields_error_event(caplog):
+    """The documents were not searched, so the reply must not be "Not Found"."""
+    with (
+        patch(f"{_MOD}.scope", return_value=None),
+        patch(f"{_MOD}.make_tool_selection_call", side_effect=APIServiceError("Service busy.")),
+    ):
+        from src.pipeline.answer import answer
+        events = list(answer("What are graduation requirements?"))
+
+    assert events == [ErrorEvent(error="Service busy.")]
+    assert "Service busy." in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# 8. Sources after a second search
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(("second_search_finds", "source", "query"), [
+    (["Withdrawal"], "Withdrawal", "second query"),
+    ([], "Academic Calendar", "first query"),
+    (None, "Academic Calendar", "first query"),
+], ids=["second_search_is_used", "it_finds_nothing", "it_fails"])
+def test_meta_event_describes_the_search_claude_answers_from(second_search_finds, source, query):
+    """Weak first search → second search. Only the search and the API clients are fake."""
+    def _found(title: str, distance: float) -> dict:
+        return {**_CHUNK, "source_title": title, "source_id": title, "text": f"Text of {title}", "distance": distance}
+
+    searches = [
+        {"chunks": [_found("Academic Calendar", 1.3)]},
+        EmbeddingError("Embedding API limit reached") if second_search_finds is None
+        else {"chunks": [_found(title, 0.6) for title in second_search_finds]},
+    ]
+    client = MagicMock()
+    client.messages.stream.return_value.__enter__.return_value.text_stream = ["Answer."]
+
+    with (
+        patch(f"{_MOD}.make_tool_selection_call", return_value=_make_api_response(_make_tool_use_block("first query"))),
+        patch(f"{_MOD}.refine", return_value="second query"),
+        patch("src.pipeline.retrieve.retrieve_policy_chunks_hybrid", side_effect=searches),
+        patch("src.pipeline.generate.get_anthropic_client", return_value=client),
+        patch("src.pipeline.generate.generate_follow_up_suggestions", return_value=[]),
+    ):
+        from src.pipeline.answer import answer
+        events = list(answer("Can I walk away from a class?"))
+
+    assert [type(e) for e in events] == [MetaEvent, TokenEvent, DoneEvent]
+    meta, _, done = events
+    assert f"Text of {source}" in str(client.messages.stream.call_args.kwargs["messages"])
+    assert [c["source_title"] for c in done.citations] == [source]
+    assert meta.citations == done.citations
+    assert meta.retrieval_meta["sources_used"] == [source]
+    assert meta.retrieval_meta["retrieval_query"] == query
+    assert meta.retrieval_explanation["retrieval_query"] == query
+    assert [c["source_title"] for c in meta.retrieval_explanation["chunks"]] == [source]

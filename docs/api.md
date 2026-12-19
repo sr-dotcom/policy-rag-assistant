@@ -53,7 +53,7 @@ check and one query refinement.
 |---|---|---|---|
 | `question` | `str` | ✅ | 1–500 characters |
 | `mode` | `"official" \| "upload"` | — | Default: `"official"` |
-| `conversation_history` | `ConversationTurn[]` | — | Prior turns for multi-turn context |
+| `conversation_history` | `ConversationTurn[]` | — | Earlier messages of the chat. Only the last 10 are used, and the first 10,000 characters of each |
 | `upload_session_id` | `str \| null` | Required when `mode="upload"` | ID from `POST /api/upload` |
 
 **Response `200 OK`:**
@@ -85,7 +85,7 @@ check and one query refinement.
     "What GPA qualifies for the Chancellor's List?",
     "Can part-time students qualify for the Dean's List?"
   ],
-  "confidence": null
+  "confidence": "high"
 }
 ```
 
@@ -98,7 +98,13 @@ check and one query refinement.
 | `"refusal"` | Out-of-scope topic | `[]` | absent |
 | `"greeting"` | Hello / help intent | `[]` | absent |
 
-`confidence` is always `null` for now. The stream carries the level in
+`redirect` names the office to ask, for example
+`{"office": "Office of Financial Aid", "url": "https://financialaid.charlotte.edu/"}`.
+Only a `"refusal"` can have one, and it is `null` when there is no such office. The stream
+sends the same object in its `complete` event.
+
+`confidence` says how well the search matched the question. It is `null` when the search
+did not run or returned no passages. The stream carries the same level in
 `meta.retrieval_explanation.confidence_tier`:
 
 | Value | Condition |
@@ -115,7 +121,7 @@ check and one query refinement.
 | `404` | `upload_session_id` not found or expired |
 | `422` | Request body validation failure (question too long, invalid mode, etc.) |
 | `429` | Rate limit exceeded (30 req/min per IP) |
-| `503` | Anthropic API unavailable or authentication error |
+| `503` | Claude or OpenAI failed |
 
 ---
 
@@ -149,7 +155,8 @@ SSE event types:
 | `meta` | `citations`, `retrieval_meta`, `tool_calls`, `response_type`, `redirect`, `retrieval_explanation` | First event; citations ready |
 | `token` | `text: str` | One streaming text delta |
 | `done` | `full_answer`, `response_type`, `citations`, `suggestions` | Stream complete |
-| `complete` | Same as `done` + all `meta` fields | Early-exit (scope gate / not_found) |
+| `complete` | `answer`, `response_type`, `citations`, `suggestions`, `retrieval_meta`, `tool_calls`, `redirect` | The whole response at once: early exit (scope gate / not_found), or, after `meta`, an answer whose first try failed |
+| `error` | `error: str` | Claude or OpenAI failed; `token` text that came before is not a full answer |
 | `heartbeat` | `type: "heartbeat"` | Keepalive every 15 s; ignore |
 
 **Note on `chunk_distances`:** BM25-only chunks carry a sentinel distance of `9999.0` (clamped from Python `float('inf')` which is invalid JSON). Client-side confidence calculation must filter out values `>= 100` before averaging.
@@ -171,7 +178,7 @@ Upload a UNC Charlotte PDF, validate it, embed it, and receive a session ID for 
 **Response `200 OK`:**
 ```json
 {
-  "upload_session_id": "a1b2c3d4",
+  "upload_session_id": "7c9e6679742540de944be07fc1f90ae7",
   "page_count": 3,
   "chunk_count": 14,
   "filename": "academic_integrity_policy.pdf"
@@ -183,8 +190,9 @@ Upload a UNC Charlotte PDF, validate it, embed it, and receive a session ID for 
 | Status | Cause |
 |---|---|
 | `400` | PDF rejected (not a UNC Charlotte document) |
-| `413` | File exceeds 20 MB limit |
+| `413` | File exceeds 20 MB limit, or its text has more than 5,000 passages |
 | `422` | No file provided |
+| `503` | OpenAI could not embed the PDF |
 
 ---
 

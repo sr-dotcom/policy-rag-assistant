@@ -12,10 +12,11 @@ from src.constants import (
     UPLOAD_DISTANCE_THRESHOLD,
     UPLOAD_TOP_K,
 )
+from src.exceptions import EmbeddingError
 from src.retrieval import retrieve_policy_chunks
 
 if TYPE_CHECKING:
-    import chromadb
+    from src.pdf_utils import UploadIndex
 
 logger = logging.getLogger(__name__)
 
@@ -96,11 +97,11 @@ def _build_citations(chunks: list[dict]) -> list[dict]:
 
 def _retrieve_upload_chunks(
     query: str,
-    upload_collection: chromadb.Collection | None,
+    upload_collection: UploadIndex | None,
     upload_filename: str,
     embedding_cache: dict[str, list[float]] | None = None,
 ) -> list[dict]:
-    """Retrieve chunks from an upload collection, tag them, and filter by relevance."""
+    """Retrieve chunks from an uploaded PDF, tag them, and filter by relevance."""
     if upload_collection is None:
         return []
     try:
@@ -147,6 +148,8 @@ def _retrieve_upload_chunks(
         if not upload_chunks:
             logger.info("Upload chunks dropped: all below relevance threshold.")
         return upload_chunks
+    except EmbeddingError:
+        raise  # a failed service is not an empty search
     except (openai.OpenAIError, Exception) as e:
         logger.warning("Upload chunk retrieval failed: %s", e)
         return []

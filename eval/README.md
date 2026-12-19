@@ -18,7 +18,7 @@ live system; results record performance over time; cases define correctness.
 |---|---|---|---|
 | `runners/golden_run.py` | 28 (from `cases/golden_28.json`) | Pipeline regression: answerable, OOS, adversarial, not-found | Manual; pull requests (not run yet) |
 | `runners/ragas_run.py` | 30 (internal) | RAGAS faithfulness + context precision (gpt-4o-mini judge) | Manual; weekly (not run yet) |
-| `runners/retrieval_run.py` | 53 (from `cases/retrieval_53.json`) | Source-level Recall@4 | Manual |
+| `runners/retrieval_run.py` | 53 (from `cases/retrieval_53.json`) | Source-level Recall@4 of embedding search. With `--hybrid`: Recall@6 of the search that the app uses (not run yet) | Manual |
 | `runners/agent_run.py` | Multi-turn | Multi-turn pronoun resolution, topic switching | Manual |
 | `runners/load_run.py` | Synthetic | Concurrency 1 / 3 / 5 users, latency, error rate | Manual |
 | `runners/failure_analysis.py` | Last RAGAS output | Categorise failures into 7 buckets | Manual |
@@ -35,6 +35,7 @@ April 2026, before this repository was published.
 python -m eval.runners.golden_run
 python -m eval.runners.ragas_run
 python -m eval.runners.retrieval_run
+python -m eval.runners.retrieval_run --hybrid
 python -m eval.runners.agent_run
 python -m eval.runners.load_run
 

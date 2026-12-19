@@ -66,7 +66,7 @@ The full schema passed to the API:
 
 `query` is the only required field, and the only one the app uses. The
 app ignores the `top_k` that the model asks for. It takes 6 chunks from the
-official documents (`DEFAULT_TOP_K`, `src/constants.py:130`), or up to 5 from
+official documents (`DEFAULT_TOP_K`, `src/constants.py`), or up to 5 from
 an uploaded PDF (`UPLOAD_TOP_K`). There is no `audience` field in the schema; audience filtering is
 applied in the retrieval layer, not in the tool call.
 

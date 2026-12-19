@@ -12,10 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.github/workflows/multiarch.yml` builds the image for amd64 and arm64 on every push to `main` and publishes it as `ghcr.io/sr-dotcom/policy-rag-assistant`. Only the newest commit on `main` moves the `latest` tag. The live app runs on an arm64 server. A push does not update it.
 - An access log line with the visitor's real IP address (`src/client_ip.py`).
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
+- 495 questions for the scope gate (`eval/cases/scope_gate.json`). The unit tests check that policy questions get through and that questions for other offices are refused. The 45 that the gate gets wrong are marked.
+- A question about counseling, and a message with a listed phrase about suicide or self-harm, gets the link of the counseling center and the numbers 988 and 911. Other wordings do not.
 - Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".
+- `retrieval_run.py --hybrid` measures the search that the app uses, and saves the result in its own file. It has not been run yet.
 
 ### Changed
 
+- The API keeps the last 10 messages of the chat history and shortens long ones.
+- The id of an uploaded PDF has 32 characters.
+- Each uploaded PDF is kept apart from the others, in memory and outside Chroma. An upload that has expired after one hour is deleted at the next upload, or when somebody asks with its id.
+- An upload may have 5,000 passages at most. `/api/upload` refuses a longer PDF with `413`, and the page says what to do.
 - `docker-compose.yml` uses the image from `multiarch.yml`. `GHCR_OWNER` is no longer needed.
 - The golden and RAGAS workflows are skipped until API keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
 
@@ -25,9 +32,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The scope gate matches whole words. "bus" is on its off-topic list, so it refused questions with "business" or "syllabus". It sent questions with "Missouri" to the immigration office, because of the entry "isso".
+- The scope gate refuses fewer policy questions that use a listed word in its ordinary meaning, such as "Can I opt out of grade replacement?" or "What is the due date for a grade appeal?". It refuses 44 of the 322 policy questions in `eval/cases/scope_gate.json`. Before, it refused 109.
+- After a second search, the page shows the sources of that search. It showed those of the first search, although the answer came from the second. If the second search fails, the app answers from the first.
+- For an off-topic question with an office on the app's list, such as "When is tuition due?", the page shows the link to that office again, and `/api/query` returns the office name and address. The link was missing, and `/api/query` returned a 500 error.
+- When Claude or OpenAI fails, the page asks the visitor to try again, and no longer says that the topic is not in the documents. The same goes for the request limit, a timeout and an expired upload: the page shows the real reason.
+- An answer that breaks off in the middle has a note that says so. It looked like a full answer.
+- If the first try to write an answer fails and the second works, the page shows the sources, the confidence level and the warning of a weak search. They were missing.
+- `/api/query` returns `503` when Claude or OpenAI fails. It returned `200` with the type `not_found`.
+- `/api/upload` returns `503` when OpenAI fails. It blamed the PDF. The same file can then be chosen again.
+- In the mode "Uploaded PDF", a topic button or a suggested question asks for a PDF first. The page said that the topic is not in the documents.
+- `/api/query` fills its `confidence` field. It was always `null`.
+- `/api/query` runs in a worker thread.
+- The log has a cost line for the call that writes the answer and for the one that rewords a weak search query. Both were missing.
+- The "Full disclaimer" link on the page and the GitHub link in `DISCLAIMER.md` open. Both led to pages that visitors cannot see.
 - The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
 - `agent_run.py`, `load_run.py` and `failure_analysis.py` open the real index and RAGAS output, and write to `eval/results/`. They and `sse_baseline_capture.py` took `eval/` as the repository root.
+- `docker.yml` can pass. Its check for `.env` and `.venv` in the image passed `ls` to the app instead of running it.
+- The eval runners report a failure of Claude or OpenAI as an error. They took it for "Not Found", so a golden run could count it as passed.
 - `ragas_run.py` judges answers against the chunks the app used, not against a separate embedding search. The scores have not been measured again.
 
 ### Documentation
@@ -39,14 +62,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `system-journey.html` describes the model comparison as it was run, and no longer gives results for the scope gate and the retry that no saved run supports.
 - The docs no longer say that the embeddings were tested against another model. No such run is saved in the repository.
 - `docs/architecture.md` describes the current pipeline in `src/pipeline/`. It still described `PolicyAgent` and a keyword search with no audience filter.
-- `docs/api.md` says that both query endpoints run the same pipeline, and that the `confidence` field of `/api/query` is always `null`.
+- `docs/api.md` says that both query endpoints run the same pipeline.
 - Chapter 12 gives one figure for the RAGAS judge, ~$0.08 a month. The ~$1.70 was from the old Claude judge. It also says that the 30 answers of each run cost extra.
 - Recall@4 over all 53 questions fell from 0.953 to 0.906 in April 2026 because six documents were added. Chapters 9 and 13 blamed changes in OpenAI's vectors.
 - The docs no longer say that hybrid search came out level with embedding search. No saved run measures Recall@4 with hybrid search.
 - Chapters 9 and 13 give the history of the RAGAS judge as git shows it. They no longer explain why the two judges scored differently, because no run shows it.
 - Chapters 1 to 5, 8, 10 and 13 and the README separate what the code enforces from what the prompt only asks for. They called wrong citations and answers from training data impossible.
 - Chapter 12 uses the current size of the system prompt (2,980 characters, not 2,710). The estimate for a typical question stays at ~$0.019.
-- Chapter 11 says which API calls write a cost line to the log. The call that writes the answer does not.
 - Chapter 9 says that the load test called the pipeline directly, not the live site, and gives the answer times (7 to 65 seconds).
 - Chapter 6 says that source links open the official page at the top. The official pages do not have the section anchors.
 - Chapter 7 says that an uploaded PDF stays in the server's memory after the browser is closed.

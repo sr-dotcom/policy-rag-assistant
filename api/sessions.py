@@ -1,9 +1,8 @@
 """In-memory upload session manager for the UNC Charlotte Academic Policy Assistant.
 
-Uploaded PDFs are embedded into a short-lived Chroma collection that lives for
-the duration of the HTTP session.  This module keeps a bounded, LRU-evicting
-registry of those sessions so the query endpoints can look them up by a short
-opaque token.
+The chunks and vectors of an uploaded PDF stay in memory for the duration of
+the upload session.  This module keeps a bounded registry of
+those sessions so the query endpoints can look them up by a short opaque token.
 
 Thread safety
 -------------
@@ -13,9 +12,9 @@ dictionary.
 
 Eviction
 --------
-When the store reaches ``MAX_SESSIONS`` entries, the *oldest* entry (by
-insertion order — Python dicts are ordered since 3.7) is removed before
-the new one is added.  Expired entries are filtered lazily on ``get()``.
+Expired entries are removed on ``get()`` and before every new entry.  When the
+store still has ``MAX_SESSIONS`` entries, the *oldest* one (by insertion
+order — Python dicts are ordered since 3.7) is removed too.
 """
 
 from __future__ import annotations
@@ -52,7 +51,7 @@ SessionRecord = dict[str, Any]
 
 
 class UploadSessionManager:
-    """Thread-safe, LRU-evicting registry of in-memory upload sessions.
+    """Thread-safe registry of in-memory upload sessions.
 
     Usage::
 
@@ -61,7 +60,7 @@ class UploadSessionManager:
         # Store after a successful upload:
         session_manager.store(
             session_id="a1b2c3d4",
-            collection=chromadb_collection_object,
+            collection=build_upload_collection(chunks),
             filename="policy.pdf",
             page_count=12,
             chunk_count=47,
@@ -119,14 +118,14 @@ class UploadSessionManager:
         """Persist an upload session, evicting the oldest if at capacity.
 
         Args:
-            session_id:  Short opaque token (e.g. ``uuid4().hex[:8]``).
-            collection:  The Chroma ``Collection`` object holding the PDF chunks.
+            session_id:  Opaque token (``uuid4().hex``).
+            collection:  The ``UploadIndex`` with the PDF chunks (src/pdf_utils.py).
             filename:    Original filename of the uploaded PDF.
             page_count:  Number of pages extracted.
             chunk_count: Number of embedding chunks stored.
         """
         with self._lock:
-            self._evict_if_full()
+            self._make_room()
             self._store[session_id] = {
                 "collection": collection,
                 "filename": filename,
@@ -146,11 +145,13 @@ class UploadSessionManager:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _evict_if_full(self) -> None:
-        """Remove the oldest entry when the store is at max capacity.
+    def _make_room(self) -> None:
+        """Remove expired entries, then the oldest one if the store is still full.
 
         Must be called with ``self._lock`` already held.
         """
+        now = time.monotonic()
+        self._store = {key: record for key, record in self._store.items() if record["expires_at"] > now}
         if len(self._store) >= self._max_sessions:
             oldest_id = next(iter(self._store))
             del self._store[oldest_id]

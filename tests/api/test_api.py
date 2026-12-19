@@ -1,6 +1,7 @@
 """Tests for the FastAPI backend (api/main.py).
 
-All answer() calls are mocked — zero live API or Chroma calls.
+answer() is mocked, except for off-topic questions, which end before any API call.
+Zero live API calls.
 The FastAPI TestClient runs the full ASGI stack in-process, including
 middleware and exception handlers.
 """
@@ -8,14 +9,22 @@ middleware and exception handlers.
 from __future__ import annotations
 
 import json
+import re
+import weakref
 from datetime import UTC
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import openai
 import pytest
 from fastapi.testclient import TestClient
 
 from api.main import _rate_limit_state, app
-from src.pipeline.emit import CompleteEvent, DoneEvent, MetaEvent, TokenEvent
+from api.sessions import UploadSessionManager
+from src.constants import MAX_UPLOAD_CHUNKS
+from src.pdf_utils import UploadIndex, build_upload_collection, chunk_pdf_pages
+from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent, TokenEvent
+from src.pipeline.scope import REDIRECT_CATALOG
 
 # ---------------------------------------------------------------------------
 # Helpers — canonical pipeline event sequences
@@ -93,6 +102,7 @@ def _stream_events():
             tool_calls=[],
             response_type="answer",
             redirect=None,
+            retrieval_explanation={"confidence_tier": "high"},
         ),
         TokenEvent(text="Students "),
         TokenEvent(text="on probation "),
@@ -820,3 +830,216 @@ def test_analytics_returns_correct_shape(monkeypatch, tmp_path):
     assert data["positive"] == 1
     assert data["negative"] == 1
     assert data["positive_rate"] == 0.5
+
+
+# ---------------------------------------------------------------------------
+# 18. Off-topic question with an office link — the real scope gate, not a mock
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("question", "office"), [
+    ("When is tuition due?", "student_accounts"),
+    ("How do I get a CPT?", "isso"),
+    ("Where can I get counseling?", "counseling"),
+])
+def test_off_topic_question_names_the_office_to_ask(question, office):
+    """Both endpoints send the name and the web address of the office, as the page expects."""
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post("/api/query", json={"question": question})
+        stream = client.post("/api/query/stream", json={"question": question})
+
+    event = json.loads(stream.text.removeprefix("data: "))
+    assert event["redirect"] == REDIRECT_CATALOG[office]
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["response_type"] == "refusal"
+    assert data["redirect"] == REDIRECT_CATALOG[office]
+
+
+# ---------------------------------------------------------------------------
+# 19. Sync query — confidence level
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_query_returns_the_confidence_level(mock_answer):
+    mock_answer.return_value = _stream_events()
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post("/api/query", json={"question": "What is academic probation?"})
+
+    assert response.json()["confidence"] == "high"
+
+
+# ---------------------------------------------------------------------------
+# 20. Sync query — runs beside other requests
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_query_runs_beside_other_requests(mock_answer):
+    """/api/health replies while /api/query works on its answer."""
+    with TestClient(app, raise_server_exceptions=False) as client:
+        def answer_during_another_request(**_kwargs):
+            assert client.get("/api/health").status_code == 200
+            return _stream_events()
+
+        mock_answer.side_effect = answer_during_another_request
+        response = client.post("/api/query", json={"question": "What is academic probation?"})
+
+    assert response.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# 21. Page — disclaimer links
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("file", ["frontend/index.html", "DISCLAIMER.md"])
+def test_disclaimer_links_open_for_visitors(file):
+    """The old links went to a private repository and a hidden account: a 404 for visitors."""
+    text = (Path(__file__).resolve().parents[2] / file).read_text(encoding="utf-8")
+    assert re.findall(r"https://github\.com/([\w-]+)", text) == ["sr-dotcom"]
+
+
+# ---------------------------------------------------------------------------
+# 22. Size of the chat history and of the upload id
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_chat_history_keeps_only_what_the_pipeline_uses(mock_answer):
+    """The page sends the whole chat, so a long chat must still get an answer."""
+    mock_answer.return_value = _stream_events()
+    history = [
+        {"role": role, "content": f"{role} {n} " + "x" * 12_000}
+        for n in range(30) for role in ("user", "assistant")
+    ]
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/query",
+            json={"question": "What is academic probation?", "conversation_history": history},
+        )
+
+    assert response.status_code == 200
+    kept = mock_answer.call_args.kwargs["conversation_history"]
+    assert [turn["content"][:12] for turn in (kept[0], kept[-1])] == ["user 25 xxxx", "assistant 29"]
+    assert [len(turn["content"]) for turn in kept] == [10_000] * 10
+
+
+@patch("api.main.build_upload_collection", return_value=MagicMock())
+@patch("api.main.chunk_pdf_pages", return_value=[{"text": "chunk"}])
+@patch("api.main.extract_text_by_page", return_value=[{"text": "page"}])
+@patch("api.main.validate_uncc_upload", return_value=(True, ""))
+def test_upload_returns_a_full_length_session_id(*_mocks):
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/upload", files={"file": ("policy.pdf", b"%PDF-1.4", "application/pdf")}
+        )
+
+    assert re.fullmatch(r"[0-9a-f]{32}", response.json()["upload_session_id"])
+
+
+@patch("src.pdf_utils.get_openai_client")
+@patch("api.main.extract_text_by_page", return_value=[{"page": 1, "text": "Some text."}])
+@patch("api.main.validate_uncc_upload", return_value=(True, ""))
+def test_upload_does_not_blame_the_pdf_when_openai_fails(_validate, _extract, openai_client):
+    openai_client.return_value.embeddings.create.side_effect = openai.APIConnectionError(request=MagicMock())
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/upload", files={"file": ("policy.pdf", b"%PDF-1.4", "application/pdf")}
+        )
+
+    assert response.status_code == 503
+    assert "unavailable" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(("chunks", "refused"), [(MAX_UPLOAD_CHUNKS, False), (MAX_UPLOAD_CHUNKS + 1, True)])
+@patch("src.pdf_utils.get_openai_client")
+@patch("api.main.extract_text_by_page")
+@patch("api.main.validate_uncc_upload", return_value=(True, ""))
+def test_upload_with_too_much_text_is_refused_before_the_embedding(
+    _validate, extract, openai_client, chunks, refused
+):
+    extract.return_value = [{"page": 1, "text": "Some text."}] * chunks
+    openai_client.return_value.embeddings.create.return_value.data = [MagicMock(embedding=[0.1])]
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/upload", files={"file": ("policy.pdf", b"%PDF-1.4", "application/pdf")}
+        )
+
+    assert response.status_code == (413 if refused else 200)
+    assert ("Please upload only" in response.text) == refused
+    assert openai_client.called != refused
+
+
+# ---------------------------------------------------------------------------
+# 23. Uploads — each one keeps its own text until its session ends
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def upload():
+    """Store a text like an uploaded PDF. Only the embedding is fake."""
+    with patch("src.pdf_utils.get_openai_client") as client:
+        client.return_value.embeddings.create.return_value.data = [MagicMock(embedding=[0.1, 0.2, 0.3])]
+        yield lambda text: build_upload_collection(chunk_pdf_pages([{"page": 1, "text": text}], "policy.pdf"))
+
+
+def test_each_upload_keeps_its_own_text(upload):
+    """Also for a second question, after visitors with other uploads have asked theirs."""
+    texts = [f"Text {n}." for n in range(50)]
+    uploads = [upload(text) for text in texts]
+
+    for _ in range(2):
+        found = [one.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)["documents"] for one in uploads]
+        assert found == [[[text]] for text in texts]
+
+
+def test_upload_search_puts_the_closest_chunk_first():
+    index = UploadIndex(["far", "exact", "near"], [{"n": 0}, {"n": 1}, {"n": 2}], [[3.0, 4.0], [0.0, 0.0], [1.0, 1.0]])
+
+    assert index.query(query_embeddings=[[0.0, 0.0]], n_results=2) == {
+        "documents": [["exact", "near"]],
+        "metadatas": [[{"n": 1}, {"n": 2}]],
+        "distances": [[0.0, 2.0]],  # squared L2: UPLOAD_DISTANCE_THRESHOLD was chosen for it
+    }
+
+
+@pytest.mark.parametrize(("limits", "end_the_session"), [
+    ({"ttl_seconds": 0}, lambda sessions: sessions.get("a")),
+    ({"ttl_seconds": 0}, lambda sessions: sessions.store("b", None, "b.pdf", 1, 1)),
+    ({"max_sessions": 1}, lambda sessions: sessions.store("b", None, "b.pdf", 1, 1)),
+], ids=["expired", "expired_and_next_upload", "evicted"])
+def test_upload_is_deleted_after_its_session_and_the_last_search(upload, limits, end_the_session):
+    sessions = UploadSessionManager(**limits)
+    running_search = upload("Some text.")
+    stored = weakref.ref(running_search)
+    sessions.store("a", running_search, "a.pdf", 1, 1)
+
+    end_the_session(sessions)
+    assert running_search.count() == 1
+
+    del running_search
+    assert stored() is None
+
+
+# ---------------------------------------------------------------------------
+# 24. Sync query — a failed service
+# ---------------------------------------------------------------------------
+
+
+@patch("api.main.answer")
+def test_query_returns_503_when_a_service_fails(mock_answer):
+    """An outage must not look like a question that the documents do not answer."""
+    mock_answer.return_value = iter([ErrorEvent(error="Service busy. Please try again in a moment.")])
+
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post("/api/query", json={"question": "What is academic probation?"})
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Service temporarily unavailable. Please retry in a moment."}

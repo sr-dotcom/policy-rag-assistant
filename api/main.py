@@ -45,6 +45,7 @@ from src.constants import (
     CHROMA_PERSIST_DIR,
     COLLECTION_NAME,
     GENERATION_MODEL,
+    MAX_UPLOAD_CHUNKS,
     MAX_UPLOAD_SIZE_MB,
     RATE_LIMIT_REQUESTS,
     RATE_LIMIT_WINDOW_S,
@@ -378,7 +379,7 @@ async def upload(
 
     Errors:
     - 400 if the PDF is rejected by the UNC Charlotte validator.
-    - 413 if the file exceeds MAX_UPLOAD_SIZE_MB.
+    - 413 if the file exceeds MAX_UPLOAD_SIZE_MB, or its text MAX_UPLOAD_CHUNKS.
     - 422 if no file is provided (standard FastAPI validation).
     """
     rid = new_request_id()
@@ -395,7 +396,7 @@ async def upload(
             rid, filename, len(pdf_bytes), _MAX_UPLOAD_BYTES,
         )
         return JSONResponse(  # type: ignore[return-value]
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=413,
             content={
                 "detail": (
                     f"File exceeds the {MAX_UPLOAD_SIZE_MB} MB upload limit "
@@ -419,10 +420,25 @@ async def upload(
     def _process() -> tuple[list[dict], list[dict], Any]:
         pages = extract_text_by_page(pdf_bytes)
         chunks = chunk_pdf_pages(pages, filename)
-        collection = build_upload_collection(chunks)
+        collection = build_upload_collection(chunks) if len(chunks) <= MAX_UPLOAD_CHUNKS else None
         return pages, chunks, collection
 
     pages, chunks, collection = await loop.run_in_executor(None, _process)
+
+    if len(chunks) > MAX_UPLOAD_CHUNKS:
+        logger.warning(
+            "upload | rid=%s filename=%s chunks=%d exceeds limit=%d",
+            rid, filename, len(chunks), MAX_UPLOAD_CHUNKS,
+        )
+        return JSONResponse(  # type: ignore[return-value]
+            status_code=413,
+            content={
+                "detail": (
+                    f"This PDF has too much text ({len(chunks):,} passages, the limit is {MAX_UPLOAD_CHUNKS:,}). "
+                    "Please upload only the part that you need."
+                )
+            },
+        )
 
     if collection is None:
         logger.warning("upload | rid=%s filename=%s — no chunks produced", rid, filename)
@@ -432,7 +448,7 @@ async def upload(
         )
 
     # ---- Register session --------------------------------------------------
-    session_id = uuid4().hex[:8]
+    session_id = uuid4().hex
     page_count = len(pages)
     chunk_count = len(chunks)
 
@@ -481,11 +497,11 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
     """Drain the answer() generator and collect results into a dict for _build_query_response().
 
     Event semantics:
-      meta     — capture citations + retrieval_meta (precedes tokens)
+      meta     — capture citations, retrieval_meta + confidence level (precedes tokens)
       token    — accumulate text deltas
       done     — terminal after tokens; full_answer, response_type, citations, suggestions
       complete — early-exit path; answer, response_type, citations, redirect, retrieval_meta
-      error    — embedding/service failure; surfaced as not_found
+      error    — Claude or OpenAI failed; raised, so the reply is a 503
     """
     result: dict = {
         "answer": "",
@@ -503,6 +519,7 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
         if t == "meta":
             result["citations"] = d.get("citations", [])
             result["retrieval_meta"] = d.get("retrieval_meta")
+            result["confidence"] = d.get("retrieval_explanation", {}).get("confidence_tier")
         elif t == "token":
             text_chunks.append(d.get("text", ""))
         elif t == "done":
@@ -519,8 +536,7 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
                 result["retrieval_meta"] = d["retrieval_meta"]
             result["suggestions"] = d.get("suggestions", [])
         elif t == "error":
-            result["answer"] = d.get("error", "Service error.")
-            result["response_type"] = "not_found"
+            raise APIServiceError(d["error"])
     if text_chunks and not result["answer"]:
         result["answer"] = "".join(text_chunks)
     return result
@@ -537,8 +553,9 @@ def _pipeline_result_from_events(gen) -> dict:  # type: ignore[type-arg]
     summary="Answer a policy question (synchronous)",
     tags=["Query"],
 )
-async def query(request: Request, body: QueryRequest) -> QueryResponse:
+def query(request: Request, body: QueryRequest) -> QueryResponse:
     """Run the full RAG pipeline synchronously and return the complete answer."""
+    # No async: FastAPI then runs this in a worker thread.
     rid = new_request_id()
     logger.info(
         "query | rid=%s mode=%s question=%s",
@@ -624,6 +641,7 @@ async def query_stream(request: Request, body: QueryRequest) -> StreamingRespons
     - ``token``     — one text token from the generation model
     - ``done``      — terminal event with full answer and suggestions
     - ``complete``  — early-exit (scope gate / not-found), equivalent to done
+    - ``error``     — Claude or OpenAI failed; text that came before is not a full answer
     - ``heartbeat`` — keepalive; sent every 15 s when no tokens arrive
     """
     rid = new_request_id()

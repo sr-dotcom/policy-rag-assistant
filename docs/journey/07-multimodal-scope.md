@@ -23,11 +23,11 @@ mode is a full second instantiation of the RAG pipeline: the same
 pipeline phases (Chapter 08 — System Architecture), a different
 data source, a different collection, a different not-found string.
 
-The implementation is in `src/pdf_utils.py` (157 lines). The flow:
+The implementation is in `src/pdf_utils.py`. The flow:
 
 **1. Validate.** `validate_uncc_upload()` opens the PDF with PyMuPDF
 and checks the first-page text for at least one of four UNC Charlotte
-markers (`src/pdf_utils.py:19–24`):
+markers:
 
 ```python
 _UNCC_MARKERS = [
@@ -55,7 +55,6 @@ chunk carries:
 
 ```python
 {
-    "chunk_id": "upload_N",
     "source_id": "user_upload",
     "source_title": "User Upload",
     "section": "Page N",
@@ -74,15 +73,17 @@ rather than linking to an external URL.
 `text-embedding-3-small` model in batches of `EMBED_BATCH_SIZE=100`,
 identical to the main corpus ingest path.
 
-**5. Store (ephemeral).** The upload collection is created in an
-in-memory Chroma client (`chromadb.Client()` — not
-`PersistentClient`). No data is written to disk. The server holds at most
-20 uploads (`api/sessions.py`). An upload can be used for one hour.
-Closing the browser ends access to it, but does not delete it from the
+**5. Store (in memory).** The chunks and their vectors stay in the server's
+memory, separately for each upload (`UploadIndex` in `src/pdf_utils.py`). No
+data is written to disk. An upload can be used for one hour. The server holds
+at most 20 uploads. Before it stores a new one, it deletes the expired
+uploads, and the oldest one if there is still no room (`api/sessions.py`).
+Closing the browser ends access to an upload, but does not delete it from the
 server's memory.
 
 **6. Query.** Queries in upload mode pass `upload_collection` to the
-retrieval step instead of the main Chroma collection. The not-found
+retrieval step instead of the main Chroma collection. The question is compared
+with every chunk of the PDF, by the same L2 distance as in Chroma. The not-found
 string changes from `NOT_FOUND_RESPONSE` (`"Not Found in official sources."`)
 to `NOT_FOUND_UPLOAD_RESPONSE` (`"Not Found in uploaded PDF."`). The
 scope gate still applies: an immigration question is refused with an

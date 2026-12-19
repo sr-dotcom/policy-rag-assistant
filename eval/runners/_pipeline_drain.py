@@ -6,7 +6,7 @@ does not break any runner.
 
 from __future__ import annotations
 
-from src.constants import NOT_FOUND_RESPONSE
+from src.exceptions import APIServiceError
 from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent, TokenEvent
 
 
@@ -16,6 +16,8 @@ def drain(gen) -> dict:
     Returned keys match the shape previously produced by run_pipeline():
         answer, citations, tool_calls, response_type, retrieval_meta,
         suggestions, redirect.
+
+    An error event raises APIServiceError: an outage is not a "Not Found" answer.
     """
     result: dict = {
         "answer": "",
@@ -52,8 +54,7 @@ def drain(gen) -> dict:
             result["citations"] = event.citations
             result["suggestions"] = event.suggestions or []
         elif isinstance(event, ErrorEvent):
-            result["answer"] = NOT_FOUND_RESPONSE
-            result["response_type"] = "not_found"
+            raise APIServiceError(event.error)
 
     if not result["answer"] and tokens:
         result["answer"] = "".join(tokens)

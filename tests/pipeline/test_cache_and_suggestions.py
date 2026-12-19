@@ -194,6 +194,26 @@ class TestEmbeddingErrorInRetrieval:
                 )
         assert "500" in str(exc.value)
 
+    @pytest.mark.parametrize("search", ["official", "upload"])
+    @patch("src.retrieval.time.sleep")
+    def test_embedding_error_when_the_quota_is_used_up(self, _sleep, search):
+        """OpenAI answers with RateLimitError on every try."""
+        from src.retrieval import retrieve_policy_chunks
+
+        mock_client = MagicMock()
+        mock_client.embeddings.create.side_effect = openai.RateLimitError(
+            message="quota",
+            response=MagicMock(status_code=429),
+            body={},
+        )
+        collection = self._make_collection_mock()
+
+        with patch("src.retrieval.get_openai_client", return_value=mock_client), pytest.raises(EmbeddingError):
+            if search == "official":
+                retrieve_policy_chunks("test query", collection=collection)
+            else:
+                _retrieve_upload_chunks("test query", collection, "policy.pdf")
+
 
 # ---------------------------------------------------------------------------
 # _retrieve_upload_chunks distance filtering

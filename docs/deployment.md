@@ -1,105 +1,88 @@
 # Deployment Runbook — UNC Charlotte Academic Policy Assistant
 
-**Last updated:** April 2026  
-**Stack:** FastAPI + Vanilla JS + Chroma + Cloudflare Tunnel  
+**Last updated:** December 2026  
+**Stack:** FastAPI + Vanilla JS + Chroma in one Docker container  
 **Live URL:** https://policy.gnsr.dev
 
 ---
 
-## Production Architecture
+## What Runs
 
-```
-Internet
-  └─► policy.gnsr.dev (DNS → Cloudflare Tunnel)
-        └─ /  → homelab:8000  (FastAPI — policy-api container)
-               ├─ /api/*     → API routes
-               └─ /          → Static frontend (frontend/)
-```
+`docker-compose.yml` starts one container:
 
-| Service | Container | Port | Exposure |
-|---------|-----------|------|----------|
-| FastAPI + Static UI | `policy-api` | 8000 | Public via Cloudflare Tunnel |
-| Cloudflare tunnel | `cloudflared` | — | Routes all traffic to port 8000 |
+| Service | Image | Port | What it serves |
+|---------|-------|------|----------------|
+| `policy-assistant` | `ghcr.io/sr-dotcom/policy-rag-assistant:latest` | 8000 | API routes (`/api/*`) and the static frontend (`/`) |
 
-Shared named volumes:
-- `chroma_data` → `/app/index` (vector index, read-write by the API container)
-- `logs` → `/app/logs` (structured JSON access logs)
+- **Image:** GitHub Actions builds it for amd64 and arm64 on every push to `main` (`.github/workflows/multiarch.yml`).
+- **Corpus and Chroma index:** both are part of the image. There are no volumes.
+- **Feedback votes:** the app writes them to `logs/feedback.jsonl` inside the container. They are lost when the container is replaced.
+- **Cloudflare Tunnel:** not part of this Compose file.
+
+The live app runs on an Oracle Ampere A1 server (arm64), behind Cloudflare. A push to `main` does not update it, and the steps to update that server are not written down in this repository yet. The commands on this page are for any machine that runs this Compose file.
 
 ---
 
 ## Day-to-Day Operations
 
-### Start all services
+### Start the app
+Create `.env` first, see [Secrets Management](#secrets-management).
 ```bash
 docker compose up -d
 ```
 
-### Check service health
+### Check its health
 ```bash
-# API health endpoint
 curl http://localhost:8000/api/health
-
-# All container statuses
 docker compose ps
 ```
 
 ### View logs
 ```bash
-# Follow all services
 docker compose logs -f
-
-# API only
-docker compose logs -f policy-api
-
-# Tunnel only
-docker compose logs -f cloudflared
 ```
 
-### Stop all services
+### Stop the app
 ```bash
 docker compose down
 ```
 
 ---
 
-## Re-ingest After Corpus Changes
+## Update the Corpus
 
-When source documents in `data/sources/` or `data/source_registry.csv` change:
+The index is part of the image, so a change in `data/sources/` or `data/source_registry.csv` needs a new image:
 
-```bash
-docker exec policy-api python -m src.ingest
-```
-
-Expected output: `Loaded N documents total` followed by `Chroma collection ready`.
-
-> **Note:** Re-ingestion rebuilds the vector index in-place inside the `chroma_data` volume. The API container will use the updated index immediately (no restart needed).
+1. Rebuild the index on your computer. This needs `OPENAI_API_KEY`:
+   ```bash
+   python -m src.ingest
+   ```
+   The log ends with `Ingestion pipeline complete` and the number of chunks.
+2. Commit the changed sources together with `index/chroma/`, `data/chunks_metadata_build.json` and `data/chunks_text_cache.json`. The keyword search reads the two JSON files.
+3. Merge to `main`. GitHub Actions builds the new image.
+4. Get the new image:
+   ```bash
+   docker compose pull
+   docker compose up -d
+   ```
 
 ---
 
 ## Rollback Procedure
 
-If the API container is unhealthy, restart it:
+If the container is unhealthy, look at the logs and restart it:
 
 ```bash
-docker compose restart policy-api
-docker compose logs policy-api | tail -20
+docker compose logs --tail 20
+docker compose restart
 ```
 
-For a full redeploy (e.g., after a bad image push):
+To go back to an earlier version, replace `latest` in `docker-compose.yml` with the full SHA of an earlier commit on `main`. Each push to `main` publishes an image under the SHA of its last commit, since December 2026. Then run:
 
 ```bash
-docker compose down
-docker compose pull   # if using a registry
+docker compose pull
 docker compose up -d
 ```
-
-If the tunnel is the issue, restart `cloudflared` independently:
-
-```bash
-docker compose restart cloudflared
-```
-
-No DNS TTL wait required — Cloudflare Tunnel reconnects within seconds.
 
 ---
 
@@ -111,7 +94,7 @@ All secrets live in `.env` at the project root (gitignored — never commit).
 |----------|---------|
 | `ANTHROPIC_API_KEY` | Claude API key for answer generation |
 | `OPENAI_API_KEY` | OpenAI key for text-embedding-3-small |
-| `CLOUDFLARE_TUNNEL_TOKEN` | Authenticates the `cloudflared` container to your tunnel |
+| `CLOUDFLARE_TUNNEL_TOKEN` | Read by a separate `cloudflared`, not by this Compose file |
 | `CORS_ORIGINS` | Allowed CORS origins (set to `https://policy.gnsr.dev` in prod) |
 
 Bootstrap from the template:
@@ -120,18 +103,17 @@ cp .env.example .env
 # Edit .env and fill in real values
 ```
 
-To verify `.env` is NOT baked into a Docker image:
+To verify `.env` is NOT baked into the image:
 ```bash
-docker run --rm policy-api:latest ls /app/.env 2>&1 | grep -q "No such file" && echo "OK — .env absent from image"
+docker run --rm --entrypoint ls ghcr.io/sr-dotcom/policy-rag-assistant:latest /app/.env
+# Expected: No such file or directory
 ```
 
 ---
 
 ## Cloudflare Tunnel Configuration Reference
 
-Configuration file: `cloudflared-config.yml` (used when running `cloudflared` outside Docker).
-
-Docker Compose deployment uses the `CLOUDFLARE_TUNNEL_TOKEN` env var instead — the config file is informational only in that mode.
+`cloudflared-config.yml` is a reference for running `cloudflared` next to the container. `docker-compose.yml` does not start `cloudflared`.
 
 Key routing rule: all traffic for `policy.gnsr.dev` → `localhost:8000`. FastAPI serves both the API (`/api/*`) and the static frontend (`/`).
 
@@ -141,53 +123,35 @@ Key routing rule: all traffic for `policy.gnsr.dev` → `localhost:8000`. FastAP
 
 ## CI / CD Reference
 
-| Workflow | Trigger | What it checks |
-|----------|---------|----------------|
-| `.github/workflows/ci.yml` | Push / PR | Unit tests (pytest), ruff lint, API import smoke test |
-| `.github/workflows/docker.yml` | Dockerfile changes | `docker build`, `/api/health` polling, `.env` absence |
-| `.github/workflows/golden-tests.yml` | PRs changing `src/`, `prompts/` or the source registry | 28 golden pipeline tests (not run in this repository yet) |
+The workflows are listed in [architecture.md](architecture.md#cicd).
 
 Run tests locally before pushing:
 ```bash
 python -m pytest tests/ -q --no-header
 ```
 
-Expected baseline: **374 passed, 2 skipped** on a fresh clone (December 2026).
+Expected: all tests pass and 2 are skipped on a fresh clone.
 
 ---
 
 ## Troubleshooting
 
-### API returns 500 on first request after restart
-The Chroma index may not have finished loading. Wait 5–10 seconds and retry. Check logs:
+### `/api/health` returns `degraded`
+The app could not open the Chroma index. The start-up lines in the log say why:
 ```bash
-docker compose logs policy-api | tail -20
+docker compose logs | grep startup
 ```
 
 ### SSE tokens arrive all at once (buffering)
 Verify the response header is present:
 ```bash
-curl -I -X POST http://localhost:8000/api/query/stream \
+curl -s -D - -o /dev/null http://localhost:8000/api/query/stream \
   -H 'Content-Type: application/json' \
-  -d '{"question":"test"}' 2>&1 | grep -i buffering
+  -d '{"question":"test"}' | grep -i buffering
 # Expected: x-accel-buffering: no
 ```
 
 If header is missing, check `api/main.py` `StreamingResponse` headers dict.
 
 ### Cloudflare tunnel disconnects
-```bash
-docker compose restart cloudflared
-docker compose logs cloudflared | tail -20
-```
-
-Verify `CLOUDFLARE_TUNNEL_TOKEN` is correct and the tunnel is active in the Cloudflare dashboard.
-
-### Re-ingest fails with permission error
-The `chroma_data` volume may have files owned by a different UID. Fix:
-```bash
-docker compose down
-docker volume rm <project>_chroma_data
-docker compose up -d
-docker exec policy-api python -m src.ingest
-```
+The tunnel runs outside this Compose file. Check `cloudflared` where it runs. Check in the Cloudflare dashboard that the tunnel is active and that `CLOUDFLARE_TUNNEL_TOKEN` is correct.

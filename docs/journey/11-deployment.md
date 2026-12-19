@@ -5,6 +5,10 @@
 
 ---
 
+> **Update, December 2026:** this chapter describes the first deployment, on a home
+> server. The live app now runs on an Oracle Ampere A1 server (arm64). The CI/CD
+> section describes how the image is built today.
+
 ## Why self-hosted, why Cloudflare Tunnel
 
 The deployment target is a homelab server running Ubuntu 24.04. That
@@ -97,7 +101,7 @@ deployment.
 | Field | Value |
 |-------|-------|
 | Service | `policy-assistant` |
-| Image | `ghcr.io/${GHCR_OWNER}/policy-assistant:latest` |
+| Image | `ghcr.io/sr-dotcom/policy-rag-assistant:latest` |
 | Restart policy | `unless-stopped` |
 | Port mapping | `8000:8000` |
 | Config | `env_file: .env` |
@@ -112,7 +116,8 @@ one service, one network, one env file.
 
 ## CI/CD
 
-Five GitHub Actions workflows cover the full lifecycle:
+Five GitHub Actions workflows test the code and build the image. None of them
+updates the live app:
 
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': {
@@ -130,23 +135,26 @@ flowchart TD
     PR[pull request → main] --> CI
     PR --> DOCKER[docker.yml\nbuild + health check\non Dockerfile / requirements changes]
     PR --> GOLDEN[golden-tests.yml\n28 golden cases\non src / prompts / corpus changes]
-    CI --> DEPLOY[deploy.yml\nbuild image → ghcr.io\n+ webhook → deploy.gnsr.dev]
+    PUSH --> BUILD[multiarch.yml\nbuild image for amd64 + arm64\n→ ghcr.io]
     SCHED([Monday 06:00 UTC]) --> RAGAS[ragas.yml\nfaithfulness ≥ 0.65]
 ```
 
 **`ci.yml`** — triggers on push to `main`/`feature/**` and PRs to `main`:
-- `unit-tests`: Python 3.12, `pytest tests/` (374 tests, no API keys required)
+- `unit-tests`: Python 3.12, `pytest tests/` (no API keys required)
 - `lint`: `ruff check src/ eval/ tests/ api/`
 - `security`: `bandit -r src/ api/ -ll` (medium + high severity only)
 
-**`deploy.yml`** — triggers on push to `main` only:
+**`multiarch.yml`** — triggers on push to `main`, also manually dispatchable:
 - Logs into `ghcr.io` with `GITHUB_TOKEN`
-- Builds and pushes the image tagged `latest` and `sha-<short>`
+- Builds the image on an amd64 runner and on an arm64 runner
+- Publishes both as `ghcr.io/sr-dotcom/policy-rag-assistant`, tagged `latest`
+  and with the commit SHA; fails if one of the two is missing
+- Only the newest commit on `main` moves `latest`, so an older build that
+  finishes late cannot overwrite a newer one
 - GHA layer cache (`cache-from: type=gha`) keeps rebuild time down
-- On success, POSTs to `https://deploy.gnsr.dev/hooks/policy-assistant`
-  with `Authorization: Bearer $DEPLOY_WEBHOOK_SECRET`; a non-200 fails
-  the workflow. This is a real webhook — the server's deploy runner pulls
-  the new image and restarts the container.
+- Does not update the live app. An earlier workflow, `deploy.yml`, called the
+  home server after each build. It was removed in December 2026, because the
+  address it called no longer exists.
 
 **`docker.yml`** — triggers on PRs that touch `Dockerfile`,
 `requirements.txt`, or `.dockerignore`:
@@ -167,7 +175,8 @@ flowchart TD
 
 `golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
 0 runs of both on 18 December 2026. They need `ANTHROPIC_API_KEY` and
-`OPENAI_API_KEY` as repository secrets.
+`OPENAI_API_KEY` as repository secrets. GitHub skips them until the keys are
+stored and the repository variable `RUN_PAID_EVALS` is `true`.
 
 ---
 
@@ -196,10 +205,10 @@ api_usage | rid=a3f1b2c4 provider=anthropic call=answer in_tok=1842 out_tok=312 
 These are estimates based on published pricing (2026-04). They are useful
 for per-query cost visibility without any external billing integration.
 
-**Health endpoint.** `GET /api/health` (`api/main.py:304`) returns:
+**Health endpoint.** `GET /api/health` (`api/main.py:325`) returns:
 
 ```json
-{"status": "ok", "chunks": 346, "uptime_s": 3721.4}
+{"status": "ok", "index_chunks": 346, "model": "claude-sonnet-4-6", "uptime_s": 3721.4}
 ```
 
 or `"status": "degraded"` if the Chroma collection is unavailable.
@@ -220,11 +229,10 @@ aggregator. Logs are ephemeral: Docker's `json-file` driver retains up to
 
 ## Post-Deploy Verification
 
-After every push to `main`, once the webhook completes and the container
-restarts (typically 2–4 minutes after the push), run the post-deploy checks
-described in [`docs/operations/runbook.md`](../operations/runbook.md):
+Once a new image runs on the server, run the post-deploy checks described in
+[`docs/operations/runbook.md`](../operations/runbook.md):
 
-1. `curl -sf https://policy.gnsr.dev/health` → `{"status":"ok"}`
+1. `curl -sf https://policy.gnsr.dev/api/health` → `"status":"ok"`
 2. Sync API smoke check (academic probation question) → `type: answer`
 3. Streaming smoke check → `suggestions: [<two strings>]`
 4. `make e2e` → all 12 Playwright cases pass
@@ -244,7 +252,6 @@ All runtime configuration passes through `.env`, loaded by compose via
 |----------|---------|
 | `ANTHROPIC_API_KEY` | Claude Sonnet 4 generation calls |
 | `OPENAI_API_KEY` | `text-embedding-3-small` embeddings only |
-| `GHCR_OWNER` | GitHub org/user that hosts the container image |
 | `CLOUDFLARE_TUNNEL_TOKEN` | Read by the separate cloudflared stack |
 | `CORS_ORIGINS` | Comma-separated allowed origins (default: localhost) |
 | `LOG_LEVEL` | Logging verbosity (`INFO` default) |
@@ -325,24 +332,22 @@ and no on-call rotation. If the container crashes and `unless-stopped`
 fails to restart it (e.g., repeated OOM), the service is down until
 someone checks.
 
-**No automated rollback.** Rolling back a bad deploy requires `git
-revert`, a new push to `main`, and a webhook-triggered restart. There is
-no previous-image retention strategy beyond GHCR's default; a rollback
-by SHA tag is possible but manual.
+**No automated rollback.** Rolling back a bad deploy means putting an
+earlier image back on the server by hand, by its commit SHA tag. There is
+no previous-image retention strategy beyond GHCR's default.
 
 **No staging environment.** Branch testing is the only pre-production
 gate. Pull request CI (`golden-tests.yml`, `docker.yml`) is set up but
 has not run in this repository yet, and there is no live staging URL
 that mirrors production traffic.
 
-**No traffic split or canary.** All traffic goes to `latest`. There is
+**No traffic split or canary.** All traffic goes to one container. There is
 no mechanism to route a percentage of requests to a new image before full
 promotion.
 
 **In-process rate limiter does not survive restart.** As noted in Chapter
-10, the `SlowAPI` token bucket lives in memory and resets on container
-restart. A restart under a traffic burst provides no rate protection
-until the bucket refills.
+10, its request counts live in memory. After a container restart, every
+visitor starts again at zero.
 
 Each of these would be revisited if the project moved from a course demo
 to a sustained deployment. For now, they are known, documented, and

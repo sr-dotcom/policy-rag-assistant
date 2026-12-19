@@ -240,10 +240,11 @@ via FastAPI `lifespan` and `app.state` — no module-level singletons, no
 
 ## Deployment
 
-The application runs as a single Docker container (`policy-api`) behind a
-Cloudflare Tunnel (`cloudflared`). The Chroma index is persisted in a named
-Docker volume (`chroma_data`) — no rebuild on restart. The frontend is served
-as FastAPI `StaticFiles` from `frontend/`, so there is no separate web server.
+The application runs as a single Docker container (`policy-assistant`) behind a
+Cloudflare Tunnel (`cloudflared`). The Chroma index is part of the image, so there
+is no volume and no rebuild on restart. The frontend is served as FastAPI
+`StaticFiles` from `frontend/`, so there is no separate web server. The live app
+runs on an Oracle Ampere A1 server (arm64).
 
 ```
 User → Cloudflare Tunnel → FastAPI :8000 → SSE stream → app.js

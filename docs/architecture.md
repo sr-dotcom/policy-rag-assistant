@@ -110,6 +110,7 @@ best_distance (real L2, BM25 sentinels excluded)
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
 | `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
 | `src/clients.py` | Singleton API clients with timeout configuration |
+| `src/client_ip.py` | The visitor's real IP address behind the proxy, for the rate limit and the access log |
 | `src/exceptions.py` | Custom exception hierarchy: auth, service, embedding, retrieval |
 | `src/text_utils.py` | Paragraph splitting shared by ingest and pdf_utils |
 | `src/logging_config.py` | Root logger configuration |
@@ -137,10 +138,11 @@ docker compose up -d
 ```
 
 One service: `policy-assistant` — FastAPI + frontend on :8000, healthcheck on /api/health.
-It runs the `policy-assistant` image from ghcr.io, under the account in `GHCR_OWNER`
-(`.env`). The Chroma index is part of that image, so there is no volume and no ingest
-step. The Cloudflare Tunnel runs as a separate stack (see
-[Chapter 11](journey/11-deployment.md)).
+It runs the image that `docker-compose.yml` names, from ghcr.io. The Chroma index is part
+of that image, so there is no volume and no ingest step. The Cloudflare Tunnel is not part
+of this Compose file (see [Chapter 11](journey/11-deployment.md)).
+
+The live app runs on an Oracle Ampere A1 server (arm64).
 
 ## CI/CD
 
@@ -148,14 +150,15 @@ step. The Cloudflare Tunnel runs as a separate stack (see
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (374), ruff lint, bandit security scan |
-| `deploy.yml` | push to main | Build + push image to ghcr.io; fire webhook to deploy server |
+| `ci.yml` | push to main/feature/**, PRs to main | Unit tests, ruff lint, bandit security scan |
+| `multiarch.yml` | push to main, manual workflow_dispatch | Build the image for amd64 and arm64 and push it to ghcr.io; does not update the live app |
 | `docker.yml` | PRs changing Dockerfile/requirements | Docker build, .env exclusion, non-root user, /api/health check |
 | `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (28 cases, requires API keys) |
 | `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |
 
 `golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
-0 runs of both on 18 December 2026.
+0 runs of both on 18 December 2026. Both need API keys. GitHub skips them until the
+keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
 
 ## Current Metrics
 
@@ -163,7 +166,7 @@ step. The Cloudflare Tunnel runs as a separate stack (see
 |---|---|
 | Documents | 21 |
 | Chunks | 346 |
-| Unit tests | 374 (all mocked, no API keys) |
+| Unit tests | More than 370 (all mocked, no API keys) |
 | RAGAS cases | 30 |
 | Faithfulness | 0.7788 |
 | Context precision | 0.8976 |

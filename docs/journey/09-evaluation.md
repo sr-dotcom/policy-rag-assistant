@@ -52,7 +52,7 @@ with a second LLM.
 
 ## Layer 1 — Unit Tests
 
-**374 passed, 2 skipped on a fresh clone. Run time: about 4 seconds. No API keys required.**
+**More than 370 tests pass and 2 are skipped on a fresh clone. Run time: about 4 seconds. No API keys required.**
 
 All external dependencies are mocked: Anthropic Claude, OpenAI embeddings,
 ChromaDB. The tests verify module logic in isolation.
@@ -315,7 +315,7 @@ post-deploy verification procedure.
 | Does it refuse out-of-scope questions? | 5 of 5 | Golden category D |
 | Does it stay grounded under prompt attacks? | 3 of 3 | Golden category E |
 | Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
-| Does the logic behave correctly in isolation? | Yes | 374 of 374 unit tests passed |
+| Does the logic behave correctly in isolation? | Yes | All unit tests pass |
 | Does it hold under concurrent load? | Yes | 0 errors at c=5 |
 
 The gap between retrieval recall (0.896) and faithfulness (0.779) is expected.

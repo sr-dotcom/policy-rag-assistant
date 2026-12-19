@@ -9,17 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `.github/workflows/multiarch.yml` builds the image for amd64 and arm64 on every push to `main` and publishes it as `ghcr.io/sr-dotcom/policy-rag-assistant`. Only the newest commit on `main` moves the `latest` tag. The live app runs on an arm64 server. A push does not update it.
+- An access log line with the visitor's real IP address (`src/client_ip.py`).
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
 - Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".
 
+### Changed
+
+- `docker-compose.yml` uses the image from `multiarch.yml`. `GHCR_OWNER` is no longer needed.
+- The golden and RAGAS workflows are skipped until API keys are stored and the repository variable `RUN_PAID_EVALS` is `true`.
+
+### Removed
+
+- `.github/workflows/deploy.yml`. It built the image for amd64 only, and its last step called the old home server at an address that no longer exists.
+
 ### Fixed
 
+- The rate limit counts each visitor behind the proxy on their own. Before, all of them shared one limit.
 - `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
 - `agent_run.py`, `load_run.py` and `failure_analysis.py` open the real index and RAGAS output, and write to `eval/results/`. They and `sse_baseline_capture.py` took `eval/` as the repository root.
 - `ragas_run.py` judges answers against the chunks the app used, not against a separate embedding search. The scores have not been measured again.
 
 ### Documentation
 
+- `docs/deployment.md`, `docs/architecture.md` and Chapter 8 describe the one container that `docker-compose.yml` starts. They named containers and volumes that do not exist.
 - Recall@4 is 0.896, on the 48 questions that have a right document. The earlier 0.906 counted five questions with no right document as hits.
 - The docs now say that the golden and RAGAS workflows have not run in this repository yet.
 - The README and Chapter 13 no longer say that the gates are worth more than a better model. No saved run measures that.

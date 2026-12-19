@@ -1,6 +1,6 @@
 services:
   policy-assistant:
-    image: ghcr.io/${GHCR_OWNER}/policy-assistant:latest
+    image: ghcr.io/sr-dotcom/policy-rag-assistant:latest
     container_name: policy-assistant
     restart: unless-stopped
     ports:

@@ -71,7 +71,7 @@ Students ask natural-language questions about UNC Charlotte academic policies �
 | Metric | Value | Source |
 |---|---|---|
 | Corpus | 21 documents, 346 chunks | `data/chunks_metadata_build.json` |
-| Unit tests | 374 passing | `pytest tests/` |
+| Unit tests | More than 370 passing | `pytest tests/` |
 | Golden suite | 24 of 24 passed, 23 April 2026 | `eval/results/golden_latest.json` |
 | RAGAS faithfulness | 0.7788 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
 | RAGAS context precision | 0.8976 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
@@ -138,7 +138,7 @@ flowchart LR
 | `src/` | Constants, clients, retrieval (dense + BM25 + RRF), ingest, PDF utilities |
 | `api/` | FastAPI routes, Pydantic models, session manager |
 | `frontend/` | Vanilla HTML/CSS/JS SPA — no build step |
-| `tests/` | 374 unit + integration tests (no API keys required); 12 Playwright e2e in `tests/e2e/` |
+| `tests/` | More than 370 unit + integration tests (no API keys required); 12 Playwright e2e in `tests/e2e/` |
 | `eval/` | RAGAS, golden, retrieval, load runners + cases + results |
 | `docs/journey/` | 13-chapter narrative of every major decision |
 | `docs/evidence/` | Audit reports, original course milestone submissions |
@@ -166,12 +166,12 @@ Thirteen chapters describing what was built and why, from problem framing to dep
 6. [The RAG Pipeline](docs/journey/06-rag-pipeline.md) — 21 sources, 346 chunks, paragraph-aware chunking, dense + BM25 + RRF hybrid retrieval
 7. [Multimodal Scope](docs/journey/07-multimodal-scope.md) — PDF upload mode; why image and audio were deliberately excluded
 8. [System Architecture](docs/journey/08-architecture.md) — six-phase pipeline; citations from chunk metadata, never from model output
-9. [Evaluation](docs/journey/09-evaluation.md) — five layers: 374 unit tests, 24/24 golden, Recall@4 = 0.896, RAGAS faithfulness 0.7788, 12 e2e smoke tests
+9. [Evaluation](docs/journey/09-evaluation.md) — five layers: more than 370 unit tests, 24/24 golden, Recall@4 = 0.896, RAGAS faithfulness 0.7788, 12 e2e smoke tests
 
 **Operation** — how it runs:
 
 10. [Security](docs/journey/10-security.md) — three threat vectors; rate limit, scope gate, bandit scan, non-root container
-11. [Deployment](docs/journey/11-deployment.md) — homelab Ubuntu 24.04, Cloudflare Tunnel, deterministic Chroma index baked into image
+11. [Deployment](docs/journey/11-deployment.md) — first on a home server, now on an Oracle ARM server; Cloudflare Tunnel, deterministic Chroma index baked into image
 12. [Cost Analysis](docs/journey/12-cost.md) — $0.019 typical, $0 OOS; projections at 100/1k/10k queries/month
 13. [Lessons Learned](docs/journey/13-lessons.md) — judge bias, silent cost regression, three-pipeline debt; what held up
 
@@ -200,8 +200,8 @@ The Chroma index is committed to the repository — retrievals are deterministic
 | Vector store | ChromaDB, persisted to `index/chroma/`, committed to repo |
 | Retrieval | Hybrid dense + BM25 (rank-bm25) + Reciprocal Rank Fusion |
 | Frontend | Vanilla HTML, CSS, JS — no framework, no build step |
-| Deployment | Docker Compose, Cloudflare Tunnel, self-hosted Ubuntu 24.04 |
-| CI | 5 GitHub Actions workflows (tests and lint, Docker build, deploy, golden suite, RAGAS) |
+| Deployment | Docker, Cloudflare Tunnel, Oracle Ampere A1 server (arm64) |
+| CI | 5 GitHub Actions workflows (tests and lint, Docker build check, image build for amd64 and arm64, golden suite, RAGAS) |
 
 ---
 

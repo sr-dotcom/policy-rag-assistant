@@ -215,7 +215,7 @@ xychart-beta
 |----------|:-------------:|:----------------:|-------------------|
 | Course demo | 100 | **~$1.50** | None — well within any spend cap |
 | Department pilot | 1,000 | **~$15** | Rate limit (30 req/60s/IP) may throttle bursty access |
-| Scaled deployment | 10,000 | **~$152** | Not known — not tested at this volume |
+| Scaled deployment | 10,000 | **~$152** | Daily limit (100 questions and uploads); not tested at this volume |
 
 Add ~$1 of infrastructure to each row for the total monthly spend. Once the
 weekly RAGAS check runs, it adds ~$0.08 for the judge, plus the 30 answers
@@ -231,6 +231,11 @@ Each defense is in a specific place in the code:
 `RATE_LIMIT_REQUESTS = 30`, `RATE_LIMIT_WINDOW_S = 60.0`. A sliding window
 allows each IP address 30 requests per 60 seconds. At ~$0.019 per question,
 30 questions cost about $0.57.
+
+**Daily limit (`src/constants.py`):**
+`MAX_PAID_REQUESTS_PER_DAY = 100`, `MAX_PAID_REQUESTS_PER_VISITOR = 50`. Counts
+questions and uploads. At ~$0.019 per question, a full day costs about $1.90.
+Long chats cost more.
 
 **Scope gate — `src/pipeline/scope.py`:**
 Greetings and questions that match its word lists (dining, visa and others)
@@ -313,8 +318,8 @@ These gaps are documented as deferred in Chapter 11.
 
 - The estimate can be checked: every input is a file size, a constant or a
   published price.
-- Unit tests cover the scope gate and the rate limit, so removing one of
-  them fails the build. For the `max_tokens` caps, the tests only check that
+- Unit tests cover the scope gate, the rate limit and the daily limit, so
+  removing one of them fails the build. For the `max_tokens` caps, the tests only check that
   each one is above zero.
 - The ingest cost is under $0.01 and does not recur at deploy time —
   the committed Chroma index eliminates re-embedding on every container

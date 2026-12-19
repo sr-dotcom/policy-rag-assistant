@@ -25,9 +25,8 @@ data source, a different collection, a different not-found string.
 
 The implementation is in `src/pdf_utils.py`. The flow:
 
-**1. Validate.** `validate_uncc_upload()` opens the PDF with PyMuPDF
-and checks the first-page text for at least one of four UNC Charlotte
-markers:
+**1. Validate.** `validate_uncc_upload()` reads the first page with PyMuPDF
+and checks its text for at least one of four UNC Charlotte markers:
 
 ```python
 _UNCC_MARKERS = [
@@ -43,7 +42,11 @@ the message: *"This upload was not loaded. Only official UNC Charlotte
 policy PDFs are supported in this mode."* A PDF with no extractable
 first-page text is also rejected.
 
-**2. Extract.** `extract_text_by_page()` iterates pages via PyMuPDF's
+PyMuPDF runs in a process of its own (`src/pdf_reader.py`). The app stops
+it after 15 seconds, and on Linux it gets 1 GB of memory at most. A PDF
+that needs more is rejected too.
+
+**2. Extract.** `extract_text_by_page()` reads all pages the same way, with
 `page.get_text("text")`. Pages are 1-indexed. Pages with no
 extractable text are skipped. The result is a list of
 `{page: int, text: str}` dicts.
@@ -205,11 +208,9 @@ is the format students actually have for official university
 documents. Adding additional formats would require parsing logic for
 each without a compelling use case.
 
-**No sandbox for PDF parsing.** PyMuPDF (libmupdf) is widely used and
-maintained, but the system does not sandbox the parsing step. A
-malformed or adversarially crafted PDF could in principle trigger a
-parser error. Chapter 10 — Security flags this as a deferred hardening
-item.
+**No full sandbox for PDF parsing.** PyMuPDF runs in a process of its own
+with limits for time and memory, but as the same user as the app. A fault
+in the library could still reach the files that the app can read.
 
 ---
 

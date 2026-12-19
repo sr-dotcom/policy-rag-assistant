@@ -160,7 +160,7 @@ flowchart TD
 `requirements.txt`, or `.dockerignore`:
 - Builds the image locally
 - Asserts: `.env` absent from image, `.venv` absent, process user is
-  `appuser`, `GET /api/health` returns 200 within 30 s
+  `appuser`, `GET /api/health` returns 200 within 30 s, the app reads an uploaded PDF
 
 **`golden-tests.yml`** — triggers on PRs that touch `src/**`,
 `prompts/**`, or `data/source_registry.csv`:
@@ -265,9 +265,9 @@ and all `*.env.*` files to prevent accidental image inclusion.
 `docker.yml` checks that `.env` is absent from the built image, on pull
 requests that touch the container definition.
 
-Provider spend caps are configured at the Anthropic and OpenAI dashboards
-and are the primary cost guardrail — the rate limiter in the app is a
-request-frequency control, not a spending control.
+The app accepts 100 questions and uploads a day (Chapter 10). Provider spend
+caps are configured at the Anthropic and OpenAI dashboards and are the last
+cost guardrail.
 
 ---
 
@@ -297,8 +297,8 @@ same index.
 
 ## What this deployment buys
 
-- **Cost-bounded.** Provider spend caps + a 30-req/60-s rate limiter
-  (per IP) limit API spend from traffic bursts.
+- **Cost-bounded.** Provider spend caps, a limit of 100 paid requests a day
+  and a 30-req/60-s rate limiter (per IP) limit API spend from traffic bursts.
 - **Origin hidden.** Cloudflare Tunnel hid the IP address of the home
   server, so that server was never directly reachable from the internet.
 - **One-command local reproduction.** `docker compose up` is the entire
@@ -346,9 +346,9 @@ traffic.
 no mechanism to route a percentage of requests to a new image before full
 promotion.
 
-**In-process rate limiter does not survive restart.** As noted in Chapter
-10, its request counts live in memory. After a container restart, every
-visitor starts again at zero.
+**In-process limits do not survive a restart.** As noted in Chapter 10, the
+counts of the rate limiter and of the daily limit live in memory. After a
+container restart, every visitor starts again at zero.
 
 Each of these would be revisited if the project moved from a course demo
 to a sustained deployment. For now, they are known, documented, and

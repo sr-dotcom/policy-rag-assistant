@@ -53,7 +53,7 @@ check and one query refinement.
 |---|---|---|---|
 | `question` | `str` | ✅ | 1–500 characters |
 | `mode` | `"official" \| "upload"` | — | Default: `"official"` |
-| `conversation_history` | `ConversationTurn[]` | — | Earlier messages of the chat. Only the last 10 are used, and the first 10,000 characters of each |
+| `conversation_history` | `ConversationTurn[]` | — | Earlier messages of the chat. Only the last 10 are used, and the first 4,000 bytes of each |
 | `upload_session_id` | `str \| null` | Required when `mode="upload"` | ID from `POST /api/upload` |
 
 **Response `200 OK`:**
@@ -119,9 +119,10 @@ did not run or returned no passages. The stream carries the same level in
 |---|---|
 | `400` | `mode="upload"` without `upload_session_id` |
 | `404` | `upload_session_id` not found or expired |
+| `413` | Request larger than 1 MB |
 | `422` | Request body validation failure (question too long, invalid mode, etc.) |
 | `429` | Rate limit exceeded (30 req/min per IP) |
-| `503` | Claude or OpenAI failed |
+| `503` | Claude or OpenAI failed, or the daily limit is used up (see [Daily Limit](#daily-limit)) |
 
 ---
 
@@ -130,7 +131,7 @@ did not run or returned no passages. The stream carries the same level in
 SSE streaming variant. Sends Server-Sent Events as the answer generates.
 Runs the same `answer()` pipeline as `POST /api/query`.
 
-**Request body:** Same as `POST /api/query`.
+**Request body:** Same as `POST /api/query`. The `4xx` errors and the daily limit (`503`) are the same too, as JSON.
 
 **Response:** `Content-Type: text/event-stream`
 
@@ -189,10 +190,10 @@ Upload a UNC Charlotte PDF, validate it, embed it, and receive a session ID for 
 
 | Status | Cause |
 |---|---|
-| `400` | PDF rejected (not a UNC Charlotte document) |
+| `400` | PDF rejected (not a UNC Charlotte document, or not readable within 15 seconds) |
 | `413` | File exceeds 20 MB limit, or its text has more than 5,000 passages |
 | `422` | No file provided |
-| `503` | OpenAI could not embed the PDF |
+| `503` | OpenAI could not embed the PDF, or the daily limit is used up |
 
 ---
 
@@ -213,9 +214,9 @@ Record a thumbs-up or thumbs-down signal for a completed query turn.
 
 | Field | Type | Description |
 |---|---|---|
-| `request_id` | `str` | Opaque ID from the frontend (e.g. `newRequestId()` return value) |
+| `request_id` | `str` | Opaque ID from the frontend (e.g. `newRequestId()` return value), 64 characters at most |
 | `signal` | `"positive" \| "negative"` | |
-| `session_id` | `str \| null` | Optional client session identifier |
+| `session_id` | `str \| null` | Optional client session identifier, 64 characters at most |
 
 **Response `200 OK`:**
 ```json
@@ -245,10 +246,18 @@ Returns aggregated feedback statistics for the trailing 7-day window.
 
 ## Rate Limiting
 
-All endpoints share a per-IP sliding-window rate limit:
+All endpoints and the files of the page share a per-IP sliding-window rate limit:
 - **30 requests per 60-second window**
-- IP is read from `X-Forwarded-For` (for proxy deployments) then falls back to `request.client.host`
+- `src/client_ip.py` finds the IP behind the proxy. An IPv6 address counts by its first 64 bits
 - Exceeded limit returns `HTTP 429` with `retry_after_s: 60.0`
+
+---
+
+## Daily Limit
+
+Questions and uploads cost money. The app takes **100 of them a day** (UTC) from all
+visitors together, and 50 from one IP. After that it returns `HTTP 503`, with the same text in
+`error` and `detail`.
 
 ---
 

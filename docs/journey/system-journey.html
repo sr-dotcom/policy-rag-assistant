@@ -1795,7 +1795,7 @@ next evaluation.</pre>
 
     <h4>Operational Controls</h4>
     <ul>
-      <li><strong>Per-IP rate limiting</strong> — 30 requests per 60-second window, enforced server-side in FastAPI. Above that, the endpoint returns 429. This is the primary defense against LLM-cost DoS.</li>
+      <li><strong>Per-IP rate limiting</strong> — 30 requests per 60-second window, enforced server-side in FastAPI. Above that, the endpoint returns 429. The app also accepts only 100 questions and uploads a day from all visitors together.</li>
       <li><strong>Provider spend caps</strong> — hard ceilings configured at the Anthropic and OpenAI dashboards. Even if every other layer fails, the bill cannot exceed the cap.</li>
       <li><strong>Hidden home server</strong> — in the first deployment, Cloudflare Tunnel reached the home server through outbound-only connections, so that server had no open port. The network settings of the current Oracle server are not recorded in the repository.</li>
       <li><strong>Secret handling</strong> — API keys are environment variables injected at container start, never committed to source control.</li>

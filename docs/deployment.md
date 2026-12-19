@@ -130,7 +130,7 @@ Run tests locally before pushing:
 python -m pytest tests/ -q --no-header
 ```
 
-Expected: all tests pass and 2 are skipped on a fresh clone.
+Expected: all tests pass and 2 are skipped (3 on Windows and Mac) on a fresh clone.
 
 ---
 

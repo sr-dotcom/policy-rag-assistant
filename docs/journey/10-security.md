@@ -41,7 +41,7 @@ user-uploaded PDF — extends this surface to the upload pipeline.
 }}}%%
 flowchart TD
     T1["Threat 1\nAPI key exfiltration"] -->|mitigated by| D1["env-var isolation\nspend caps\n.gitignore"]
-    T2["Threat 2\nLLM-cost DoS"] -->|mitigated by| D2["rate limit 30 req/60s\nscope gate short-circuit\noutput cap on every call"]
+    T2["Threat 2\nLLM-cost DoS"] -->|mitigated by| D2["rate limit 30 req/60s\n100 paid requests a day\nscope gate short-circuit\noutput cap on every call"]
     T3["Threat 3\nPrompt injection"] -->|mitigated by| D3["fixed system prompt\nRule 5 in the prompt\nsearch before every answer"]
 ```
 
@@ -172,6 +172,21 @@ instances.
 Cloudflare's edge adds DDoS protection before requests reach the application. Its
 other settings are not recorded in this repository.
 
+### Daily Limit
+
+Questions and uploads cost money at Anthropic or OpenAI. The same middleware
+counts them per day (UTC):
+
+```
+MAX_PAID_REQUESTS_PER_DAY     = 100  # all visitors together
+MAX_PAID_REQUESTS_PER_VISITOR = 50   # one address
+```
+
+Over the limit, the app answers with HTTP 503 and asks the visitor to come back
+tomorrow. The rate limit and the daily limit count an IPv6 address by its first
+64 bits, because one computer can use many addresses that begin with the same 64.
+The daily count is in memory too, so a restart sets it to zero.
+
 ### Input Validation
 
 Query length is capped at `MAX_QUESTION_CHARS = 500` (characters), enforced in
@@ -185,6 +200,11 @@ file size limit (`MAX_UPLOAD_SIZE_MB`) and a limit of 5,000 passages
 (`MAX_UPLOAD_CHUNKS`), rejects files that cannot be read as a PDF, and checks for
 UNC Charlotte branding markers (`_UNCC_MARKERS` in `src/pdf_utils.py`) on page 1 as a
 basic authenticity gate.
+
+Every other request can have 1 MB (`MAX_REQUEST_BYTES`). The app counts the bytes
+while they arrive and answers with 413 when there are more. PyMuPDF reads a PDF in a
+process of its own (`src/pdf_reader.py`), with 15 seconds and 1 GB of memory, and two
+uploads are read at the same time at most.
 
 ### Cloudflare Tunnel Posture
 
@@ -252,9 +272,9 @@ protect against and why it was deferred.
 
 ## What This Security Posture Buys
 
-- **Several limits in code hold back API spend.** The scope gate, the output caps
-  and the rate limit each make abuse cheaper to absorb. They do not replace the
-  spend caps at the providers.
+- **Several limits in code hold back API spend.** The daily limit, the scope gate,
+  the output caps and the rate limit each make abuse cheaper to absorb. They do not
+  replace the spend caps at the providers.
 - **Part of the refusal is code.** Questions that match the word lists are refused
   without asking the model. Other off-topic questions reach the model, and the
   prompt has to handle them.

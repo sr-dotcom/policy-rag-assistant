@@ -59,6 +59,7 @@ Students ask natural-language questions about UNC Charlotte academic policies �
 | | |
 |---|---|
 | Production | https://policy.gnsr.dev |
+| Limit | 100 questions and uploads a day, for all visitors together |
 | Repository | (this repo) |
 | Course | DSBA 6010 / ITIS 6010, Spring 2026 |
 | Instructor | Dr. Archit Parnami |
@@ -170,7 +171,7 @@ Thirteen chapters describing what was built and why, from problem framing to dep
 
 **Operation** — how it runs:
 
-10. [Security](docs/journey/10-security.md) — three threat vectors; rate limit, scope gate, bandit scan, non-root container
+10. [Security](docs/journey/10-security.md) — three threat vectors; rate limit, daily limit, scope gate, bandit scan, non-root container
 11. [Deployment](docs/journey/11-deployment.md) — first on a home server, now on an Oracle ARM server; Cloudflare Tunnel, Chroma index baked into the image
 12. [Cost Analysis](docs/journey/12-cost.md) — estimates: ~$0.019 typical, $0 for word-list refusals; projections at 100/1k/10k queries/month
 13. [Lessons Learned](docs/journey/13-lessons.md) — the RAGAS judge, silent cost regression, three-pipeline debt; what held up

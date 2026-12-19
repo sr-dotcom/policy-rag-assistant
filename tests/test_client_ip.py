@@ -6,7 +6,7 @@ import ipaddress
 
 import pytest
 
-from src.client_ip import client_ip
+from src.client_ip import client_ip, visitor_key
 
 # Fixed trust set so tests never depend on TRUSTED_PROXY_NETWORKS.
 NETS = tuple(
@@ -100,3 +100,15 @@ class TestIPv6:
     def test_ipv6_loopback_peer_is_trusted(self):
         nets = NETS + (ipaddress.ip_network("::1/128"),)
         assert client_ip("::1", {"cf-connecting-ip": CLIENT}, nets=nets) == CLIENT
+
+
+@pytest.mark.parametrize(("ip", "key"), [
+    (CLIENT, CLIENT),
+    ("2001:db8:1:2::1", "2001:db8:1:2::/64"),
+    ("2001:db8:1:2:ffff::9", "2001:db8:1:2::/64"),
+    ("2001:db8:1:3::1", "2001:db8:1:3::/64"),
+    ("::ffff:203.0.113.7", "::ffff:203.0.113.7"),
+    ("unknown", "unknown"),
+])
+def test_ipv6_counts_by_its_first_64_bits(ip, key):
+    assert visitor_key(ip) == key

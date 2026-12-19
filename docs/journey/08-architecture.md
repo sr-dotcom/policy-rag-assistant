@@ -246,9 +246,10 @@ Six endpoints served by `api/main.py`:
 | `/api/analytics` | GET | 7-day feedback aggregate |
 
 Rate limiting: 30 requests per 60 seconds per IP, sliding window. `src/client_ip.py`
-finds the visitor's address, and the counts are in a dictionary in `api/main.py`. The
-Chroma collection is opened at startup and kept in `app.state`. The BM25 index and the
-API clients are created once and cached with `lru_cache`.
+finds the visitor's address, and the counts are in a dictionary in `api/main.py`.
+Questions and uploads also have a limit per day (Chapter 10). The Chroma collection is
+opened at startup and kept in `app.state`. The BM25 index and the API clients are
+created once and cached with `lru_cache`.
 
 ---
 

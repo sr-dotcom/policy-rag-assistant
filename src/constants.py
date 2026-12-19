@@ -112,10 +112,16 @@ MAX_QUESTION_CHARS: int = 500
 # ---------------------------------------------------------------------------
 
 MAX_UPLOAD_SIZE_MB: int = 20
-# 20MB covers any reasonable policy PDF; blocks memory-bomb uploads
+# 20MB covers any reasonable policy PDF
 
 MAX_UPLOAD_CHUNKS: int = 5000
 # about 500 full pages; a PDF with more text is refused before the embedding call
+
+PDF_TIMEOUT_S: float = 15.0
+# a PDF that needs longer is refused
+
+MAX_PARALLEL_UPLOADS: int = 2
+# the next uploads wait, so that the memory they need stays small
 
 MAX_EMBEDDING_CACHE_SIZE: int = 500
 # evict oldest entries after 500 unique queries (~3MB at 1536-dim float32)
@@ -154,7 +160,7 @@ SOURCE_TEXT_PREVIEW_LEN: int = 500
 # max characters shown in the source text viewer to avoid UI overflow
 
 # ---------------------------------------------------------------------------
-# API limits — sliding-window rate limiter and chat history
+# API limits — requests, paid requests and chat history
 # ---------------------------------------------------------------------------
 
 RATE_LIMIT_REQUESTS: int = 30
@@ -163,8 +169,17 @@ RATE_LIMIT_REQUESTS: int = 30
 RATE_LIMIT_WINDOW_S: float = 60.0
 # Sliding window size in seconds for the per-IP rate limiter
 
-MAX_HISTORY_MESSAGE_CHARS: int = 10_000
-# characters kept of one chat message; the longest answer (2,048 tokens) has about 8,000
+MAX_PAID_REQUESTS_PER_DAY: int = 100
+# questions and uploads of all visitors together; they cost money at Claude or OpenAI
+
+MAX_PAID_REQUESTS_PER_VISITOR: int = 50
+# so that one visitor cannot use up the day for everybody
+
+MAX_REQUEST_BYTES: int = 1_000_000
+# for everything except uploads; the page sends the whole chat with each question
+
+MAX_HISTORY_MESSAGE_BYTES: int = 4_000
+# bytes kept of one chat message; the longest answer in eval/results/golden_latest.json has 3,791
 
 # ---------------------------------------------------------------------------
 # Generation — system prompt addenda

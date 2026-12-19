@@ -38,8 +38,11 @@ and return before step 2, with no API call.
 
 There is one exception to "no API call". If a question has a word such as "visa" or
 "loan" and follows earlier turns, `scope()` asks Claude for a yes or no (10 tokens).
-An empty search also ends with `complete` and the not-found text. If Claude or OpenAI
-fails, the stream ends with `error`, and `/api/query` returns `503`.
+An empty search also ends with `complete` and the not-found text.
+
+If Claude or OpenAI fails in step 2, 4 or 8, the stream ends with `error`, and
+`/api/query` returns `503`. Step 8 is tried once more if no token was sent yet. If step 6
+or 9 fails, the app answers without it.
 
 ## Retrieval Pipeline
 

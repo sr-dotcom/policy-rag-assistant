@@ -341,7 +341,8 @@ def test_failed_first_call_to_claude_yields_error_event(caplog):
 @pytest.mark.parametrize(("second_search_finds", "source", "query"), [
     (["Withdrawal"], "Withdrawal", "second query"),
     ([], "Academic Calendar", "first query"),
-])
+    (None, "Academic Calendar", "first query"),
+], ids=["second_search_is_used", "it_finds_nothing", "it_fails"])
 def test_meta_event_describes_the_search_claude_answers_from(second_search_finds, source, query):
     """Weak first search → second search. Only the search and the API clients are fake."""
     def _found(title: str, distance: float) -> dict:
@@ -349,7 +350,8 @@ def test_meta_event_describes_the_search_claude_answers_from(second_search_finds
 
     searches = [
         {"chunks": [_found("Academic Calendar", 1.3)]},
-        {"chunks": [_found(title, 0.6) for title in second_search_finds]},
+        EmbeddingError("Embedding API limit reached") if second_search_finds is None
+        else {"chunks": [_found(title, 0.6) for title in second_search_finds]},
     ]
     client = MagicMock()
     client.messages.stream.return_value.__enter__.return_value.text_stream = ["Answer."]

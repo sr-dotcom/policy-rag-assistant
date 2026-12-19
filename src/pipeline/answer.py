@@ -196,9 +196,8 @@ def answer(
             except StopIteration as _stop2:
                 _result2 = _stop2.value if _stop2.value is not None else None
             except EmbeddingError as e:
+                # The answer then comes from the first search.
                 logger.error("Embedding service unavailable (answer/refine-retrieve): %s", e)
-                yield ErrorEvent(error=str(e))
-                return
             if _result2 is not None and _result2.chunks:
                 # Switch all three together: the one MetaEvent must describe the chunks Claude gets.
                 _result, _meta, retrieval_query = _result2, _meta2, refined_query

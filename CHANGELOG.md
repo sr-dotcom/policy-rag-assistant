@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An access log line with the visitor's real IP address (`src/client_ip.py`).
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
 - 495 questions for the scope gate (`eval/cases/scope_gate.json`). The unit tests check that policy questions get through and that questions for other offices are refused. The 45 that the gate gets wrong are marked.
-- A question about counseling, and a message about suicide or self-harm, gets the link of the counseling center and the numbers 988 and 911.
+- A question about counseling, and a message with a listed phrase about suicide or self-harm, gets the link of the counseling center and the numbers 988 and 911. Other wordings still go to the search.
 - Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".
 - `retrieval_run.py --hybrid` measures the search that the app uses, and saves the result in its own file. It has not been run yet.
 

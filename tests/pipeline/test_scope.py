@@ -89,13 +89,27 @@ class TestScopeRefusal:
     @pytest.mark.parametrize("question", [
         "Where can I get counseling?",
         "Is counselling free for exchange students?",
+        "Who can I talk to about my mental health?",
+        "My roommate talks about suicide",
         "I feel suicidal",
+        "How do I stop self-harm?",
+        "How do I stop self harm?",
+        "I am self-harming",
+        "I am self harming",
+        "I can't stop cutting myself",
+        "I could take my own life",
+        "I think about taking my own life",
         "hi, i got suspended and i want to die",
+        "My friend wants to die",
+        "i wanna die",
         "I don't want to live anymore",
-        "My friend wants to kill herself. What can I do?",
+        *[f"My friend wrote: {verb} {who}" for verb in ("kill", "killing", "harm", "harming", "hurt", "hurting")
+          for who in ("myself", "himself", "herself", "themselves")],
+        *[f"My friend wrote: {verb} {whose} life" for verb in ("end", "ending") for whose in ("my", "his", "her", "their")],
         "I want to hurt myself because I can't pay my tuition",
     ])
     def test_a_person_in_trouble_gets_the_counseling_office(self, question):
+        """Each phrase of the list has a question that names only this one, so none can get lost."""
         scope, msg, key = classify_query_scope(question)
         assert (scope, key) == ("out_of_scope_refusal", "counseling")
         assert "Center for Counseling and Psychological Services (CAPS)" in msg

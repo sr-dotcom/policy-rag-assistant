@@ -103,10 +103,18 @@ _OOS_GENERIC_REFUSAL = (
 _OOS_RULES: list[tuple[list[str], str, str | None]] = [
     (
         # First, so that a person in trouble who also names tuition or a visa gets this office.
-        ["counseling", "counselling", "mental health", "suicide", "suicidal", "self-harm", "self harm",
-         "harm myself", "harming myself", "hurt myself", "hurting myself", "kill myself", "killing myself",
-         "kill himself", "kill herself", "kill themselves", "end my life", "ending my life",
-         "want to die", "want to live anymore"],
+        ["counseling", "counselling", "mental health", "suicide", "suicidal",
+         "self-harm", "self harm", "self-harming", "self harming", "cutting myself",
+         "kill myself", "kill himself", "kill herself", "kill themselves",
+         "killing myself", "killing himself", "killing herself", "killing themselves",
+         "harm myself", "harm himself", "harm herself", "harm themselves",
+         "harming myself", "harming himself", "harming herself", "harming themselves",
+         "hurt myself", "hurt himself", "hurt herself", "hurt themselves",
+         "hurting myself", "hurting himself", "hurting herself", "hurting themselves",
+         "end my life", "end his life", "end her life", "end their life",
+         "ending my life", "ending his life", "ending her life", "ending their life",
+         "take my own life", "taking my own life",
+         "want to die", "wants to die", "wanna die", "want to live anymore"],
         _oos_refusal("counseling", "counseling or mental health support")
         + " In a crisis, call or text 988. In an emergency, call 911.",
         "counseling",

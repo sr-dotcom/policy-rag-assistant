@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `system-journey.html` describes the model comparison as it was run, and no longer gives results for the scope gate and the retry that no saved run supports.
 - The docs no longer say that the embeddings were tested against another model. No such run exists.
 - `docs/architecture.md` describes the current pipeline in `src/pipeline/`. It still described `PolicyAgent` and a keyword search with no audience filter.
+- `docs/api.md` says that both query endpoints run the same pipeline, and that the `confidence` field of `/api/query` is always `null`.
 
 ## [v4.0.0] — 2026-04-27
 

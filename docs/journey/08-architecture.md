@@ -225,7 +225,7 @@ Six endpoints served by `api/main.py`:
 | Endpoint | Method | Description |
 |---|---|---|
 | `/api/health` | GET | Service status, chunk count, uptime |
-| `/api/query` | POST | Synchronous answer (PolicyAgent.run path) |
+| `/api/query` | POST | Synchronous answer (same `answer()` pipeline) |
 | `/api/query/stream` | POST | SSE streaming answer |
 | `/api/upload` | POST | Validate + embed a UNC Charlotte PDF |
 | `/api/feedback` | POST | Thumbs up/down |

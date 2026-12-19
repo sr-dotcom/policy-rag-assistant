@@ -174,8 +174,8 @@ class QueryResponse(BaseModel):
     confidence: Literal["high", "good", "low"] | None = Field(
         default=None,
         description=(
-            "Retrieval confidence level set by the PolicyAgent Assess-Decide-Act loop. "
-            "Present only for 'answer' responses from the agent path. "
+            "Always null for now: the pipeline does not pass it to this endpoint. "
+            "The stream carries it in meta.retrieval_explanation.confidence_tier. "
             "high: best_distance < 0.85; good: < 1.05; low: >= 1.05 (partial answer)."
         ),
     )

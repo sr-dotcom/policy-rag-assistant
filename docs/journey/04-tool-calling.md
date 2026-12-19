@@ -184,10 +184,9 @@ truth. Chapter 10 — Security covers why external tool calls are
 excluded from the threat model.
 
 **No agentic loop.** The two-call pattern is deterministic: one tool
-call, one generation call, done. The `PolicyAgent.run()` path
-(`src/pipeline/answer.py`) implements an assess-decide-act loop with optional
-re-retrieval, but even that loop runs a bounded number of refinement
-rounds set by constants in `src/constants.py:48`.
+call, one generation call, done. The one exception is in `answer()`
+(`src/pipeline/answer.py`): if the first search is weak, the query is
+reworded and searched again, at most once per question.
 
 ---
 

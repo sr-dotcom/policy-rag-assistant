@@ -166,7 +166,8 @@ both, 127 of their vectors are identical, and the other 50 differ by at most 0.0
 Two more things to know about this run:
 
 - **It covers embedding search only.** The app uses hybrid search (embeddings, BM25 and
-  RRF). No saved run measures Recall@4 with hybrid search.
+  RRF). No saved run measures it. `python -m eval.runners.retrieval_run --hybrid` can, with
+  the app's own top 6 and audience filter, and writes its own file.
 - **The same audit found a bug in the app.** `detect_audience()` in `src/retrieval.py`
   found "graduate" inside "undergraduate", so questions about "undergraduate students"
   were searched without the audience filter. It was fixed in the same commit, `1463f5d`.
@@ -323,7 +324,7 @@ the live pipeline — they are not run by pytest and require API keys:
 |---|---|
 | `ragas_run.py` | RAGAS faithfulness + context precision (30 queries) |
 | `golden_run.py` | 28 golden cases end-to-end |
-| `retrieval_run.py` | Recall@k of embedding search: 53 queries, 48 with a right document |
+| `retrieval_run.py` | Recall@k of embedding search, or of the app's search with `--hybrid`: 53 queries, 48 with a right document |
 | `failure_analysis.py` | Categorise RAGAS failures from results JSON |
 
 Two GitHub Actions workflows are set up for these runners: `golden-tests.yml` for

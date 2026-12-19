@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An access log line with the visitor's real IP address (`src/client_ip.py`).
 - Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
 - Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".
+- `retrieval_run.py --hybrid` measures the search that the app uses, and saves the result in its own file. It has not been run yet.
 
 ### Changed
 

@@ -11,7 +11,7 @@ The generation model is the most expensive line item per request and
 the loudest signal in the system's output quality. Four constraints
 drove the selection, in order of priority:
 
-**1. Behavioral contracts under adversarial conditions.** A policy
+**1. Behavioral contracts.** A policy
 assistant must refuse out-of-scope queries with a redirect to the
 appropriate office, not a "not found" response. It must return the
 exact `not_found` string when context is absent, not a paraphrase.
@@ -30,10 +30,11 @@ covers why the model must reliably emit `retrieve_policy_chunks`
 calls in a specific JSON shape via `tool_choice={"type": "any"}`.
 The tool-use path must be stable across diverse query phrasings.
 
-**4. Cost-bounded.** Chapter 12 — Cost Analysis details the per-query
-budget (~$0.019 typical). The model must fit inside it for both
-typical and worst-case queries at the token limits set in
-`src/constants.py`.
+**4. Affordable.** Chapter 12 — Cost Analysis estimates the cost of a
+typical query (~$0.019).
+
+M03 tested the first two. It did not test tool use, and it left the cost
+column empty.
 
 ---
 
@@ -108,9 +109,8 @@ Only `gpt-4o-mini` failed.
 ## What was given up
 
 **Lower per-token cost.** `gpt-4o-mini` is cheaper per token than
-Claude Sonnet. At the project's scale (hundreds of queries per month),
-that difference is a few dollars per month — rounding error against
-the engineering time saved by Claude's behavioral reliability.
+Claude Sonnet. At a few hundred queries per month, the whole API bill is
+a few dollars (Chapter 12), so the saving would be small.
 
 **Open-weights cost parity.** `llama3.1:8b` on local hardware is free
 at the margin. The tradeoff: 8B parameters produces lower-quality
@@ -119,11 +119,10 @@ the Ollama server, and does not provide hosted API reliability for a
 public demo. M03 noted it as a "free local backup for
 development/testing" — not a production recommendation.
 
-**Vendor independence.** Claude is a single supplier. The production
-pipeline (`src/pipeline/generate.py`) is the only module that calls
-the model, so swapping it is architecturally isolated. That swap is
-not wired today. Chapter 13 — Lessons Learned flags vendor
-concentration as a known risk.
+**Vendor independence.** Claude is a single supplier. Four modules call
+it: `generate.py`, `scope.py` and `refine.py` in `src/pipeline/`, and
+`src/pipeline_helpers.py`. Another vendor would need new calls in all
+four.
 
 ---
 
@@ -131,9 +130,8 @@ concentration as a known risk.
 
 M03 tested `claude-sonnet-4-0`. Production runs
 `claude-sonnet-4-6` (`src/constants.py:9`) — a later release
-of the same model family. The behavioral properties observed in M03
-carry forward; the specific version identifier changed during the
-project's development.
+of the same model family. No saved run repeats the M03 questions on the
+newer model, so the scores above belong to the older one.
 
 ---
 
@@ -149,13 +147,12 @@ short (Chapter 06 — RAG Pipeline).
 
 ## What this decision shows
 
-The question was never "which model writes better policy answers." All
-three models passed the answerable and not-found cases. The question
-was "which model maintains the required behavioral contracts under
-adversarial conditions." Claude was the only model that passed all of
-them in M03 testing.
+The question was never only "which model writes better policy answers."
+All three models passed the answerable and not-found cases. The
+out-of-scope case made the difference: `gpt-4o-mini` did not refuse it.
+Claude and `llama3.1:8b` both did, and Claude scored higher (30 against 28
+of 30). M03 is a small test, with three questions per model.
 
-The architecture is built to allow a model swap without restructuring
-the pipeline — `generate.py` is the only module that touches the
-Anthropic SDK. If the calculation between hosted cost and open-weights
-infrastructure investment changes, the swap is a one-file change.
+Another Claude model is a one-line change (`GENERATION_MODEL` in
+`src/constants.py`). Another vendor is a bigger change, because four
+modules call the Anthropic API.

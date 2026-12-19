@@ -53,17 +53,19 @@ flowchart TD
         S1 -->|"greeting"| R_greet["Static reply"]
         S1 -->|"not_found_topic"| R_nf["Not Found"]
         S1 -->|"out_of_scope_refusal"| R_oos["Refusal + redirect"]
-        S1 -->|"allowed"| S2
-        S2 -->|"OOS"| R_oos
-        S2 -->|"allowed"| P2
+        S1 -->|"opt, cpt, visa, grant or loan\nin a follow-up question"| S2
+        S2 -->|"no"| R_oos
     end
+    S1 -->|"allowed"| P2
+    S2 -->|"yes"| P2
 
     subgraph P2["Phase 2 · Retrieval"]
+        TS["Claude writes the search query\ntool_choice=any · retrieve_policy_chunks\nmax_tokens=256"]
         D["Dense\ntext-embedding-3-small\nChroma L2"]
         B["BM25\nrank-bm25\nOkapi"]
         RRF["RRF merge\nk = 60"]
-        BOOST["Source-title boost\n102 colloquial synonyms\n+0.30 L2 bonus\nBOOSTED_TOP_K = 10"]
-        D & B --> RRF --> BOOST
+        BOOST["Source-title boost\n102 colloquial synonyms\n0.30 L2 bonus\nchanges the order only"]
+        TS --> D & B --> RRF --> BOOST
     end
 
     subgraph P3["Phase 3 · Assessment"]
@@ -82,8 +84,8 @@ flowchart TD
     end
 
     subgraph P5["Phase 5 · Generation"]
-        GEN["Claude API\ntool_choice=any · retrieve_policy_chunks\ntemp=0, max_tokens=2048\nsystem_policy.txt"]
-        CIT["Citations from chunk metadata\n_build_citations()\nnever from LLM text"]
+        GEN["Claude API, no tools\ntemp=0, max_tokens=2048\nsystem_policy.txt"]
+        CIT["Source list from chunk metadata\n_build_citations()\nnever from LLM text"]
         SUG["Follow-up suggestions\nmax_tokens=120"]
         GEN --> CIT --> SUG
     end
@@ -92,7 +94,7 @@ flowchart TD
         EMT["MetaEvent · TokenEvent\nDoneEvent · CompleteEvent\nErrorEvent"]
     end
 
-    P1 --> P2 --> P3
+    P2 --> P3
     LOW --> P4
     HIGH & GOOD & HIGH2 & PARTIAL --> P5
     P5 --> P6
@@ -118,8 +120,9 @@ conversation history. A single Claude call with `max_tokens=10` asks "yes/no:
 is this about UNC Charlotte academic policies?" Fails open — if the API errors,
 the query proceeds.
 
-The gate returns one of four labels: `greeting`, `not_found_topic`,
-`out_of_scope_refusal`, or `allowed`. Only `allowed` reaches Phase 2.
+The gate returns one of five labels: `greeting`, `not_found_topic`,
+`out_of_scope_refusal`, `input_invalid` (the question is too long), or
+`allowed`. Only `allowed` reaches Phase 2.
 
 ---
 
@@ -132,17 +135,17 @@ Two independent retrieval signals are merged:
 21 policy sources). Returns top `2×k` results with L2 distances.
 
 **BM25:** `rank-bm25` Okapi BM25 over the same 346-chunk corpus (tokenized,
-cached to disk at `eval/bm25_text_cache.json` by ingest). Returns top `2×k`
+cached to disk at `data/chunks_text_cache.json` by ingest). Returns top `2×k`
 ranked by BM25 score. BM25-only results receive a distance sentinel of `9999.0`.
 
 **Reciprocal Rank Fusion (k=60):** Both lists are merged by RRF score
 (1/(k + rank) summed across lists). The standard k=60 value from Cormack et al.
-(2009) was used without tuning — it performed well out of the box.
+(2009) was used without tuning. No saved run tries another value.
 
-**Source-title boost:** A second targeted retrieval fires when the query matches
-a known source title via a 102-entry colloquial synonym map (`COLLOQUIAL_SOURCE_MAP`
-in `src/constants.py`). Matched sources receive a 0.30 L2 distance bonus and
-retrieval at `BOOSTED_TOP_K=10` instead of the default 6.
+**Source-title boost:** When the query matches a source title, directly or through a
+102-entry map of everyday words (`COLLOQUIAL_SOURCE_MAP` in `src/constants.py`), the
+chunks of that source get a 0.30 L2 distance bonus. This changes the order of the 6
+chunks that were found. It does not bring in new ones.
 
 ---
 
@@ -156,11 +159,11 @@ this calculation — only distances from actual vector search count.
 |---|---|---|
 | best_dist < 0.85 | `HIGH` | Standard generation |
 | best_dist < 1.05 | `GOOD` | Generation + hedging addendum |
-| best_dist ≥ 1.05 | `LOW` | Trigger refinement (Phase 5) |
+| best_dist ≥ 1.05 | `LOW` | Trigger refinement (Phase 4) |
 
 These thresholds live in `src/constants.py` as `CONFIDENCE_HIGH_THRESHOLD` and
-`CONFIDENCE_GOOD_THRESHOLD`. They are the single source of truth — never
-hardcoded elsewhere.
+`CONFIDENCE_GOOD_THRESHOLD`. `frontend/app.js` repeats both numbers for the color of
+the answer card.
 
 ---
 
@@ -170,33 +173,30 @@ When confidence is LOW, `src/pipeline/refine.py` generates a rewritten query
 by telling the model which source section was retrieved and the actual distance.
 This enables vocabulary correction rather than blind paraphrasing.
 
-The refined query triggers a second retrieve → assess cycle. If confidence
-improves, the system proceeds to generation with the new chunks. If it remains
-LOW, the pipeline emits a graduated partial answer that acknowledges the
-retrieval weakness rather than refusing.
+The refined query triggers a second retrieve → assess cycle. If the second search
+finds any chunks, they replace the first ones. If confidence is still LOW, Claude
+answers all the same, and the app puts a warning before and after the answer.
 
 ---
 
 ## Phase 5 — Generation and Citations
 
 `src/pipeline/generate.py` sends the context and conversation history to Claude
-(`temperature=0`, `max_tokens=2048`, `system_policy.txt`). Temperature zero
-gives deterministic, reproducible answers.
+(`temperature=0`, `max_tokens=2048`, `system_policy.txt`). Temperature zero makes the
+answers vary less. Two runs can still give different text.
 
 The pipeline uses the two-call pattern described in Chapter 04: Phase 2's
 `make_tool_selection_call()` (in `src/pipeline_helpers.py`) uses
 `tool_choice={"type": "any"}` to force the model to call
 `retrieve_policy_chunks` and return a structured query; retrieval then
-runs before generation. The generation call in `generate.py` uses
-`tool_choice={"type": "none"}` with `tools=TOOLS` still present — the schema
-must be re-specified on the second call because the conversation history
-contains a tool-use block, but calling is suppressed so generation runs clean.
+runs before generation. The generation call in `generate.py` has no `tools=` and no
+`tool_choice=` (Chapter 04 explains why).
 
-**Citations are built from chunk metadata, not from LLM output.** After
-generation, `_build_citations()` constructs citation objects directly from the
-retrieved chunks' `source_title`, `section`, `page_or_anchor`, and `official_url`
-fields. The model cannot hallucinate a citation, because no citation text it
-produces is used.
+**The source list is built from chunk metadata, not from LLM output.**
+`_build_citations()` makes it from the retrieved chunks' `source_title`, `section`,
+`page_or_anchor`, and `official_url` fields, so every listed source is real. The model
+also writes sources in brackets inside its answer, and one of those can be wrong. The
+page turns a bracket into a link only when it matches a listed source.
 
 A separate follow-up suggestions call (`max_tokens=120`) generates
 context-appropriate next questions.
@@ -231,10 +231,10 @@ Six endpoints served by `api/main.py`:
 | `/api/feedback` | POST | Thumbs up/down |
 | `/api/analytics` | GET | 7-day feedback aggregate |
 
-Rate limiting: 30 requests/minute per IP, sliding window, `X-Forwarded-For`
-aware. Object lifecycle (Chroma client, BM25 index, rate-limit state) managed
-via FastAPI `lifespan` and `app.state` — no module-level singletons, no
-`@cache` decorators.
+Rate limiting: 30 requests per 60 seconds per IP, sliding window. `src/client_ip.py`
+finds the visitor's address, and the counts are in a dictionary in `api/main.py`. The
+Chroma collection is opened at startup and kept in `app.state`. The BM25 index and the
+API clients are created once and cached with `lru_cache`.
 
 ---
 
@@ -257,13 +257,17 @@ User → Cloudflare Tunnel → FastAPI :8000 → SSE stream → app.js
 
 ## What the Architecture Gets Right
 
-The three failure modes from the introduction are addressed structurally:
+The three failure modes from the introduction, and what is done about each:
 
-- **Hallucinated citations** — impossible, because citations come from metadata.
-- **Training-data answers** — impossible, because `tool_choice=any` forces retrieval.
-- **Scope drift** — blocked at the scope gate before any LLM token is spent.
+- **Hallucinated citations** — the source list comes from metadata, so every listed
+  source is real. The brackets inside the answer are written by the model.
+- **Training-data answers** — `tool_choice=any` puts search results in front of the model
+  before it answers. The prompt tells it to use nothing else. No code checks that. The
+  last RAGAS run measured a faithfulness of 0.7788 (Chapter 09).
+- **Scope drift** — questions that match the word lists are stopped before any LLM token
+  is spent. Other off-topic questions reach the model, and the prompt has to handle them.
 
-The cost of this structure is latency: every query makes at least one API call
-(generation with forced tool use) and sometimes two or more (scope Layer 2
-check, refinement). The tradeoff was deliberate — accuracy over speed for a
-policy assistant.
+The cost of this structure is latency. An answer takes three Claude calls and one
+embedding call, and a weak first search adds one of each. In the load run of 30 March
+2026 an answer took 7 to 65 seconds. The tradeoff was deliberate — accuracy over speed
+for a policy assistant.

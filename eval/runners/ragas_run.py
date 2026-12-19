@@ -16,8 +16,9 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+EVAL_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = EVAL_DIR.parent
+OUTPUT_PATH = EVAL_DIR / "ragas_results.json"
 sys.path.insert(0, str(REPO_ROOT))
 
 # ---------------------------------------------------------------------------
@@ -238,11 +239,10 @@ def main():
             for i in range(total)
         ],
     }
-    json_path = SCRIPT_DIR / "ragas_results.json"
-    with open(json_path, "w", encoding="utf-8") as f:
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
-    print(f"\nSaved: {json_path}")
+    print(f"\nSaved: {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":

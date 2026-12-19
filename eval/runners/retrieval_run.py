@@ -16,8 +16,10 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+EVAL_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = EVAL_DIR.parent
+CASES_PATH = EVAL_DIR / "cases" / "retrieval_53.json"
+RESULTS_DIR = EVAL_DIR / "results"
 sys.path.insert(0, str(REPO_ROOT))
 
 
@@ -66,8 +68,7 @@ def main():
     args = parse_args()
 
     # Load eval cases
-    cases_path = SCRIPT_DIR / "retrieval_eval_cases.json"
-    with open(cases_path, encoding="utf-8") as f:
+    with open(CASES_PATH, encoding="utf-8") as f:
         data = json.load(f)
     cases = data["tests"]
     if args.limit > 0:
@@ -135,7 +136,7 @@ def main():
         "latency_s",
         "timestamp",
     ]
-    csv_path = SCRIPT_DIR / "retrieval_eval_report.csv"
+    csv_path = RESULTS_DIR / "retrieval_latest.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
@@ -144,7 +145,7 @@ def main():
     # ------------------------------------------------------------------
     # Write JSON
     # ------------------------------------------------------------------
-    json_path = SCRIPT_DIR / "retrieval_eval_report.json"
+    json_path = RESULTS_DIR / "retrieval_latest.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 

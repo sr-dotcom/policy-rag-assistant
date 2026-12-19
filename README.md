@@ -144,7 +144,7 @@ flowchart LR
 | `docs/evidence/` | Audit reports, original course milestone submissions |
 | `docs/operations/` | Post-deploy runbook: health checks, e2e smoke suite, rollback |
 | `data/` | 21 source policy documents + chunk metadata |
-| `index/chroma/` | Committed Chroma index (deterministic deploys) |
+| `index/chroma/` | Committed Chroma index, the same for every copy |
 | `prompts/` | System prompt (`system_policy.txt`) |
 
 ---
@@ -165,13 +165,13 @@ Thirteen chapters describing what was built and why, from problem framing to dep
 
 6. [The RAG Pipeline](docs/journey/06-rag-pipeline.md) — 21 sources, 346 chunks, paragraph-aware chunking, dense + BM25 + RRF hybrid retrieval
 7. [Multimodal Scope](docs/journey/07-multimodal-scope.md) — PDF upload mode; why image and audio were deliberately excluded
-8. [System Architecture](docs/journey/08-architecture.md) — six-phase pipeline; citations from chunk metadata, never from model output
+8. [System Architecture](docs/journey/08-architecture.md) — six-phase pipeline; source list from chunk metadata, never from model output
 9. [Evaluation](docs/journey/09-evaluation.md) — five layers: more than 370 unit tests, 24/24 golden, Recall@4 = 0.896, RAGAS faithfulness 0.7788, 12 e2e smoke tests
 
 **Operation** — how it runs:
 
 10. [Security](docs/journey/10-security.md) — three threat vectors; rate limit, scope gate, bandit scan, non-root container
-11. [Deployment](docs/journey/11-deployment.md) — first on a home server, now on an Oracle ARM server; Cloudflare Tunnel, deterministic Chroma index baked into image
+11. [Deployment](docs/journey/11-deployment.md) — first on a home server, now on an Oracle ARM server; Cloudflare Tunnel, Chroma index baked into the image
 12. [Cost Analysis](docs/journey/12-cost.md) — estimates: ~$0.019 typical, $0 for word-list refusals; projections at 100/1k/10k queries/month
 13. [Lessons Learned](docs/journey/13-lessons.md) — the RAGAS judge, silent cost regression, three-pipeline debt; what held up
 

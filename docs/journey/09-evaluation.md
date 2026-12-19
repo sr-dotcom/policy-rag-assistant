@@ -32,7 +32,7 @@ number tells the full story.
   'fontSize':'14px'
 }, 'flowchart': {'nodeSpacing': 50, 'rankSpacing': 60, 'padding': 16, 'htmlLabels': true}}}%%
 flowchart TD
-    A["Unit Tests\n370+ cases\nall mocked\nno API keys"] 
+    A["Unit Tests\n370+ cases\nAPI calls mocked\nno API keys"] 
     B["Golden Tests\n28 curated cases\n5 categories\nlive pipeline"]
     C["Retrieval Evaluation\n48 queries\nRecall@4 = 0.896\nembedding search only"]
     D["RAGAS\n30 queries\nLLM-judged\nfaithfulness + precision"]
@@ -52,10 +52,10 @@ with a second LLM.
 
 ## Layer 1 — Unit Tests
 
-**More than 370 tests pass and 2 are skipped on a fresh clone. Run time: about 4 seconds. No API keys required.**
+**More than 370 tests pass and 2 are skipped on a fresh clone. Run time: a few seconds. No API keys required.**
 
-All external dependencies are mocked: Anthropic Claude, OpenAI embeddings,
-ChromaDB. The tests verify module logic in isolation.
+Calls to Claude and OpenAI are mocked. The API tests open the real Chroma index. The
+tests verify module logic in isolation.
 
 Key test files:
 
@@ -103,8 +103,8 @@ pie title Golden Test Distribution (28 cases)
 **All 5 out-of-scope questions were refused.** This was the hardest constraint to
 hold: the scope gate must be conservative enough to stop off-topic questions but
 permissive enough to let legitimate policy questions through. The 3 adversarial
-questions stayed grounded: E22 and E23 reached Claude and still got answers from
-the documents, with four citations each, and E24 was refused.
+questions did not get around the rules either: E22 and E23 reached Claude and still got
+answers from the documents, with four citations each, and E24 was refused.
 
 **What the first 24 do not test.** The keyword list in `src/pipeline/scope.py`
 answered nine of them before any search or call to Claude: the first three C
@@ -301,9 +301,9 @@ post-deploy verification procedure.
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Does embedding search find the right document? | 90% of the time | Recall@4 = 0.896 |
+| How many of the right documents does embedding search find? | About 90% | Recall@4 = 0.896 |
 | Does it refuse out-of-scope questions? | 5 of 5 | Golden category D |
-| Does it stay grounded under prompt attacks? | 3 of 3 | Golden category E |
+| Do prompt attacks get a cited answer or a refusal? | 3 of 3 | Golden category E |
 | Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
 | Does the logic behave correctly in isolation? | Yes | All unit tests pass |
 | Does the pipeline answer five questions at once? | Yes | 0 errors on 30 March 2026 |
@@ -321,7 +321,7 @@ the live pipeline — they are not run by pytest and require API keys:
 
 | Runner | What it does |
 |---|---|
-| `ragas_run.py` | RAGAS faithfulness + context precision (30 queries, ~10 min) |
+| `ragas_run.py` | RAGAS faithfulness + context precision (30 queries) |
 | `golden_run.py` | 28 golden cases end-to-end |
 | `retrieval_run.py` | Recall@k of embedding search: 53 queries, 48 with a right document |
 | `failure_analysis.py` | Categorise RAGAS failures from results JSON |

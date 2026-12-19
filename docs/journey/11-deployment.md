@@ -173,9 +173,10 @@ flowchart TD
 - Asserts faithfulness ≥ 0.65 (current baseline: 0.7788)
 - Uploads `eval/ragas_results.json` artifact (retained 90 days)
 
-`golden-tests.yml` and `ragas.yml` have not run their questions in this repository
-yet. They need `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` as repository secrets. GitHub skips them until the keys are
-stored and the repository variable `RUN_PAID_EVALS` is `true`.
+`golden-tests.yml` and `ragas.yml` have not run their questions in this
+repository yet. They need `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` as
+repository secrets. GitHub skips them until the keys are stored and the
+repository variable `RUN_PAID_EVALS` is `true`.
 
 ---
 
@@ -217,7 +218,7 @@ Docker's `HEALTHCHECK` polls this every 30 s; compose health checks do
 the same.
 
 **Frontend explainer.** The "Why this answer?" collapsible section
-(`frontend/app.js:951`) surfaces `confidence_tier` and
+(`frontend/app.js:961`) surfaces `confidence_tier` and
 `confidence_reasoning` from the pipeline response to the user — making
 retrieval quality visible without requiring log access.
 

@@ -100,15 +100,13 @@ policy use case that requires reading an image. A student asking
 "what are the Dean's List requirements?" does not benefit from the
 system being able to read a photograph.
 
-**2. Image queries fail differently, and the architecture can't
-catch the failures.** The citation contract (Chapter 01 — Problem &
+**2. Image queries fail differently, and the failures are harder to
+check.** The citation contract (Chapter 01 — Problem &
 Users) requires every factual claim to trace to a retrieved text
 passage. A vision model that reads an image — a screenshot of a
 policy table, a scan of an old catalog — can hallucinate text it
-"sees." That hallucination cannot be caught by the same mechanism
-that catches text hallucinations: there is no ground-truth retrieved
-passage to compare against. The citation would point to an image
-region, not a text anchor.
+"sees." A reader would have no retrieved passage to compare it with.
+The citation would point to an image region, not a text anchor.
 
 **3. The pipeline is built for text.** `claude-sonnet-4-6`
 accepts image inputs via the Anthropic API, but the pipeline was
@@ -184,9 +182,10 @@ has actual user value — students can ask questions about any official
 UNC Charlotte PDF they already have, not just the 21 in the corpus.
 
 **Validated separation.** The M08 test suite
-(`docs/evidence/milestones/M08/m8_test_cases.json`, 23 test cases) verified that upload mode does not leak into policy
-mode and vice versa, and that the changed citation format and
-not-found string are correct. 23/23 passed.
+(`docs/evidence/milestones/M08/m8_test_cases.json`, 23 test cases)
+checked that upload mode does not leak into policy mode and vice versa,
+and that the changed citation format and not-found string are correct.
+All 23 passed on 16 March 2026.
 
 ---
 
@@ -219,8 +218,8 @@ Multimodal is often read as "support every input type." The more
 useful framing is: support the input types your users actually have,
 for problems your architecture can solve correctly. PDF upload
 satisfies both criteria. Image queries satisfy neither: UNC Charlotte
-policy documents are not image-only, and image hallucinations cannot
-be caught by the citation contract. Audio satisfies the first but not
+policy documents are not image-only, and a wrong reading of an image
+leaves no text to check. Audio satisfies the first but not
 the second: students do speak questions, but transcription errors
 corrupt the retrieval query in ways the pipeline cannot detect.
 

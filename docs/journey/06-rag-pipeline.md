@@ -62,10 +62,9 @@ than $0.003.
 
 ## Why this corpus, this size
 
-**Curated, not scraped.** Each document was selected for relevance
-to the most-asked policy questions. The catalog site has dozens of
-pages; these 21 were chosen to cover common questions of undergraduate
-and graduate students. The first version had 15 documents. Six more were
+**Curated, not scraped.** The catalog site has dozens of pages; these 21
+documents were chosen to cover common questions of undergraduate and
+graduate students. In March 2026 there were 15 documents. Six more were
 added on 9 April 2026.
 
 **Static, not live.** Policies are updated by the Provost's office

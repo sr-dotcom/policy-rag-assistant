@@ -79,9 +79,10 @@ the assess loop") rather than a coherent design.
 
 **The lesson:** parallel implementations of the same core operation are
 architectural debt that compounds with every feature. The correct time
-to unify was when the second path was introduced, not weeks later. This is not a novel observation — it is an observation that
-is easy to defer when a feature deadline is close and hard to revisit
-when the debt has accumulated.
+to unify was when the second path was introduced, not weeks later. This
+is not a novel observation — it is an observation that is easy to defer
+when a feature deadline is close and hard to revisit when the debt has
+accumulated.
 
 ### "Done" without verification — the invented pipeline phase
 
@@ -107,7 +108,7 @@ and generated outputs equally.
 
 ### Single canonical execution path
 
-The five-day M002 unification sprint was expensive. Every chapter in
+The M002 unification sprint was expensive. Every chapter in
 this narrative since Chapter 08 has been easier to write because there
 is exactly one thing to describe: a six-phase generator (`scope →
 retrieve → assess → refine → generate → emit`) orchestrated by
@@ -153,17 +154,17 @@ in the published image. RAGAS scores can still differ between two runs,
 because Claude and the judge write new text each time.
 
 The tradeoff — about 13 MB of binary data in the repository, an image
-rebuild required to update the corpus — is explicitly accepted. A corpus update that
-changes retrieval results should require an intentional build and
-deploy, not happen silently on container restart.
+rebuild required to update the corpus — is explicitly accepted. A corpus
+update that changes retrieval results should require an intentional build
+and deploy, not happen silently on container restart.
 
 ### Test discipline through restructure
 
 When this chapter was written, the branch `branch/restructure-cleanup`
-had 19 commits across 280+ files changed. The test suite was run at each checkpoint. 355 tests
-passed throughout — zero regressions across a restructure that moved
-most of the eval directory, renamed CI workflows, subdivided the test
-suite, and archived milestone documents. Verification at each bucket,
+had 19 commits across 280+ files changed. The test suite was run at each
+checkpoint. 355 tests passed throughout — zero regressions across a
+restructure that moved most of the eval directory, renamed CI workflows,
+subdivided the test suite, and archived milestone documents. Verification at each bucket,
 not only at the end, is what made the restructure low-risk.
 
 ---
@@ -191,8 +192,8 @@ Then one run of the golden suite can record the baseline.
 
 ### Documentation that runs
 
-The RAGAS judge (`ragas_run.py` vs `eval/README.md`) and the invented pipeline phase (Chapter 08) are both documentation-vs-code
-drift bugs. The common fix is documentation that is validated by the
+The RAGAS judge (`ragas_run.py` vs `eval/README.md`) and the invented
+pipeline phase (Chapter 08) are both documentation-vs-code drift bugs. The common fix is documentation that is validated by the
 same CI that validates code. File paths in Markdown should be checked
 against the live tree. Module names should be grepped. Function
 signatures referenced in prose should be verified to exist.
@@ -238,8 +239,8 @@ index version it was measured against.
 
 ### Smaller commits during multi-day sprints
 
-Several commits on this restructure branch include 50+ file moves in a
-single unit. When a verification step failed, the rollback unit was the
+One commit on this restructure branch moves 51 files, and another moves
+30. When a verification step failed, the rollback unit was the
 entire bucket. A pattern of one logical operation per commit — one
 directory move, one file rename, one chapter — makes `git bisect`
 viable and keeps the blast radius of a bad revert small. Commit message

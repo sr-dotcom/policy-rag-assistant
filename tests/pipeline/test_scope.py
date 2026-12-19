@@ -169,8 +169,13 @@ class TestScopeOrdinaryMeaning:
                 wrong.append(case["question"])
         assert wrong == [case["question"] for case in CASES if case.get("known_wrong")]
 
-    def test_opt_out_with_a_hyphen(self):
-        assert classify_query_scope("Can I opt-out of grade replacement?")[0] == "allowed"
+    @pytest.mark.parametrize("question", [
+        "Can I opt-out of grade replacement?",
+        "Does UNC Charlotte grant AP credit?",
+        "Can the dean grant late withdrawals?",
+    ])
+    def test_more_ordinary_uses(self, question):
+        assert classify_query_scope(question)[0] == "allowed"
 
     @pytest.mark.parametrize(("question", "office"), [
         ("can i apply for opt in my last semester?", "isso"),
@@ -189,6 +194,7 @@ class TestScopeOrdinaryMeaning:
         ("Do state grants transfer to another school?", None),
         ("How do I request an NSF grant extension?", None),
         ("Do I have to pay back a university grant after a withdrawal?", None),
+        ("How do I apply for university grant reinstatement after I lost my aid?", None),
         ("I need to withdraw. Where can I get mental health support?", "counseling"),
         ("I withdrew from my classes. Can I still go to the counseling center?", "counseling"),
         ("My mental health is so bad that I'm on academic probation now. Where do I get help?", "counseling"),

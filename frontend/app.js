@@ -1049,6 +1049,10 @@ function createAssistantBubble(mode) {
 
 async function streamQuestion(question) {
   if (state.isStreaming) return;
+  if (state.mode === 'upload' && !state.uploadSessionId) {
+    showUploadWarning('Please upload a PDF first');
+    return;
+  }
 
   var rid = newRequestId();
   state.currentRequestId = rid;
@@ -1760,6 +1764,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if ($fileInput) {
     $fileInput.addEventListener('change', function() {
       var file = $fileInput.files[0];
+      $fileInput.value = '';  // else choosing the same file again does nothing
       if (file) handleUpload(file);
     });
   }

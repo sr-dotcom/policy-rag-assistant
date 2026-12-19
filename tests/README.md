@@ -1,7 +1,7 @@
 # tests/
 
 Unit and integration tests for the Academic Policy Assistant.
-359 tests, 1 skipped (default suite; `tests/e2e/` excluded). No API keys required — all external calls are mocked.
+374 passed, 2 skipped on a fresh clone (default suite; `tests/e2e/` excluded). No API keys required — all external calls are mocked.
 
 ## Layout
 
@@ -10,7 +10,7 @@ Unit and integration tests for the Academic Policy Assistant.
 | `api/` | FastAPI route handlers, request validation, session management, logging |
 | `pipeline/` | Each phase module (scope, retrieve, assess, refine, generate, emit) and the `answer()` orchestrator |
 | `retrieval/` | BM25 retrieval, dense retrieval, RRF fusion, audience filtering, ingest anchor generation |
-| `integration/` | SSE streaming contract against canned fixtures, error paths, failure analysis |
+| `integration/` | SSE streaming contract against canned fixtures, error paths, failure analysis, eval runners |
 | `e2e/` | 12 Playwright smoke tests (`test_smoke.py`) against the live deployment; run via `make e2e` (excluded from default `pytest -q`) |
 
 ## Files per directory
@@ -26,7 +26,7 @@ Unit and integration tests for the Academic Policy Assistant.
 
 **`retrieval/`** — `test_retrieval_bm25.py`, `test_bm25_audience_filter.py`, `test_ingest_anchor.py`, `test_text_utils.py`
 
-**`integration/`** — `test_sse_canned_fixture.py`, `test_sse_live_baseline.py`, `test_streaming_and_agent.py`, `test_error_paths.py`, `test_failure_analysis.py`
+**`integration/`** — `test_sse_canned_fixture.py`, `test_sse_live_baseline.py`, `test_streaming_and_agent.py`, `test_error_paths.py`, `test_failure_analysis.py`, `test_eval_runners.py`
 
 ## Run
 

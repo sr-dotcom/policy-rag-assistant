@@ -32,7 +32,7 @@ number tells the full story.
   'fontSize':'14px'
 }, 'flowchart': {'nodeSpacing': 50, 'rankSpacing': 60, 'padding': 16, 'htmlLabels': true}}}%%
 flowchart TD
-    A["Unit Tests\n359 cases\nall mocked\nno API keys"] 
+    A["Unit Tests\n374 cases\nall mocked\nno API keys"] 
     B["Golden Tests\n28 curated cases\n5 categories\nlive pipeline"]
     C["Retrieval Evaluation\n48 queries\nRecall@4 = 0.896\nembedding search only"]
     D["RAGAS\n30 queries\nLLM-judged\nfaithfulness + precision"]
@@ -52,7 +52,7 @@ with a second LLM.
 
 ## Layer 1 — Unit Tests
 
-**359 tests, 1 skipped. Run time: ~2.2 seconds. No API keys required.**
+**374 passed, 2 skipped on a fresh clone. Run time: about 4 seconds. No API keys required.**
 
 All external dependencies are mocked: Anthropic Claude, OpenAI embeddings,
 ChromaDB. The tests verify module logic in isolation.
@@ -315,7 +315,7 @@ post-deploy verification procedure.
 | Does it refuse out-of-scope questions? | 5 of 5 | Golden category D |
 | Does it stay grounded under prompt attacks? | 3 of 3 | Golden category E |
 | Do generated answers stay grounded? | 78% of claims | Faithfulness = 0.7788 |
-| Does the logic behave correctly in isolation? | Yes | 359/359 unit tests |
+| Does the logic behave correctly in isolation? | Yes | 374 of 374 unit tests passed |
 | Does it hold under concurrent load? | Yes | 0 errors at c=5 |
 
 The gap between retrieval recall (0.896) and faithfulness (0.779) is expected.

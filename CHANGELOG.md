@@ -5,6 +5,23 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Four off-topic golden questions whose words are not on the keyword list in `src/pipeline/scope.py`. They have not been run yet.
+- Tests for the eval runners, and for `detect_audience` with a question that says "undergraduate".
+
+### Fixed
+
+- `golden_run.py` and `retrieval_run.py` read their cases from `eval/cases/` and write to `eval/results/`.
+- `ragas_run.py` judges answers against the chunks the app used, not against a separate embedding search. The scores have not been measured again.
+
+### Documentation
+
+- Recall@4 is 0.896, on the 48 questions that have a right document. The earlier 0.906 counted five questions with no right document as hits.
+- The docs now say that the golden and RAGAS workflows have not run in this repository yet.
+
 ## [v4.0.0] — 2026-04-27
 
 ### Architecture

@@ -21,7 +21,7 @@ jobs:
 
       - name: Verify .env NOT baked into image
         run: |
-          result=$(docker run --rm policy-api:ci ls /app/.env 2>&1 || true)
+          result=$(docker run --rm --entrypoint ls policy-api:ci /app/.env 2>&1 || true)
           if echo "$result" | grep -q "No such file"; then
             echo "PASS: .env correctly excluded from image"
           else
@@ -31,7 +31,7 @@ jobs:
 
       - name: Verify .venv NOT in image
         run: |
-          result=$(docker run --rm policy-api:ci ls /app/.venv 2>&1 || true)
+          result=$(docker run --rm --entrypoint ls policy-api:ci /app/.venv 2>&1 || true)
           if echo "$result" | grep -q "No such file"; then
             echo "PASS: .venv correctly excluded (saves ~1.5GB build context)"
           else

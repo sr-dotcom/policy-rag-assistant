@@ -262,8 +262,8 @@ All runtime configuration passes through `.env`, loaded by compose via
 Secrets (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `CLOUDFLARE_TUNNEL_TOKEN`)
 never enter the repository. `.dockerignore` explicitly excludes `.env`
 and all `*.env.*` files to prevent accidental image inclusion.
-`docker.yml` is set up to check on pull requests that `.env` is absent from
-the built image. It has not run in this repository yet.
+`docker.yml` checks that `.env` is absent from the built image, on pull
+requests that touch the container definition.
 
 Provider spend caps are configured at the Anthropic and OpenAI dashboards
 and are the primary cost guardrail — the rate limiter in the app is a
@@ -307,9 +307,8 @@ same index.
   every copy of an image tag searches the same vectors.
 - **Automatic restart.** `restart: unless-stopped` brings the container
   back after an OOM kill or crash without manual intervention.
-- **A container check in CI.** `docker.yml` is set up to check `.env`
-  exclusion, the non-root user and `/api/health` on PRs that touch the
-  container definition. It has not run in this repository yet.
+- **A container check in CI.** `docker.yml` checks `.env` exclusion, the
+  non-root user and `/api/health` on PRs that touch the container definition.
 
 ---
 
@@ -339,9 +338,9 @@ earlier image back on the server by hand, by its commit SHA tag. There is
 no previous-image retention strategy beyond GHCR's default.
 
 **No staging environment.** Branch testing is the only pre-production
-gate. Pull request CI (`golden-tests.yml`, `docker.yml`) is set up but
-has not run in this repository yet, and there is no live staging URL
-that mirrors production traffic.
+gate. `golden-tests.yml` is set up but has not run its questions in this
+repository yet, and there is no live staging URL that mirrors production
+traffic.
 
 **No traffic split or canary.** All traffic goes to one container. There is
 no mechanism to route a percentage of requests to a new image before full

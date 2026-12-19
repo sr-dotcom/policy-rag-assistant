@@ -1,16 +1,15 @@
-# Multi-arch (amd64 + arm64) image build for the Oracle Ampere A1 migration.
+# Multi-arch (amd64 + arm64) build of the app image. The live app runs on an
+# Oracle Ampere A1 server (arm64).
 # Each architecture builds NATIVELY on its own runner — no QEMU. Per-arch builds
 # are pushed by digest, then merged into a single multi-arch manifest.
 #
-# Target is ghcr.io/sr-dotcom/policy-rag-assistant, which this repo's
-# GITHUB_TOKEN can push to. The legacy ghcr.io/uncc-llm/policy-assistant image is
-# deliberately NOT touched — it remains the home stack's rollback image.
+# This is the only workflow that pushes this image: a second one would write the
+# same tags. It does not deploy.
 name: Multi-arch build
 
 on:
   push:
     branches:
-      - arm64-migration
       - main
   workflow_dispatch: {}
 
@@ -82,12 +81,12 @@ jobs:
     name: merge manifest
     needs: [build]
     runs-on: ubuntu-24.04
-    # One at a time per branch, so that no other run can move :latest between the
-    # check for the newest commit and the push below. `queue: max` makes the others
-    # wait. Without it GitHub cancels a waiting job when the next one arrives, and a
-    # cancelled job marks its commit red.
+    # One at a time, so that no other run can move :latest between the check for the
+    # newest commit and the push below. `queue: max` makes the others wait. Without
+    # it GitHub cancels a waiting job when the next one arrives, and a cancelled job
+    # marks its commit red.
     concurrency:
-      group: image-tags-${{ github.ref }}
+      group: image-tags
       queue: max
     permissions:
       contents: read
@@ -112,24 +111,15 @@ jobs:
 
       - name: Create multi-arch manifest
         working-directory: /tmp/digests
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -eux
           ls -1
-          # :latest is gated to main. The migration branch publishes :<sha> plus a
-          # :migration pointer, so no tag the home stack could pull from is moved
-          # before cutover. Mission B deploys by immutable digest regardless.
+          # :latest belongs to the newest commit on main. An older build (two quick
+          # merges, or an old run started again) gets its :<sha> tag only.
           TAGS="-t ${IMAGE}:${GITHUB_SHA}"
-          if [ "${GITHUB_REF_NAME}" = "main" ]; then
-            # Only the newest commit on main moves :latest. A run for an older commit
-            # that finishes late, or is started again, publishes its :<sha> only.
-            newest="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
-            if [ "${newest}" = "${GITHUB_SHA}" ]; then
-              TAGS="${TAGS} -t ${IMAGE}:latest"
-            fi
-          else
-            TAGS="${TAGS} -t ${IMAGE}:migration"
+          newest=$(git ls-remote --exit-code "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main)
+          if [ "${newest%%[[:space:]]*}" = "${GITHUB_SHA}" ]; then
+            TAGS="${TAGS} -t ${IMAGE}:latest"
           fi
           docker buildx imagetools create ${TAGS} \
             $(printf "${IMAGE}@sha256:%s " *)

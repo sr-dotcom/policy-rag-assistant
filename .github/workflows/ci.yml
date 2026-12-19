@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main", "feature/**", "arm64-migration"]
+    branches: ["main", "feature/**"]
   pull_request:
     branches: ["main"]
 

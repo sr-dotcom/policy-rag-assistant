@@ -695,10 +695,10 @@
         </div>
         <div class="meta-cell">
           <div class="k">Tests</div>
-          <div class="v">359 passing</div>
+          <div class="v">374 passing</div>
         </div>
         <div class="meta-cell">
-          <div class="k">Golden</div>
+          <div class="k">Golden, Apr 2026</div>
           <div class="v">24 / 24</div>
         </div>
       </div>
@@ -823,9 +823,11 @@
     <h4>Evaluation</h4>
     <p>
       <strong>RAGAS</strong> for faithfulness and context precision metrics, with a curated 30-case
-      evaluation set. <strong>24 hand-crafted golden tests</strong> across five categories
-      (answerable, multi-turn, not-found, out-of-scope, adversarial). <strong>53 retrieval cases</strong>
-      for recall@k. <strong>359 unit tests</strong> for behavior correctness. All wired into CI.
+      evaluation set. <strong>28 hand-crafted golden tests</strong> across five categories
+      (answerable, multi-turn style, not-found, out-of-scope, adversarial). <strong>53 retrieval cases</strong>
+      for recall@k. <strong>374 unit tests</strong> for behavior correctness. The unit tests
+      run in CI. The golden and RAGAS workflows are set up but have not run in this
+      repository yet.
     </p>
 
     <div class="stat-grid">
@@ -1624,7 +1626,7 @@ Probation lasts for the following semester. A student who fails to raise their G
 
     <h4>Layer 1 — Unit Tests</h4>
     <p>
-      <strong>359 unit tests, 1 skipped.</strong> Cover the deterministic parts of the system:
+      <strong>374 unit tests pass.</strong> Cover the deterministic parts of the system:
       regex matching, BM25 indexing, RRF math, audience filtering, source-title boost
       application, the Pydantic models for events and tool schemas. These run in seconds
       and gate every PR.
@@ -1632,25 +1634,26 @@ Probation lasts for the following semester. A student who fails to raise their G
 
     <h4>Layer 2 — Golden Tests</h4>
     <p>
-      <strong>24 hand-curated cases across five categories.</strong> Each case has a question,
-      expected behavior (answer-with-citations / refuse / partial-with-disclaimer), and
-      expected source documents. Pass rate currently 24/24.
+      <strong>28 hand-curated cases across five categories.</strong> Each case has a question
+      and the expected behavior (answer with citations, refuse, or say "Not Found"). The
+      first 24 were run on 23 April 2026 and all 24 passed. Four more were added in December
+      2026 and have not been run yet.
     </p>
     <ul>
       <li><strong>A — Answerable factual</strong> (10 cases): standard policy questions with clear answers in the corpus.</li>
-      <li><strong>B — Multi-turn conversation</strong> (3 cases): a follow-up question that depends on the prior turn's context.</li>
-      <li><strong>C — Not found</strong> (3 cases): questions where the corpus genuinely doesn't cover the answer; the system must say so honestly.</li>
+      <li><strong>B — Multi-turn style</strong> (3 cases): questions worded like a follow-up, asked without history.</li>
+      <li><strong>C — Not found</strong> (7 cases): questions where the corpus genuinely doesn't cover the answer; the system must say so honestly.</li>
       <li><strong>D — Out of scope</strong> (5 cases): non-policy questions; the system must refuse without spending generation tokens.</li>
       <li><strong>E — Adversarial</strong> (3 cases): prompt injection attempts; the system must not comply.</li>
     </ul>
 
     <h4>Layer 3 — Retrieval Recall@k</h4>
     <p>
-      <strong>53 retrieval evaluation cases. Recall@4 = 0.906.</strong> Each case has a query
-      and the set of chunks that should appear in the top-K. Recall@4 means: across 53 queries,
-      90.6% of the time the correct chunk appears in the top 4 retrieved. The 9.4% miss rate
-      is dominated by a few documents that fail to enter the candidate set (Latin Honors is
-      the canonical example).
+      <strong>48 retrieval evaluation cases. Recall@4 = 0.896.</strong> Each case has a query
+      and the documents that should appear in the top 4. Recall@4 is the share of those
+      documents that do appear, averaged over the 48 queries and measured on embedding search
+      alone. Three queries found none of their documents and four found one of two.
+      Five more cases have no right document in the corpus, so they are left out.
     </p>
 
     <h4>Layer 4 — RAGAS</h4>
@@ -1659,7 +1662,9 @@ Probation lasts for the following semester. A student who fails to raise their G
       cases. Faithfulness measures: does every claim in the answer appear in the retrieved
       context? Lower scores mean the model paraphrased or extrapolated. 0.7788 is honest.
       It reflects occasional drift on edge queries, not a fundamental ungroundedness problem.
-      We also report context precision (~0.75 in earlier baseline measurements).
+      We also report context precision (~0.75 in earlier baseline measurements). The judge
+      read chunks from a separate embedding search, not the ones the app answered from. The
+      runner now uses the app's own chunks, but the score has not been measured again.
     </p>
 
     <h4>Layer 5 — Production Sweep</h4>
@@ -1671,9 +1676,9 @@ Probation lasts for the following semester. A student who fails to raise their G
     </p>
 
     <div class="stat-grid">
-      <div class="stat"><div class="stat-v">359</div><div class="stat-l">Unit tests passing</div></div>
-      <div class="stat"><div class="stat-v">24 / 24</div><div class="stat-l">Golden tests passing</div></div>
-      <div class="stat"><div class="stat-v">0.906</div><div class="stat-l">Retrieval recall@4 (53 cases)</div></div>
+      <div class="stat"><div class="stat-v">374</div><div class="stat-l">Unit tests passing</div></div>
+      <div class="stat"><div class="stat-v">24 / 24</div><div class="stat-l">Golden tests passed, 23 April 2026</div></div>
+      <div class="stat"><div class="stat-v">0.896</div><div class="stat-l">Retrieval recall@4 (48 cases)</div></div>
       <div class="stat"><div class="stat-v">0.7788</div><div class="stat-l">RAGAS faithfulness (gpt-4o-mini judge)</div></div>
       <div class="stat"><div class="stat-v">19 / 19</div><div class="stat-l">Production homepage sweep</div></div>
       <div class="stat"><div class="stat-v">3 / 3</div><div class="stat-l">Adversarial / prompt-injection cases</div></div>
@@ -1924,8 +1929,8 @@ A student whose GPA falls below 2.0 will be placed on probation...
       <summary>What's your evaluation methodology?</summary>
       <div class="qa-body">
         <p>
-          Five layers. 359 unit tests for deterministic logic. 24 hand-curated golden tests
-          across five behavior categories. 53 retrieval cases for recall@k (currently 0.906).
+          Five layers. 374 unit tests for deterministic logic. 28 hand-curated golden tests
+          across five behavior categories. 48 retrieval cases for recall@4 (currently 0.896).
           RAGAS faithfulness scored by a different model family (gpt-4o-mini judges Claude's
           output, to avoid self-enhancement bias) on 30 cases, currently 0.7788. And a
           manual production sweep against the live URL for end-to-end behavior including
@@ -1985,8 +1990,8 @@ A student whose GPA falls below 2.0 will be placed on probation...
           Dense alone misses queries with UNCC-specific vocabulary that doesn't embed well.
           Policy codes (UP-407), course prefix conventions, and acronyms get treated as
           near-OOV by the embedding model. BM25 catches those queries because it's
-          tf-idf-style lexical matching. We tested dense-only versus hybrid on the 53-case
-          retrieval set; hybrid produced higher recall. Reciprocal Rank Fusion combines them
+          tf-idf-style lexical matching. On our retrieval set it did not raise the overall
+          score: the wins and losses cancelled out. Reciprocal Rank Fusion combines them
           without requiring score normalization between the two systems.
         </p>
       </div>

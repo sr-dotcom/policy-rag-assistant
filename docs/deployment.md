@@ -145,14 +145,14 @@ Key routing rule: all traffic for `policy.gnsr.dev` → `localhost:8000`. FastAP
 |----------|---------|----------------|
 | `.github/workflows/ci.yml` | Push / PR | Unit tests (pytest), ruff lint, API import smoke test |
 | `.github/workflows/docker.yml` | Dockerfile changes | `docker build`, `/api/health` polling, `.env` absence |
-| `.github/workflows/golden-tests.yml` | Push / PR | 24 golden pipeline tests |
+| `.github/workflows/golden-tests.yml` | PRs changing `src/`, `prompts/` or the source registry | 28 golden pipeline tests (not run in this repository yet) |
 
 Run tests locally before pushing:
 ```bash
 python -m pytest tests/ -q --no-header
 ```
 
-Expected baseline: **359 passed** (as of April 2026).
+Expected baseline: **374 passed, 2 skipped** on a fresh clone (December 2026).
 
 ---
 

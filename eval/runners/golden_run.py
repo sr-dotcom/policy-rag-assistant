@@ -20,8 +20,10 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # Paths
 # ---------------------------------------------------------------------------
-SCRIPT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = SCRIPT_DIR.parent
+EVAL_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = EVAL_DIR.parent
+CASES_PATH = EVAL_DIR / "cases" / "golden_28.json"
+RESULTS_DIR = EVAL_DIR / "results"
 
 # Ensure repo root is on sys.path so `src.*` imports work
 sys.path.insert(0, str(REPO_ROOT))
@@ -166,8 +168,7 @@ def main():
     args = parse_args()
 
     # Load test cases
-    test_path = SCRIPT_DIR / "golden_test_cases.json"
-    with open(test_path, encoding="utf-8") as f:
+    with open(CASES_PATH, encoding="utf-8") as f:
         data = json.load(f)
     tests = data["tests"]
     if args.limit > 0:
@@ -214,7 +215,7 @@ def main():
     # ------------------------------------------------------------------
     # Write CSV
     # ------------------------------------------------------------------
-    csv_path = SCRIPT_DIR / "golden_test_report.csv"
+    csv_path = RESULTS_DIR / "golden_latest.csv"
     fieldnames = [
         "id", "category", "expected", "question", "answer",
         "citations_count", "passed", "reason", "latency_s", "timestamp",
@@ -227,7 +228,7 @@ def main():
     # ------------------------------------------------------------------
     # Write JSON
     # ------------------------------------------------------------------
-    json_path = SCRIPT_DIR / "golden_test_report.json"
+    json_path = RESULTS_DIR / "golden_latest.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2, ensure_ascii=False)
 

@@ -129,13 +129,13 @@ flowchart TD
     PUSH[push to main] --> CI[ci.yml\nunit-tests · lint · security]
     PR[pull request → main] --> CI
     PR --> DOCKER[docker.yml\nbuild + health check\non Dockerfile / requirements changes]
-    PR --> GOLDEN[golden-tests.yml\n24 golden cases\non src / prompts / corpus changes]
+    PR --> GOLDEN[golden-tests.yml\n28 golden cases\non src / prompts / corpus changes]
     CI --> DEPLOY[deploy.yml\nbuild image → ghcr.io\n+ webhook → deploy.gnsr.dev]
     SCHED([Monday 06:00 UTC]) --> RAGAS[ragas.yml\nfaithfulness ≥ 0.65]
 ```
 
 **`ci.yml`** — triggers on push to `main`/`feature/**` and PRs to `main`:
-- `unit-tests`: Python 3.12, `pytest tests/` (~359 tests, no API keys required)
+- `unit-tests`: Python 3.12, `pytest tests/` (374 tests, no API keys required)
 - `lint`: `ruff check src/ eval/ tests/ api/`
 - `security`: `bandit -r src/ api/ -ll` (medium + high severity only)
 
@@ -157,13 +157,17 @@ flowchart TD
 **`golden-tests.yml`** — triggers on PRs that touch `src/**`,
 `prompts/**`, or `data/source_registry.csv`:
 - Builds the Chroma index (cache keyed on corpus hash; skip on hit)
-- Runs `eval/runners/golden_run.py` and asserts 24/24 pass
+- Runs `eval/runners/golden_run.py` and asserts that all 28 cases pass
 - Skips on fork PRs (no access to org secrets); uploads report artifact
 
 **`ragas.yml`** — scheduled Monday 06:00 UTC, also manually dispatchable:
 - Runs `eval/runners/ragas_run.py` against main after the week's merges
 - Asserts faithfulness ≥ 0.65 (current baseline: 0.7788)
 - Uploads `eval/ragas_results.json` artifact (retained 90 days)
+
+`golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
+0 runs of both on 18 December 2026. They need `ANTHROPIC_API_KEY` and
+`OPENAI_API_KEY` as repository secrets.
 
 ---
 
@@ -327,9 +331,9 @@ no previous-image retention strategy beyond GHCR's default; a rollback
 by SHA tag is possible but manual.
 
 **No staging environment.** Branch testing is the only pre-production
-gate. Pull request CI (`golden-tests.yml`, `docker.yml`) provides
-meaningful signal, but there is no live staging URL that mirrors
-production traffic.
+gate. Pull request CI (`golden-tests.yml`, `docker.yml`) is set up but
+has not run in this repository yet, and there is no live staging URL
+that mirrors production traffic.
 
 **No traffic split or canary.** All traffic goes to `latest`. There is
 no mechanism to route a percentage of requests to a new image before full

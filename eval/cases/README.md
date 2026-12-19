@@ -7,25 +7,31 @@ contract: changing a case is a behavior change, not a housekeeping task.
 
 | File | Cases | Schema keys | Used by |
 |---|---|---|---|
-| `golden_24.json` | 24 | `id`, `category`, `expected`, `question` | `runners/golden_run.py` |
+| `golden_28.json` | 28 | `id`, `category`, `expected`, `question` | `runners/golden_run.py` |
 | `retrieval_53.json` | 53 | `id`, `category`, `query`, `expected_source_ids`, `top_k` | `runners/retrieval_run.py` |
 
 Both files are JSON objects with a `notes` key (metadata) and a `tests` key
-(array of cases). `golden_24.json` also carries top-level config; `retrieval_53.json`
-carries `default_top_k`.
+(array of cases). `retrieval_53.json` also carries `default_top_k`.
 
-### golden_24.json
+### golden_28.json
 
-24 cases across four categories: answerable, out-of-scope, adversarial, not-found.
-Each case specifies the query text, the expected response category, and for
-answerable cases the expected citation source IDs. Hand-authored at M05 against
-the 21 official policy sources.
+28 cases across five categories: answerable, multi-turn style, not-found,
+out-of-scope, adversarial. Each case gives the question and the expected kind of
+response. It names no source, so the suite checks that an answer has citations,
+not that the answer is right.
+
+24 cases were hand-authored at M05 against the 21 official policy sources. The
+keyword list in `src/pipeline/scope.py` answers nine of them before any search or
+call to Claude. C25–C28 were added on 18 December 2026 and have not been run yet:
+off-topic questions whose words are not on that list, so they do reach search and
+Claude.
 
 ### retrieval_53.json
 
 53 queries with `expected_source_ids` — the source documents expected to appear
 in the top-4 retrieved chunks. Used to compute Recall@4. Covers single-source,
-multi-source, and not-found query types. Hand-authored at M07.
+multi-source, and not-found query types. The five not-found queries have no right
+document, so Recall@4 is published over the other 48. Hand-authored at M07.
 
 ## Adding a case
 

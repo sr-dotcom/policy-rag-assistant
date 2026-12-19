@@ -71,13 +71,21 @@ Students ask natural-language questions about UNC Charlotte academic policies �
 | Metric | Value | Source |
 |---|---|---|
 | Corpus | 21 documents, 346 chunks | `data/chunks_metadata_build.json` |
-| Unit tests | 359 passing | `pytest tests/` |
-| Golden suite | 24 / 24 passing | `eval/results/golden_latest.json` |
+| Unit tests | 374 passing | `pytest tests/` |
+| Golden suite | 24 of 24 passed, 23 April 2026 | `eval/results/golden_latest.json` |
 | RAGAS faithfulness | 0.7788 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
 | RAGAS context precision | 0.8976 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
-| Retrieval Recall@4 | 0.906 | `eval/results/retrieval_latest.json` |
+| Retrieval Recall@4 | 0.896 on 48 questions | `eval/results/retrieval_latest.json` |
 | Typical request cost | ~$0.019 | `docs/journey/12-cost.md` |
 | OOS request cost | $0.000 | scope gate short-circuits before any API call |
+
+How to read these numbers:
+
+- **Recall@4** is the share of the right documents that show up in the top 4 results, averaged over the questions. It counts documents, not passages. It was measured on embedding search alone; the live app uses hybrid search, which came out level on the same questions ([Chapter 9](docs/journey/09-evaluation.md)). Five of the 53 questions in the evaluation file have no right document, so they are left out. Counted as hits, they would give 0.906.
+- **Golden suite:** 24 questions were run on 23 April 2026. Four off-topic questions were added in December 2026 and have not been run yet. The suite checks that an answer has citations or that the app declined to answer. It does not check that an answer is right.
+- **RAGAS** was run on 26 April 2026. The judge read chunks from embedding search, although the app had answered from hybrid search. `ragas_run.py` now gives the judge the chunks the app used, but the scores have not been measured again.
+- **Model:** both of those runs used Claude Sonnet 4. The app moved to `claude-sonnet-4-6` later on 26 April 2026.
+- **Checks on GitHub:** the golden suite (on pull requests) and the RAGAS check (every Monday) are set up as workflows, but neither has run in this repository. GitHub showed 0 runs of both on 18 December 2026.
 
 ---
 
@@ -130,7 +138,7 @@ flowchart LR
 | `src/` | Constants, clients, retrieval (dense + BM25 + RRF), ingest, PDF utilities |
 | `api/` | FastAPI routes, Pydantic models, session manager |
 | `frontend/` | Vanilla HTML/CSS/JS SPA — no build step |
-| `tests/` | 359 unit + integration tests (no API keys required); 12 Playwright e2e in `tests/e2e/` |
+| `tests/` | 374 unit + integration tests (no API keys required); 12 Playwright e2e in `tests/e2e/` |
 | `eval/` | RAGAS, golden, retrieval, load runners + cases + results |
 | `docs/journey/` | 13-chapter narrative of every major decision |
 | `docs/evidence/` | Audit reports, original course milestone submissions |
@@ -158,7 +166,7 @@ Thirteen chapters describing what was built and why, from problem framing to dep
 6. [The RAG Pipeline](docs/journey/06-rag-pipeline.md) — 21 sources, 346 chunks, paragraph-aware chunking, dense + BM25 + RRF hybrid retrieval
 7. [Multimodal Scope](docs/journey/07-multimodal-scope.md) — PDF upload mode; why image and audio were deliberately excluded
 8. [System Architecture](docs/journey/08-architecture.md) — six-phase pipeline; citations from chunk metadata, never from model output
-9. [Evaluation](docs/journey/09-evaluation.md) — five layers: 359 unit tests, 24/24 golden, Recall@4 = 0.906, RAGAS faithfulness 0.7788, 12 e2e smoke tests
+9. [Evaluation](docs/journey/09-evaluation.md) — five layers: 374 unit tests, 24/24 golden, Recall@4 = 0.896, RAGAS faithfulness 0.7788, 12 e2e smoke tests
 
 **Operation** — how it runs:
 
@@ -193,13 +201,13 @@ The Chroma index is committed to the repository — retrievals are deterministic
 | Retrieval | Hybrid dense + BM25 (rank-bm25) + Reciprocal Rank Fusion |
 | Frontend | Vanilla HTML, CSS, JS — no framework, no build step |
 | Deployment | Docker Compose, Cloudflare Tunnel, self-hosted Ubuntu 24.04 |
-| CI | 5 GitHub Actions workflows (tests, lint, golden suite, RAGAS, Docker build) |
+| CI | 5 GitHub Actions workflows (tests and lint, Docker build, deploy, golden suite, RAGAS) |
 
 ---
 
 ## What this project shows
 
-At Recall@4 = 0.906, the measurable gap between model families on answer grounding is smaller than the gap between a well-bounded pipeline and an unbounded one — scope gating, assess-phase confidence classification, and one-round refinement are worth more than a model upgrade on a well-retrieved corpus. Citations are not a polish feature: a system that must cite specific source documents and page anchors cannot fabricate without exposing itself, which is what makes the faithfulness score meaningful rather than gameable. Refusal is harder to build than fluent answering, and more useful — a RAG system that answers every query confidently is broken.
+At Recall@4 = 0.896, the measurable gap between model families on answer grounding is smaller than the gap between a well-bounded pipeline and an unbounded one — scope gating, assess-phase confidence classification, and one-round refinement are worth more than a model upgrade on a well-retrieved corpus. Citations are not a polish feature: a system that must cite specific source documents and page anchors cannot fabricate without exposing itself, which is what makes the faithfulness score meaningful rather than gameable. Refusal is harder to build than fluent answering, and more useful — a RAG system that answers every query confidently is broken.
 
 ---
 

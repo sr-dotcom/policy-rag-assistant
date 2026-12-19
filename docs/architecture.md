@@ -136,11 +136,14 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (359), ruff lint, bandit security scan |
+| `ci.yml` | push to main/feature/**, PRs to main | Unit tests (374), ruff lint, bandit security scan |
 | `deploy.yml` | push to main | Build + push image to ghcr.io; fire webhook to deploy server |
 | `docker.yml` | PRs changing Dockerfile/requirements | Docker build, .env exclusion, non-root user, /api/health check |
-| `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (24 cases, requires API keys) |
+| `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (28 cases, requires API keys) |
 | `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |
+
+`golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
+0 runs of both on 18 December 2026.
 
 ## Current Metrics
 
@@ -148,7 +151,7 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 |---|---|
 | Documents | 21 |
 | Chunks | 346 |
-| Unit tests | 359 (all mocked, no API keys) |
+| Unit tests | 374 (all mocked, no API keys) |
 | RAGAS cases | 30 |
 | Faithfulness | 0.7788 |
 | Context precision | 0.8976 |

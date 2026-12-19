@@ -59,8 +59,9 @@ asserts on token usage per query type. Documented in Chapter 12.
 improves functional correctness can simultaneously introduce a cost
 regression. The only way to catch this is a gate — a CI assertion that
 measures average tokens per query type against a known baseline and
-fails when the delta exceeds a threshold. We have RAGAS gates, golden
-test gates, lint gates. We do not have a token-usage gate.
+fails when the delta exceeds a threshold. We have a lint gate, and we
+have golden and RAGAS gates that are set up but have not run in this
+repository yet. We do not have a token-usage gate.
 
 ### Three pipelines, one truth — the M002 debt
 
@@ -214,14 +215,19 @@ queries — exactly the queries where you most want the eval to be honest.
 
 The April 7 baseline of 0.953 was measured against the dense-only path
 on an index that no longer exists (re-ingested on April 18, `fb5a8be`).
-The honest current number is 0.906 against the index and code that are
-actually deployed. Switching the runner to hybrid during the pre-merge
-audit revealed equal-and-opposite wins and losses — net neutral on
-aggregate, but different per-case behavior.
+The current number is 0.896 on the committed index, over the 48 queries
+that have a right document (0.906 if the five without one count as
+hits), and it is still the dense-only path. Switching the runner to
+hybrid during the pre-merge audit revealed equal-and-opposite wins and
+losses — net neutral on aggregate, but different per-case behavior.
 
 The rule is: the eval runner must call the same function as the
 production path. When the two diverge, you are evaluating a system that
 does not exist.
+
+The RAGAS runner broke the same rule until December 2026: the app
+answered from hybrid search, and the judge read chunks from a separate
+dense search. It now reads the chunks the app used.
 
 ### Embeddings are not reproducible across re-ingestion
 
@@ -255,7 +261,7 @@ quality was high throughout; commit granularity was not.
 ## What this project shows about how to build RAG
 
 **Architecture matters more than model choice past a quality threshold.**
-At Recall@4 = 0.906 across 53 queries, the measurable difference between
+At Recall@4 = 0.896 across 48 queries, the measurable difference between
 model families on answer grounding is smaller than the difference between
 a well-bounded pipeline and an unbounded one. Scope gating, assess-phase confidence classification, and
 one-round refinement are worth more than a model upgrade on a

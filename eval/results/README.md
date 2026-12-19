@@ -12,7 +12,7 @@ each time the corresponding runner is executed.
 | `ragas_v4_post_m002_unification.json` | `runners/ragas_run.py` | Historical — post-M002, Claude judge (self-enhancement bias) |
 | `ragas_v4_post_m002_unification.metadata.json` | — | Sidecar for above |
 | `ragas_v3_baseline.json` | `runners/ragas_run.py` | Historical — pre-M002 baseline, Claude judge |
-| `golden_latest.json` | `runners/golden_run.py` | Most recent 24-case golden run |
+| `golden_latest.json` | `runners/golden_run.py` | Last golden run, 2026-04-23: the first 24 cases (C25–C28 came later) |
 | `golden_latest.csv` | `runners/golden_run.py` | CSV export |
 | `retrieval_latest.json` | `runners/retrieval_run.py` | Most recent 53-query recall evaluation |
 | `retrieval_latest.csv` | `runners/retrieval_run.py` | CSV export |
@@ -31,6 +31,10 @@ each time the corresponding runner is executed.
 |---|---|---|
 | Faithfulness | **0.7788** | ≥ 0.65 (PASS) |
 | Context precision | **0.8976** | informational |
+
+In this run the judge read chunks from embedding search, although the app had
+answered from hybrid search, and the app used Claude Sonnet 4. The runner now gives
+the judge the chunks the app used. The scores have not been measured again.
 
 ## RAGAS score history
 

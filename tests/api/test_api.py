@@ -21,6 +21,7 @@ from fastapi.testclient import TestClient
 
 from api.main import _rate_limit_state, app
 from api.sessions import UploadSessionManager
+from src.constants import MAX_UPLOAD_CHUNKS
 from src.pdf_utils import UploadIndex, build_upload_collection, chunk_pdf_pages
 from src.pipeline.emit import CompleteEvent, DoneEvent, ErrorEvent, MetaEvent, TokenEvent
 from src.pipeline.scope import REDIRECT_CATALOG
@@ -954,6 +955,26 @@ def test_upload_does_not_blame_the_pdf_when_openai_fails(_validate, _extract, op
 
     assert response.status_code == 503
     assert "unavailable" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(("chunks", "refused"), [(MAX_UPLOAD_CHUNKS, False), (MAX_UPLOAD_CHUNKS + 1, True)])
+@patch("src.pdf_utils.get_openai_client")
+@patch("api.main.extract_text_by_page")
+@patch("api.main.validate_uncc_upload", return_value=(True, ""))
+def test_upload_with_too_much_text_is_refused_before_the_embedding(
+    _validate, extract, openai_client, chunks, refused
+):
+    extract.return_value = [{"page": 1, "text": "Some text."}] * chunks
+    openai_client.return_value.embeddings.create.return_value.data = [MagicMock(embedding=[0.1])]
+
+    with TestClient(app, raise_server_exceptions=True) as client:
+        response = client.post(
+            "/api/upload", files={"file": ("policy.pdf", b"%PDF-1.4", "application/pdf")}
+        )
+
+    assert response.status_code == (413 if refused else 200)
+    assert ("Please upload only" in response.text) == refused
+    assert openai_client.called != refused
 
 
 # ---------------------------------------------------------------------------

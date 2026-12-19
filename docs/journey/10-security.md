@@ -181,9 +181,10 @@ before any pipeline code runs.
 
 Pydantic model validation (`api/models.py`) rejects malformed JSON and missing
 required fields before they reach the pipeline. Upload mode enforces a 20 MB
-file size limit (`MAX_UPLOAD_SIZE_MB`), rejects files that cannot be read as a
-PDF, and checks for UNC Charlotte branding markers (`_UNCC_MARKERS` in
-`src/pdf_utils.py`) on page 1 as a basic authenticity gate.
+file size limit (`MAX_UPLOAD_SIZE_MB`) and a limit of 5,000 passages
+(`MAX_UPLOAD_CHUNKS`), rejects files that cannot be read as a PDF, and checks for
+UNC Charlotte branding markers (`_UNCC_MARKERS` in `src/pdf_utils.py`) on page 1 as a
+basic authenticity gate.
 
 ### Cloudflare Tunnel Posture
 

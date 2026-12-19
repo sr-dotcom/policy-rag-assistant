@@ -114,6 +114,9 @@ MAX_QUESTION_CHARS: int = 500
 MAX_UPLOAD_SIZE_MB: int = 20
 # 20MB covers any reasonable policy PDF; blocks memory-bomb uploads
 
+MAX_UPLOAD_CHUNKS: int = 5000
+# about 500 full pages; a PDF with more text is refused before the embedding call
+
 MAX_EMBEDDING_CACHE_SIZE: int = 500
 # evict oldest entries after 500 unique queries (~3MB at 1536-dim float32)
 

@@ -190,7 +190,7 @@ Upload a UNC Charlotte PDF, validate it, embed it, and receive a session ID for 
 | Status | Cause |
 |---|---|
 | `400` | PDF rejected (not a UNC Charlotte document) |
-| `413` | File exceeds 20 MB limit |
+| `413` | File exceeds 20 MB limit, or its text has more than 5,000 passages |
 | `422` | No file provided |
 | `503` | OpenAI could not embed the PDF |
 

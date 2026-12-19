@@ -13,7 +13,7 @@ curl -sf https://policy.gnsr.dev/api/health
 # Expected: {"status":"ok","index_chunks":346,"model":"claude-sonnet-4-6","uptime_s":...}
 ```
 
-If this fails, the container did not start. Check `docker-compose logs policy-assistant` on the server.
+If this fails, the container did not start. Check its logs on the server.
 
 ## 3. Sync API smoke check
 

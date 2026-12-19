@@ -1,7 +1,7 @@
 # Cloudflare Tunnel configuration for policy.gnsr.dev
 #
-# Authentication: handled via CLOUDFLARE_TUNNEL_TOKEN in .env, passed to the
-# cloudflared container as --token flag in docker-compose.yml. No tunnel ID or
+# docker-compose.yml does not start cloudflared. It runs on its own and gets the
+# tunnel token (CLOUDFLARE_TUNNEL_TOKEN) with the --token flag. No tunnel ID or
 # credentials-file is required here — that is only needed for file-based auth,
 # which this deployment does NOT use.
 #
@@ -11,8 +11,8 @@
 #
 # Setup steps:
 #   1. Get tunnel token from Cloudflare Zero Trust dashboard
-#   2. Set CLOUDFLARE_TUNNEL_TOKEN=<token> in .env
-#   3. Run: docker compose up -d
+#   2. Start the app: docker compose up -d
+#   3. Start the tunnel: cloudflared tunnel run --token <token>
 #
 # SSE buffering notes:
 #   - FastAPI StreamingResponse sets X-Accel-Buffering: no on all SSE responses

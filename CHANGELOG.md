@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- `docs/deployment.md`, `docs/architecture.md` and Chapter 8 describe the one container that `docker-compose.yml` starts. They named containers and volumes that do not exist.
 - Recall@4 is 0.896, on the 48 questions that have a right document. The earlier 0.906 counted five questions with no right document as hits.
 - The docs now say that the golden and RAGAS workflows have not run in this repository yet.
 

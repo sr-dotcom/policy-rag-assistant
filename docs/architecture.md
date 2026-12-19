@@ -122,14 +122,14 @@ feedback thumbs up/down, scroll-to-latest pill.
 
 ```
 docker compose up -d
-docker compose exec policy-api python -m src.ingest  # first run only
 ```
 
-Two services:
-- `policy-api` — FastAPI + frontend on :8000, healthcheck on /api/health
-- `cloudflared` — Cloudflare Tunnel, depends on policy-api healthy
+One service: `policy-assistant` — FastAPI + frontend on :8000, healthcheck on /api/health.
+It runs the image that `docker-compose.yml` names, from ghcr.io. The Chroma index is part
+of that image, so there is no volume and no ingest step. The Cloudflare Tunnel is not part
+of this Compose file (see [Chapter 11](journey/11-deployment.md)).
 
-Chroma index persists in a named Docker volume (`chroma_data`).
+The live app runs on an Oracle Ampere A1 server (arm64).
 
 ## CI/CD
 

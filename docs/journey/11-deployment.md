@@ -208,7 +208,7 @@ for per-query cost visibility without any external billing integration.
 **Health endpoint.** `GET /api/health` (`api/main.py:325`) returns:
 
 ```json
-{"status": "ok", "chunks": 346, "uptime_s": 3721.4}
+{"status": "ok", "index_chunks": 346, "model": "claude-sonnet-4-6", "uptime_s": 3721.4}
 ```
 
 or `"status": "degraded"` if the Chroma collection is unavailable.
@@ -232,7 +232,7 @@ aggregator. Logs are ephemeral: Docker's `json-file` driver retains up to
 Once a new image runs on the server, run the post-deploy checks described in
 [`docs/operations/runbook.md`](../operations/runbook.md):
 
-1. `curl -sf https://policy.gnsr.dev/health` → `{"status":"ok"}`
+1. `curl -sf https://policy.gnsr.dev/api/health` → `"status":"ok"`
 2. Sync API smoke check (academic probation question) → `type: answer`
 3. Streaming smoke check → `suggestions: [<two strings>]`
 4. `make e2e` → all 12 Playwright cases pass
@@ -341,14 +341,13 @@ gate. Pull request CI (`golden-tests.yml`, `docker.yml`) is set up but
 has not run in this repository yet, and there is no live staging URL
 that mirrors production traffic.
 
-**No traffic split or canary.** All traffic goes to `latest`. There is
+**No traffic split or canary.** All traffic goes to one container. There is
 no mechanism to route a percentage of requests to a new image before full
 promotion.
 
 **In-process rate limiter does not survive restart.** As noted in Chapter
-10, the `SlowAPI` token bucket lives in memory and resets on container
-restart. A restart under a traffic burst provides no rate protection
-until the bucket refills.
+10, its request counts live in memory. After a container restart, every
+visitor starts again at zero.
 
 Each of these would be revisited if the project moved from a course demo
 to a sustained deployment. For now, they are known, documented, and

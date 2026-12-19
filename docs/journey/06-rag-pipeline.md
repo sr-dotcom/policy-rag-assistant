@@ -270,7 +270,8 @@ When a policy is updated:
 1. Replace the file in `data/sources/` with the updated text.
 2. Update the audience tag in `data/source_registry.csv` if it changed.
 3. Run `python -m src.ingest`.
-4. Commit the regenerated `index/chroma/` and `data/chunks_metadata_build.json`.
+4. Commit the regenerated `index/chroma/`, `data/chunks_metadata_build.json` and
+   `data/chunks_text_cache.json`. The keyword search reads the two JSON files.
 
 Step 3 is one command. It takes less than a minute for 21 documents.
 The committed index reflects the new corpus immediately after the

@@ -3,6 +3,30 @@
 import json
 from unittest.mock import patch
 
+import pytest
+
+from src.retrieval import detect_audience
+
+
+@pytest.mark.parametrize(
+    ("question", "audience"),
+    [
+        # "undergraduate" contains "graduate". Both once matched, so no filter ran.
+        ("How is GPA calculated for undergraduate students?", "undergraduate"),
+        ("How is GPA calculated for graduate students?", "graduate"),
+    ],
+)
+def test_detect_audience_filters_to_the_level_in_the_question(question, audience):
+    assert detect_audience(question) == {"applies_to": {"$in": [audience, "both"]}}
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["How is GPA calculated?", "How do undergraduate and graduate GPA rules differ?"],
+)
+def test_detect_audience_sets_no_filter_for_neither_or_both_levels(question):
+    assert detect_audience(question) is None
+
 
 def _make_cache(tmp_path, chunks: dict[str, tuple[str, str]]) -> tuple:
     """Build text cache + metadata cache files for a set of (text, applies_to) chunks.

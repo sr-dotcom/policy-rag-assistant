@@ -146,9 +146,10 @@ Estimated RAGAS run cost: 120,000 × $0.15/1M + 4,500 × $0.60/1M
 ≈ **$0.018 + $0.003 ≈ ~$0.02 per full eval run** (as of April 2026;
 see `openai.com/pricing` for current gpt-4o-mini rates).
 
-This is a recurring cost: the weekly `ragas.yml` CI workflow runs every
-Monday at 06:00 UTC, incurring ~$0.02/week ≈ **~$0.08/month** in
-OpenAI evaluation spend — roughly 20× cheaper than the prior Claude-judge approach.
+This would be a recurring cost: the weekly `ragas.yml` CI workflow is set up for
+every Monday at 06:00 UTC, at ~$0.02/week ≈ **~$0.08/month** in OpenAI
+evaluation spend — roughly 20× cheaper than the prior Claude-judge approach. It has
+not run in this repository yet (0 runs on GitHub on 18 December 2026).
 
 ---
 
@@ -288,7 +289,7 @@ length. A prompt change that increased typical output from 500 to 700
 tokens would cost ~3% more per query and would not fail any build today.
 
 **What catches it now:**
-- The weekly `ragas.yml` run includes the OpenAI (gpt-4o-mini judge) call —
+- The weekly `ragas.yml` run, once it runs, includes the OpenAI (gpt-4o-mini judge) call —
   token counts are visible in `eval/results/ragas_v4_judge_gpt4o_mini.json`
   and in the provider dashboard.
 - `src/logging_utils.py` emits `api_usage` log lines with `cost_usd`

@@ -59,8 +59,9 @@ asserts on token usage per query type. Documented in Chapter 12.
 improves functional correctness can simultaneously introduce a cost
 regression. The only way to catch this is a gate — a CI assertion that
 measures average tokens per query type against a known baseline and
-fails when the delta exceeds a threshold. We have RAGAS gates, golden
-test gates, lint gates. We do not have a token-usage gate.
+fails when the delta exceeds a threshold. We have a lint gate, and we
+have golden and RAGAS gates that are set up but have not run in this
+repository yet. We do not have a token-usage gate.
 
 ### Three pipelines, one truth — the M002 debt
 
@@ -223,6 +224,10 @@ losses — net neutral on aggregate, but different per-case behavior.
 The rule is: the eval runner must call the same function as the
 production path. When the two diverge, you are evaluating a system that
 does not exist.
+
+The RAGAS runner broke the same rule until December 2026: the app
+answered from hybrid search, and the judge read chunks from a separate
+dense search. It now reads the chunks the app used.
 
 ### Embeddings are not reproducible across re-ingestion
 

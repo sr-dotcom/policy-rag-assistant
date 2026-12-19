@@ -142,6 +142,9 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 | `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (28 cases, requires API keys) |
 | `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |
 
+`golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
+0 runs of both on 18 December 2026.
+
 ## Current Metrics
 
 | Metric | Value |

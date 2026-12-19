@@ -165,6 +165,10 @@ flowchart TD
 - Asserts faithfulness ≥ 0.65 (current baseline: 0.7788)
 - Uploads `eval/ragas_results.json` artifact (retained 90 days)
 
+`golden-tests.yml` and `ragas.yml` have not run in this repository: GitHub showed
+0 runs of both on 18 December 2026. They need `ANTHROPIC_API_KEY` and
+`OPENAI_API_KEY` as repository secrets.
+
 ---
 
 ## Observability
@@ -327,9 +331,9 @@ no previous-image retention strategy beyond GHCR's default; a rollback
 by SHA tag is possible but manual.
 
 **No staging environment.** Branch testing is the only pre-production
-gate. Pull request CI (`golden-tests.yml`, `docker.yml`) provides
-meaningful signal, but there is no live staging URL that mirrors
-production traffic.
+gate. Pull request CI (`golden-tests.yml`, `docker.yml`) is set up but
+has not run in this repository yet, and there is no live staging URL
+that mirrors production traffic.
 
 **No traffic split or canary.** All traffic goes to `latest`. There is
 no mechanism to route a percentage of requests to a new image before full

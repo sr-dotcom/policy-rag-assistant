@@ -825,7 +825,9 @@
       <strong>RAGAS</strong> for faithfulness and context precision metrics, with a curated 30-case
       evaluation set. <strong>28 hand-crafted golden tests</strong> across five categories
       (answerable, multi-turn style, not-found, out-of-scope, adversarial). <strong>53 retrieval cases</strong>
-      for recall@k. <strong>359 unit tests</strong> for behavior correctness. All wired into CI.
+      for recall@k. <strong>359 unit tests</strong> for behavior correctness. The unit tests
+      run in CI. The golden and RAGAS workflows are set up but have not run in this
+      repository yet.
     </p>
 
     <div class="stat-grid">
@@ -1660,7 +1662,9 @@ Probation lasts for the following semester. A student who fails to raise their G
       cases. Faithfulness measures: does every claim in the answer appear in the retrieved
       context? Lower scores mean the model paraphrased or extrapolated. 0.7788 is honest.
       It reflects occasional drift on edge queries, not a fundamental ungroundedness problem.
-      We also report context precision (~0.75 in earlier baseline measurements).
+      We also report context precision (~0.75 in earlier baseline measurements). The judge
+      read chunks from a separate embedding search, not the ones the app answered from. The
+      runner now uses the app's own chunks, but the score has not been measured again.
     </p>
 
     <h4>Layer 5 — Production Sweep</h4>

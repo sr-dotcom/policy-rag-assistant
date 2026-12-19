@@ -72,7 +72,7 @@ Students ask natural-language questions about UNC Charlotte academic policies â€
 |---|---|---|
 | Corpus | 21 documents, 346 chunks | `data/chunks_metadata_build.json` |
 | Unit tests | 359 passing | `pytest tests/` |
-| Golden suite | 24 / 24 passing | `eval/results/golden_latest.json` |
+| Golden suite | 24 of 24 passed, 23 April 2026 | `eval/results/golden_latest.json` |
 | RAGAS faithfulness | 0.7788 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
 | RAGAS context precision | 0.8976 | `eval/results/ragas_v4_judge_gpt4o_mini.json` |
 | Retrieval Recall@4 | 0.896 on 48 questions | `eval/results/retrieval_latest.json` |
@@ -82,6 +82,10 @@ Students ask natural-language questions about UNC Charlotte academic policies â€
 How to read these numbers:
 
 - **Recall@4** is the share of the right documents that show up in the top 4 results, averaged over the questions. It counts documents, not passages. It was measured on embedding search alone; the live app uses hybrid search, which came out level on the same questions ([Chapter 9](docs/journey/09-evaluation.md)). Five of the 53 questions in the evaluation file have no right document, so they are left out. Counted as hits, they would give 0.906.
+- **Golden suite:** 24 questions were run on 23 April 2026. Four off-topic questions were added in December 2026 and have not been run yet. The suite checks that an answer has citations or that the app declined to answer. It does not check that an answer is right.
+- **RAGAS** was run on 26 April 2026. The judge read chunks from embedding search, although the app had answered from hybrid search. `ragas_run.py` now gives the judge the chunks the app used, but the scores have not been measured again.
+- **Model:** both of those runs used Claude Sonnet 4. The app moved to `claude-sonnet-4-6` later on 26 April 2026.
+- **Checks on GitHub:** the golden suite (on pull requests) and the RAGAS check (every Monday) are set up as workflows, but neither has run in this repository. GitHub showed 0 runs of both on 18 December 2026.
 
 ---
 
@@ -197,7 +201,7 @@ The Chroma index is committed to the repository â€” retrievals are deterministic
 | Retrieval | Hybrid dense + BM25 (rank-bm25) + Reciprocal Rank Fusion |
 | Frontend | Vanilla HTML, CSS, JS â€” no framework, no build step |
 | Deployment | Docker Compose, Cloudflare Tunnel, self-hosted Ubuntu 24.04 |
-| CI | 5 GitHub Actions workflows (tests, lint, golden suite, RAGAS, Docker build) |
+| CI | 5 GitHub Actions workflows (tests and lint, Docker build, deploy, golden suite, RAGAS) |
 
 ---
 

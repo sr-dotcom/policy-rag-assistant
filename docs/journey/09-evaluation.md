@@ -204,6 +204,12 @@ shifted scores by **+0.0565 faithfulness / +0.1436 context_precision** — the
 upward shift reflects removal of the same-family penalty in faithfulness scoring
 and more lenient context relevance judgements from an independent judge.
 
+**Limits of this run.** The app answers from hybrid search, but the runner gave the
+judge chunks from a separate embedding search. A claim could count as unsupported
+because the judge never saw the chunk it came from. Since December 2026 the runner
+gives the judge the chunks the app used. The run also used Claude Sonnet 4; the app
+moved to `claude-sonnet-4-6` later that day. The scores have not been measured again.
+
 ### What the judge change reveals
 
 The +0.144 jump in context precision when switching judges is larger than the
@@ -333,6 +339,8 @@ the live pipeline — they are not run by pytest and require API keys:
 | `retrieval_run.py` | Recall@k of embedding search: 53 queries, 48 with a right document |
 | `failure_analysis.py` | Categorise RAGAS failures from results JSON |
 
-GitHub Actions runs `ragas_run.py` weekly (`.github/workflows/ragas.yml`) with
-a hard gate at faithfulness ≥ 0.65. If a code change degrades retrieval or
-generation quality, CI catches it before merge.
+Two GitHub Actions workflows are set up for these runners: `golden-tests.yml` for
+pull requests that change `src/`, `prompts/` or the source registry, and `ragas.yml`
+every Monday, with a hard gate at faithfulness ≥ 0.65. Neither has run in this
+repository: GitHub showed 0 runs of both on 18 December 2026. The golden and RAGAS
+results in this chapter are from April 2026, before this repository was published.

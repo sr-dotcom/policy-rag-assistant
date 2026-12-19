@@ -32,6 +32,10 @@ each time the corresponding runner is executed.
 | Faithfulness | **0.7788** | ≥ 0.65 (PASS) |
 | Context precision | **0.8976** | informational |
 
+In this run the judge read chunks from embedding search, although the app had
+answered from hybrid search, and the app used Claude Sonnet 4. The runner now gives
+the judge the chunks the app used. The scores have not been measured again.
+
 ## RAGAS score history
 
 | File | Judge | Faithfulness | Context precision |

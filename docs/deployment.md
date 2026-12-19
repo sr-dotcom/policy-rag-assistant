@@ -4,6 +4,8 @@
 **Stack:** FastAPI + Vanilla JS + Chroma + Cloudflare Tunnel  
 **Live URL:** https://policy.gnsr.dev
 
+> **Update, December 2026:** this page describes the first deployment, on a home server. The live app now runs on an Oracle Ampere A1 server (arm64). See the [runbook](operations/runbook.md) for how new images are built.
+
 ---
 
 ## Production Architecture

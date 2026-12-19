@@ -97,6 +97,7 @@ best_distance (real L2, BM25 sentinels excluded)
 | `src/tool_schema.py` | Anthropic tool definition: retrieve_policy_chunks |
 | `src/pdf_utils.py` | Upload PDF: validation, extraction, chunking, ephemeral collection |
 | `src/clients.py` | Singleton API clients with timeout configuration |
+| `src/client_ip.py` | The visitor's real IP address behind the proxy, for the rate limit and the access log |
 | `src/exceptions.py` | Custom exception hierarchy: auth, service, embedding, retrieval |
 | `src/text_utils.py` | Paragraph splitting shared by ingest and pdf_utils |
 | `src/logging_config.py` | Root logger configuration |
@@ -137,7 +138,7 @@ Chroma index persists in a named Docker volume (`chroma_data`).
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | push to main/feature/**, PRs to main | Unit tests (374), ruff lint, bandit security scan |
-| `deploy.yml` | push to main | Build + push image to ghcr.io; fire webhook to deploy server |
+| `multiarch.yml` | push to main, manual workflow_dispatch | Build the image for amd64 and arm64 and push it to ghcr.io; does not update the live app |
 | `docker.yml` | PRs changing Dockerfile/requirements | Docker build, .env exclusion, non-root user, /api/health check |
 | `golden-tests.yml` | PRs changing src/prompts/data | M5 golden tests (28 cases, requires API keys) |
 | `ragas.yml` | Weekly scheduled run (Monday 06:00 UTC) + manual workflow_dispatch | RAGAS faithfulness + context precision (30 cases) |

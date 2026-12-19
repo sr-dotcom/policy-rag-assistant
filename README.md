@@ -171,7 +171,7 @@ Thirteen chapters describing what was built and why, from problem framing to dep
 **Operation** — how it runs:
 
 10. [Security](docs/journey/10-security.md) — three threat vectors; rate limit, scope gate, bandit scan, non-root container
-11. [Deployment](docs/journey/11-deployment.md) — homelab Ubuntu 24.04, Cloudflare Tunnel, deterministic Chroma index baked into image
+11. [Deployment](docs/journey/11-deployment.md) — first on a home server, now on an Oracle ARM server; Cloudflare Tunnel, deterministic Chroma index baked into image
 12. [Cost Analysis](docs/journey/12-cost.md) — $0.019 typical, $0 OOS; projections at 100/1k/10k queries/month
 13. [Lessons Learned](docs/journey/13-lessons.md) — judge bias, silent cost regression, three-pipeline debt; what held up
 
@@ -200,8 +200,8 @@ The Chroma index is committed to the repository — retrievals are deterministic
 | Vector store | ChromaDB, persisted to `index/chroma/`, committed to repo |
 | Retrieval | Hybrid dense + BM25 (rank-bm25) + Reciprocal Rank Fusion |
 | Frontend | Vanilla HTML, CSS, JS — no framework, no build step |
-| Deployment | Docker Compose, Cloudflare Tunnel, self-hosted Ubuntu 24.04 |
-| CI | 5 GitHub Actions workflows (tests and lint, Docker build, deploy, golden suite, RAGAS) |
+| Deployment | Docker, Cloudflare Tunnel, Oracle Ampere A1 server (arm64) |
+| CI | 5 GitHub Actions workflows (tests and lint, Docker build check, image build for amd64 and arm64, golden suite, RAGAS) |
 
 ---
 

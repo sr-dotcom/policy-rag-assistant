@@ -814,10 +814,10 @@
     <h4>Deployment</h4>
     <p>
       <strong>Docker on a self-hosted Ubuntu 24.04 machine, fronted by Cloudflare Tunnel.</strong>
-      Cloudflare Tunnel absorbs DDoS and provides edge TLS without exposing the origin IP. CI/CD
-      runs through GitHub Actions: push to main triggers a container build at <code>ghcr.io</code>,
-      a webhook at <code>deploy.gnsr.dev</code> pulls and restarts. Push-to-live is roughly
-      three to five minutes.
+      Cloudflare Tunnel absorbs DDoS and provides edge TLS without exposing the origin IP. That was
+      the first deployment. The live app now runs on an Oracle Ampere A1 server (arm64). On each
+      push to main, GitHub Actions runs the tests and builds the container image for amd64 and
+      arm64 at <code>ghcr.io</code>. Updating the server is a separate step.
     </p>
 
     <h4>Evaluation</h4>
@@ -1703,11 +1703,11 @@ Probation lasts for the following semester. A student who fails to raise their G
 <section class="chapter" id="deployment">
   <div class="chapter-head">
     <span class="chapter-num">13</span>
-    <h2>Deployment: From Push to Live in 3-5 Minutes</h2>
+    <h2>Deployment: From Push to a Published Image</h2>
   </div>
   <p class="chapter-deck">
-    The pipeline that takes a git push and turns it into a running container behind
-    Cloudflare's edge. No manual steps after merge.
+    The pipeline that takes a git push and turns it into a container image for amd64 and
+    arm64. The live app runs on an Oracle Ampere A1 server. Updating it is a separate step.
   </p>
 
   <div class="prose">
@@ -1715,13 +1715,12 @@ Probation lasts for the following semester. A student who fails to raise their G
     <ol>
       <li><strong>Push to <code>main</code>.</strong> Triggers GitHub Actions.</li>
       <li><strong>CI runs.</strong> Three workflows: unit tests, ruff lint, bandit security scan. All must pass.</li>
-      <li><strong>Container build.</strong> Dockerfile produces an image. Tagged with the commit SHA and pushed to <code>ghcr.io</code> (GitHub Container Registry).</li>
-      <li><strong>Webhook fires.</strong> A small endpoint at <code>deploy.gnsr.dev</code> receives a notification, validates the source, and pulls the new image.</li>
-      <li><strong>Container restart.</strong> Docker Compose stops the old container and starts the new one. Health check confirms it's responsive.</li>
+      <li><strong>Container build.</strong> Dockerfile produces one image for amd64 and one for arm64. Both are tagged with the commit SHA and pushed to <code>ghcr.io</code> (GitHub Container Registry).</li>
+      <li><strong>Server update.</strong> A separate step: a push does not change the live app. The health check confirms that the new container is responsive.</li>
       <li><strong>Cloudflare Tunnel routes traffic.</strong> The tunnel daemon points <code>policy.gnsr.dev</code> at the container's port. No origin IP exposed.</li>
     </ol>
 
-    <h4>What Cloudflare Tunnel Buys Us</h4>
+    <h4>What Cloudflare Tunnel Gave Us on the Home Server</h4>
     <ul>
       <li><strong>No port forwarding</strong> on the home network. The tunnel daemon makes outbound connections to Cloudflare's edge; there's no inbound port to attack.</li>
       <li><strong>DDoS absorption at the edge.</strong> Floods don't reach the origin.</li>

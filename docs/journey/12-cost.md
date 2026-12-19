@@ -148,8 +148,10 @@ see `openai.com/pricing` for current gpt-4o-mini rates).
 
 This would be a recurring cost: the weekly `ragas.yml` CI workflow is set up for
 every Monday at 06:00 UTC, at ~$0.02/week ≈ **~$0.08/month** in OpenAI
-evaluation spend — roughly 20× cheaper than the prior Claude-judge approach. It has
-not run in this repository yet (0 runs on GitHub on 18 December 2026).
+evaluation spend — roughly 20× cheaper than the prior Claude-judge approach. That is
+the judge alone. Each run also has the app answer the 30 questions with Claude, at the
+per-query cost above. The workflow has not run in this repository yet (0 runs on GitHub
+on 18 December 2026).
 
 ---
 
@@ -210,8 +212,9 @@ xychart-beta
 | Department pilot | 1,000 | **~$15** | Rate limit (30 req/60s/IP) may throttle bursty access |
 | Scaled deployment | 10,000 | **~$152** | Single-host throughput, ChromaDB becomes a bottleneck |
 
-Add ~$1 infrastructure and ~$1.70 RAGAS evaluation costs to each row
-for total monthly spend.
+Add ~$1 of infrastructure to each row for the total monthly spend. Once the
+weekly RAGAS check runs, it adds ~$0.08 for the judge, plus the 30 answers
+that Claude writes in each run.
 
 ---
 
@@ -269,10 +272,9 @@ removed from the active list (see `src/tool_schema.py`). The current
 **Net:** system prompt growth slightly outweighs schema reduction →
 +~$0.002 per answerable query vs. M14.
 
-**RAGAS judge model:** M14 assumed `gpt-4o-mini` as the RAGAS evaluator —
-and now this is exactly what the runner uses (`eval/runners/ragas_run.py`).
-The prior code used Claude Sonnet 4 as judge; that has been corrected.
-Weekly eval cost is now ~$0.02/run, matching M14's original projection.
+**RAGAS judge model:** M14 did not give a cost for RAGAS. The runner used
+Claude Sonnet 4 as the judge until 26 April 2026, and has used `gpt-4o-mini`
+since (`eval/runners/ragas_run.py`), at ~$0.02 per run for the judge.
 
 **Adversarial path:** M14 showed adversarial queries costing ~$0.003 via
 the `clarify_question` tool. With that tool removed, adversarial queries
@@ -290,8 +292,7 @@ tokens would cost ~3% more per query and would not fail any build today.
 
 **What catches it now:**
 - The weekly `ragas.yml` run, once it runs, includes the OpenAI (gpt-4o-mini judge) call —
-  token counts are visible in `eval/results/ragas_v4_judge_gpt4o_mini.json`
-  and in the provider dashboard.
+  its token counts are visible in the provider dashboard.
 - `src/logging_utils.py` emits `api_usage` log lines with `cost_usd`
   per call. In production, `docker compose logs` reveals per-request
   spend. With `LOG_FORMAT=json`, these lines are machine-parseable.

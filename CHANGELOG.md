@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The docs no longer say that the embeddings were tested against another model. No such run exists.
 - `docs/architecture.md` describes the current pipeline in `src/pipeline/`. It still described `PolicyAgent` and a keyword search with no audience filter.
 - `docs/api.md` says that both query endpoints run the same pipeline, and that the `confidence` field of `/api/query` is always `null`.
+- Chapter 12 gives one figure for the RAGAS judge, ~$0.08 a month. The ~$1.70 was from the old Claude judge. It also says that the 30 answers of each run cost extra.
 
 ## [v4.0.0] — 2026-04-27
 

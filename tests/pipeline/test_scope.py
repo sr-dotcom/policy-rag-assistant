@@ -185,6 +185,8 @@ class TestScopeOrdinaryMeaning:
         ("Will OPT for STEM majors be extended?", "isso"),
         ("I want to OPT for a company in my field. Is that allowed?", "isso"),
         ("Can I do OPT out of state?", "isso"),
+        ("Can the university grant me a visa extension?", "isso"),
+        ("Can the dean grant me a housing exception?", "housing"),
         ("What is the due date for my account balance?", "student_accounts"),
         ("What is the due date for the spring semester?", "student_accounts"),
         ("What is the due date for the graduation application fee?", "student_accounts"),

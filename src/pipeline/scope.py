@@ -163,10 +163,10 @@ _ORDINARY_VERBS_RE = re.compile(
     r"|\b(?:(?:i|you|we|they|who|students?|son|daughter)(?:\s+(?:can|could|may|might|should))?"
     r"|(?:want|need|have|like|able|allowed|possible|get|how|way)\s+to)\s+opt\s+(?:out|in\s*to|for|to|not)\b"
     r"|\b(?:who|they|to|can|may|will|university|college|school|charlotte|department|program|committee|office"
-    r"|dean|registrar|advisor|chair|faculty|professors?|instructors?|exam)\s+grants?\s+"
+    r"|dean|registrar|advisor|chair|faculty|professors?|instructors?|exam)\s+grants?(?=\s+"
     r"(?:(?:me|us|them|students?)\s+)?(?:(?:an?|the|any|more)\s+(?:\w+\s+)?|(?:college|transfer|ap|late)\s+)?"
     r"(?:credits?|degrees?|permission|approval|exceptions?|extensions?|waivers?|withdrawals?|readmission|leaves?"
-    r"|incompletes?|exam|change)\b"
+    r"|incompletes?|exam|change)\b)"
 )
 # The due date of something academic, or of a step such as "to withdraw". A money word makes it a payment.
 _ACADEMIC_DUE_DATE_RE = re.compile(

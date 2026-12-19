@@ -95,6 +95,7 @@ _OOS_GENERIC_REFUSAL = (
     "document-chat assistant."
 )
 
+# _mentions() matches whole words and plurals. Any other form of a word needs its own entry.
 _OOS_RULES: list[tuple[list[str], str, str | None]] = [
     (
         ["immigration", "sevis", "isso"],
@@ -113,12 +114,12 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
         "student_accounts",
     ),
     (
-        ["refund"],
+        ["refund", "refunded", "refundable"],
         _oos_refusal("student_accounts", "refund inquiries"),
         "student_accounts",
     ),
     (
-        ["housing", "dorm", "residence hall", "meal plan", "dining"],
+        ["housing", "dorm", "dormitory", "dormitories", "residence hall", "meal plan", "dining"],
         _oos_refusal("housing", "housing or dining questions"),
         "housing",
     ),
@@ -131,7 +132,7 @@ _OOS_RULES: list[tuple[list[str], str, str | None]] = [
     (
         ["parking", "transportation", "shuttle", "bus",
          "student clubs", "student organizations",
-         "recreation", "gym", "intramural"],
+         "recreation", "recreational", "gym", "gymnasium", "intramural"],
         _OOS_REDIRECT_REFUSAL,
         None,
     ),
@@ -182,6 +183,11 @@ _GENERIC_UPLOAD_PHRASES = [
 ]
 
 
+def _mentions(phrases: list[str], text: str) -> bool:
+    """Match whole words, also in the plural: "bus" finds "buses", not "business"."""
+    return re.search(rf"\b(?:{'|'.join(map(re.escape, phrases))})(?:e?s)?\b", text) is not None
+
+
 def classify_query_scope(
     question: str,
     conversation_history: list[dict] | None = None,
@@ -211,14 +217,12 @@ def classify_query_scope(
     if _GREETING_RE.match(stripped) or _HELP_RE.match(stripped):
         return "greeting", "", None
 
-    for phrase in _NOT_FOUND_PHRASES:
-        if phrase in lower:
-            return "not_found_topic", "", None
+    if _mentions(_NOT_FOUND_PHRASES, lower):
+        return "not_found_topic", "", None
 
     for phrases, msg, catalog_key in _OOS_RULES:
-        for phrase in phrases:
-            if phrase in lower:
-                return "out_of_scope_refusal", msg, catalog_key
+        if _mentions(phrases, lower):
+            return "out_of_scope_refusal", msg, catalog_key
 
     if _OOS_WORDS_ISSO_RE.search(question):
         if not conversation_history or not _context_scope_check(
@@ -236,9 +240,8 @@ def classify_query_scope(
         ):
             return "out_of_scope_refusal", _OOS_REDIRECT_REFUSAL, None
 
-    for phrase in _GENERIC_UPLOAD_PHRASES:
-        if phrase in lower:
-            return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
+    if _mentions(_GENERIC_UPLOAD_PHRASES, lower):
+        return "out_of_scope_refusal", _OOS_GENERIC_REFUSAL, None
 
     return "allowed", "", None
 

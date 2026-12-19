@@ -1,10 +1,14 @@
 """Tests for classify_query_scope — deterministic keyword/regex, no API calls."""
 
+import re
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from src.pipeline.scope import classify_query_scope
+from src.pipeline.scope import _NOT_FOUND_PHRASES, _OOS_RULES, classify_query_scope
+
+DEMO_PAGE = Path(__file__).resolve().parents[2] / "docs" / "journey" / "system-journey.html"
 
 
 class TestScopeAllowed:
@@ -87,6 +91,41 @@ class TestScopeNotFound:
     def test_parking_fine(self):
         scope, msg, key = classify_query_scope("How do I pay a parking fine?")
         assert scope == "not_found_topic"
+
+
+class TestScopeWholeWords:
+    """A list entry matches whole words, also with a plural ending."""
+
+    @pytest.mark.parametrize("question", [
+        "What GPA do business students need?",
+        "Can I change my major to business?",
+        "What must a syllabus contain?",
+        "I moved here from Missouri, how do I transfer my credits?",
+        "Which courses prepare me for a health career?",
+    ])
+    def test_part_of_a_longer_word_is_allowed(self, question):
+        assert classify_query_scope(question)[0] == "allowed"
+
+    @pytest.mark.parametrize(("question", "expected"), [
+        ("When do the buses run?", "out_of_scope_refusal"),
+        ("Are there scholarships for transfer students?", "out_of_scope_refusal"),
+        ("Will I be refunded if I drop a class?", "out_of_scope_refusal"),
+        ("Which dormitories are open in summer?", "out_of_scope_refusal"),
+        ("Where can I play recreational soccer?", "out_of_scope_refusal"),
+        ("How do I pay my library fees?", "not_found_topic"),
+    ])
+    def test_other_forms_of_a_word_still_match(self, question, expected):
+        assert classify_query_scope(question)[0] == expected
+
+    def test_the_demo_page_has_the_same_word_lists(self):
+        """docs/journey/system-journey.html copies the lists into JavaScript."""
+        page = DEMO_PAGE.read_text(encoding="utf-8")
+        demo = {
+            name: re.findall(r'"(.+?)"', entries)
+            for name, entries in re.findall(r"const (NOT_FOUND|OFF_TOPIC) = \[(.+?)\];", page, re.S)
+        }
+        assert demo["NOT_FOUND"] == _NOT_FOUND_PHRASES
+        assert demo["OFF_TOPIC"] == [p for phrases, _, _ in _OOS_RULES for p in phrases]
 
 
 class TestScopeInputValidation:

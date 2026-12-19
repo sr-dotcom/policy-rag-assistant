@@ -955,7 +955,8 @@
     </ul>
     <p>
       Each of these produces a <code>CompleteEvent</code> with a fixed answer and zero API
-      calls. Every other question goes on.
+      calls. The lists match whole words only, so "bus" does not stop a question about
+      business. Every other question goes on.
     </p>
 
     <h4>Layer 2 — LLM Yes/No</h4>
@@ -2154,20 +2155,24 @@ next evaluation.</pre>
     "immigration", "sevis", "isso",
     "financial aid", "fafsa", "scholarship",
     "tuition", "payment deadline", "billing", "due date", "student accounts", "bursar",
-    "refund",
-    "housing", "dorm", "residence hall", "meal plan", "dining",
+    "refund", "refunded", "refundable",
+    "housing", "dorm", "dormitory", "dormitories", "residence hall", "meal plan", "dining",
     "medical advice", "health care", "healthcare", "medical treatment",
     "mental health counseling", "counseling", "mental health",
     "parking", "transportation", "shuttle", "bus", "student clubs", "student organizations",
-    "recreation", "gym", "intramural",
+    "recreation", "recreational", "gym", "gymnasium", "intramural",
   ];
   const OFF_TOPIC_WORDS = /\b(?:opt|cpt|visa|grants?|loans?)\b/;
+
+  // Whole words, also in the plural: "bus" finds "buses", not "business".
+  const mentions = (phrases, text) =>
+    new RegExp("\\b(?:" + phrases.join("|") + ")(?:e?s)?\\b").test(text);
 
   function classifyQuery(q) {
     const lower = q.toLowerCase().trim();
     if (GREETING.test(lower) || HELP.test(lower)) return "greeting";
-    if (NOT_FOUND.some(p => lower.includes(p))) return "not_found";
-    if (OFF_TOPIC.some(p => lower.includes(p)) || OFF_TOPIC_WORDS.test(lower)) return "out_of_scope";
+    if (mentions(NOT_FOUND, lower)) return "not_found";
+    if (mentions(OFF_TOPIC, lower) || OFF_TOPIC_WORDS.test(lower)) return "out_of_scope";
     return "answer";
   }
 

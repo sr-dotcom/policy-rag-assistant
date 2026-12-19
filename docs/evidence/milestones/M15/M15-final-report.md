@@ -172,6 +172,9 @@ Docker + Cloudflare Tunnel on a homelab server instead of managed cloud hosting.
 | M14 | Cost analysis and scaling strategy | [Cost report](m14_scale_and_costs.md) (414 lines) |
 | M15 | Final submission | This document |
 
+> **Correction, December 2026:** the M3 row names the wrong models. M3 compared `gpt-4o-mini`,
+> `claude-sonnet-4-0` and `llama3.1:8b` (see [the M03 report](../M03/M03-llm-experiments.md)).
+
 ---
 
 ## 5. Evaluation Summary

@@ -768,7 +768,7 @@
   <p class="chapter-deck">
     Every component, why it was chosen, and what it cost us. Selection criteria were citation
     faithfulness, latency at the streaming token level, per-query cost, and operability on a
-    single homelab machine.
+    single machine.
   </p>
 
   <div class="prose">
@@ -1708,7 +1708,7 @@ next evaluation.</pre>
       <li><strong>CI runs.</strong> Three jobs: unit tests, ruff lint, bandit security scan. The image build does not wait for them.</li>
       <li><strong>Container build.</strong> Dockerfile produces one image for amd64 and one for arm64. Both are tagged with the commit SHA and pushed to <code>ghcr.io</code> (GitHub Container Registry).</li>
       <li><strong>Server update.</strong> A separate step: a push does not change the live app. The health check confirms that the new container is responsive.</li>
-      <li><strong>Cloudflare Tunnel routes traffic.</strong> The tunnel daemon points <code>policy.gnsr.dev</code> at the container's port. No origin IP exposed.</li>
+      <li><strong>Cloudflare Tunnel routes traffic.</strong> The tunnel daemon points <code>policy.gnsr.dev</code> at the container's port.</li>
     </ol>
 
     <h4>What Cloudflare Tunnel Gave Us on the Home Server</h4>
@@ -1754,7 +1754,7 @@ next evaluation.</pre>
     <h4>The Threat Model</h4>
     <p>
       We don't try to defend against everything. We defend against the four specific threats
-      that actually apply to a public RAG service deployed on a homelab.
+      that actually apply to a small public RAG service.
     </p>
 
     <ul>
@@ -1793,7 +1793,7 @@ next evaluation.</pre>
     <ul>
       <li><strong>Per-IP rate limiting</strong> — 30 requests per 60-second window, enforced server-side in FastAPI. Above that, the endpoint returns 429. This is the primary defense against LLM-cost DoS.</li>
       <li><strong>Provider spend caps</strong> — hard ceilings configured at the Anthropic and OpenAI dashboards. Even if every other layer fails, the bill cannot exceed the cap.</li>
-      <li><strong>Origin IP hidden</strong> — Cloudflare Tunnel routes traffic to the homelab via outbound-only connections. There is no inbound port to attack and no IP to scan. An attacker who tries to find the origin gets Cloudflare's edge IPs.</li>
+      <li><strong>Hidden home server</strong> — in the first deployment, Cloudflare Tunnel reached the home server through outbound-only connections, so that server had no open port. The network settings of the current Oracle server are not recorded in the repository.</li>
       <li><strong>Secret handling</strong> — API keys are environment variables injected at container start, never committed to source control.</li>
       <li><strong>Edge TLS</strong> — Cloudflare provides auto-renewing certificates. We don't manage TLS; misconfiguration there is one less failure mode we own.</li>
     </ul>
@@ -1965,9 +1965,10 @@ next evaluation.</pre>
       <div class="qa-body">
         <p>
           Embedding search compares meaning, so it can miss an exact term. BM25 matches exact
-          words. That is why we run both. On our retrieval set it did not raise the overall
-          score: the wins and losses cancelled out. Reciprocal Rank Fusion combines them
-          without requiring score normalization between the two systems.
+          words. That is why we run both. How much it helps has not been measured: our recall@4
+          is for embedding search alone, and no saved run repeats it with hybrid search.
+          Reciprocal Rank Fusion combines the two lists without requiring score normalization
+          between the two systems.
         </p>
       </div>
     </details>
